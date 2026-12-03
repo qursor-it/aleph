@@ -1159,3 +1159,11 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: 415 passed, clippy/fmt clean.
 - decisions: no ADR (message only, SPEC §9 `msg` is free text; no fix because the failure has no AST node id, as for P002 per ADR-0028).
 - next: T-099 (second model on the same sample) or T-100 (syntax-reasoning anatomy); orchestrator picks the cost lever.
+
+## 2026-12-03T23:04 T-099 done (autonoma)
+- EXP-002 second model: `opencode-go/qwen3.8-max` (non-DeepSeek, reasoning events with `--thinking`; haiku/gemini/gpt/minimax had none). Calibrated overhead 8490; 30 sampled problems x {aleph, python} x rep 1, plain `llms.txt` (sha16 7b2ae6d7381731af), log `experiments/results/EXP-002-model2.jsonl` (60 sessions, all rounds with reasoning text).
+- Aleph pass@1 22/30 (73.3%) final 27/30 (90.0%) rounds 1.30; Python 30/30 both, rounds 1.00. Median raw input 11933 vs 8669, net input 3443 vs 179, output 2470 vs 356; tokens/solved 15128 vs 732 (20.66x, CI [11.25, 38.32]). Reasoning chars 438,835 vs 26,115 (16.8x).
+- reasoncls: Aleph syntax 34.2% + spec-lookup 8.2% = 42.4% vs Python 5.9+1.2 = 7.1%; problem 6.6% vs 30.3%; python-draft 0.9% vs 9.8%. Same shape as T-090 (DeepSeek 53.6% vs 19.2%; problem 6.2% vs 20.9%): the token gap is not DeepSeek-specific.
+- anomaly: first invocation omitted `--only`, ran all 156 and was killed by `timeout 7200` after 77 aleph records; discarded, log rebuilt from sample30 only. qwen3.8-max reports reasoning tokens 0, so reasoning is measured in chars. Inbox `inbox/2026-12-03T23-04-T-099.md`.
+- tests: Rust 415 passed, clippy/fmt clean (no compiler change).
+- next: T-100 anatomy of syntax reasoning (offline); this log is a third reasoning source.
