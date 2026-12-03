@@ -1088,3 +1088,12 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: 415 Rust tests (green), test_humaneval_ab 8/8 including a fixture event stream and a round-record test.
 - real call (HumanEval_0, aleph, 1 round, DeepSeek flash): pass, reasoning_text 38851 chars, usage input 11321 / output 199 / reasoning 10584. The reasoning text is visible in the log, so T-089/T-090 can read and classify it.
 - next: T-089 run the 30 sampled problems with reasoning text.
+
+## 2026-12-03T13:53 T-089 done (autonoma)
+- EXP-002 reasoning run: 30 sampled problems (`experiments/devprobe/sample30.txt`, `random.Random(2026).sample(sorted(156 names),30)`) x {aleph, python}, rep 1, DeepSeek flash, `--thinking`, 13:21-13:51 UTC (30 min). Log `experiments/results/EXP-002-reasoning.jsonl` (60 sessions); every round has non-empty `reasoning_text`.
+- pass@1 Aleph 28/30 (93.3%) final 30/30, Python 30/30; rounds 1.07 vs 1.00. Baseline on the same 30 (3 reps): Aleph 81/90 (90%) first / 88/90 final, Python 90/90.
+- medians per session: reasoning Aleph 4018 vs Python 140 (28.7x; baseline 3358 vs 144), total input 11357 vs 8230, output 270 vs 178. Reasoning text: Aleph 628k chars, Python 32k.
+- anomaly: provider prompt overhead drifted +687 tokens since the baseline (Python first call 7543 -> 8230, same llms.txt hash); fixed `--overhead 7371` is invalid for this log, so the report uses raw input totals. Added T-093 (record per-run calibration in the log).
+- tests: 415 passed, clippy clean, fmt clean (no compiler change).
+- inbox: `inbox/2026-12-03T13-53-T-089.md`.
+- next: T-090 classify the reasoning in `EXP-002-reasoning.jsonl`.
