@@ -1104,3 +1104,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: 14 new Python tests pass; Rust suite unchanged (415, clippy/fmt clean at start of run).
 - decisions: heuristic classifiers, documented in reasoning.md; no ADR (dev probe, not a language change).
 - next: T-091 `llms-examples.txt` (5 solved non-HumanEval programs), then T-092 run variant A; T-093 overhead calibration.
+
+## 2026-12-03T14:22 T-091 done (autonoma)
+- `experiments/tools/harness/humaneval_ab.py`: `run --llms PATH` (default `llms.txt`); `session(..., llms_path)` reads that file and `cmd_run` records `llms_sha256` of the file actually sent.
+- `experiments/devprobe/llms-examples.txt` (9794 chars): current `llms.txt` (8315) + a "Solved examples" section with 5 verified programs — string (vowels), list (squeeze), dict (word counts), recursion (gcd), float (clamp/mean); each passes `aleph test` (re-extracted from the final file and re-tested). `llms.txt` unchanged.
+- tests: Rust 415 passed, clippy/fmt clean; test_humaneval_ab 9/9 (new: `--llms` file is sent and its sha256 recorded).
+- next: T-092 run variant A on the 30 sampled problems x aleph x 3 reps with `--llms experiments/devprobe/llms-examples.txt`.

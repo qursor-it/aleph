@@ -3,7 +3,7 @@
 
 Usage:
   humaneval_ab.py run --model BACKEND:NAME --lang aleph|python --out LOG.jsonl
-      [--rep N] [--rounds 5] [--only NAME,NAME] [--limit N]
+      [--rep N] [--rounds 5] [--only NAME,NAME] [--limit N] [--llms PATH]
   humaneval_ab.py calibrate --model opencode:NAME     tokens of an empty call
   humaneval_ab.py summary LOG.jsonl [--overhead N]
 
@@ -283,8 +283,8 @@ def git_head():
     return out.strip() if rc == 0 else "unknown"
 
 
-def session(backend, lang, prob, rounds):
-    llms = LLMS.read_text(encoding="utf-8")
+def session(backend, lang, prob, rounds, llms_path=LLMS):
+    llms = pathlib.Path(llms_path).read_text(encoding="utf-8")
     message = FIRST[lang].format(llms=llms, prompt=prob[lang]["prompt"])
     backend.start()
     log = []
@@ -305,6 +305,7 @@ def session(backend, lang, prob, rounds):
 
 def cmd_run(a):
     out = pathlib.Path(a.out)
+    llms_path = pathlib.Path(a.llms) if a.llms else LLMS
     done = set()
     if out.exists():
         done = {(r["name"], r["lang"], r["rep"]) for r in map(json.loads, out.open())}
@@ -314,11 +315,11 @@ def cmd_run(a):
         probs = [p for p in probs if p["name"] in a.only.split(",")]
     if a.limit:
         probs = probs[: a.limit]
-    meta = {"commit": git_head(), "llms_sha256": hashlib.sha256(LLMS.read_bytes()).hexdigest()[:16]}
+    meta = {"commit": git_head(), "llms_sha256": hashlib.sha256(llms_path.read_bytes()).hexdigest()[:16]}
     for prob in probs:
         if (prob["name"], a.lang, a.rep) in done:
             continue
-        rounds = session(backend, a.lang, prob, a.rounds)
+        rounds = session(backend, a.lang, prob, a.rounds, llms_path=llms_path)
         rec = {"exp": "EXP-002", "bench": "humaneval", "name": prob["name"], "task_id": prob["task_id"],
                "lang": a.lang, "model": a.model, "rep": a.rep, **meta, "rounds": rounds,
                "first": rounds[0]["hidden"], "final": rounds[-1]["hidden"]}
@@ -438,6 +439,7 @@ def main(argv=None):
     r.add_argument("--rounds", type=int, default=5)
     r.add_argument("--only")
     r.add_argument("--limit", type=int)
+    r.add_argument("--llms", help="spec file sent to the model (default: llms.txt)")
     b = sub.add_parser("build-python")
     b.add_argument("mple_dir")
     c = sub.add_parser("calibrate")

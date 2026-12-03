@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Offline tests for humaneval_ab.py: fake model only, no network."""
+import argparse
 import gzip
+import hashlib
 import json
 import pathlib
 import tempfile
@@ -127,6 +129,36 @@ class HumanEvalABTest(unittest.TestCase):
                           {"usage": {"input": 7000, "output": 50, "steps": 1}, "code": "xy"}]}
         (line,) = h.summarize([rec], overhead=5000)
         self.assertIn("pass@1 0.000 final 1.000 rounds 2.00 input-net 3000 output 150", line)
+
+    def test_llms_option_sends_that_file_and_records_its_sha256(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            llms = pathlib.Path(tmp, "spec.txt")
+            llms.write_text("CUSTOM-SPEC-MARKER\n", encoding="utf-8")
+            out = pathlib.Path(tmp, "log.jsonl")
+            sent = []
+
+            class Backend:
+                def start(self):
+                    pass
+
+                def send(self, message, answer=block(self.al_good, "aleph")):
+                    sent.append(message)
+                    return answer, {"steps": 1}
+
+            saved = (h.make_backend, h.problems, h.git_head)
+            h.make_backend = lambda spec, wd: Backend()
+            h.problems = lambda: [self.prob]
+            h.git_head = lambda: "deadbeef"
+            try:
+                args = argparse.Namespace(out=str(out), llms=str(llms), model="fake:x", lang="aleph",
+                                          rep=1, rounds=1, only=None, limit=None)
+                h.cmd_run(args)
+            finally:
+                h.make_backend, h.problems, h.git_head = saved
+            rec = json.loads(out.read_text(encoding="utf-8"))
+        self.assertIn("CUSTOM-SPEC-MARKER", sent[0])
+        self.assertNotIn(h.LLMS.read_text(encoding="utf-8")[:40], sent[0])
+        self.assertEqual(rec["llms_sha256"], hashlib.sha256(b"CUSTOM-SPEC-MARKER\n").hexdigest()[:16])
 
 
 if __name__ == "__main__":
