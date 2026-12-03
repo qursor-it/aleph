@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Offline tests for humaneval_ab.py: fake model only, no network."""
 import argparse
+import contextlib
 import gzip
 import hashlib
+import io
 import json
 import pathlib
 import tempfile
@@ -151,7 +153,7 @@ class HumanEvalABTest(unittest.TestCase):
             h.git_head = lambda: "deadbeef"
             try:
                 args = argparse.Namespace(out=str(out), llms=str(llms), model="fake:x", lang="aleph",
-                                          rep=1, rounds=1, only=None, limit=None)
+                                          rep=1, rounds=1, only=None, limit=None, overhead=0)
                 h.cmd_run(args)
             finally:
                 h.make_backend, h.problems, h.git_head = saved
@@ -159,6 +161,73 @@ class HumanEvalABTest(unittest.TestCase):
         self.assertIn("CUSTOM-SPEC-MARKER", sent[0])
         self.assertNotIn(h.LLMS.read_text(encoding="utf-8")[:40], sent[0])
         self.assertEqual(rec["llms_sha256"], hashlib.sha256(b"CUSTOM-SPEC-MARKER\n").hexdigest()[:16])
+
+    def test_calibrate_returns_empty_call_input_tokens(self):
+        class Backend:
+            def start(self):
+                pass
+
+            def send(self, message):
+                self.message = message
+                return "4", {"input": 7000, "cache_read": 100, "cache_write": 50, "steps": 1}
+
+        backend = Backend()
+        self.assertEqual(h.calibrate(backend), 7150)
+        self.assertEqual(backend.message, h.CALIBRATE_MESSAGE)
+
+    def test_log_overhead_reads_records_and_defaults_to_zero(self):
+        self.assertEqual(h.log_overhead([{"overhead": 7000}, {"overhead": 7000}]), 7000)
+        self.assertEqual(h.log_overhead([{"name": "old record without calibration"}]), 0)
+        self.assertEqual(h.log_overhead([]), 0)
+        with self.assertRaises(SystemExit):
+            h.log_overhead([{"overhead": 1}, {"overhead": 2}])
+
+    def test_run_calibrates_and_records_the_overhead(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp, "log.jsonl")
+            sent = []
+
+            class Backend:
+                def start(self):
+                    pass
+
+                def send(self, message, answer=block(self.al_good, "aleph")):
+                    sent.append(message)
+                    if message == h.CALIBRATE_MESSAGE:
+                        return "4", {"input": 7000, "steps": 1}
+                    return answer, {"input": 100, "output": 5, "steps": 1}
+
+            saved = (h.make_backend, h.problems, h.git_head)
+            h.make_backend = lambda spec, wd: Backend()
+            h.problems = lambda: [self.prob]
+            h.git_head = lambda: "deadbeef"
+            try:
+                args = argparse.Namespace(out=str(out), llms=None, model="fake:x", lang="aleph",
+                                          rep=1, rounds=1, only=None, limit=None, overhead=None)
+                h.cmd_run(args)
+            finally:
+                h.make_backend, h.problems, h.git_head = saved
+            rec = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(sent[0], h.CALIBRATE_MESSAGE)
+        self.assertEqual(rec["overhead"], 7000)
+
+    def test_summary_and_metrics_use_the_log_overhead(self):
+        def rec(lang):
+            return {"name": "p", "lang": lang, "first": "pass", "final": "pass", "overhead": 7000,
+                    "rounds": [{"usage": {"input": 7500, "output": 10, "steps": 1}, "wall_s": 1.0,
+                                "code": "x"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            log = pathlib.Path(tmp, "log.jsonl")
+            log.write_text("\n".join(json.dumps(rec(lang)) for lang in ("aleph", "python")) + "\n")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                h.main(["summary", str(log)])
+            self.assertIn("input-net 500 output 10", buf.getvalue())
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                h.main(["metrics", str(log)])
+            m = {(x["name"], x.get("condition")): x for x in json.loads(buf.getvalue())}
+        self.assertEqual(m[("median net input tokens per session", "aleph")]["value"], 500)
 
 
 if __name__ == "__main__":

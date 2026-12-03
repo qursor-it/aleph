@@ -1117,3 +1117,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - anomaly: provider overhead drift (T-089, ~+687 first call) plus the longer prompt biases the token comparison against variant A; reasoning still did not drop, so the conclusion holds. Inbox `inbox/2026-12-03T16-23-T-092.md`.
 - tests: 415 passed, clippy/fmt clean (no compiler change).
 - next: T-093 calibrate per-run overhead, then T-094/T-095 variant B (syntax-first spec).
+
+## 2026-12-03T16:42 T-093 done (autonoma)
+- `humaneval_ab.py`: `calibrate` now prints the empty-call token count (input + cache read + cache write); `run` calibrates once (or takes `--overhead N`) and stores `overhead` in every record; `summary`/`metrics` default to `log_overhead(records)` (0 for logs that predate calibration, error if a log mixes values).
+- README usage no longer passes the fixed `--overhead 7371`; old logs (T-089/T-092) summarize unchanged because they have no recorded overhead.
+- tests: test_humaneval_ab 13/13 (new: calibrate count, log_overhead, run records overhead, summary/metrics read it); Rust 415 passed, clippy/fmt clean.
+- next: T-094 variant B (syntax-first spec), then T-095 run it.

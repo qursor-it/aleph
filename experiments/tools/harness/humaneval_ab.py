@@ -3,9 +3,9 @@
 
 Usage:
   humaneval_ab.py run --model BACKEND:NAME --lang aleph|python --out LOG.jsonl
-      [--rep N] [--rounds 5] [--only NAME,NAME] [--limit N] [--llms PATH]
+      [--rep N] [--rounds 5] [--only NAME,NAME] [--limit N] [--llms PATH] [--overhead N]
   humaneval_ab.py calibrate --model opencode:NAME     tokens of an empty call
-  humaneval_ab.py summary LOG.jsonl [--overhead N]
+  humaneval_ab.py summary LOG.jsonl [--overhead N]    (default: the log's own overhead)
 
 One session per problem: the model answers, the visible check runs (Aleph:
 `aleph check --json`; Python: compile and the prompt's doctests), its output
@@ -41,6 +41,8 @@ import evaluate  # noqa: E402
 LLMS = REPO / "llms.txt"
 ALEPH_BIN = os.environ.get("ALEPH") or str(REPO / "target" / "debug" / "aleph")
 evaluate.ALEPH = ALEPH_BIN
+
+CALIBRATE_MESSAGE = "Reply with only the number 4."
 
 FIRST = {
     "aleph": (
@@ -303,6 +305,21 @@ def session(backend, lang, prob, rounds, llms_path=LLMS):
     return log
 
 
+def calibrate(backend):
+    """Tokens of one minimal call: the per-step prompt overhead to subtract from a log."""
+    backend.start()
+    _, usage = backend.send(CALIBRATE_MESSAGE)
+    return usage.get("input", 0) + usage.get("cache_read", 0) + usage.get("cache_write", 0)
+
+
+def log_overhead(records):
+    """The overhead recorded by `run`; 0 for logs that predate calibration."""
+    values = {r["overhead"] for r in records if "overhead" in r}
+    if len(values) > 1:
+        raise SystemExit(f"log has more than one overhead: {sorted(values)}")
+    return values.pop() if values else 0
+
+
 def cmd_run(a):
     out = pathlib.Path(a.out)
     llms_path = pathlib.Path(a.llms) if a.llms else LLMS
@@ -315,7 +332,11 @@ def cmd_run(a):
         probs = [p for p in probs if p["name"] in a.only.split(",")]
     if a.limit:
         probs = probs[: a.limit]
-    meta = {"commit": git_head(), "llms_sha256": hashlib.sha256(llms_path.read_bytes()).hexdigest()[:16]}
+    overhead = getattr(a, "overhead", None)
+    if overhead is None:
+        overhead = calibrate(backend)
+    meta = {"commit": git_head(), "llms_sha256": hashlib.sha256(llms_path.read_bytes()).hexdigest()[:16],
+            "overhead": overhead}
     for prob in probs:
         if (prob["name"], a.lang, a.rep) in done:
             continue
@@ -331,8 +352,7 @@ def cmd_run(a):
 
 def cmd_calibrate(a):
     backend = make_backend(a.model, REPO / ".agent-tmp" / "exp002-oc")
-    backend.start()
-    print(json.dumps(backend.send("Reply with only the number 4.")[1]))
+    print(calibrate(backend))
 
 
 def summarize(records, overhead=0):
@@ -440,16 +460,19 @@ def main(argv=None):
     r.add_argument("--only")
     r.add_argument("--limit", type=int)
     r.add_argument("--llms", help="spec file sent to the model (default: llms.txt)")
+    r.add_argument("--overhead", type=int, help="skip calibration and use this per-call overhead")
     b = sub.add_parser("build-python")
     b.add_argument("mple_dir")
     c = sub.add_parser("calibrate")
     c.add_argument("--model", required=True)
     s = sub.add_parser("summary")
     s.add_argument("log")
-    s.add_argument("--overhead", type=int, default=0)
+    s.add_argument("--overhead", type=int, default=None,
+                   help="per-call overhead (default: the value recorded in the log)")
     m = sub.add_parser("metrics")
     m.add_argument("log")
-    m.add_argument("--overhead", type=int, default=0)
+    m.add_argument("--overhead", type=int, default=None,
+                   help="per-call overhead (default: the value recorded in the log)")
     a = p.parse_args(argv)
     if a.cmd == "run":
         cmd_run(a)
@@ -457,10 +480,14 @@ def main(argv=None):
         build_python(a.mple_dir)
     elif a.cmd == "calibrate":
         cmd_calibrate(a)
-    elif a.cmd == "metrics":
-        print(json.dumps(result_metrics(list(map(json.loads, open(a.log))), a.overhead), indent=1))
     else:
-        print("\n".join(summarize(map(json.loads, open(a.log)), a.overhead)))
+        with open(a.log) as f:
+            records = [json.loads(line) for line in f if line.strip()]
+        overhead = a.overhead if a.overhead is not None else log_overhead(records)
+        if a.cmd == "metrics":
+            print(json.dumps(result_metrics(records, overhead), indent=1))
+        else:
+            print("\n".join(summarize(records, overhead)))
 
 
 if __name__ == "__main__":

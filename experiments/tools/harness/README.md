@@ -181,7 +181,7 @@ First phase of EXP-002 on the 156 HumanEval problems that exist in both language
 python3 experiments/tools/harness/humaneval_ab.py calibrate --model opencode:opencode-go/deepseek-v4.1-flash
 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash \
   --lang aleph --rep 1 --out LOG.jsonl          # resumable: skips (problem, lang, rep) already logged
-python3 experiments/tools/harness/humaneval_ab.py summary LOG.jsonl --overhead 7371
+python3 experiments/tools/harness/humaneval_ab.py summary LOG.jsonl
 ```
 
-The `opencode:` backend runs `opencode run --pure` with a tool-less `plain` agent in `.agent-tmp/exp002-oc`; its fixed system prompt (measured by `calibrate`) is subtracted per call in the summary. A backend failure stops the run without logging the problem. Tests: `cd experiments/tools/harness && python3 -m unittest test_humaneval_ab` (offline, fake model).
+The `opencode:` backend runs `opencode run --pure` with a tool-less `plain` agent in `.agent-tmp/exp002-oc`; its fixed system prompt is subtracted per call in the summary. `run` calibrates the overhead once (the token count of a minimal call) and stores it in every record, so `summary`/`metrics` subtract that log's own overhead; `--overhead N` overrides it on either command. A backend failure stops the run without logging the problem. Tests: `cd experiments/tools/harness && python3 -m unittest test_humaneval_ab` (offline, fake model).
