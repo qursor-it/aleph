@@ -1130,3 +1130,11 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - offline check: all 10 fenced example blocks pass `aleph check`; the three worked-parse lines are verbatim lines of check-clean blocks.
 - tests: Rust 415 passed, clippy/fmt clean (no compiler change).
 - next: T-095 run variant B on the 30-problem sample x aleph x 3 reps.
+
+## 2026-12-03T19:16 T-095 done (autonoma)
+- EXP-002 variant B run (syntax-first spec, T-094): 30 sampled problems x aleph x 3 reps, DeepSeek flash, `--llms experiments/devprobe/llms-syntax.txt` (10247 chars, sha256 196cfccac578bd5b), encrypted reasoning text on. Log `experiments/results/EXP-002-varB.jsonl` (90 sessions, 113/113 rounds with reasoning).
+- pass@1 73/90 (81.1%) vs baseline 81/90 (90.0%) and variant A 83/90 (92.2%); final 89/90 vs 88/90; rounds 1.26 vs 1.08. Raw medians: input 12056 vs 10667, reasoning 3911 vs 3358, visible output 252 vs 234; tokens/solved 26117 vs 19935 (+31%). Matched rep-1: first 22/30 vs T-089 28/30, rounds 43 vs 32, reasoning chars 799846 vs 620461.
+- reasoncls: spec-lookup 11.8% vs T-090 16.0% and syntax 34.2% vs 37.6% (rep 1), but other 28.6% vs 24.5% and total reasoning +29%: the syntax-first reorganisation does not cut cost. Inbox `inbox/2026-12-03T19-16-T-095.md`.
+- anomaly: one final failure (HumanEval_39_prime_fib rep 3); 2 retried rounds, 0 errors; calibrated overhead 8061 (provider drift continues, raw totals used).
+- tests: 415 Rust passed, clippy/fmt clean; test_humaneval_ab 13/13, test_reasoncls 14/14.
+- next: T-096 diagnose the 17 first-round misses offline, or the orchestrator chooses a different cost lever (both prompt variants A/B did not reduce reasoning).
