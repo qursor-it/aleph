@@ -58,10 +58,28 @@ If you fail on the same task for 2 sessions (check `PROGRESS.md`), mark it `BLOC
 
 - A task that names an experiment (`— EXP-NNN`) may be taken only when that protocol's status is `approved`. If it is not, skip the task and take the next one; do not mark it BLOCKED.
 - You build the tools an approved protocol lists under "Tools to build": harnesses, task suites, parsers, counters, reports. Tests first, as for the compiler.
-- You never run an experiment: no model or API calls, no downloads, no GPU jobs, no spending. Tools must run offline in their tests, with fixtures.
-- You never change a protocol's `status`, its Hypotheses, Metrics or Success criterion, and never write files in `experiments/results/`. If a protocol is wrong or cannot be built as written, say so in `PROGRESS.md` and in a note at the end of the protocol under **Amendments**, marked `proposed by agent`.
+- You run an experiment only when a task says so (it names the experiment and the word `run`). Use the runner, model and size the task gives; by default `experiments/tools/harness/humaneval_ab.py` with `opencode:opencode-go/deepseek-v4.1-flash` (OpenCode Go, flat fee). One run at a time. No other model service, no downloads, no GPU jobs, no other spending. Tools still run offline in their tests, with fixtures.
+- A run must fit in one iteration (4 hours at most): size it with `--limit`/`--only`, write logs that can be resumed, and split bigger runs into several tasks. Wrap every run in `timeout`. If the model service fails 3 times in a row, stop the run, report it in the inbox and end the session.
+- You never change a protocol's `status`, its Hypotheses, Metrics or Success criterion. In `experiments/results/` you add new raw logs and data files named by the task; you never edit or delete existing files there and never write verdicts on hypotheses: the orchestrator judges results and writes `EXP-NNN.json`. If a protocol is wrong or cannot be built as written, say so in `PROGRESS.md` and in a note at the end of the protocol under **Amendments**, marked `proposed by agent`.
 - Never write in `experiments/pilot/sessions/`: pilot sessions are added by people only.
 - Experiment tools live in `experiments/tools/`, in Rust inside the workspace or in Python 3 with the standard library only. Any other dependency needs a Proposed ADR first.
+
+## Reports to the orchestrator (inbox)
+
+An orchestrator (Claude) reviews this loop's work: it reads `inbox/`, judges results, updates the Aleph site and blog, and adds the next tasks. You never edit the site or the blog.
+
+After every task that produces numbers, finds something unexpected or needs a decision, write `inbox/YYYY-MM-DDTHH-MM-T-NNN.md` (UTC, from `date -u`) and commit it with the task:
+
+```
+# T-NNN <title> — done|partial|blocked
+- What was run: command, model, problems, log path
+- Numbers: the table, each with the file it comes from
+- Anomalies: failures, retries, anything that looks wrong
+- Decision needed: yes/no, and the question
+- Next: what you would do next and why
+```
+
+Numbers only from files you produced in this task; never estimate. A decision you cannot make (language change, budget, data download) goes in the report and you move to the next task that does not depend on it.
 
 ## PROGRESS.md entry format
 
@@ -92,7 +110,7 @@ Agent: opencode/<model>
 ## Hard limits
 
 - Never run `git push`, never change git remotes, never rewrite history (`reset --hard`, `rebase`, `commit --amend` on existing commits).
-- Never access the network except through `cargo` for allowed crates.
+- Never access the network except through `cargo` for allowed crates and the model calls of an experiment run (see Experiments).
 - Never read or write outside this repository.
 - Never touch `loop/`, `opencode.json` or `AGENTS.md` unless a task explicitly says so.
 - If you create a file called `STOP` or find one, do nothing and end the session.

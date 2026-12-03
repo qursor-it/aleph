@@ -2,3 +2,5 @@ loop/logs/
 compiler/target/
 /target
 *.o
+.agent-tmp/
+__pycache__/

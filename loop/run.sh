@@ -2,17 +2,17 @@
 # Aleph agent loop: runs opencode headless, one iteration at a time.
 # Usage:  loop/run.sh [build|orbis]
 # Env:    ALEPH_MODEL   provider/model for opencode (check: opencode models deepseek)
-#         MAX_ITER      max iterations, 0 = unlimited (default 0)
-#         ITER_TIMEOUT  seconds per iteration (default 3600)
+#         MAX_ITER      max iterations, 0 = unlimited (default 20)
+#         ITER_TIMEOUT  seconds per iteration (default 14400: experiment runs take hours)
 #         SLEEP         seconds between iterations (default 30)
 #         NOPROGRESS    stop after N consecutive iterations without a new commit (default 4)
 # Stop:   touch STOP   (checked before every iteration and by the agent itself)
 set -u
 
 MODE="${1:-build}"
-MODEL="${ALEPH_MODEL:-deepseek/deepseek-chat}"
-MAX_ITER="${MAX_ITER:-0}"
-ITER_TIMEOUT="${ITER_TIMEOUT:-3600}"
+MODEL="${ALEPH_MODEL:-opencode-go/deepseek-v4.1-flash-high}"
+MAX_ITER="${MAX_ITER:-20}"
+ITER_TIMEOUT="${ITER_TIMEOUT:-14400}"
 SLEEP="${SLEEP:-30}"
 NOPROGRESS="${NOPROGRESS:-4}"
 
@@ -48,7 +48,7 @@ while true; do
   log="loop/logs/${ts}-${MODE}-${i}.log"
   before="$(git rev-parse HEAD)"
 
-  timeout "$ITER_TIMEOUT" opencode run -m "$MODEL" "$(cat "$PROMPT_FILE")" > "$log" 2>&1
+  timeout "$ITER_TIMEOUT" opencode run -m "$MODEL" "$(cat "$PROMPT_FILE")" < /dev/null > "$log" 2>&1
   rc=$?
 
   after="$(git rev-parse HEAD)"
