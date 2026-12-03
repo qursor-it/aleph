@@ -23,6 +23,7 @@ python3 probe.py --tasks tasks3.txt run6.md   # third task set (reference3.md: 2
 python3 probe.py --tasks tasks4.txt run8.md   # fourth, harder set (reference4.md: 20/20; also run9-run11)
 python3 pyratio.py py-haiku.md run14-haiku.md run12-haiku.md   # same model, Aleph vs Python size (also py-deepseek.md with run14.md run12.md)
 python3 probe.py --tasks tasks5.txt run12.md  # fifth set, written after the T-077 change (reference5.md: 20/20; also run12-haiku.md)
+python3 reasoncls.py ../results/EXP-002-reasoning.jsonl --lang all   # T-090 reasoning categories (see reasoning.md)
 ```
 
 `ALEPH` selects the binary (default `target/debug/aleph`).
@@ -237,3 +238,13 @@ current llms.txt DeepSeek's Aleph is 0.80-1.10x its Python (mean about
 that ADR-0051..0053 helped. Errors in the repetitions are ordinary type and
 logic slips (bylen, minmax, rle), none from the new builtins; `nth` is used
 6-19 times per run and `else at` never.
+
+## Reasoning classification (T-090)
+`reasoncls.py` tags the reasoning text stored by the EXP-002 harness
+(`reasoning_text` on each round) with `python-draft`, `syntax`,
+`spec-lookup`, `examples` and `problem`. On the 30-problem T-089 log,
+syntax plus spec-lookup is 53.6% of the model's Aleph reasoning characters
+against 19.2% for its Python, and problem reasoning 6.2% vs 20.9%: the cost
+is constructing Aleph from the spec, not solving the task. Method, the
+ten hand-checked sessions and caveats are in `reasoning.md`; tests are
+`test_reasoncls.py` (offline, fixtures).

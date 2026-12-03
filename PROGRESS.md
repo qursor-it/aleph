@@ -1097,3 +1097,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: 415 passed, clippy clean, fmt clean (no compiler change).
 - inbox: `inbox/2026-12-03T13-53-T-089.md`.
 - next: T-090 classify the reasoning in `EXP-002-reasoning.jsonl`.
+
+## 2026-12-03T14:05 T-090 done (autonoma)
+- experiments/devprobe/reasoncls.py (stdlib): splits each session's `reasoning_text` into non-blank lines, tags every matching category (`python-draft`, `syntax`, `spec-lookup`, `examples`, `problem`) and gives primary/matched character shares; test_reasoncls.py, 14 offline fixture tests. Report reasoning.md + inbox report.
+- Result on T-089's 30-problem log: syntax+spec-lookup 53.6% of Aleph reasoning chars vs 19.2% for Python; problem reasoning 6.2% vs 20.9%; python-draft 0.2% vs 9.6%; Aleph 620,461 chars vs Python 31,930. The cost is constructing Aleph from the spec, not solving the task. Ten sessions read by hand with quotes.
+- tests: 14 new Python tests pass; Rust suite unchanged (415, clippy/fmt clean at start of run).
+- decisions: heuristic classifiers, documented in reasoning.md; no ADR (dev probe, not a language change).
+- next: T-091 `llms-examples.txt` (5 solved non-HumanEval programs), then T-092 run variant A; T-093 overhead calibration.
