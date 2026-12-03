@@ -1138,3 +1138,11 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - anomaly: one final failure (HumanEval_39_prime_fib rep 3); 2 retried rounds, 0 errors; calibrated overhead 8061 (provider drift continues, raw totals used).
 - tests: 415 Rust passed, clippy/fmt clean; test_humaneval_ab 13/13, test_reasoncls 14/14.
 - next: T-096 diagnose the 17 first-round misses offline, or the orchestrator chooses a different cost lever (both prompt variants A/B did not reduce reasoning).
+
+## 2026-12-03T19:25 T-096 done (autonoma)
+- `experiments/devprobe/diagnose_varB.py` replays the round-1 code of failed HumanEval sessions through `aleph check --json` raw and after `aleph fmt`, groups by first error code, compares two arms and bootstraps the pass@1 gap over problems; `test_diagnose_varB.py` 10 offline tests (fake compiler, bootstrap, filters). Report `experiments/devprobe/varB-diagnosis.md`.
+- varB 73/90 first vs baseline on the same 30 problems 81/90; gap -0.089, 95% CI [-0.189, +0.011], one-sided p(gap>=0) 0.045: the 8-session drop is not separable from sample noise at 5% two-sided. Replay reproduces the recorded first code for 17/17 varB and 9/9 baseline failures.
+- varB failures by cause: 4 multi-line `doc` strings (L002), 7 Python-style `if` (P002), 3 type (T001), 2 example (E002), 1 clean/wrong. Baseline: 2 other L002 (escaped `\n`, fence), 2 P002, 3 E002, 2 clean/wrong. The extra failures are docstring/`if` habits, not prefix-call reading; both prompt variants still fail to cut reasoning.
+- tests: Rust 415 passed, clippy/fmt clean at start (no compiler change); Python 10/10.
+- inbox: `inbox/2026-12-03T19-25-T-096.md`. Added T-097 (L002 raw-newline message/fix) and T-098 (P002 guard-vs-last-if message/fix).
+- next: orchestrator picks the cost lever; a full-156 rerun would resolve the borderline gap, 30 problems cannot.
