@@ -1123,3 +1123,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - README usage no longer passes the fixed `--overhead 7371`; old logs (T-089/T-092) summarize unchanged because they have no recorded overhead.
 - tests: test_humaneval_ab 13/13 (new: calibrate count, log_overhead, run records overhead, summary/metrics read it); Rust 415 passed, clippy/fmt clean.
 - next: T-094 variant B (syntax-first spec), then T-095 run it.
+
+## 2026-12-03T16:53 T-094 done (autonoma)
+- `experiments/devprobe/llms-syntax.txt` (variant B): `llms.txt` reorganised syntax-first. New "How to read an expression" block (prefix calls take exactly their arity, nested calls left to right, 3 worked parses of real example lines as bracketed trees) and one builtin table `name | arity | signature` grouped List/Str/Dict/Num/opt-res/JSON/Effectful; all 62 builtins present with the original signatures. Sections 1-5 and 8-examples are byte-identical to `llms.txt`; `llms.txt` unchanged.
+- size: 10247 chars vs 8315; `aleph tokens` chars4 2562 vs 2079 (budget 2110 applies to `llms.txt`, not to this probe variant).
+- offline check: all 10 fenced example blocks pass `aleph check`; the three worked-parse lines are verbatim lines of check-clean blocks.
+- tests: Rust 415 passed, clippy/fmt clean (no compiler change).
+- next: T-095 run variant B on the 30-problem sample x aleph x 3 reps.

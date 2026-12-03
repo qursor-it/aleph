@@ -1,0 +1,270 @@
+# Aleph v0.1
+
+Aleph is a programming language whose primary authors and readers are AI agents. Goals: few tokens, native speed, correctness on the first attempt, safe by default. Human readability is NOT a goal of the source text; humans read the generated explanation (`aleph explain`).
+
+## How to read an expression
+Every expression is a call in prefix form: the first token names the callee and the next exactly `arity` expressions are its arguments (arity comes from the builtin table below, from a `fn` signature, from a `type` ctor, or from `lam`). There are no parentheses and no infix. Nested calls parse left to right: after the callee, take the next complete expression, then the next, until the arity is filled; each argument is itself parsed the same way. A list literal `[e ..]`, a literal, and `lam x.. E` each count as one expression.
+
+Three worked parses (bracketed trees; these are real lines from the examples below):
+`print show sort [3 1 2]`
+  (print (show (sort [3 1 2])))
+`if < n 2 n + fib - n 1 fib - n 2`
+  (if (< n 2) n (+ (fib (- n 1)) (fib (- n 2))))
+`let ns try mapr lam t okor int t t fields s`
+  (let ns (try (mapr (lam t (okor (int t) t)) (fields s))))
+
+## Builtins (name | arity | signature)
+Effectful builtins carry `! capability`.
+
+### List
+| name | arity | signature |
+|---|---|---|
+| args | 0 | ()->list str |
+| at | 2 | list T,i64->opt T |
+| filter | 2 | (A->bool),list A->list A |
+| fold | 3 | (B,A->B),B,list A->B |
+| index | 2 | list A,A->opt i64 (A primitive) |
+| join | 2 | list str,str->str |
+| len | 1 | T->i64 (T str or list) |
+| map | 2 | (A->B),list A->list B |
+| map2 | 3 | (A,B->T),list A,list B->list T |
+| mapr | 2 | (A->res B T),list A->res list B T |
+| nth | 2 | list T,i64->T (R006 if out of range) |
+| push | 2 | list T,T->list T (at end) |
+| range | 2 | i64,i64->list i64 |
+| rev | 1 | list T->list T |
+| slice | 3 | list T,i64,i64->list T |
+| sort | 1 | list T->list T (T primitive) |
+| sortby | 2 | (A->T),list A->list A (T i64/f64/str; stable) |
+| sum | 1 | list i64->i64 |
+| uniq | 1 | list T->list T (T primitive) |
+
+### Str
+| name | arity | signature |
+|---|---|---|
+| cat | 2 | T,T->T (T str or list) |
+| contains | 2 | str,str->bool |
+| count | 1 | str->i64 |
+| ends | 2 | str,str->bool |
+| fields | 1 | str->list str (split on whitespace) |
+| lower | 1 | str->str |
+| repeat | 2 | str,i64->str |
+| show | 1 | T->str (T primitive, list of primitive or json) |
+| split | 2 | str,str->list str |
+| starts | 2 | str,str->bool |
+| trim | 1 | str->str |
+| upper | 1 | str->str |
+
+### Dict
+| name | arity | signature |
+|---|---|---|
+| del | 2 | dict A B,A->dict A B |
+| get | 2 | dict A B,A->opt B |
+| keys | 1 | dict A B->list A |
+| put | 3 | dict A B,A,B->dict A B |
+| size | 1 | dict A B->i64 |
+| vals | 1 | dict A B->list B |
+
+### Num
+| name | arity | signature |
+|---|---|---|
+| abs | 1 | T->T (T i64 or f64) |
+| max | 2 | T,T->T (T i64 or f64) |
+| min | 2 | T,T->T (T i64 or f64) |
+| sqrt | 1 | f64->f64 |
+| tof | 1 | i64->f64 |
+
+### Opt/res and text/number conversions
+| name | arity | signature |
+|---|---|---|
+| chr | 1 | i64->opt str |
+| float | 1 | str->res f64 str |
+| int | 1 | str->res i64 str |
+| okor | 2 | opt T|res T U,E->res T E |
+| ord | 1 | str->opt i64 |
+
+### JSON
+| name | arity | signature |
+|---|---|---|
+| jbool | 1 | json->opt bool |
+| jdict | 1 | json->opt dict str json |
+| jint | 1 | json->opt i64 |
+| jlist | 1 | json->opt list json |
+| jnum | 1 | json->opt f64 |
+| jparse | 1 | str->res json str |
+| json | 1 | T->json (T jsonable) |
+| jstr | 1 | json->opt str |
+
+### Effectful
+| name | arity | signature |
+|---|---|---|
+| env | 1 | str->opt str ! env |
+| eprint | 1 | str->unit ! |
+| fetch | 1 | str->res str str ! net.host |
+| now | 0 | ()->i64 ! time |
+| print | 1 | str->unit ! |
+| read | 1 | str->res str str ! fs.read |
+| write | 2 | str,str->res unit str ! fs.write |
+
+## 1. Source files
+`.aph`; UTF-8; outside strings only printable ASCII and LF. Layout/order free (`aleph fmt` canonicalizes).
+
+## 2. Lexical structure
+Col 0 = item; one space = `fn` body line. ident `[a-z][a-z0-9]*`; int `0|-?[1-9][0-9]*`; float `-?[0-9]+\.[0-9]+`; string `"..."` escapes `\n \t \" \\`; `@f` fnref; `.f` field; ops `+ - * / % == != < <= > >=`. Keywords: `fn type use let do ex doc if try some none ok err else has isok empty nil true false and or not neg match lam`.
+
+## 3. Top-level items and canonical order
+Body: <=1 `doc`, `ex E = E`+ (E001; unless `main`/effectful), `let`/`do`/`if c E` (return E if c)*, one result `E`. Items: `use CAP ["PREFIX"]`; `type NAME FIELD*` (field `f:T`; ctor `NAME a b`; `.f e`); sum `type NAME | V FIELD* | ..` (ctor `V a`); `fn NAME PARAM* -> TYPE` (param `x:T`; `main` no params -> `unit` or `res unit str`). `fn`/`type`/variant names unique, not builtin/type (P001).
+
+## 4. Types
+`i64 f64 bool str unit`; `list T`; `opt T`; `res T E`; `dict K V` (K i64/bool/str; `dict K V` = empty; immutable, keys ascending, not showable/comparable); record; sum. Signatures explicit, `let` inferred; no subtyping/overloading; builtins generic, user fns not. `json`: `json x` (x jsonable: unit bool i64 f64 str json, list json, dict str json; NaN -> null; depth >256 -> R005).
+
+## 5. Expressions
+No parens; arity from signatures/ctors/builtins. `+ - * / %` 2 same numeric (`%` i64); `== !=` 2 same primitive -> bool; `< <= > >=` 2 numeric -> bool; `and or` 2 bool short-circuit; `not` 1 bool; `neg` 1 numeric; `if c a b` 3 bool/same; `[e..]` n>=1 list T; `[]` empty list, T from context (else T010; `empty T`); `empty T`/`none T` 1 type; `.f e` 1 field; `some`/`ok`/`err` 1; `try e` 1 res T E -> T or early err (fn returns `res U E`); `else e d` 2 opt/res default T; `has e`/`isok e` 1 -> bool; `match e V b.. E ..`: an arm per variant, in order, a binder per field, same type (`opt`: `some x A none B`; `res`: `ok x A err e B`). `@f`/`lam x.. E` (1 binder map/filter/mapr/sortby, 2 fold/map2; no `try`): fn value, only higher-order arg.
+
+## 8. Capabilities (ADR-0008)
+Deny by default. `use fs.read "PREFIX"`/`use fs.write "PREFIX"` (`read`/`write`), `use env` (`env`), `use time` (`now` ms), `use net.host "HOST"` (`fetch` http(s) GET; status >=400 -> err; no redirects; bare host, any case/port). `..` never covered; empty/`..` prefix or no path -> C003. Literal args checked statically (C001/C002), computed at runtime (R003). Traps (JSON stderr, exit 70): R001 overflow, R002 div by zero, R003 capability, R004 stack, R005 allocation.
+
+## Semantics
+T005: params/lets/binders may not reuse a param/local/fn/ctor/builtin name. `ex` sides see globals only; examples hermetic (effects -> R003, no args, output dropped). `print`/`eprint` add LF. `show`: i64 decimal; f64 Rust `{:?}` (`1.0`, `0.1`, `1e20`); list `[1 2]` (str quoted, `[]` empty); str raw at top; json compact. `jint` integers, `jnum` any number. `upper`/`lower` ASCII only. `at` negative/oob -> `none`; `slice` clamps to `[0 len]`; `range a b` half-open (>1e7 elements -> R005); `count`/`len` of str: bytes; `split s ""` -> Unicode chars (`split "" ""` -> `[]`); `int` `-?[0-9]+` in i64 (leading zeros) else `err "invalid int"`; `float` `-?[0-9]+\.[0-9]+` else `err "invalid float"`. `ok`/`err` need an expected `res` else T010. recursion >10,000 calls or deep eval -> R004. `main err e` -> stderr, exit 1.
+
+## 9. Diagnostics (ADR-0011)
+JSON lines `code severity file line col msg`, optional `node expected found fix canonical`. Codes: L001-L002 P001-P003 F001 T001-T008 T010 E001-E002 C001-C003 R001-R006 X001-X011.
+
+## 10. Canonical form (ADR-0003)
+`aleph fmt` prints the canonical text; `check` warns F001 on other text (`--strict` rejects).
+
+## 11. Command line (`aleph`)
+`check FILE [--json] [--strict]`; `fmt FILE [-w]`; `test FILE [--json]`; `run FILE [ARGS..]`; `build FILE -o OUT`; `explain FILE [--json]`. Exit 0 ok, 1 error, 2 usage, 70 trap.
+
+## Examples
+All check-clean:
+
+```
+fn demo -> unit
+ ex sort [3 1 2] = [1 2 3]
+ ex nth [10 20] 1 = 20
+ ex at [10] 2 = none i64
+ ex slice [1 2 3 4] 1 3 = [2 3]
+ ex push [1 2] 3 = [1 2 3]
+ ex rev [1 2 3] = [3 2 1]
+ ex sum [1 2 3] = 6
+ ex float "1.5" = ok 1.5
+ ex else float "x" 0.0 = 0.0
+ ex and true false = false
+ ex or false true = true
+ ex not false = true
+ ex neg 5 = -5
+ ex == 2 2 = true
+ ex != 2 3 = true
+ nil
+fn main -> unit
+ print show sort [3 1 2]
+```
+
+```
+fn main -> unit
+ do print cat "a" "b"
+ do print show count "abc"
+ do print show split "a,b,c" ","
+ do print join ["a" "b"] "-"
+ do print trim "  hi  "
+ do print upper "aBc"
+ do print lower "aBc"
+ do print show contains "abc" "b"
+ nil
+```
+
+```
+use fs.read "data"
+use fs.write "out"
+fn up text:str -> str
+ ex up "aB c" = "AB C"
+ upper text
+fn main -> res unit str
+ let text try read "data/in.txt"
+ let saved try write "out/up.txt" up text
+ ok nil
+```
+
+```
+fn pick o:opt i64 -> i64
+ ex pick some 5 = 5
+ ex pick none i64 = 0
+ else o 0
+fn plus r:res i64 str -> res i64 str
+ ex plus ok 41 = ok 42
+ ex plus err "x" = err "x"
+ let n try r
+ ok + n 1
+fn main -> res unit str
+ do print show pick some 5
+ do print show pick none i64
+ do print show else ok 7 0
+ do print show else err "x" 9
+ do print show has some 1
+ do print show isok plus ok 41
+ do print show isok plus err "x"
+ let n try plus ok 41
+ do print show n
+ ok nil
+```
+
+```
+fn inc n:i64 -> i64
+ ex inc 1 = 2
+ + n 1
+fn main -> unit
+ do print show map @inc [1 2 3]
+ do print show filter lam x > x 0 [-1 0 2]
+ do print show fold lam a x + a x 0 [1 2 3 4]
+ nil
+```
+
+```
+type point x:i64 y:i64
+fn shift p:point d:i64 -> point
+ ex shift point 1 2 10 = point 11 2
+ point + .x p d .y p
+fn main -> unit
+ let p shift point 1 2 10
+ do print show .x p
+ do print show .y p
+ nil
+```
+
+```
+fn fib n:i64 -> i64
+ ex fib 0 = 0
+ ex fib 1 = 1
+ ex fib 10 = 55
+ if < n 2 n + fib - n 1 fib - n 2
+fn main -> unit
+ print show fib 30
+```
+
+```
+fn above xs:list i64 t:i64 -> list i64
+ ex above [5 1 9] 4 = [0 2]
+ filter lam i > else at xs i 0 t range 0 len xs
+fn total s:str -> res i64 str
+ ex total "1 x" = err "x"
+ let ns try mapr lam t okor int t t fields s
+ ok sum ns
+fn main -> unit
+ print show above cat [5 1] map lam x * x 3 [3] 4
+```
+
+```
+fn main -> unit
+ print show len args
+```
+
+```
+fn main -> unit
+ do print show [1 2 3]
+ do print show [1.0 2.5]
+ do print show ["a b" "c"]
+ do print show empty i64
+ do print show 1.0
+ nil
+```
