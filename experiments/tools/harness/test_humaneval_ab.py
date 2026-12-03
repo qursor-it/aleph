@@ -52,6 +52,46 @@ class HumanEvalABTest(unittest.TestCase):
         self.assertEqual([r["hidden"] for r in rounds], ["wrong", "pass"])
         self.assertIn("E002", rounds[0]["check"])
 
+    def test_send_once_collects_reasoning_text_from_events(self):
+        events = [
+            {"type": "reasoning", "part": {"text": "Let me think. "}},
+            {"type": "reasoning", "part": {"text": "Now write it."}},
+            {"type": "text", "part": {"text": block(self.al_good, "aleph")}},
+            {"type": "step_finish", "part": {"tokens": {"input": 10, "output": 5, "reasoning": 7,
+                                                        "cache": {"read": 2, "write": 3}}, "cost": 0.0}},
+        ]
+        calls = []
+
+        def fake_run_cmd(args, cwd, timeout=20):
+            calls.append(args)
+            return 0, "\n".join(json.dumps(e) for e in events)
+
+        run_cmd, h.run_cmd = h.run_cmd, fake_run_cmd
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                b = h.OpencodeBackend("opencode-go/deepseek-v4.1-flash", tmp)
+                text, usage = b._send_once("hi")
+        finally:
+            h.run_cmd = run_cmd
+        self.assertIn("--thinking", calls[0])
+        self.assertEqual(usage["reasoning_text"], "Let me think. Now write it.")
+        self.assertEqual(usage["reasoning"], 7)
+        self.assertIn("fn", text)
+
+    def test_session_records_reasoning_text_on_the_round(self):
+        good = self.al_good
+
+        class Backend:
+            def start(self):
+                pass
+
+            def send(self, message):
+                return block(good, "aleph"), {"reasoning_text": "why", "steps": 1}
+
+        (round_,) = h.session(Backend(), "aleph", self.prob, 1)
+        self.assertEqual(round_["reasoning_text"], "why")
+        self.assertNotIn("reasoning_text", round_["usage"])
+
     def test_backend_failure_raises_and_keeps_the_prior_session(self):
         b = h.OpencodeBackend.__new__(h.OpencodeBackend)
         b.session = "good"

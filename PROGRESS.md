@@ -1082,3 +1082,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - pass@1 Aleph 85.0% vs Python 99.4% (gap -14.3 [-18.6, -10.5]); after <=5 rounds 96.8% vs 98.3%. Tokens per solved 8.4x [4.9, 16.1]; median session: reasoning 3808 vs 121, spec input ~3100, output 228 vs 185.
 - round-1 Aleph failures (70 sessions): E002 18, P002 17, L002 15, T001 6, P001 4; 11 passed visible checks but failed hidden tests.
 - next: the cost is reasoning, not code: try cutting reasoning (shorter/clearer llms.txt, condition 4 with solved examples, a cheap no-reasoning mode), capture reasoning text for H2.5, a second model.
+
+## 2026-12-03T13:15 T-088 done (autonoma)
+- experiments/tools/harness/humaneval_ab.py: `opencode run` gets `--thinking`; `_send_once` joins every `type: reasoning` `part.text` into `usage["reasoning_text"]`, and `session` moves it to the round record as `reasoning_text` (usage keeps tokens only). Old logs without the key still summarize.
+- tests: 415 Rust tests (green), test_humaneval_ab 8/8 including a fixture event stream and a round-record test.
+- real call (HumanEval_0, aleph, 1 round, DeepSeek flash): pass, reasoning_text 38851 chars, usage input 11321 / output 199 / reasoning 10584. The reasoning text is visible in the log, so T-089/T-090 can read and classify it.
+- next: T-089 run the 30 sampled problems with reasoning text.

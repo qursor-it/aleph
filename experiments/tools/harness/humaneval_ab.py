@@ -236,12 +236,14 @@ class OpencodeBackend:
             time.sleep(wait)
 
     def _send_once(self, message):
-        args = ["opencode", "run", "--pure", "--agent", "plain", "-m", self.model, "--format", "json"]
+        args = ["opencode", "run", "--pure", "--thinking", "--agent", "plain", "-m", self.model,
+                "--format", "json"]
         if self.session:
             args += ["-s", self.session]
         rc, out = run_cmd(args + [message], self.workdir, timeout=900)
-        text, usage = [], {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write": 0, "steps": 0,
-                       "cost": 0.0}
+        text, reasoning = [], []
+        usage = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write": 0, "steps": 0,
+                 "cost": 0.0, "reasoning_text": ""}
         for line in out.splitlines():
             try:
                 event = json.loads(line)
@@ -251,6 +253,8 @@ class OpencodeBackend:
             part = event.get("part", {})
             if event.get("type") == "text":
                 text.append(part.get("text", ""))
+            elif event.get("type") == "reasoning":
+                reasoning.append(part.get("text", ""))
             elif event.get("type") == "step_finish":
                 tok = part.get("tokens", {})
                 usage["steps"] += 1
@@ -259,6 +263,7 @@ class OpencodeBackend:
                 usage["cache_read"] += tok.get("cache", {}).get("read", 0)
                 usage["cache_write"] += tok.get("cache", {}).get("write", 0)
                 usage["cost"] += part.get("cost", 0)  # as reported by opencode (flat-fee plan: list price)
+        usage["reasoning_text"] = "".join(reasoning)
         if rc != 0 and not text:
             usage["error"] = out[-500:]
         return "".join(text), usage
@@ -286,9 +291,11 @@ def session(backend, lang, prob, rounds):
     for n in range(1, rounds + 1):
         t0 = time.time()
         text, usage = backend.send(message)
+        reasoning_text = usage.pop("reasoning_text", "")
         code = code_block(text, lang)
         ok, out = visible_check(lang, code, prob)
-        log.append({"round": n, "usage": usage, "wall_s": round(time.time() - t0, 1), "visible_ok": ok,
+        log.append({"round": n, "usage": usage, "reasoning_text": reasoning_text,
+                    "wall_s": round(time.time() - t0, 1), "visible_ok": ok,
                     "hidden": hidden_score(lang, code, prob), "code": code, "check": "" if ok else out})
         if ok:
             break
