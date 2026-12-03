@@ -1153,3 +1153,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - decisions: no ADR (message only; SPEC §9 leaves `msg` free text; no fix because a lexer diagnostic has no AST node id).
 - housekeeping: two tasks added earlier as T-097/T-098 collided with the T-096 follow-ups; renumbered the second-model task to T-099 and the syntax-cost task to T-100.
 - next: T-098 (P002 on a 2-argument `if` as the last body line).
+
+## 2026-12-03T19:51 T-098 done (autonoma)
+- `compiler/src/parser.rs`: on the last body line, `if C E` (two complete expressions) is the guard shape and now reports a P002 whose message names the cause: "a 2-argument if is a guard and needs a following line; the last line needs `if c a b`" (expected 3, found 2, same code/line/col). Other `if` arities and parse errors keep their diagnostics. Updated golden `tests/aph/guard_last_line.diag` and the parser unit test.
+- tests: 415 passed, clippy/fmt clean.
+- decisions: no ADR (message only, SPEC §9 `msg` is free text; no fix because the failure has no AST node id, as for P002 per ADR-0028).
+- next: T-099 (second model on the same sample) or T-100 (syntax-reasoning anatomy); orchestrator picks the cost lever.

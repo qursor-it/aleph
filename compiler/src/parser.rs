@@ -440,9 +440,15 @@ fn parse_body_line(
         Some(BodyKeyword::Let) => parse_let(file, line, env, signatures),
         Some(BodyKeyword::Do) => parse_do(file, line, env, signatures),
         None => {
-            if !is_last && is_keyword(&tokens[0], "cond") {
-                if let Ok(guard) = parse_guard(file, line, env, signatures) {
-                    return Ok(guard);
+            if is_keyword(&tokens[0], "cond") {
+                if !is_last {
+                    if let Ok(guard) = parse_guard(file, line, env, signatures) {
+                        return Ok(guard);
+                    }
+                } else if parse_guard(file, line, env, signatures).is_ok() {
+                    // The same shape is only valid as a guard, which needs a
+                    // following line; on the last line it is a missing `else`.
+                    return Err(p002_guard_last_line(file, &tokens[0]));
                 }
             }
             let value = parse_expr_all(file, line, tokens, env, signatures)?;
@@ -1340,6 +1346,19 @@ fn p002(file: &str, token: &Token, expected: usize, found: usize) -> Box<Diagnos
             "wrong number of arguments",
         )
         .with_expected_found(expected.to_string(), found.to_string()),
+    )
+}
+
+fn p002_guard_last_line(file: &str, token: &Token) -> Box<Diagnostic> {
+    Box::new(
+        Diagnostic::error(
+            "P002",
+            file,
+            token.line,
+            token.col,
+            "a 2-argument if is a guard and needs a following line; the last line needs `if c a b`",
+        )
+        .with_expected_found("3".to_string(), "2".to_string()),
     )
 }
 
@@ -2809,6 +2828,10 @@ fn main -> res unit str
         let diagnostic = one_error("fn f b:bool -> i64\n if b 1\n");
         assert_eq!(diagnostic.code, "P002");
         assert_eq!(diagnostic.found.as_deref(), Some("2"));
+        assert_eq!(
+            diagnostic.msg,
+            "a 2-argument if is a guard and needs a following line; the last line needs `if c a b`"
+        );
 
         // A non-last, fully applied `if` is still the result line, so the
         // following line is after the result.
