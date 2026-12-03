@@ -1110,3 +1110,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - `experiments/devprobe/llms-examples.txt` (9794 chars): current `llms.txt` (8315) + a "Solved examples" section with 5 verified programs — string (vowels), list (squeeze), dict (word counts), recursion (gcd), float (clamp/mean); each passes `aleph test` (re-extracted from the final file and re-tested). `llms.txt` unchanged.
 - tests: Rust 415 passed, clippy/fmt clean; test_humaneval_ab 9/9 (new: `--llms` file is sent and its sha256 recorded).
 - next: T-092 run variant A on the 30 sampled problems x aleph x 3 reps with `--llms experiments/devprobe/llms-examples.txt`.
+
+## 2026-12-03T16:23 T-092 done (autonoma)
+- EXP-002 variant A run: 30 sampled problems x aleph x 3 reps, DeepSeek flash, `--llms experiments/devprobe/llms-examples.txt` (9794 chars, sha256 b5fab6fdecb7275b), 15:19-16:22 UTC. Log `experiments/results/EXP-002-varA.jsonl` (90 sessions, every round has reasoning_text).
+- pass@1 83/90 (92.2%) vs baseline 81/90 (90.0%), final 90/90 vs 88/90; rounds 1.08 both. Raw input median 11966 vs 10667, reasoning median 3810 vs 3358, tokens/solved 23794 vs 19935 (raw input + output + reasoning, no fixed overhead). Variant A does not cut cost: it adds prompt tokens and reasoning stays flat; the +2.2pp pass is 2 sessions, within noise.
+- anomaly: provider overhead drift (T-089, ~+687 first call) plus the longer prompt biases the token comparison against variant A; reasoning still did not drop, so the conclusion holds. Inbox `inbox/2026-12-03T16-23-T-092.md`.
+- tests: 415 passed, clippy/fmt clean (no compiler change).
+- next: T-093 calibrate per-run overhead, then T-094/T-095 variant B (syntax-first spec).
