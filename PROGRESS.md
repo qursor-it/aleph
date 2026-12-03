@@ -1167,3 +1167,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - anomaly: first invocation omitted `--only`, ran all 156 and was killed by `timeout 7200` after 77 aleph records; discarded, log rebuilt from sample30 only. qwen3.8-max reports reasoning tokens 0, so reasoning is measured in chars. Inbox `inbox/2026-12-03T23-04-T-099.md`.
 - tests: Rust 415 passed, clippy/fmt clean (no compiler change).
 - next: T-100 anatomy of syntax reasoning (offline); this log is a third reasoning source.
+
+## 2026-12-03T23:17 T-100 done (autonoma)
+- `experiments/devprobe/syntaxcost.py` (new, offline): splits the `syntax`-tagged reasoning lines of a log by the construct they are about (`nested-call-arity`, `let`, `if`, `lam`, `list`, `operators`, `type`, `blocks`), with `matched` (overlaps) and `primary` (one per line) shares and `--quotes`. Test `test_syntaxcost.py` 19/19 (fixtures only; real-log shape checked when present).
+- Report `experiments/devprobe/syntax-cost.md` on `EXP-002-reasoning.jsonl` + `EXP-002-varB.jsonl` (120 Aleph sessions, 4,136 syntax passages, 1,131,684 syntax chars). Primary: nested-call arity 61.6%, type annotations 11.2%, `let` 6.9%, `if` 4.1%, blocks 2.5%, `lam` 2.3%, list 2.2%, operators 2.0% (operators are *mentioned* in 37.6% but rarely the topic), other 7.2%. Baseline and variant B share the shape (nested 59.6 vs 62.3; type 12.1 vs 10.9).
+- decisions: no ADR, no spec/compiler change (task says notes only). Top candidate for owner option D: optional parentheses to group a prefix argument (targets the 61.6%); type annotations mostly copy the given header; expression-level `let` smaller. Inbox `inbox/2026-12-03T23-17-T-100.md`.
+- tests: Python syntaxcost 19/19, reasoncls 14/14; Rust 415 passed, clippy/fmt clean (no compiler change).
+- next: owner decides option D; if approved, ADR + prototype optional parentheses and measure on the 30-problem sample before adopting.
