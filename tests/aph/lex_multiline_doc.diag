@@ -1,0 +1,2 @@
+{"code":"L002","severity":"error","file":"tests/aph/lex_multiline_doc.aph","line":2,"col":6,"msg":"unterminated string (a string cannot span lines; use \\n for a newline)"}
+{"code":"L002","severity":"error","file":"tests/aph/lex_multiline_doc.aph","line":3,"col":13,"msg":"unterminated string (a string cannot span lines; use \\n for a newline)"}

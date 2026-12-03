@@ -1,0 +1,3 @@
+fn f -> unit
+ doc "first line
+ second line"

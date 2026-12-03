@@ -1146,3 +1146,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: Rust 415 passed, clippy/fmt clean at start (no compiler change); Python 10/10.
 - inbox: `inbox/2026-12-03T19-25-T-096.md`. Added T-097 (L002 raw-newline message/fix) and T-098 (P002 guard-vs-last-if message/fix).
 - next: orchestrator picks the cost lever; a full-156 rerun would resolve the borderline gap, 30 problems cannot.
+
+## 2026-12-03T19:41 T-097 done (autonoma)
+- `compiler/src/lexer.rs`: an unterminated string (raw newline inside a `doc`/string literal) now reports `unterminated string (a string cannot span lines; use \n for a newline)` instead of the bare `invalid token`; code L002, line, col and the no-token result are unchanged. New golden `tests/aph/lex_multiline_doc.{aph,diag}` for a two-line `doc`; updated `tests/aph/lex_unterminated_string.diag` and the lexer unit test.
+- tests: 415 passed, clippy/fmt clean.
+- decisions: no ADR (message only; SPEC §9 leaves `msg` free text; no fix because a lexer diagnostic has no AST node id).
+- housekeeping: two tasks added earlier as T-097/T-098 collided with the T-096 follow-ups; renumbered the second-model task to T-099 and the syntax-cost task to T-100.
+- next: T-098 (P002 on a 2-argument `if` as the last body line).

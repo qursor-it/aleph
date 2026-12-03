@@ -410,7 +410,11 @@ impl<'a> LineScanner<'a> {
         }
 
         if !closed {
-            self.push_error("L002", start + 1, "invalid token");
+            self.push_error(
+                "L002",
+                start + 1,
+                "unterminated string (a string cannot span lines; use \\n for a newline)",
+            );
             self.pos = self.len();
             return None;
         }
@@ -826,6 +830,10 @@ mod tests {
         assert_eq!(unterminated.len(), 1);
         assert_eq!(unterminated[0].code, "L002");
         assert_eq!(unterminated[0].col, 1);
+        assert_eq!(
+            unterminated[0].msg,
+            "unterminated string (a string cannot span lines; use \\n for a newline)"
+        );
     }
 
     #[test]
