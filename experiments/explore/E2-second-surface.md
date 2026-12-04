@@ -1,7 +1,7 @@
 ---
 id: E2
 title: A second surface, the same tree
-status: proposed
+status: building
 branch: agent/explore-e2
 ---
 
