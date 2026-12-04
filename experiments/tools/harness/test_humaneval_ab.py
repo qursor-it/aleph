@@ -19,6 +19,53 @@ def block(code, lang):
     return f"```{lang}\n{code}```"
 
 
+class SurfaceABTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not pathlib.Path(h.ALEPH_BIN).is_file():
+            raise unittest.SkipTest("aleph binary not found; set ALEPH")
+        cls.prob = h.problems()[0]
+        cls.prefix_good = cls.prob["aleph"]["prompt"] + BODY
+        cls.surface_good = h.to_surface_code(cls.prefix_good)
+
+    def test_prompt_is_the_surface_form_and_default_card_is_surface(self):
+        prompt = h.surface_prompt(self.prob)
+        self.assertIn("ex hascloseelements([1.0, 2.0, 3.0], 0.5) = false", prompt)
+        self.assertNotIn("ex hascloseelements [", prompt)
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = pathlib.Path(tmp, "a.json")
+            answers.write_text(json.dumps([block(self.surface_good, "aleph")]))
+            backend = h.FakeBackend(str(answers))
+            h.session(backend, "surface", self.prob, 1)
+        self.assertIn("(surface syntax)", backend.messages[0])
+
+    def test_correct_surface_answer_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = pathlib.Path(tmp, "a.json")
+            answers.write_text(json.dumps([block(self.surface_good, "aleph")]))
+            backend = h.FakeBackend(str(answers))
+            rounds = h.session(backend, "surface", self.prob, 1)
+        self.assertTrue(rounds[0]["visible_ok"])
+        self.assertEqual(rounds[0]["hidden"], "pass")
+        self.assertIn("prefix", rounds[0])
+        self.assertIn("filter", rounds[0]["prefix"])
+        self.assertIn("hascloseelements([", backend.messages[0])
+
+    def test_surface_syntax_error_feeds_back_and_scores_no_compile(self):
+        bad = "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n 1 +\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = pathlib.Path(tmp, "a.json")
+            answers.write_text(json.dumps([block(bad, "aleph"),
+                                           block(self.surface_good, "aleph")]))
+            backend = h.FakeBackend(str(answers))
+            rounds = h.session(backend, "surface", self.prob, 2)
+        self.assertEqual([r["hidden"] for r in rounds], ["no-compile", "pass"])
+        self.assertFalse(rounds[0]["visible_ok"])
+        self.assertIsNone(rounds[0]["prefix"])
+        self.assertIn("surface syntax", rounds[0]["check"])
+        self.assertIn("surface syntax", backend.messages[1])
+
+
 class HumanEvalABTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
