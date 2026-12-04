@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T18:45:11+00:00",
+ "at": "2026-12-04T18:50:16+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 1,
+  "done": 8,
   "total": 156,
-  "first_pass": 1,
-  "final_pass": 1,
+  "first_pass": 7,
+  "final_pass": 8,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_7_filter_by_substring",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1283,
-   "reasoning_tail": " ex closeadj [] 1.0 = false\n if (< (len xs) 2) false (if (< (- (nth xs 1) (nth xs 0)) t) true (closeadj (slice xs 1 (len xs)) t))\n\nfn hascloseelements ... \n doc ...\n ex ...\n ex ...\n closeadj (sort numbers) threshold\n\nBut T005 says params may not reuse fn names. Helper param `t`, main param `threshold`, no collision. Could ex for helper use t? no.\n\nDoes recursive call `closeadj` inside its own definition allowed? Yes.\n\nNeed check `slice xs 1 (len xs)` if len 2 -> slice [1 2] 1 2 -> [2], next len 1 false. Good. If len xs 0? first if true so no nth.\n\nOne concern: `len` of list f64 and `slice` generic. Fine.\n\nCould use `nth` outside bounds? no.\n\nPotential T005: `numbers`, `threshold` may not reuse fn/ctor/builtin. \"threshold\" not. `numbers` not. `closeadj` not.\n\nNeed no `let`.\n\nMaybe tests examples for helper require doc? Each helper at least one ex line, no doc needed. Good.\n\nLet's provide.",
-   "code": "fn closeadj xs:list f64 t:f64 -> bool\n ex closeadj [1.0 2.0] 0.5 = false\n ex closeadj [1.0 1.2] 0.3 = true\n ex closeadj [] 1.0 = false\n if (< (len xs) 2) false (if (< (- (nth xs 1) (nth xs 0)) t) true (closeadj (slice xs 1 (len xs)) t))\n\nfn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n closeadj (sort numbers) threshold\n"
+   "reasoning_tokens": 567,
+   "reasoning_tail": "for list of T. Examples `show empty i64`. So empty str list str. Good.\n\nCheck expected `[\"abc\" \"bacd\" \"array\"]` for substring \"a\": \"cde\" no. order preserved.\n\nNeed include doc line exactly as given with escaped quotes. In aleph source `doc \"...\"` string escapes. The given doc has `\\\"` in prompt due formatting: `doc \\\"Filter...\\\"`. So actual code `doc \"Filter ...\"`.\n\nNow is there potential issue: the lambda parameter `s` and builtin `contains` okay. The function body canonical: `filter lam s (contains s substring) strings`. Might need parentheses around whole lambda? No.\n\nBut wait: does `filter` accept a function value where the argument is `lam` with multiple tokens; parser arity known. Example `filter lam x (...) [...]` yes.\n\nLet's produce.\n\nAlso possible T010: no. Output only code.\n\nDouble-check ex bodies: examples must be hermetic and no effects. contains is pure. Good.\n\nLet's answer.",
+   "code": "fn filterbysubstring strings:list str substring:str -> list str\n doc \"Filter an input list of strings only for ones that contain given substring\"\n ex filterbysubstring empty str \"a\" = empty str\n ex filterbysubstring [\"abc\" \"bacd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"bacd\" \"array\"]\n filter lam s (contains s substring) strings\n"
   }
  },
  "queue": [
@@ -61,6 +61,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-04T19:48:37+01:00",
+   "author": "Claude",
+   "subject": "loop: exact model names for the Agents block"
+  },
+  {
    "at": "2026-12-04T19:38:03+01:00",
    "author": "opencode",
    "subject": "bench: full EXP-002 baseline rep 1 on 156 (T-107)"
@@ -84,11 +89,6 @@
    "at": "2026-12-04T18:29:39+01:00",
    "author": "Claude",
    "subject": "loop: every commit names the LLMs, versions and tasks"
-  },
-  {
-   "at": "2026-12-04T17:39:08+01:00",
-   "author": "Claude",
-   "subject": "loop: agents write blog notes on relevant findings"
   }
  ],
  "last_report": {
@@ -102,10 +102,10 @@
    "exploration": "E4",
    "title": "E4 round 2. The translator in experiments/tools/py2aleph/…",
    "model": "deepseek-v4.1-flash",
-   "updated": "2026-12-04T18:44:54+00:00",
-   "thinking": "rate an example with a **guard that prevents recursion** by choosing arguments that make an early `if` return? Hard.\n\nMaybe use `ex helper <args> = <expected>` where expected computed by a **small symbolic evaluation of the Python while** for chosen args in the translator**? We could implement a Python interpreter for the subset? Too much.\n\nGiven risk, perhaps skip while loops. But they are a large chunk. Maybe implement while loops only when they can be converted to a **for loop over a range with a statically known bound**:\n- `while n > 0: ... n -= k` etc. Not general.\n- The task says emit recursive helper; maybe acceptable to use tautological examples and let measure decide. Let's test how many while-loop cases would succeed if we implement with defaults; if some hang, measure timeouts (20s each) could be bad but limited.\n\nLet's analyze while loops in refused sessions and see patterns.",
-   "last_tool": "bash: cd <percorso> && timeout 300 python3 - <<'EOF'\nimport json,sys,ast,collections\nsys.path.insert(0,'experiments/tools/py2aleph'); sys.path.insert(0,'experiments/tools/harness')",
-   "files_changed": 5
+   "updated": "2026-12-04T18:50:12+00:00",
+   "thinking": "Now measure to see no-examples effect, but before, maybe implement entry default example when prompt has no doctest? Let's first measure alias change.",
+   "last_tool": "bash: cd <percorso> && ALEPH=<percorso> timeout 900 python3 experiments/tools/py2aleph/measure.py 2>&1 | tail -20",
+   "files_changed": 3
   },
   {
    "id": "loop",
@@ -113,9 +113,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous one-task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T18:44:38+00:00",
-   "thinking": "Everything matches. Now let me start the run in background. First, record start time. I'll create the log in .agent-tmp (which is gitignored? let me check). Actually the run writes to experiments/results which is tracked. The stdout log should go somewhere. .agent-tmp is likely ignored. Let me verify quickly, then start.\n\nLet me start in background using nohup.",
-   "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\" && nohup timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/dee",
+   "updated": "2026-12-04T18:46:46+00:00",
+   "thinking": "lly. I'll use sleep in bash with a timeout larger. But the tool killed at 120s even with `sleep 20` because background job kept it alive. To poll with sleep, I should use a foreground sleep command only (no background jobs). Let me sleep e.g. 900s (15 min) with tool timeout 950000ms. The tool default is 120s, so I must pass timeout param.\n\nLet me write a polling loop that sleeps and reports, with timeout around 20 min, repeated. I'll do a sleep 1200 then report count. Actually to reduce number of calls, sleep ~25 min each = 1500000ms.\n\nLet me poll with a command that sleeps 1500s then prints status. Set timeout 1600000. But if the run finishes earlier, we wait unnecessarily up to 25 min, that's fine.\n\nActually better: poll loop that checks every 60s and exits when the process ends OR after ~1500s, printing count periodically. That way if run finishes we proceed promptly.\n\nLet me do that.",
+   "last_tool": "bash: cd <percorso> && for i in $(seq 1 25); do if ! ps -p 2739514 >/dev/null 2>&1; then echo \"PROCESS_ENDED\"; break; fi; sleep 60; done; echo \"lines=$(wc -l < experiments/results/EXP-00",
    "files_changed": 1
   }
  ]
