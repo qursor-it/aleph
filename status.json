@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T18:23:59+00:00",
+ "at": "2026-12-04T18:29:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-base-r1.jsonl",
-  "done": 152,
+  "done": 154,
   "total": 156,
-  "first_pass": 128,
-  "final_pass": 148,
+  "first_pass": 129,
+  "final_pass": 150,
   "last": {
-   "problem": "HumanEval_159_eat",
-   "first": "pass",
+   "problem": "HumanEval_161_solve",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 297,
-   "reasoning_tail": "sion likely `if <= need remaining [+ number need - remaining need] [+ number remaining 0]`? Wait list of i64. Need arity + is 2. `[+ number need - remaining need]` okay. For not enough: `[+ number remaining 0]`. Could use `if <= need remaining ...`. Need maybe helpers none. Ensure canonical? doc string includes escaped newlines and punctuation; keep as given. Return only aleph block. Need check syntax: `if c a b` yes. No parentheses. `<= need remaining`. list elements expression. The doc is one line string with \\n escapes. Keep exact. Ensure function header preserved.\n\nPotential issue negative? constraints nonnegative. Branch condition: if remaining >= need (enough) then eat need. Use `if <= need remaining`. Output list with +. Example eat 5 6 10: need<=remaining true -> [5+6,10-6]=[11 4]. eat 4 8 9 -> [12 1]. eat 1 10 10 -> [11 0]. eat 2 11 5 -> false -> [7 0]. Good.\n\nAnswer only block.",
-   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if <= need remaining [+ number need - remaining need] [+ number remaining 0]\n"
+   "rounds": 2,
+   "reasoning_tokens": 3376,
+   "reasoning_tail": "Line 11 etc correspond to `or != upper c c != lower c c`? Let's count lines:\n\n1 fn letter...\n2 ex\n3 ex\n4 ex\n5 or != ...\n6 fn swap...\n7 ex\n8 ex\n9 ex\n10 if != upper...\n11 fn contains_letter cs:list str -> bool\n12 ex contains_letter [\"a\"] = true\n13 ex contains_letter [\"1\"] = false\n14 not == len filter @letter cs 0\n15 fn solve\n16 doc\n17 ex solve \"1234\"\n18 ex solve \"ab\"\n19 ex solve \"#a@C\"\n20 let cs split s \"\"\n21 if contains_letter cs join map @swap cs \"\" join rev cs \"\"\n\nInvalid token at line 11 col 12: `fn contains_letter...` col 12 is after \"contains_\" maybe underscore not allowed! Ident `[a-z][a-z0-9]*` — no underscore, no uppercase. So `contains_letter` invalid. Line 12 col 13 likewise in `contains_letter`. Line 21 col 13 too.\n\nSo rename helper to e.g. `anyletter` or `hasletter`. Use `hasletter`. Check not builtin (has is builtin, but hasletter distinct). Good.\n\nFinal code with hasletter.",
+   "code": "fn letter c:str -> bool\n ex letter \"a\" = true\n ex letter \"A\" = true\n ex letter \"1\" = false\n or != upper c c != lower c c\nfn swap c:str -> str\n ex swap \"a\" = \"A\"\n ex swap \"A\" = \"a\"\n ex swap \"1\" = \"1\"\n if != upper c c upper c lower c\nfn hasletter cs:list str -> bool\n ex hasletter [\"a\"] = true\n ex hasletter [\"1\"] = false\n not == len filter @letter cs 0\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n if hasletter cs join map @swap cs \"\" join rev cs \"\"\n"
   }
  },
  "queue": [
