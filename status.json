@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:51:21+00:00",
+ "at": "2026-12-04T23:56:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 55,
+  "done": 56,
   "total": 30,
   "first_pass": 43,
-  "final_pass": 55,
+  "final_pass": 56,
   "last": {
-   "problem": "HumanEval_127_intersection",
-   "first": "pass",
+   "problem": "HumanEval_129_minPath",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 1234,
-   "reasoning_tail": ": d=2 4>3 true. n=4: d=2 4>4 false, 4%2=0 -> false. n=9 d2: 4>9 false, 9%2 !=0 -> d3: 9>9 false, 9%3=0 -> false. n=25 d2... d5 25>25 false, 25%5=0 false. Good. n=49 etc.\n\nLength `- hi lo`. For overlap [-3,-1] hi=-1 lo=-3 => 2 yes.\n\nNeed maybe min/max helper names no conflict builtins max/min. Use maxint/minint.\n\nOne subtlety: field access syntax `.a interval1` - in examples type `type NAME FIELD*` and expression `.f e`. Yes.\n\nMain? The prompt says complete function below, likely just function and helpers, no main required. Provide code in one aleph block only. Ensure doc string has escaped quotes as given; output exactly. The doc includes newlines encoded `\\n`. Keep.\n\nCould define intersection after helpers or before. Fine.\n\nLet's formulate. Since answer code only. Use `fn primecheck n:i64 d:i64 -> bool` requires ex. Good.\n\nPotential issue boolean literals true/false okay.\n\nLet's output.",
-   "code": "type tup0 a:i64 b:i64\n\nfn maxint a:i64 b:i64 -> i64\n ex maxint 1 2 = 2\n ex maxint 3 2 = 3\n if > a b a b\n\nfn minint a:i64 b:i64 -> i64\n ex minint 1 2 = 1\n ex minint 3 2 = 2\n if < a b a b\n\nfn primecheck n:i64 d:i64 -> bool\n ex primecheck 7 2 = true\n ex primecheck 9 2 = false\n if > * d d n true (if == 0 % n d false (primecheck n + d 1))\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 1 = false\n ex isprime 9 = false\n if < n 2 false (primecheck n 2)\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't inte"
+   "rounds": 2,
+   "reasoning_tokens": 25031,
+   "reasoning_tail": "rly `path` variable okay. `rest` okay. `flat` okay. `idx`, `nr`, `nc`. `n` etc.\n\nCould use `empty i64` but maybe `empty` is keyword and expects type. yes.\n\nNow, another potential issue: `flatten` helper might be considered recursive and function order? Self-recursion okay. Recursion >10,000 calls R004; N rows maybe small. Good.\n\nCould avoid recursion entirely in flatten by using fold. But recursion okay.\n\nLet's maybe use `fold` with `@addrow` to avoid recursion limit for many rows and potential stack. But not needed. Grid N rows could be up to maybe 1000; 1000 fine. If N=5000, grid 25M cells huge. So fine.\n\nNow, maybe `slice grid 1 n` when n=len grid; if n=1, slice grid 1 1 returns []. flatten [] then if n=0 returns empty i64. Good.\n\nNow, doc line length huge but okay.\n\nNeed maybe include blank line between minpath and helpers. Fine.\n\nLet's produce corrected code. Ensure only code block.",
+   "code": "fn minpath grid:list list i64 k:i64 -> list i64\n doc \"Given a grid with N rows and N columns (N >= 2) and a positive integer k,\\neach cell of the grid contains a value. Every integer in the range [1, N * N]\\ninclusive appears exactly once on the cells of the grid.\\n\\nYou have to find the minimum path of length k in the grid. You can start\\nfrom any cell, and in each step you can move to any of the neighbor cells,\\nin other words, you can go to cells which share an edge with you current\\ncell.\\nPlease note that a path of length k means visiting exactly k cells (not\\nnecessarily distinct).\\nYou CANNOT go off the grid.\\nA path A (of length k) is considered less than a path B (of length k) if\\nafter making the ordered lists of the values on the cells that A and B go\\nthrough (let's call them lst_A and lst_B), lst_A is lexicographically less\\nthan lst_B, in other words, there exist an integer index i (1 <= i <= k)\\nsuch that lst_A[i] < lst_B[i] and for any j (1 <= j < i) we have\\nlst_A[j] = lst_B[j].\\nIt is guaranteed that the answer is unique.\\nReturn an ordered list of the values on the cells that the minimum path go through.\\n\\nExamples:\"\n ex minpath [[1 2 3] [4 5 6] [7 8 9]] 3 = [1 "
   }
  },
  "queue": [
