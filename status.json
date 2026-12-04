@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:38:13+00:00",
+ "at": "2026-12-04T23:43:16+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 36,
+  "done": 46,
   "total": 30,
-  "first_pass": 29,
-  "final_pass": 36,
+  "first_pass": 37,
+  "final_pass": 46,
   "last": {
-   "problem": "HumanEval_39_prime_fib",
+   "problem": "HumanEval_86_anti_shuffle",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 17091,
-   "reasoning_tail": " Since it writes `if c a b` with no keywords. We'll trust.\n\nOne more possible issue: The language may require parentheses around nested if? No parens per spec \"No parens\". So prefix application arity resolves.\n\nLet's manually parse `if isprime a if == + c 1 n a pf n b + a b + c 1 pf n b + a b c` with function `if` maybe not normal application, but special. Could parser greedily parse `if` first arg as `isprime a`, second as `if ...`, third as `pf...`. The nested if in second position: `if == + c 1 n a pf n b + a b + c 1` is an expression. Then after it, `pf n b + a b c` is third arg. Since `if` nested expression consumes exactly three components, the parser can tell. Good.\n\nNow, actual `pf` for n=1: outer `if isprime a` where a=0 false -> else `pf n b + a b c` = `pf 1 1 1 0`. Good. Then eventually returns. Fine.\n\nLet's maybe add a `doc` to isprimefrom? Not needed.\n\nFinal code block only.",
-   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n if < n 1 0 pf n 0 1 0\n\nfn isprimefrom n:i64 d:i64 -> bool\n ex isprimefrom 5 5 = true\n ex isprimefrom 25 5 = false\n if > * d d n true if == % n d 0 false if == % n + d 2 0 false isprimefrom n + d 6\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n if < n 2 false if or == n 2 == n 3 true if or == % n 2 0 == % n 3 0 false isprimefrom n 5\n\nfn pf n:i64 a:i64 b:i64 c:i64 -> i64\n ex pf 1 0 1 0 = 2\n ex pf 2 0 1 0 = 3\n if isprime a if == + c 1 n a pf n b + a b + c 1 pf n b + a b c\n"
+   "reasoning_tokens": 3131,
+   "reasoning_tail": " concern: in Aleph, `sort` of strings perhaps sorts by `show`, but no.\n\nLet's final only code.\n\nBut before final, perhaps need examine \"Complete the function below\" from benchmark where they expect only function not helper before? Fine.\n\nLet's maybe make helper first or after. If helper after, antishuffle outputs body then helper. The compiler order doesn't matter. Could put helper after. The benchmark may parse by extracting? Should be fine.\n\nOne more thought: Since `ex` sides see globals only and examples hermetic, helper used by antishuffle body no issue. Helper ex line itself can call builtins. Fine.\n\nCould there be issue with `join` on empty list? no.\n\nLet's think if `sort` has signature `sort list T -> list T (T primitive)` and uses natural ordering. For str list, \"ASCII value\" ascending. Good.\n\nPotential alternate: Need sort each word but preserve punctuation. Yes.\n\nI think final.",
+   "code": "fn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n let words split s \" \"\n join map @sortchars words \" \"\n\nfn sortchars w:str -> str\n ex sortchars \"hello\" = \"ehllo\"\n ex sortchars \"World!!!\" = \"!!!Wdlor\"\n join sort split w \"\" \"\"\n"
   }
  },
  "queue": [
