@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T20:06:07+00:00",
+ "at": "2026-12-04T20:11:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 111,
+  "done": 114,
   "total": 156,
-  "first_pass": 100,
-  "final_pass": 108,
+  "first_pass": 102,
+  "final_pass": 110,
   "last": {
-   "problem": "HumanEval_115_max_fill",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4765,
-   "reasoning_tail": ")\n```\nBut helper adds complexity and an extra ex. User says \"any helper functions (each with at least one ex line)\" optional. No need.\n\nHowever an important subtlety: Aleph's `map` built-in requires function value; `lam` can only be passed as higher-order arg. `map lam row ... grid` is a higher-order arg. Good.\n\nAnother subtlety: `sum (map lam row ... grid)` outer sum likely parses as `sum (map ...)`, but `sum` may consume `map` application. Parentheses help.\n\nLet's final.\n\nWait, need maybe use `%`? no.\n\nPotential parse issue in `(/ (+ (sum row) (- capacity 1)) capacity)`: `(- capacity 1)` is fine. `+` with `(sum row)` and `(- capacity 1)`. Fine.\n\nPotential issue with `capacity` being maybe a keyword? No.\n\nI can final now. But let's think if integer division rounding toward negative? all non-negative.\n\nThe answer should be only one aleph block. Good.\n\nNeed no mention of tool. Final code.",
-   "code": "fn maxfill grid:list list i64 capacity:i64 -> i64\n doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n ex maxfill [[0 0 1 0] [0 1 0 0] [1 1 1 1]] 1 = 6\n ex maxfill [[0 0 1 1] [0 0 0 0] [1 1 1 1] [0 1 1 1]] 2 = 5\n ex maxfill [[0 0 0] [0 0 0]] 5 = 0\n sum (map lam row (/ (+ (sum row) (- capacity 1)) capacity) grid)\n"
+   "reasoning_tokens": 2961,
+   "reasoning_tail": "nts somewhere? But examples quick: \"quick\" vowels u,i; i between u and c so not; u between q and i so not. They return \"\". This matches immediate neighbors. \"yogurt\" o between y,g (would also qualify) and u between g,r; closest from right is u. So good.\n\nCould \"FULL\" U between F,L, yes.\n\nNeed answer only code in aleph block. No explanation. We'll provide.\n\nBefore final, verify Aleph syntax for \"ex\" expected literal maybe function call no parenthesization needed? We use parenthesized. Good.\n\nPotential concern: `contains \"aeiouAEIOU\" c` parser arity from signature, okay.\n\nPotential concern: `not (isvowel c)` uses parentheses grouping. Fine.\n\nPotential concern: function result body `scanright cs (- (len cs) 2)` maybe arithmetic grouping. `len cs` builtin one arg, okay. `(- (len cs) 2)` good. Need type i64.\n\nPotential concern: `ex getclosestvowel \"quick\" = \"\"` reserved? fine.\n\nLet's produce.",
+   "code": "fn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"B\" = false\n contains \"aeiouAEIOU\" c\n\nfn iscons c:str -> bool\n ex iscons \"b\" = true\n ex iscons \"A\" = false\n not (isvowel c)\n\nfn scanright cs:list str i:i64 -> str\n ex scanright (split \"yogurt\" \"\") 4 = \"u\"\n ex scanright (split \"ab\" \"\") 0 = \"\"\n if (< i 1) \"\" (if (and (isvowel (nth cs i)) (and (iscons (nth cs (- i 1))) (iscons (nth cs (+ i 1))))) (nth cs i) (scanright cs (- i 1)))\n\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n scanright cs (- (len cs) 2)\n"
   }
  },
  "queue": [
