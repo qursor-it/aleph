@@ -120,7 +120,7 @@ Agents:
 - DeepSeek v4.1 flash (opencode-go) | subject of the experiment | T-107
 ```
 
-Never guess a model: write the one you are running as. List a reviewer only if the review happened before the commit.
+Never guess a model: write the one you are running as. The loop runs as `DeepSeek v4.1 flash high (opencode-go)`; the model under test in EXP-002 runs is `DeepSeek v4.1 flash (opencode-go)` unless the task names another; the orchestrator who writes the tasks is `Claude Opus 5.5 (Anthropic)` unless the task says otherwise. List a reviewer only if the review happened before the commit.
 
 `<area>` is one of: lexer, parser, ast, printer, check, interp, cgen, tlon, cli, diag, explain, spec, adr, tests, bench, corpus, loop.
 
