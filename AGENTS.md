@@ -81,6 +81,10 @@ After every task that produces numbers, finds something unexpected or needs a de
 
 Numbers only from files you produced in this task; never estimate. A decision you cannot make (language change, budget, data download) goes in the report and you move to the next task that does not depend on it.
 
+## Blog notes (owner, 4 Dec 2026)
+
+When you find something worth telling (a surprising number, an instructive mistake including your own, a problem solved unexpectedly, a change of mind about a design choice), write a short post in Italian as `blog/YYYY-MM-DD-HHMM-slug.md` and commit it with the task. Write it even if it may be discarded. Front matter: `title`, `date`, `task`. Then 200-500 words: what happened, how we got there, what it means. Plain words, no unexplained codes or task ids in the text; every number comes from a file or command you name at the end under `Fonti:`. No secrets or personal data. The orchestrator selects and fact-checks; the owner approves publication.
+
 ## PROGRESS.md entry format
 
 ```
