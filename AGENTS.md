@@ -106,8 +106,21 @@ Changed: <component/file: what>; <...>
 Capabilities: none | <capability semantics changed>
 Spec: unchanged | ADR-00NN proposed
 Verified: cargo test (<N> passed), clippy clean
-Agent: opencode/<model>
+Agents:
+- <model name and version> (<provider>) | <role> | <task id>
+- <one line for every other LLM that took part>
 ```
+
+Every commit names every LLM that took part (owner, 4 Dec 2026): exact model name and version, the role it had (wrote the task, implemented, reviewed, judged, subject of the experiment) and the task id it was assigned. Example for a run task:
+
+```
+Agents:
+- DeepSeek v4.1 flash high (opencode-go) | implemented and ran | T-107
+- Claude Sonnet 5.5 (Anthropic) | wrote the task | T-107
+- DeepSeek v4.1 flash (opencode-go) | subject of the experiment | T-107
+```
+
+Never guess a model: write the one you are running as. List a reviewer only if the review happened before the commit.
 
 `<area>` is one of: lexer, parser, ast, printer, check, interp, cgen, tlon, cli, diag, explain, spec, adr, tests, bench, corpus, loop.
 
