@@ -1183,3 +1183,11 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: 419 passed, clippy/fmt clean (`cargo fmt --all`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all`).
 - decisions: ADR-0055 Proposed, never merged without the owner.
 - next: T-103 write `experiments/devprobe/llms-parens.txt` against this compiler, then T-104 run variant P and T-101 in the same window; T-101 stays unchecked until then.
+
+## 2026-12-04T08:16 T-103 done (autonoma)
+- `experiments/devprobe/llms-parens.txt` (8600 chars, sha16 bd00274b0381cc9c): `llms.txt` byte-identical plus one 285-char block (`### 5.0 Optional grouping parentheses`) inserted after the §5 expression rules and before §5.1: parentheses may group any argument (`print (show (sort [3 1 2]))`), never change meaning, are not canonical, and `aleph fmt` removes them. `llms.txt` unchanged.
+- size: `aleph tokens` chars4 2150 vs 2079 (+71); the added block stays within the 400-char task limit; every §5.1 builtin row and all other sections are unchanged from `llms.txt`.
+- offline check: all 10 fenced example blocks are byte-identical to `llms.txt` and pass `target/debug/aleph check` (T-102 compiler); the inline `print (show (sort [3 1 2]))` runs through the parser, and `aleph fmt` drops the parentheses (only F001 canonical warning).
+- tests: new `experiments/devprobe/test_llms_parens.py` 5/5 (one insertion only, block <=400 chars, placement, fenced blocks unchanged and check-clean); Rust 419 passed, clippy/fmt clean (no compiler change).
+- decisions: no ADR (measurement variant only; ADR-0055 already covers the semantics).
+- next: T-104 variant P run and T-101 baseline, in the same window; both stay unchecked until then.
