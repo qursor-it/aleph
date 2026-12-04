@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:43:16+00:00",
+ "at": "2026-12-04T23:46:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 46,
+  "done": 48,
   "total": 30,
-  "first_pass": 37,
-  "final_pass": 46,
+  "first_pass": 38,
+  "final_pass": 48,
   "last": {
-   "problem": "HumanEval_86_anti_shuffle",
+   "problem": "HumanEval_90_next_smallest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3131,
-   "reasoning_tail": " concern: in Aleph, `sort` of strings perhaps sorts by `show`, but no.\n\nLet's final only code.\n\nBut before final, perhaps need examine \"Complete the function below\" from benchmark where they expect only function not helper before? Fine.\n\nLet's maybe make helper first or after. If helper after, antishuffle outputs body then helper. The compiler order doesn't matter. Could put helper after. The benchmark may parse by extracting? Should be fine.\n\nOne more thought: Since `ex` sides see globals only and examples hermetic, helper used by antishuffle body no issue. Helper ex line itself can call builtins. Fine.\n\nCould there be issue with `join` on empty list? no.\n\nLet's think if `sort` has signature `sort list T -> list T (T primitive)` and uses natural ordering. For str list, \"ASCII value\" ascending. Good.\n\nPotential alternate: Need sort each word but preserve punctuation. Yes.\n\nI think final.",
-   "code": "fn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n let words split s \" \"\n join map @sortchars words \" \"\n\nfn sortchars w:str -> str\n ex sortchars \"hello\" = \"ehllo\"\n ex sortchars \"World!!!\" = \"!!!Wdlor\"\n join sort split w \"\" \"\"\n"
+   "reasoning_tokens": 1508,
+   "reasoning_tail": "ch element.\"` In final code block, should include backslash-n literal characters, not actual newlines? The prompt contains `\\n` inside doc string. We should write `\\n` escape. Um in markdown, to represent code literally use `\\n`, yes.\n\nNeed maybe function doc then ex lines and body. Let's produce.\n\nBut let's think if maybe \"2nd smallest element\" non-distinct? Example [1 1] -> none is unusual: if sorted and indexing 1 gives 1, but expected none, so distinct. Yes.\n\nCould there be negative etc. uniq sort works.\n\nNeed be careful `empty i64` as argument to nextsmallest: ex line okay. `uniq sort empty i64`? `sort` requires list T; `empty i64` gets T from context? In expression `sort empty i64`, parser sees sort one arg; arg `empty i64` returns empty list i64. Good.\n\nNeed maybe `none i64` can be inferred from return type, but okay.\n\nLet's ensure no punctuation? Answer \"```aleph\\n...\\n```\" only.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n let sorted uniq sort lst\n if >= len sorted 2 at sorted 1 none i64\n"
   }
  },
  "queue": [
