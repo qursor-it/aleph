@@ -1,0 +1,98 @@
+---
+id: EXP-005
+title: Learning an unseen language from a card — evidence for the paper
+status: draft
+question: Does a model that never saw Aleph reach parity with Python from a ~2,000-token card plus compiler feedback, across models, and what does the novelty cost?
+owner: Bernardo Manfriani
+updated: 2026-12-04
+---
+
+# EXP-005 · Learning an unseen language from a card
+
+## Question
+
+EXP-002 (first phase) found, for one model: final pass 96.8% in Aleph against 98.3% in Python, pass@1 85.0% against 99.4%, and about 8.4x the tokens per solved problem, almost all of it reasoning. A paper needs the same claims to hold across models, a control that shows the model really did not know Aleph, ablations that say *which* part of the setup produces the parity, and at least one benchmark harder than HumanEval. EXP-005 adds only what EXP-002 and the explorations do not already measure.
+
+## Hypotheses
+
+- **H5.1 (unseen)**: without the card (`--llms experiments/devprobe/llms-none.txt`, empty), pass@1 in Aleph is under 10%. If it is higher, "never seen" is false and the paper cannot use it.
+- **H5.2 (parity across models)**: for each of at least 3 models, final pass in Aleph is at most 5 points below Python on the 156 problems.
+- **H5.3 (cost across models)**: for each model, tokens per solved problem in Aleph is above Python, with a paired bootstrap interval that excludes 1x. (The paper's thesis is the cost of novelty; this is expected to hold.)
+- **H5.4 (feedback)**: with `--feedback bare` (the model is told only that the visible check failed), final pass in Aleph falls by at least 5 points against full diagnostics. Python gets the same ablation, so the effect is Aleph-specific only if the Aleph drop is larger.
+- **H5.5 (shown, not allowed)**: measured by T-108..T-112 (full P2 confirmation, EXP-002). EXP-005 reuses those logs and adds no run.
+- **H5.6 (harder tasks)**: on the harder suite, the final-pass gap Aleph − Python is at most 10 points.
+
+## Setup
+
+- **Compiler and card**: the frozen compiler and `llms.txt` of the run window, recorded per record (`commit`, `llms_sha256`).
+- **Runner**: `experiments/tools/harness/humaneval_ab.py`, unchanged loop (5 rounds, visible feedback only, hidden scoring). New option `--feedback bare` (EXP-005 only).
+- **Models** (owner picks from `opencode models opencode-go`): DeepSeek v4.1 flash (existing logs), Qwen 3.8 Max, and at least one more, preferably one without visible reasoning, so the cost result is not a property of thinking models.
+- **Benchmarks**:
+  1. HumanEval, 156 problems (existing translation).
+  2. **Harder suite**: the EXP-002 task suite with input files, hidden tests and declared files (`experiments/tools/suite/`, format and validator exist, 5 samples). 50 tasks are needed; who writes them is an owner decision (see Decisions). Same suite as exploration E5, so one set of tasks serves both.
+- **Repetitions**: 3 per problem, language, model and condition.
+
+## Conditions and runs
+
+| ID | What | Model(s) | Lang | Size | Log |
+|---|---|---|---|---|---|
+| C0 | no card | DeepSeek | aleph | 156 x 1 rep | `EXP-005-nocard-r1.jsonl` |
+| C1 | full setup | each new model | aleph, python | 156 x 3 reps | `EXP-005-<model>-<lang>-r<N>.jsonl` |
+| C2 | bare feedback | DeepSeek | aleph, python | 156 x 3 reps | `EXP-005-bare-<lang>-r<N>.jsonl` |
+| C3 | harder suite | DeepSeek + 1 model | aleph, python | 50 x 3 reps | after the suite exists |
+
+DeepSeek full-setup logs come from EXP-002 (`EXP-002-humaneval.jsonl`, `EXP-002-full-base-r*.jsonl`). C0 runs first: if H5.1 fails, stop and report.
+
+Commands (one per run, from the repository root, wrapped in `timeout 13000`):
+
+```sh
+R=experiments/tools/harness/humaneval_ab.py
+# C0
+python3 $R run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --rep 1 \
+  --llms experiments/devprobe/llms-none.txt --out experiments/results/EXP-005-nocard-r1.jsonl
+# C1, for MODEL in the owner's list, LANG in aleph python, N in 1 2 3
+python3 $R run --model opencode:opencode-go/MODEL --lang LANG --rep N \
+  --out experiments/results/EXP-005-MODEL-LANG-rN.jsonl
+# C2, LANG in aleph python, N in 1 2 3
+python3 $R run --model opencode:opencode-go/deepseek-v4.1-flash --lang LANG --rep N --feedback bare \
+  --out experiments/results/EXP-005-bare-LANG-rN.jsonl
+# metrics on a pair of logs
+cat A.jsonl B.jsonl > /tmp/pair.jsonl && python3 $R metrics /tmp/pair.jsonl
+```
+
+## Metrics
+
+As EXP-002: pass@1 (round 1, hidden tests), final pass (within 5 rounds), rounds per session, tokens per solved problem (raw input + output + reasoning, calibrated overhead subtracted), median reasoning tokens per session. Paired bootstrap over problems, 10,000 resamples, 95% intervals.
+
+## Analysis
+
+One table per hypothesis. For H5.2/H5.3, one row per model. For H5.4, the difference-in-differences (Aleph drop − Python drop) with its interval. No pooling across run windows for token counts (the service overhead changes between days, see EXP-002 T-101).
+
+## Success criterion and decision
+
+The paper is written if H5.1 and H5.2 hold. Its thesis is H5.3 whatever the result; H5.4–H5.6 are reported as they come, failures included.
+
+## Cost and limits
+
+OpenCode Go is flat-fee. Sizes: C0 156 sessions; C1 936 sessions per model; C2 936 sessions; C3 300 per model. Every run is resumable and fits in one 4-hour window if split by rep.
+
+## Tools to build
+
+- `--feedback bare` in `humaneval_ab.py` — built (offline test `test_bare_feedback_withholds_the_check_output`).
+- `experiments/devprobe/llms-none.txt` — empty card for C0.
+- Harder suite runner: `humaneval_ab.py` reads HumanEval only. The suite needs a `--bench suite` path using `experiments/tools/suite/` (tasks with files and declared capabilities). Build after the owner decides who writes the tasks.
+
+## Threats to validity
+
+- HumanEval is in every model's training data: the model may recall the *algorithm* in Python. This helps both arms equally and isolates the language, but it overstates absolute pass rates. C3 is the answer.
+- Aleph is public since November 2026: models trained after that may have seen it. C0 checks this per model; run C0 again for each new model with a later training cut-off.
+- The card and the language were tuned on DeepSeek (dev probes, variants A/B/P/P2). New models are the out-of-sample test; say so in the paper.
+- Bare feedback still reveals pass/fail of visible examples, so it is not "no feedback". `--rounds 1` is the no-feedback point and already exists as pass@1.
+
+## Decisions (owner)
+
+1. Approve the protocol (status `draft` → `approved`).
+2. Which models for C1 (names exactly as `opencode models opencode-go` prints them).
+3. Who writes the 50 harder tasks: the owner, a person outside the project, or an agent that does not touch the harness or the card.
+
+## Amendments

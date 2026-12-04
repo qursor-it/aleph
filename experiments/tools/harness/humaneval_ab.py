@@ -4,6 +4,7 @@
 Usage:
   humaneval_ab.py run --model BACKEND:NAME --lang aleph|surface|python --out LOG.jsonl
       [--rep N] [--rounds 5] [--only NAME,NAME] [--limit N] [--llms PATH] [--overhead N]
+      [--feedback full|bare]
   humaneval_ab.py calibrate --model opencode:NAME     tokens of an empty call
   humaneval_ab.py summary LOG.jsonl [--overhead N]    (default: the log's own overhead)
 
@@ -72,6 +73,8 @@ FIRST = {
 }
 FEEDBACK = ("Your code does not pass the checks:\n{output}\n"
             "Fix it. Answer with the complete corrected code in one ```{lang} block and nothing else.")
+# EXP-005 ablation: the model learns that the visible check failed, not why.
+BARE_OUTPUT = "(details withheld)"
 
 PLAIN_AGENT = {
     "agent": {
@@ -324,7 +327,7 @@ def git_head():
     return out.strip() if rc == 0 else "unknown"
 
 
-def session(backend, lang, prob, rounds, llms_path=None):
+def session(backend, lang, prob, rounds, llms_path=None, feedback="full"):
     if llms_path is None:
         llms_path = SURFACE_LLMS if lang == "surface" else LLMS
     llms = pathlib.Path(llms_path).read_text(encoding="utf-8")
@@ -360,7 +363,7 @@ def session(backend, lang, prob, rounds, llms_path=None):
         log.append(record)
         if ok:
             break
-        message = FEEDBACK.format(output=out, lang=answer_tag(lang))
+        message = FEEDBACK.format(output=out if feedback == "full" else BARE_OUTPUT, lang=answer_tag(lang))
     return log
 
 
@@ -397,12 +400,15 @@ def cmd_run(a):
     overhead = getattr(a, "overhead", None)
     if overhead is None:
         overhead = calibrate(backend)
+    feedback = getattr(a, "feedback", "full")
     meta = {"commit": git_head(), "llms_sha256": hashlib.sha256(llms_path.read_bytes()).hexdigest()[:16],
             "overhead": overhead}
+    if feedback != "full":
+        meta["feedback"] = feedback  # absent in older logs means full
     for prob in probs:
         if (prob["name"], a.lang, a.rep) in done:
             continue
-        rounds = session(backend, a.lang, prob, a.rounds, llms_path=llms_path)
+        rounds = session(backend, a.lang, prob, a.rounds, llms_path=llms_path, feedback=feedback)
         rec = {"exp": "EXP-002", "bench": "humaneval", "name": prob["name"], "task_id": prob["task_id"],
                "lang": a.lang, "model": a.model, "rep": a.rep, **meta, "rounds": rounds,
                "first": rounds[0]["hidden"], "final": rounds[-1]["hidden"]}
@@ -538,6 +544,8 @@ def main(argv=None):
     r.add_argument("--limit", type=int)
     r.add_argument("--llms", help="spec file sent to the model (default: llms.txt)")
     r.add_argument("--overhead", type=int, help="skip calibration and use this per-call overhead")
+    r.add_argument("--feedback", choices=["full", "bare"], default="full",
+                   help="bare: say only that the visible check failed (EXP-005 ablation)")
     b = sub.add_parser("build-python")
     b.add_argument("mple_dir")
     c = sub.add_parser("calibrate")
