@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T22:41:32+00:00",
+ "at": "2026-12-04T22:46:36+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 21,
+  "done": 24,
   "total": 30,
-  "first_pass": 16,
-  "final_pass": 21,
+  "first_pass": 18,
+  "final_pass": 24,
   "last": {
-   "problem": "HumanEval_118_get_closest_vowel",
-   "first": "pass",
+   "problem": "HumanEval_124_valid_date",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 5651,
-   "reasoning_tail": "nd not ... nth chars i scan ...` The true branch `nth chars i` and false branch `scan chars - i 1`. To know end of true branch, parse `nth` (arity2) consumes `chars` and `i`; then false branch starts at `scan`. Good.\n\nPotential issue `scan chars - i 1` parse as `scan chars (- i 1)`. Fine.\n\nPotential issue in condition: `and not isvowel ... not isvowel ...` The second arg to outer `and` is `and (not ...) (not ...)`. How does parser know first `and`'s second arg starts at `and`? It parses expression which is `and ...`; yes. So outer `and A (and B C)`. Good.\n\nCould simplify with helper `iscons` but no.\n\nLet's maybe use a helper `between chars i -> bool` to make readability and less possibility of parsing? But each helper adds ex. Could be fine. Yet current is okay.\n\nNeed maybe body lines must start with one space exactly. The line ` if < i 1 \"\" ...` begins one space. Good.\n\nFinal code only.",
-   "code": "fn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let chars split word \"\"\n let start - len chars 2\n scan chars start\n\nfn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"B\" = false\n contains \"aeiouAEIOU\" c\n\nfn scan chars:list str i:i64 -> str\n ex scan split \"yogurt\" \"\" 4 = \"u\"\n ex scan split \"quick\" \"\" 3 = \"\"\n if < i 1 \"\" if and isvowel nth chars i and not isvowel nth chars - i 1 not isvowel nth chars + i 1 nth chars i scan chars - i 1\n"
+   "rounds": 2,
+   "reasoning_tokens": 32298,
+   "reasoning_tail": "nth parts 2 and valid2 nth parts 0 1 12 valday nth parts 0 nth parts 1`\n  and2:\n  - B1: `isyear nth parts 2`\n  - B2: `and valid2 nth parts 0 1 12 valday nth parts 0 nth parts 1`\n    and3:\n    - C: `valid2 nth parts 0 1 12`\n    - D: `valday nth parts 0 nth parts 1`\nGood.\n\nNow, is `and` right-associative? The parser uses arity, so this token sequence parses as nested. good.\n\nNeed output complete corrected code only. Use same code with line changed. But wait maybe there is still an issue: we use `and` condition count. Let's maybe add explicit `and` correctly for valday top? We did. Good.\n\nLet's ensure no extra and in `isyear`: `and == count s 4 and not starts s \"-\" isok int s` = and1(A, and2(B,C)) = 2 ands. Good.\n\n`valid2`: same.\n\nNow, think if the error could also be interpreted as `and` expected2 found1 because the whole line had one extra and at end; yes.\n\nLet's final with complete code.",
+   "code": "fn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date should be in the format: mm-dd-yyyy\"\n ex validdate \"03-11-2000\" = true\n ex validdate \"15-01-2012\" = false\n ex validdate \"04-0-2040\" = false\n ex validdate \"06-04-2020\" = true\n ex validdate \"06/04/2020\" = false\n let parts split date \"-\"\n and == len parts 3 and isyear nth parts 2 and valid2 nth parts 0 1 12 valday nth parts 0 nth parts 1\n\nfn valid2 s:str lo:i64 hi:i64 -> bool\n ex valid2 \"03\" 1 12 = true\n ex valid2 \"13\" 1 12 = false\n ex valid2 \"3\" 1 12 = false\n and == count s 2 and not starts s \"-\" match int s ok n and >= n lo <= n hi err e false\n\nfn isyear s:str -> bool\n ex isyear \"2000\" = true\n ex isyear \"20a0"
   }
  },
  "queue": [
