@@ -1191,3 +1191,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: new `experiments/devprobe/test_llms_parens.py` 5/5 (one insertion only, block <=400 chars, placement, fenced blocks unchanged and check-clean); Rust 419 passed, clippy/fmt clean (no compiler change).
 - decisions: no ADR (measurement variant only; ADR-0055 already covers the semantics).
 - next: T-104 variant P run and T-101 baseline, in the same window; both stay unchecked until then.
+
+## 2026-12-04T10:31 T-101 done (autonoma)
+- EXP-002 baseline re-run (T-101): 30 sampled problems x aleph x 3 reps, plain `llms.txt` (sha16 `7b2ae6d7381731af`), current compiler at commit `254c96d`, `--thinking` on, calibrated overhead **8076** stored in every record. Log `experiments/results/EXP-002-base2.jsonl` (90 sessions, 100 rounds, 0 empty reasoning, 1 retry, 0 errors). `run --only <sample30> --llms llms.txt --overhead 8076` rep 1/2/3 sequential, 08:26-10:30 UTC.
+- pass@1 82/90 (91.1%) vs 28 Nov baseline 81/90 (90.0%); final 90/90 vs 88/90; rounds 1.11 vs 1.08. Raw medians/session: input 11372 vs 10667 (+705, provider drift), reasoning 3636.5 vs 3357.5, visible output 256 vs 233.5; tokens/solved raw (in+out+reason) 22793 vs 19935 (+14.3%). Calibrated net input median 3296, tokens/solved net 6874 (not comparable to the uncalibrated 28 Nov log).
+- first-round misses 8 (5 no-compile, 3 wrong: prime_fib, sort_array, get_odd_collatz, hex_key, get_closest_vowel, intersection), all fixed by round 2-3; final 90/90.
+- decisions: no ADR, no compiler change. The clearer L002/P002 messages did not move first-pass outside sample noise (+1 session); cost is flat within drift.
+- next: T-104 (variant P) should run in the next iteration, ideally immediately, so its raw totals share the same provider window as this fresh baseline; this worktree `agent/loop-parens` has the T-102 compiler.
