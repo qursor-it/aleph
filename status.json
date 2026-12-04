@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:45:54+00:00",
+ "at": "2026-12-04T19:50:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 88,
+  "done": 95,
   "total": 156,
-  "first_pass": 81,
-  "final_pass": 86,
+  "first_pass": 86,
+  "final_pass": 92,
   "last": {
-   "problem": "HumanEval_91_is_bored",
-   "first": "pass",
+   "problem": "HumanEval_98_count_upper",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 4651,
-   "reasoning_tail": "m...I am\" split \".\" produces \"I am\", \"\", \"\", \"I am\" -> 2. Good.\n- \"Iam\" -> 0.\n- \"I'm\" -> 0.\n- \"I\\tam\" -> fields I -> 1. Good.\n- \" Hello I am\" -> first word Hello -> 0.\n- \"Hello. I am\" -> 1.\n\nPotential issue split uses delimiter string not regex, good.\n\nBut is replacement via explode correct? It splits each string by \"?\" then \"!\" sequentially, yes all delimiters. For each delimiter, it applies to all current pieces; order doesn't matter much. `.`, `?`, `!` all delimit. So sentences returns pieces including empty. Good.\n\nCould optimize but no need.\n\nNow, could there be issue with recursion limit? Explode fold over list; fine. isbored direct.\n\nNow final answer only code block.\n\nLet's make sure syntax for `doc` line exactly as requested. The doc string contains `\\n`. In final markdown block, backslashes should remain. We'll write.\n\nNeed maybe include no blank lines? Fine.\n\nLet's craft final.",
-   "code": "fn explode xs:list str sep:str -> list str\n ex explode [\"a.b\" \"c\"] \".\" = [\"a\" \"b\" \"c\"]\n fold lam acc part (cat acc (split part sep)) [] xs\n\nfn sentences s:str -> list str\n ex sentences \"Hi. I am? Yes\" = [\"Hi\" \" I am\" \" Yes\"]\n explode (explode (explode [s] \".\") \"?\") \"!\"\n\nfn begins p:str -> i64\n ex begins \"I am\" = 1\n ex begins \"i am\" = 0\n ex begins \" I\" = 1\n if (== (else (at (fields (trim p)) 0) \"\") \"I\") 1 0\n\nfn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n sum (map @begins (sentences s))\n"
+   "rounds": 2,
+   "reasoning_tokens": 1627,
+   "reasoning_tail": "We need fix invalid token. Line 1 col 11 likely function name `isupper_vowel` contains underscore, identifiers only `[a-z][a-z0-9]*` no underscore! Yes invalid token at underscore. Rename helper e.g. `isuppervowel`. Line 2/3 same. Line12 col48 maybe underscore in call. Fix all. Check function name length fine. Also maybe `uppercase` not. Do that.\n\nNeed answer only code block. Ensure ex lines. Use isuppervowel. Maybe variable `cs` fine. One potential issue `doc` line length? no.\n\nLet's output.",
+   "code": "fn isuppervowel c:str -> bool\n ex isuppervowel \"A\" = true\n ex isuppervowel \"B\" = false\n or (== c \"A\") (or (== c \"E\") (or (== c \"I\") (or (== c \"O\") (== c \"U\"))))\n\nfn countupper s:str -> i64\n doc \"Given a string s, count the number of uppercase vowels in even indices.\\n\\nFor example:\"\n ex countupper \"aBCdEf\" = 1\n ex countupper \"abcdefg\" = 0\n ex countupper \"dBBE\" = 0\n let cs split s \"\"\n len (filter lam i (and (== (% i 2) 0) (isuppervowel (else (at cs i) \"\"))) (range 0 (len cs)))\n"
   }
  },
  "queue": [
@@ -110,17 +110,6 @@
    "thinking": "77 in 25 min → ~2.6/min. Remaining 79 → ~30 min. Continue.",
    "last_tool": "bash: cd <percorso> && for i in $(seq 1 25); do if ! ps -p 2739514 >/dev/null 2>&1; then echo \"PROCESS_ENDED\"; break; fi; sleep 60; done; echo \"lines=$(wc -l < experiments/results/EXP-00",
    "files_changed": 1
-  },
-  {
-   "id": "w-e2",
-   "worktree": "aleph-explore-e2",
-   "exploration": "E2",
-   "title": "E2 surface converter",
-   "model": "deepseek-v4.1-flash",
-   "updated": "2026-12-04T19:27:48+00:00",
-   "thinking": "arness/test_humaneval_ab.py` — added surface tests using `FakeBackend`: correct surface answer passes, syntax error yields feedback and `no-compile`.\n\n## Verification\n- Card sizes: `llms.txt` 8315 chars = 2079 chars/4; `llms-surface.txt` 9049 chars = 2263 chars/4.\n- Example conversion/check: 10/10 blocks converted with `to-surface`; all 10 round-trip through `to-prefix` and pass `aleph check --json` with no F001.\n- Unchanged sections verified byte-identical: Types, Builtins, Capabilities/Semantics through CLI.\n- All 156 problem prompts convert to surface successfully.\n- `ALEPH=... python3 -m unittest -v test_humaneval_ab.py` — `Ran 18 tests ... OK`.\n- `ALEPH=... python3 -m unittest -v test_surface.py` — `Ran 9 tests ... OK`.\n\n## Follow-ups\n- Pre-existing `ResourceWarning`s about unclosed fixture files remain in harness tests; they do not affect results.\n- Not committed, per instructions.",
-   "last_tool": "bash: git status --short; find experiments/tools/surface experiments/tools/harness experiments/devprobe -name '__pycache__' -o -name '*.pyc' | head; git diff --stat",
-   "files_changed": 0
   }
  ]
 }
