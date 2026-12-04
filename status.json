@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T22:26:23+00:00",
+ "at": "2026-12-04T22:31:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 3,
+  "done": 6,
   "total": 30,
-  "first_pass": 3,
-  "final_pass": 3,
+  "first_pass": 5,
+  "final_pass": 6,
   "last": {
-   "problem": "HumanEval_4_mean_absolute_deviation",
-   "first": "pass",
+   "problem": "HumanEval_39_prime_fib",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2640,
-   "reasoning_tail": "'s ensure \"let\" syntax maybe `let NAME E` yes examples `let n try r`. So `let center meanf numbers`. Then final result.\n\nBut wait function return type f64, and `let` perhaps is statement; body is list of let/do/if then result. Good.\n\nCould perhaps define helper `meanf` and `sumabsdev` before or after. Function order doesn't matter. We'll include them before main for readability. Each ex line.\n\nCheck ex for meanf: `ex meanf [1.0 2.0 3.0] = 2.0` computes 6/3. Good.\n\nCheck ex for sumabsdev: `ex sumabsdev [1.0 2.0 3.0] 2.0 = 2.0`: abs(-1)+0+1 = 2. Good.\n\nNeed maybe helper names all lowercase. yes.\n\nOne concern: `abs` builtin syntax `abs T->T`; with f64. Good.\n\nOne concern: `- x center` uses `-` binary prefix. The language examples show `> x 0` prefix. Fine.\n\nOne concern: comment in doc includes newline escaped and quotes. They gave doc string exactly. We keep.\n\nLet's produce only code block.",
-   "code": "fn meanf numbers:list f64 -> f64\n ex meanf [1.0 2.0 3.0] = 2.0\n / fold lam a x + a x 0.0 numbers tof len numbers\n\nfn sumabsdev numbers:list f64 center:f64 -> f64\n ex sumabsdev [1.0 2.0 3.0] 2.0 = 2.0\n fold lam a x + a abs - x center 0.0 numbers\n\nfn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let center meanf numbers\n / sumabsdev numbers center tof len numbers\n"
+   "rounds": 2,
+   "reasoning_tokens": 28958,
+   "reasoning_tail": "es it determine the end of `pf` false expression? `pf` has arity 4. Good. Then outer false expression starts. This is deterministic.\n\nOne potential ambiguity: `if isprime a if ...` Outer if condition `isprime a`; true branch begins `if ...`; false branch? The inner if consumes its 3 args, then remaining `pf b...` is outer false. Good.\n\nNow, maybe the language has no parentheses but nested if works via arity.\n\nLet's final code.\n\nWait, the first error expected 3 found 1 at line13 could also be because `if` requires 3 args and line13 only 1; our combined line has 3. Good.\n\nLet's ensure all helper ex lines still valid and no line after result due blank lines? Blank lines ignored? They were in prior code and no errors about blank. Fine.\n\nOne more thought: `isprime` with `let m - n 1` and then one-line nested if. The `let` statement consumes rest of line; next line result. Good.\n\nLet's answer.",
+   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n if < n 1 0 pf 2 3 0 n\n\nfn pf a:i64 b:i64 found:i64 target:i64 -> i64\n ex pf 2 3 0 1 = 2\n ex pf 3 5 1 2 = 3\n if isprime a if == + found 1 target a pf b + a b + found 1 target pf b + a b found target\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 4 = false\n ex isprime 97 = true\n let m - n 1\n if < n 2 false if == n 2 true if == % n 2 0 false mrlist [2 3 5 7 11 13 17 19 23 29 31 37] n oddpart m ctz m\n\nfn mrlist b:list i64 n:i64 d:i64 s:i64 -> bool\n ex mrlist [2] 3 1 1 = true\n if == len b 0 true if >= nth b 0 n true if mrpass nth b 0 n d s mrlist slice b 1 len b n d s false\n\nfn mrpass a:i64 n:i64 d:i64 s:i64 -> bool\n ex mrpass 2 13 3 2 = true\n let x powmod a d n\n if or == x 1 == x - n 1 true mrsquares x n - s 1\n\nfn mrsquares x:i64 n:i64 k:i64 -> bool\n ex mrsquares 2 5 1 = true\n if == k 0 false mrsquares1 x n k\n\nfn mrsquares1 x:i64 n:i64 k:i64 -> bool\n ex mrsquares1 2 5 1 = true\n let y mulmod x x n\n if == y - n 1 true mrsquares y n - k 1\n\nfn powmod a:i64 e:i64 m:i64 -> i64"
   }
  },
  "queue": [
