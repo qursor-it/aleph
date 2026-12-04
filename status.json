@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T18:50:16+00:00",
+ "at": "2026-12-04T18:55:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 8,
+  "done": 18,
   "total": 156,
-  "first_pass": 7,
-  "final_pass": 8,
+  "first_pass": 17,
+  "final_pass": 18,
   "last": {
-   "problem": "HumanEval_7_filter_by_substring",
+   "problem": "HumanEval_17_parse_music",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 567,
-   "reasoning_tail": "for list of T. Examples `show empty i64`. So empty str list str. Good.\n\nCheck expected `[\"abc\" \"bacd\" \"array\"]` for substring \"a\": \"cde\" no. order preserved.\n\nNeed include doc line exactly as given with escaped quotes. In aleph source `doc \"...\"` string escapes. The given doc has `\\\"` in prompt due formatting: `doc \\\"Filter...\\\"`. So actual code `doc \"Filter ...\"`.\n\nNow is there potential issue: the lambda parameter `s` and builtin `contains` okay. The function body canonical: `filter lam s (contains s substring) strings`. Might need parentheses around whole lambda? No.\n\nBut wait: does `filter` accept a function value where the argument is `lam` with multiple tokens; parser arity known. Example `filter lam x (...) [...]` yes.\n\nLet's produce.\n\nAlso possible T010: no. Output only code.\n\nDouble-check ex bodies: examples must be hermetic and no effects. contains is pure. Good.\n\nLet's answer.",
-   "code": "fn filterbysubstring strings:list str substring:str -> list str\n doc \"Filter an input list of strings only for ones that contain given substring\"\n ex filterbysubstring empty str \"a\" = empty str\n ex filterbysubstring [\"abc\" \"bacd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"bacd\" \"array\"]\n filter lam s (contains s substring) strings\n"
+   "reasoning_tokens": 1919,
+   "reasoning_tail": "example uses `@inc`. Both valid. Lambda avoids fnref. The only concern with lambda is that its body references `==` with strings, supported for primitive. Fine.\n\nMaybe hidden test checks exact output only. no issue.\n\nI lean no helper. But instructions mention helper possibly. Complete code in block.\n\nDouble-check ex line: `ex parsemusic \"o o| .| o| o| .| .| .| .| o o\" = [4 2 1 2 2 1 1 1 1 4 4]` Given tokens count: o(4), o|(2), .|(1), o|(2), o|(2), .|(1), .|(1), .|(1), .|(1), o(4), o(4) = 11 vals exactly. Good.\n\nShould body perhaps use `map lam n (if (== n \"o\") ...)`.\n\nNo trailing semicolons.\n\nOne issue: Aleph identifier regex `[a-z][a-z0-9]*`; `parsemusic` valid.\n\nPotential doc string escapes `\\n` in doc: given. Keep exactly? In code block we can preserve doc line with `\\n` escapes. Yes.\n\nNeed answer with complete code in one ```aleph block and nothing else. No prose.\n\nLet's write final.",
+   "code": "fn parsemusic musicstring:str -> list i64\n doc \"Input to this function is a string representing musical notes in a special ASCII format.\\nYour task is to parse this string and return list of integers corresponding to how many beats does each\\nnot last.\\n\\nHere is a legend:\\n'o' - whole note, lasts four beats\\n'o|' - half note, lasts two beats\\n'.|' - quater note, lasts one beat\"\n ex parsemusic \"o o| .| o| o| .| .| .| .| o o\" = [4 2 1 2 2 1 1 1 1 4 4]\n map lam t (if (== t \"o\") 4 (if (== t \"o|\") 2 1)) (fields musicstring)\n"
   }
  },
  "queue": [
@@ -102,9 +102,9 @@
    "exploration": "E4",
    "title": "E4 round 2. The translator in experiments/tools/py2aleph/…",
    "model": "deepseek-v4.1-flash",
-   "updated": "2026-12-04T18:50:12+00:00",
-   "thinking": "Now measure to see no-examples effect, but before, maybe implement entry default example when prompt has no doctest? Let's first measure alias change.",
-   "last_tool": "bash: cd <percorso> && ALEPH=<percorso> timeout 900 python3 experiments/tools/py2aleph/measure.py 2>&1 | tail -20",
+   "updated": "2026-12-04T18:55:13+00:00",
+   "thinking": "element type of [] | 11 |\n| import other than from typing or math | 11 |\n| nested loop or function in a loop body | 7 |\n| unknown name n | 7 |\n| if without a return on every path | 7 |\n| comparison of different types | 6 |\n| dict literals are not supported | 6 |\n| int() is supported only on an int, bool or str | 6 |\n\nScratch files were kept only under `.agent-tmp/`; `.tmp/` was removed. No commits made.\n\n## Follow-ups\n- Biggest remaining gap is `while` loops (23); a recursive-helper lowering would need a safe strategy for generated helper examples (E001) to avoid nontermination.\n- `re`/`collections`/`decimal`/`hashlib` imports have no safe Aleph equivalents and remain refused.\n- Optional accumulators initialized to `None` still refuse because narrowing across `is None`/comparison/append is not implemented.\n- `int(float)` still refused: Aleph has no exact f64→i64 truncation/floor builtin.",
+   "last_tool": "bash: cd <percorso> && timeout 60 python3 - <<'EOF'\nimport sys\nsys.path.insert(0,'experiments/tools/py2aleph')\nimport test_py2aleph as t\nprint('fixtures',len(t.FIXTURES))\nprint('re",
    "files_changed": 3
   },
   {
