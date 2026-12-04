@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T17:53:41+00:00",
+ "at": "2026-12-04T17:58:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -53,9 +53,22 @@
   {
    "id": "T-112",
    "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm parens, rep 3: all 156 problems (no `--onl"
+  },
+  {
+   "id": "T-113",
+   "text": "E1 run: when `experiments/devprobe/llms-lite2.txt` exists here (merged from agent/explore-e1), run the 30 sampled problems x aleph x 3 reps "
+  },
+  {
+   "id": "T-114",
+   "text": "E3 feasibility, no model runs beyond 3 calls: can `opencode run` with a custom agent in `.agent-tmp/` expose a `check` and a `parse` tool ba"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-04T18:55:03+01:00",
+   "author": "Claude",
+   "subject": "loop: exploration cards E1-E4 and tasks T-113, T-114"
+  },
   {
    "at": "2026-12-04T18:29:39+01:00",
    "author": "Claude",
@@ -80,11 +93,6 @@
    "at": "2026-12-04T16:10:57+01:00",
    "author": "opencode",
    "subject": "bench: run EXP-002 variant P2 on sample30 (T-105)"
-  },
-  {
-   "at": "2026-12-04T14:19:26+01:00",
-   "author": "Claude",
-   "subject": "loop: task T-105, parentheses shown in every spec example"
   }
  ],
  "last_report": {
