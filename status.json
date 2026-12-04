@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T22:51:39+00:00",
+ "at": "2026-12-04T22:57:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 25,
+  "done": 26,
   "total": 30,
-  "first_pass": 18,
-  "final_pass": 25,
+  "first_pass": 19,
+  "final_pass": 26,
   "last": {
-   "problem": "HumanEval_127_intersection",
-   "first": "wrong",
+   "problem": "HumanEval_129_minPath",
+   "first": "pass",
    "final": "pass",
-   "rounds": 4,
-   "reasoning_tokens": 28367,
-   "reasoning_tail": "lse; if we change expected to false, no error. I think change expected to false is minimal. But it leaves two false witnessloop examples, less coverage. Not important. Maybe change to `ex witnessloop 2 1 5 = true` to avoid duplicate. Let's decide.\n\nNeed output complete corrected code in one aleph block nothing else. Use same order no blank lines. Let's draft with line `ex witnessloop 2 1 5 = true`. But wait line count maybe checker ties ex to node; no. Good.\n\nLet's double-check all original intersection examples pass with our isprime. We changed nothing else. Original third: length = -1 - (-3) = 2, isprime 2 -> true -> YES. Good. First length 0 -> false -> NO. Second length 1 -> false -> NO. Good.\n\nPotential hidden issue: `isprime` for n negative not used. Fine.\n\nNow, should we worry about canonical F001? We removed blank lines. The corrected code has no blank lines. Good.\n\nLet's output.",
-   "code": "type tup0 a:i64 b:i64\nfn addmod a:i64 b:i64 m:i64 -> i64\n ex addmod 3 4 5 = 2\n ex addmod 1 1 10 = 2\n if >= b - m a - b - m a + a b\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let lo max .a interval1 .a interval2\n let hi min .b interval1 .b interval2\n if > lo hi \"NO\" if isprime - hi lo \"YES\" \"NO\"\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n "
+   "rounds": 1,
+   "reasoning_tokens": 29149,
+   "reasoning_tail": "ach step you can move to any of the neighbor cells,\\nin other words, you can go to cells which share an edge with you current\\ncell.\\nPlease note that a path of length k means visiting exactly k cells (not\\nnecessarily distinct).\\nYou CANNOT go off the grid.\\nA path A (of length k) is considered less than a path B (of length k) if\\nafter making the ordered lists of the values on the cells that A and B go\\nthrough (let's call them lst_A and lst_B), lst_A is lexicographically less\\nthan lst_B, in other words, there exist an integer index i (1 <= i <= k)\\nsuch that lst_A[i] < lst_B[i] and for any j (1 <= j < i) we have\\nlst_A[j] = lst_B[j].\\nIt is guaranteed that the answer is unique.\\nReturn an ordered list of the values on the cells that the minimum path go through.\\n\\nExamples:\"\n\nCheck original \"you current cell\" missing 'r' indeed. Keep.\n\"minimum path go through\" keep.\n\nNow, code block.",
+   "code": "fn dirs -> list list i64\n doc \"The four orthogonal directions.\"\n ex dirs = [[-1 0] [1 0] [0 -1] [0 1]]\n [[-1 0] [1 0] [0 -1] [0 1]]\n\nfn flat grid:list list i64 -> list i64\n doc \"Flatten the grid row by row.\"\n ex flat [[1 2] [3 4]] = [1 2 3 4]\n fold lam acc row cat acc row empty i64 grid\n\nfn posone grid:list list i64 -> list i64\n doc \"Return [row col] of the cell containing value 1.\"\n ex posone [[5 9 3] [4 1 6] [7 8 2]] = [1 1]\n let n len grid\n let p else index flat grid 1 0\n let r / p n\n let c % p n\n [r c]\n\nfn sval state:list i64 n:i64 r:i64 c:i64 -> i64\n doc \"Read a grid value from the encoded state; 0 means outside.\"\n ex sval [2 1 2 3 4 0 0 1] 2 1 0 = 3\n ex sval [2 1 2 3 4 0 0 1] 2 -1 0 = 0\n if or or < r 0 >= r n or < c 0 >= c n 0 nth state + 1 + * r n c\n\nfn sbetter state:list i64 n:i64 r:i64 c:i64 i:i64 acc:list i64 -> list i64\n doc \"Consider direction i and keep the smaller neighbor.\"\n ex sbetter [2 1 2 3 4 0 0 1] 2 0 0 1 [0 0 9] = [1 0 3]\n let d nth dirs i\n let rr + r nth d 0\n let cc + c nth d 1\n let v sval state n rr cc\n if > v 0 if < v nth acc 2 [rr cc v] acc acc\n\nfn sbestscan state:list i64 n:i64 r:i64 c:i64 i:i64 acc:list i64 -> list i64\n doc \"Scan all four directions for "
   }
  },
  "queue": [
