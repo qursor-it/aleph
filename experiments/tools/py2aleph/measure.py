@@ -76,8 +76,11 @@ def main():
         code = record["rounds"][-1]["code"]
         key = (name, code)
         if key not in translate_cache:
+            problem = problems[name]
             try:
-                translate_cache[key] = ("ok", py2aleph.translate_source(code))
+                translate_cache[key] = ("ok", py2aleph.translate_source(
+                    code, prompt=problem["python"]["prompt"],
+                    aleph_prompt=problem["aleph"]["prompt"]))
             except py2aleph.Refuse as refusal:
                 translate_cache[key] = ("refused", refusal.why)
             except Exception as error:  # keep the measurement going, and count it

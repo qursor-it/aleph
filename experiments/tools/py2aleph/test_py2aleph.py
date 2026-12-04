@@ -297,6 +297,190 @@ def count_pos(xs: List[int]) -> int:
             total += 1
     return total
 ''',
+    "multi_accumulator_fold": '''
+from typing import List
+
+
+def combined(xs: List[int]) -> int:
+    """Sum plus ten times the count.
+    >>> combined([1, 2, 3])
+    36
+    """
+    total = 0
+    count = 0
+    for x in xs:
+        total += x
+        count += 1
+    return total + count * 10
+''',
+    "append_in_loop": '''
+from typing import List
+
+
+def evens(xs: List[int]) -> List[int]:
+    """Keep the even elements.
+    >>> evens([1, 2, 3, 4])
+    [2, 4]
+    """
+    result = []
+    for x in xs:
+        if x % 2 == 0:
+            result.append(x)
+    return result
+''',
+    "string_iteration": '''
+def count_a(s: str) -> int:
+    """Count the a characters.
+    >>> count_a("banana")
+    3
+    """
+    count = 0
+    for c in s:
+        if c == "a":
+            count += 1
+    return count
+''',
+    "enumerate_loop": '''
+from typing import List
+
+
+def odd_positions(xs: List[int]) -> List[int]:
+    """Elements at odd positions.
+    >>> odd_positions([4, 5, 6, 7])
+    [5, 7]
+    """
+    result = []
+    for i, x in enumerate(xs):
+        if i % 2 == 1:
+            result.append(x)
+    return result
+''',
+    "zip_comprehension": '''
+from typing import List
+
+
+def diffs(a: List[int], b: List[int]) -> List[int]:
+    """Pairwise differences.
+    >>> diffs([5, 7], [1, 2])
+    [4, 5]
+    """
+    return [x - y for x, y in zip(a, b)]
+''',
+    "range_step": '''
+from typing import List
+
+
+def every_other(xs: List[int]) -> List[int]:
+    """Take every other element.
+    >>> every_other([1, 2, 3, 4, 5])
+    [2, 4]
+    """
+    return [xs[i] for i in range(1, len(xs), 2)]
+''',
+    "floor_division": '''
+def floor_div(a: int, b: int) -> int:
+    """Python floor division.
+    >>> floor_div(-7, 2)
+    -4
+    >>> floor_div(7, -2)
+    -4
+    """
+    return a // b
+''',
+    "modulo_variable_divisor": '''
+def mod(a: int, b: int) -> int:
+    """Python modulo.
+    >>> mod(-7, 3)
+    2
+    >>> mod(7, -3)
+    -2
+    """
+    return a % b
+''',
+    "string_methods": '''
+from typing import List
+
+
+def words(s: str) -> List[str]:
+    """Split and normalize.
+    >>> words("  A,b,C ")
+    ["a", "b", "c"]
+    """
+    return [w.lower() for w in s.strip().split(",")]
+''',
+    "string_search": '''
+def positions(s: str) -> int:
+    """Find and count.
+    >>> positions("banana")
+    5
+    """
+    return s.find("na") + s.count("a")
+''',
+    "set_dedup": '''
+from typing import List
+
+
+def distinct(xs: List[int]) -> int:
+    """Count distinct values.
+    >>> distinct([1, 1, 2])
+    2
+    """
+    return len(set(xs))
+''',
+    "math_sqrt": '''
+import math
+
+
+def hyp(a: int, b: int) -> float:
+    """Euclidean length.
+    >>> hyp(3, 4)
+    5.0
+    """
+    return math.sqrt(a * a + b * b)
+''',
+    "tuple_return": '''
+from typing import List, Tuple
+
+
+def sum_product(numbers: List[int]) -> Tuple[int, int]:
+    """Sum and product.
+    >>> sum_product([1, 2, 3, 4])
+    (10, 24)
+    """
+    total = 0
+    product = 1
+    for number in numbers:
+        total += number
+        product *= number
+    return total, product
+''',
+    "tuple_unpack": '''
+from typing import Tuple
+
+
+def swap(a: int, b: int) -> Tuple[int, int]:
+    """Swap two values.
+    >>> swap(1, 2)
+    (2, 1)
+    """
+    x, y = (a, b)
+    return y, x
+''',
+    "tuple_index_and_equality": '''
+from typing import Tuple
+
+
+def second_and_same(p: Tuple[int, int], q: Tuple[int, int]) -> int:
+    """Read a field and compare two tuples.
+    >>> second_and_same((3, 4), (3, 4))
+    4
+    >>> second_and_same((3, 4), (3, 5))
+    1
+    """
+    if p == q:
+        return p[1]
+    return p[0] - q[0] + 1
+''',
 }
 
 # (source, node type, fragment of the reason)
@@ -322,31 +506,28 @@ def reassign(n: int) -> int:
     return n
 ''', "Assign", "reassigned"),
     ('''
-from typing import Tuple
+from typing import Set
 
 
-def pair(n: int) -> Tuple[int, int]:
-    """A pair.
-    >>> pair(1)
-    (1, 1)
+def size(xs: Set[int]) -> int:
+    """A set annotation has no Aleph equivalent.
+    >>> size([1, 2])
+    2
     """
-    return (n, n)
-''', "Subscript", "annotation"),
+    return len(xs)
+''', "Subscript", "unsupported annotation Set"),
     ('''
 def no_examples(n: int) -> int:
     return n + 1
 ''', "FunctionDef", "no examples"),
     ('''
-from typing import List
-
-
-def distinct(xs: List[int]) -> int:
-    """How many distinct values.
-    >>> distinct([1, 1])
-    1
+def shout(s: str) -> str:
+    """Swap case.
+    >>> shout('ab')
+    'AB'
     """
-    return len(set(xs))
-''', "Call", "unsupported call to set"),
+    return s.swapcase()
+''', "Call", "unsupported method call swapcase"),
     ('''
 def half(n: int) -> float:
     """Half, as a float.
@@ -356,21 +537,21 @@ def half(n: int) -> float:
     return n / 2
 ''', "BinOp", "integer true division"),
     ('''
-def mod(n: int, k: int) -> int:
-    """Remainder.
-    >>> mod(7, 3)
-    1
+def power(n: int, k: int) -> int:
+    """Exponentiation.
+    >>> power(2, 3)
+    8
     """
-    return n % k
-''', "BinOp", "positive constant divisor"),
+    return n ** k
+''', "BinOp", "exponentiation"),
     ('''
-def shout(s: str) -> str:
-    """Uppercase.
-    >>> shout('ab')
-    'AB'
+def letters(s: str) -> bool:
+    """All letters.
+    >>> letters('ab')
+    True
     """
-    return s.upper()
-''', "Call", "direct calls"),
+    return s.isalpha()
+''', "Call", "unsupported method call isalpha"),
     ('''
 def untyped(x) -> int:
     """Needs a hint.
@@ -408,7 +589,7 @@ class TranslateTest(unittest.TestCase):
         for name, source in FIXTURES.items():
             with self.subTest(fixture=name):
                 aleph = self.compile_and_test(source)
-                self.assertTrue(aleph.startswith("fn "), aleph)
+                self.assertIn("fn ", aleph)
                 self.assertIn(" ex ", aleph)
 
     def test_refusals_exit_three_with_one_json_line(self):
@@ -438,6 +619,31 @@ class TranslateTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("fn add x:i64 y:i64 -> i64", proc.stdout)
         self.assertEqual(proc.stderr, "")
+
+    def test_prompt_examples_when_docstring_is_missing(self):
+        source = '''
+def add_one(n: int) -> int:
+    return n + 1
+'''
+        prompt = '''
+def add_one(n: int) -> int:
+    """Add one.
+    >>> add_one(2)
+    3
+    """
+'''
+        aleph = py2aleph.translate_source(source, prompt=prompt)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "solution.aph"
+            path.write_text(aleph, encoding="utf-8")
+            check = subprocess.run([ALEPH, "check", str(path), "--json"],
+                                   capture_output=True, text=True, timeout=20)
+            test = subprocess.run([ALEPH, "test", str(path)],
+                                  capture_output=True, text=True, timeout=20)
+        self.assertEqual(check.returncode, 0, f"{aleph}\n{check.stdout}{check.stderr}")
+        self.assertFalse([line for line in check.stdout.splitlines() if line.strip()])
+        self.assertEqual(test.returncode, 0, f"{aleph}\n{test.stdout}{test.stderr}")
+        self.assertIn(" ex addone 2 = 3", aleph)
 
     def test_names_avoid_builtins(self):
         source = '''

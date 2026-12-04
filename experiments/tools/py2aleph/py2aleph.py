@@ -73,7 +73,47 @@ def unique(name, used):
 # Types: tuples ("i64",), ("list", T), ("dict", K, V), ("opt", T), ...
 
 
-def annotation_type(node):
+class TypeRegistry:
+    """Allocates names for tuple records and renders types."""
+
+    def __init__(self, used, preferred=None):
+        self.used = used
+        self.tuples = {}
+        self.decls = []
+        self.preferred = preferred or {}
+
+    def tuple(self, field_types):
+        key = tuple(field_types)
+        if key in self.tuples:
+            return self.tuples[key]
+        rendered = [self.render(ty) for ty in field_types]
+        promised = self.preferred.get(tuple(rendered))
+        if promised is not None and promised[0] not in self.used:
+            name, fields = promised
+            self.used.add(name)
+        else:
+            name = unique("tup", self.used)
+            fields = [f"f{i}" for i in range(len(field_types))]
+        self.decls.append(f"type {name} " + " ".join(
+            f"{field}:{ty}" for field, ty in zip(fields, rendered)))
+        self.tuples[key] = (name, fields)
+        return name, fields
+
+    def render(self, ty):
+        if ty[0] == "tuple":
+            return self.tuple(ty[1])[0]
+        if ty[0] == "list":
+            return f"list {self.render(ty[1])}"
+        if ty[0] == "opt":
+            return f"opt {self.render(ty[1])}"
+        if ty[0] == "dict":
+            return f"dict {self.render(ty[1])} {self.render(ty[2])}"
+        if len(ty) == 1:
+            return ty[0]
+        raise AssertionError(ty)
+
+
+def annotation_type(node, registry=None):
     if isinstance(node, ast.Name):
         if node.id == "int":
             return ("i64",)
@@ -98,18 +138,20 @@ def annotation_type(node):
         else:
             items = [args]
         if base.id in ("List", "list") and len(items) == 1:
-            return ("list", annotation_type(items[0]))
+            return ("list", annotation_type(items[0], registry))
         if base.id in ("Dict", "dict") and len(items) == 2:
-            key = annotation_type(items[0])
+            key = annotation_type(items[0], registry)
             if key not in (("i64",), ("bool",), ("str",)):
                 raise Refuse(node, "dict key type is not i64, bool or str")
-            return ("dict", key, annotation_type(items[1]))
+            return ("dict", key, annotation_type(items[1], registry))
         if base.id == "Optional" and len(items) == 1:
-            return ("opt", annotation_type(items[0]))
+            return ("opt", annotation_type(items[0], registry))
+        if base.id == "Tuple" and items:
+            return ("tuple", tuple(annotation_type(item, registry) for item in items))
         raise Refuse(node, f"unsupported annotation {base.id}")
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
-        left = annotation_type(node.left)
-        right = annotation_type(node.right)
+        left = annotation_type(node.left, registry)
+        right = annotation_type(node.right, registry)
         if left == ("unit",):
             return ("opt", right)
         if right == ("unit",):
@@ -119,6 +161,8 @@ def annotation_type(node):
 
 
 def render_type(ty):
+    if ty[0] == "tuple":
+        raise AssertionError("tuple types need a TypeRegistry")
     if ty[0] == "list":
         return f"list {render_type(ty[1])}"
     if ty[0] == "opt":
@@ -130,7 +174,7 @@ def render_type(ty):
     raise AssertionError(ty)
 
 
-def default_value(ty):
+def default_value(ty, registry=None):
     if ty == ("i64",):
         return "0"
     if ty == ("f64",):
@@ -141,12 +185,18 @@ def default_value(ty):
         return "false"
     if ty == ("unit",):
         return "nil"
+    if ty[0] == "tuple":
+        if registry is None:
+            raise AssertionError("tuple default needs a TypeRegistry")
+        name = registry.render(ty)
+        return name + " " + " ".join(default_value(item, registry) for item in ty[1])
     if ty[0] == "list":
-        return f"empty {render_type(ty[1])}"
+        return f"empty {registry.render(ty[1]) if registry else render_type(ty[1])}"
     if ty[0] == "opt":
-        return f"none {render_type(ty[1])}"
+        return f"none {registry.render(ty[1]) if registry else render_type(ty[1])}"
     if ty[0] == "dict":
-        return f"dict {render_type(ty[1])} {render_type(ty[2])}"
+        return f"dict {registry.render(ty[1]) if registry else render_type(ty[1])} " \
+               f"{registry.render(ty[2]) if registry else render_type(ty[2])}"
     raise AssertionError(ty)
 
 
@@ -186,7 +236,7 @@ def literal_value(node):
         raise Refuse(node, f"non-literal value {ast.unparse(node)[:40]}") from error
 
 
-def value_expr(value, ty):
+def value_expr(value, ty, registry=None):
     """An Aleph literal of type ``ty`` (used for examples)."""
     if ty == ("i64",):
         if isinstance(value, bool) or not isinstance(value, int):
@@ -210,24 +260,36 @@ def value_expr(value, ty):
         if value is not None:
             raise Refuse(None, "non-None value for unit")
         return "nil"
+    if ty[0] == "tuple":
+        if not isinstance(value, (list, tuple)) or len(value) != len(ty[1]):
+            raise Refuse(None, "non-tuple value for tuple")
+        if registry is None:
+            raise AssertionError("tuple literal needs a TypeRegistry")
+        name = registry.render(ty)
+        return name + " " + " ".join(value_expr(v, item, registry)
+                                     for v, item in zip(value, ty[1]))
     if ty[0] == "list":
         if not isinstance(value, (list, tuple)):
             raise Refuse(None, "non-list value for list")
         if not value:
-            return f"empty {render_type(ty[1])}"
-        return "[" + " ".join(value_expr(v, ty[1]) for v in value) + "]"
+            return f"empty {registry.render(ty[1]) if registry else render_type(ty[1])}"
+        return "[" + " ".join(value_expr(v, ty[1], registry) for v in value) + "]"
     if ty[0] == "opt":
         if value is None:
-            return f"none {render_type(ty[1])}"
-        return "some " + value_expr(value, ty[1])
+            return f"none {registry.render(ty[1]) if registry else render_type(ty[1])}"
+        return "some " + value_expr(value, ty[1], registry)
     if ty[0] == "dict":
         if not isinstance(value, dict):
             raise Refuse(None, "non-dict value for dict")
-        out = f"dict {render_type(ty[1])} {render_type(ty[2])}"
+        left = registry.render(ty[1]) if registry else render_type(ty[1])
+        right = registry.render(ty[2]) if registry else render_type(ty[2])
+        out = f"dict {left} {right}"
         for key, item in value.items():
-            out = f"put {out} {value_expr(key, ty[1])} {value_expr(item, ty[2])}"
+            out = f"put {out} {value_expr(key, ty[1], registry)} " \
+                  f"{value_expr(item, ty[2], registry)}"
         return out
-    raise Refuse(None, f"cannot make a literal of type {render_type(ty)}")
+    raise Refuse(None, f"cannot make a literal of type "
+                          f"{registry.render(ty) if registry else render_type(ty)}")
 
 
 # ---------------------------------------------------------------------------
@@ -318,14 +380,41 @@ def loaded_names(fn):
 
 
 class Translator:
-    def __init__(self, source):
+    def __init__(self, source, prompt=None, aleph_prompt=None):
         self.tree = ast.parse(source)
+        self.prompt_types = self.parse_prompt_types(aleph_prompt or "")
+        self.prompt_docs = {}
+        if prompt:
+            try:
+                prompt_tree = ast.parse(prompt)
+            except SyntaxError:
+                prompt_tree = None
+            if prompt_tree is not None:
+                for node in prompt_tree.body:
+                    if isinstance(node, ast.FunctionDef):
+                        self.prompt_docs[node.name] = ast.get_docstring(node, clean=True) or ""
+        self.math_modules = set()
+        self.math_imports = {}
+        for stmt in self.tree.body:
+            if isinstance(stmt, ast.Import):
+                for alias in stmt.names:
+                    if alias.name == "math":
+                        self.math_modules.add(alias.asname or "math")
+            elif isinstance(stmt, ast.ImportFrom) and stmt.module == "math" and stmt.level == 0:
+                for alias in stmt.names:
+                    if alias.name != "*":
+                        self.math_imports[alias.asname or alias.name] = alias.name
         self.loaded = {n.id for n in ast.walk(self.tree)
                        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
         self.functions = []
         collect_functions(self.tree, None, self.functions)
         self.by_node = {id(info.node): info for info in self.functions}
         self.top = [info for info in self.functions if info.parent is None]
+        self.entry_name = self.top[-1].py_name if self.top else None
+        for name in self.prompt_docs:
+            if any(info.py_name == name for info in self.top):
+                self.entry_name = name
+                break
         self.module_functions = {}
         self.all_function_names = set()
         used = set()
@@ -345,12 +434,36 @@ class Translator:
                 if info.py_name in info.parent.children:
                     raise Refuse(info.node, f"duplicate nested function {info.py_name}")
                 info.parent.children[info.py_name] = info
+        self.type_registry = TypeRegistry(
+            set(RESERVED) | set(self.all_function_names), self.prompt_types)
+        self.type_decls = self.type_registry.decls
+        self.type_names = self.type_registry.used
+        self.record_types = {}
         # Resolve signatures before bodies.
         for info in self.functions:
             self.signature(info)
         self.check_captures()
 
     # -- names and signatures ------------------------------------------------
+
+    def parse_prompt_types(self, text):
+        """Record the record types declared by an Aleph problem prompt."""
+        out = {}
+        for line in text.splitlines():
+            match = re.match(r"^type\s+([a-z][a-z0-9]*)\s+(.*)$", line.strip())
+            if not match or "|" in match.group(2):
+                continue
+            fields = []
+            for part in match.group(2).split():
+                if ":" not in part:
+                    fields = []
+                    break
+                field, ty = part.split(":", 1)
+                fields.append((field, ty))
+            if fields:
+                out[tuple(ty for _field, ty in fields)] = (
+                    match.group(1), [field for field, _ty in fields])
+        return out
 
     def signature(self, info):
         fn = info.node
@@ -362,7 +475,7 @@ class Translator:
             raise Refuse(fn, "decorated function")
         if fn.returns is None:
             raise Refuse(fn, "function without a return annotation")
-        info.ret = annotation_type(fn.returns)
+        info.ret = annotation_type(fn.returns, self.type_registry)
         seen = set()
         for arg in args.args:
             if arg.annotation is None:
@@ -370,7 +483,7 @@ class Translator:
             if arg.arg in seen:
                 raise Refuse(fn, f"duplicate parameter {arg.arg}")
             seen.add(arg.arg)
-            info.params.append((arg.arg, annotation_type(arg.annotation)))
+            info.params.append((arg.arg, annotation_type(arg.annotation, self.type_registry)))
         info.assigned = count_assignments(fn)
 
     def resolve_function(self, name, info):
@@ -449,7 +562,7 @@ class Translator:
         return ty in (("i64",), ("f64",))
 
     def truthy(self, ty):
-        return ty in (("bool",), ("i64",), ("f64",), ("str",)) or ty[0] == "list"
+        return ty in (("bool",), ("i64",), ("f64",), ("str",)) or ty[0] in ("list", "set")
 
     def condition(self, node, ctx):
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
@@ -458,7 +571,7 @@ class Translator:
         text = self.expr(node, ctx)
         if ty == ("bool",):
             return text
-        if ty[0] == "list" or ty == ("str",):
+        if ty[0] in ("list", "set") or ty == ("str",):
             return f"> len {text} 0"
         if ty == ("i64",):
             return f"!= {text} 0"
@@ -502,6 +615,10 @@ class Translator:
                 return ("i64",)
             if isinstance(node.op, ast.Div):
                 return ("f64",)
+            if isinstance(node.op, ast.FloorDiv):
+                if left != ("i64",) or right != ("i64",):
+                    raise Refuse(node, "floor division is only supported on integers")
+                return ("i64",)
             return ("f64",) if ("f64",) in (left, right) else ("i64",)
         if isinstance(node, ast.UnaryOp):
             if isinstance(node.op, ast.Not):
@@ -554,9 +671,22 @@ class Translator:
         if isinstance(node, ast.Subscript):
             value = self.infer(node.value, ctx)
             if isinstance(node.slice, ast.Slice):
+                if value == ("str",):
+                    return ("str",)
                 if value[0] != "list":
                     raise Refuse(node, "slicing a non-list value")
                 return value
+            if value == ("str",):
+                if self.infer(node.slice, ctx) != ("i64",):
+                    raise Refuse(node, "string index is not an integer")
+                return ("str",)
+            if value[0] == "tuple":
+                index = self.int_constant(node.slice)
+                if index is None:
+                    raise Refuse(node, "tuple index must be a constant integer")
+                if not -len(value[1]) <= index < len(value[1]):
+                    raise Refuse(node, "tuple index out of range")
+                return value[1][index]
             if value[0] != "list":
                 raise Refuse(node, "indexing a non-list value")
             index = self.infer(node.slice, ctx)
@@ -572,18 +702,25 @@ class Translator:
         if isinstance(node, ast.Lambda):
             raise Refuse(node, "lambda is only supported as a key function")
         if isinstance(node, ast.Attribute):
+            if self.math_constant(node):
+                return {"pi": "3.141592653589793", "e": "2.718281828459045"}[node.attr]
             raise Refuse(node, "attribute access is not supported")
         if isinstance(node, ast.Tuple):
-            raise Refuse(node, "tuples are not supported")
+            if not node.elts:
+                raise Refuse(node, "an empty tuple has no Aleph equivalent")
+            if expected and expected[0] == "tuple" \
+                    and len(expected[1]) == len(node.elts):
+                return expected
+            return ("tuple", tuple(self.infer(item, ctx) for item in node.elts))
         raise Refuse(node, f"unsupported expression {type(node).__name__}")
 
     def infer_compare(self, node, ctx):
         if len(node.ops) != len(node.comparators):
             raise Refuse(node, "malformed comparison")
         left = node.left
-        left_ty = self.infer(left, ctx)
+        left_ty = self.infer(left, ctx) if not self.is_none(left) else ("unit",)
         for op, right in zip(node.ops, node.comparators):
-            right_ty = self.infer(right, ctx)
+            right_ty = self.infer(right, ctx) if not self.is_none(right) else ("unit",)
             if isinstance(op, (ast.Is, ast.IsNot)) or (
                     isinstance(op, (ast.Eq, ast.NotEq))
                     and (self.is_none(left) or self.is_none(right))):
@@ -594,7 +731,7 @@ class Translator:
                     raise Refuse(node, "None comparison on a non-Optional value")
             elif isinstance(op, (ast.In, ast.NotIn)):
                 if not ((left_ty == ("str",) and right_ty == ("str",))
-                        or (right_ty[0] == "list" and left_ty == right_ty[1])):
+                        or (right_ty[0] in ("list", "set") and left_ty == right_ty[1])):
                     raise Refuse(node, "membership test on an unsupported pair of types")
             else:
                 if left_ty != right_ty:
@@ -602,6 +739,9 @@ class Translator:
                 if isinstance(op, (ast.Lt, ast.LtE, ast.Gt, ast.GtE)):
                     if not self.numeric(left_ty):
                         raise Refuse(node, "ordering comparison of non-numeric values")
+                elif left_ty[0] == "tuple":
+                    if not isinstance(op, (ast.Eq, ast.NotEq)):
+                        raise Refuse(node, "ordering comparison of tuples")
                 elif left_ty not in (("i64",), ("f64",), ("str",), ("bool",)):
                     raise Refuse(node, "comparison of non-primitive values")
             left, left_ty = right, right_ty
@@ -609,11 +749,24 @@ class Translator:
     def is_none(self, node):
         return isinstance(node, ast.Constant) and node.value is None
 
+    def int_constant(self, node):
+        if isinstance(node, ast.Constant) and isinstance(node.value, int) \
+                and not isinstance(node.value, bool):
+            return node.value
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub) \
+                and isinstance(node.operand, ast.Constant) \
+                and isinstance(node.operand.value, int) \
+                and not isinstance(node.operand.value, bool):
+            return -node.operand.value
+        return None
+
     def infer_comp(self, node, ctx, expected=None):
-        elem_ty = self.comp_plan(node, ctx, expected)
+        spec = self.comp_plan(node, ctx, expected)
         gen = node.generators[0]
-        child = ctx.child(binders={gen.target.id: "x"})
-        child.binders_types[gen.target.id] = elem_ty
+        child = ctx.child(binders={spec["index"]: "x"})
+        child.binders_types[spec["index"]] = spec["index_type"]
+        for py, (template, ty) in spec["bindings"].items():
+            child.subst[py] = (template.format(i="x"), ty)
         for cond in gen.ifs:
             if self.infer(cond, child) != ("bool",):
                 raise Refuse(node, "comprehension condition is not boolean")
@@ -626,23 +779,19 @@ class Translator:
         gen = node.generators[0]
         if gen.is_async or gen.ifs and len(gen.ifs) > 1:
             raise Refuse(node, "async or multi-if comprehension")
-        if not isinstance(gen.target, ast.Name):
-            raise Refuse(node, "comprehension target must be a name")
-        iter_ty = self.infer(gen.iter, ctx)
-        if iter_ty[0] == "list":
-            elem_ty = iter_ty[1]
-        elif iter_ty == ("i64",):
-            elem_ty = ("i64",)
-        else:
-            raise Refuse(node, "comprehension over a non-list value")
-        return elem_ty
+        return self.loop_target_spec(gen, ctx)
 
     def infer_call(self, node, ctx, expected=None):
+        math = self.math_function(node)
+        if math is not None:
+            return self.infer_math(node, ctx, math)
+        if isinstance(node.func, ast.Attribute):
+            return self.infer_method(node, ctx, expected)
         name = self.callee_name(node, ctx)
         if name == "len":
             self.arity(node, 1)
             ty = self.infer(node.args[0], ctx)
-            if ty[0] not in ("list",) and ty != ("str",):
+            if ty[0] not in ("list", "set") and ty != ("str",):
                 raise Refuse(node, "len of a non-list, non-str value")
             return ("i64",)
         if name == "abs":
@@ -652,7 +801,14 @@ class Translator:
                 raise Refuse(node, "abs of a non-numeric value")
             return ty
         if name in ("min", "max"):
-            if len(node.args) < 2 or node.keywords:
+            if node.keywords:
+                raise Refuse(node, f"{name} with keyword arguments is not supported")
+            if len(node.args) == 1:
+                ty = self.infer(node.args[0], ctx)
+                if ty[0] not in ("list", "set") or not self.numeric(ty[1]):
+                    raise Refuse(node, f"{name} of a non-list of numbers")
+                return ty[1]
+            if len(node.args) < 2:
                 raise Refuse(node, f"{name} needs its positional arguments")
             types = [self.infer(arg, ctx) for arg in node.args]
             if not all(self.numeric(ty) for ty in types):
@@ -669,6 +825,8 @@ class Translator:
                     raise Refuse(node, "sum over non-integers")
                 return ("i64",)
             ty = self.infer(arg, ctx)
+            if ty[0] == "set":
+                ty = ("list", ty[1])
             if ty != ("list", ("i64",)):
                 raise Refuse(node, "sum of a non-list of integers")
             return ("i64",)
@@ -680,12 +838,16 @@ class Translator:
                 if not isinstance(keys[0].value, ast.Lambda):
                     raise Refuse(node, "sorted key must be a lambda")
                 ty = self.infer(node.args[0], ctx)
+                if ty[0] == "set":
+                    ty = ("list", ty[1])
                 if ty[0] != "list":
                     raise Refuse(node, "sorted of a non-list value")
                 self.lambda_expr(keys[0].value, ctx, ty[1])
                 return ty
             self.arity(node, 1)
             ty = self.infer(node.args[0], ctx)
+            if ty[0] == "set":
+                ty = ("list", ty[1])
             if ty[0] != "list":
                 raise Refuse(node, "sorted of a non-list value")
             return ty
@@ -733,8 +895,8 @@ class Translator:
                     raise Refuse(node, "range arguments must be integers")
             if len(node.args) == 3:
                 step = node.args[2]
-                if not (isinstance(step, ast.Constant) and step.value == 1):
-                    raise Refuse(node, "range with a step other than 1")
+                if self.int_constant(step) in (None, 0):
+                    raise Refuse(node, "range needs a non-zero constant step")
             return ("list", ("i64",))
         if name == "list":
             self.arity(node, 1)
@@ -745,9 +907,26 @@ class Translator:
         if name in ("any", "all"):
             self.arity(node, 1)
             arg = node.args[0]
-            if self.infer(arg, ctx) != ("list", ("bool",)):
+            ty = self.infer(arg, ctx)
+            if ty[0] == "set":
+                ty = ("list", ty[1])
+            if ty != ("list", ("bool",)):
                 raise Refuse(node, f"{name} over a non-list of booleans")
             return ("bool",)
+        if name == "set":
+            if len(node.args) == 0:
+                raise Refuse(node, "an empty set has no Aleph equivalent")
+            self.arity(node, 1)
+            ty = self.infer(node.args[0], ctx)
+            if ty == ("str",):
+                elem = ("str",)
+            elif ty[0] == "list":
+                elem = ty[1]
+            else:
+                raise Refuse(node, "set() of a non-list value")
+            if not self.primitive(elem):
+                raise Refuse(node, "set of non-primitive values")
+            return ("set", elem)
         if name == "print":
             raise Refuse(node, "print is not supported")
         info = self.resolve_function(name, ctx.info)
@@ -756,6 +935,119 @@ class Translator:
                 raise Refuse(node, f"wrong number of arguments to {name}")
             return info.ret
         raise Refuse(node, f"unsupported call to {name}")
+
+    def primitive(self, ty):
+        return ty in (("i64",), ("f64",), ("bool",), ("str",))
+
+    def math_function(self, node):
+        func = node.func
+        if isinstance(func, ast.Name) and func.id in self.math_imports:
+            return self.math_imports[func.id]
+        if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name) \
+                and func.value.id in self.math_modules:
+            return func.attr
+        return None
+
+    def math_constant(self, node):
+        return isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) \
+            and node.value.id in self.math_modules and node.attr in ("pi", "e")
+
+    def infer_math(self, node, ctx, name):
+        if name not in ("sqrt", "fabs"):
+            raise Refuse(node, f"unsupported math function {name}")
+        self.arity(node, 1)
+        ty = self.infer(node.args[0], ctx)
+        if not self.numeric(ty):
+            raise Refuse(node, f"math.{name} of a non-numeric value")
+        return ("f64",)
+
+    def expr_math(self, node, ctx, name):
+        ty = self.infer(node.args[0], ctx)
+        arg = self.expr(node.args[0], ctx)
+        if ty == ("i64",):
+            arg = f"tof {arg}"
+        if name == "sqrt":
+            return f"sqrt {arg}"
+        return f"abs {arg}"
+
+    def infer_method(self, node, ctx, expected=None):
+        recv = node.func.value
+        ty = self.infer(recv, ctx)
+        name = node.func.attr
+        if ty == ("str",):
+            if name == "split":
+                if node.keywords or len(node.args) > 1:
+                    raise Refuse(node, "split takes at most one argument")
+                if node.args:
+                    sep = node.args[0]
+                    if self.infer(sep, ctx) != ("str",):
+                        raise Refuse(node, "split separator is not a string")
+                    if not (isinstance(sep, ast.Constant) and isinstance(sep.value, str)
+                            and sep.value):
+                        raise Refuse(node, "split needs a non-empty literal separator")
+                return ("list", ("str",))
+            if name in ("strip", "trim"):
+                self.arity(node, 0)
+                return ("str",)
+            if name in ("lower", "upper"):
+                self.arity(node, 0)
+                return ("str",)
+            if name in ("startswith", "endswith"):
+                self.arity(node, 1)
+                if self.infer(node.args[0], ctx) != ("str",):
+                    raise Refuse(node, f"{name} needs a string argument")
+                return ("bool",)
+            if name == "join":
+                self.arity(node, 1)
+                if self.infer(node.args[0], ctx) != ("list", ("str",)):
+                    raise Refuse(node, "join needs a list of strings")
+                return ("str",)
+            if name == "count":
+                self.arity(node, 1)
+                if self.infer(node.args[0], ctx) != ("str",):
+                    raise Refuse(node, "count needs a string argument")
+                return ("i64",)
+            if name == "find":
+                self.arity(node, 1)
+                if self.infer(node.args[0], ctx) != ("str",):
+                    raise Refuse(node, "find needs a string argument")
+                return ("i64",)
+            if name == "replace":
+                self.arity(node, 2)
+                if self.infer(node.args[0], ctx) != ("str",) \
+                        or self.infer(node.args[1], ctx) != ("str",):
+                    raise Refuse(node, "replace needs two string arguments")
+                old = node.args[0]
+                if not (isinstance(old, ast.Constant) and isinstance(old.value, str) and old.value):
+                    raise Refuse(node, "replace needs a non-empty literal pattern")
+                return ("str",)
+            raise Refuse(node, f"unsupported string method {name}")
+        if ty[0] == "list":
+            if name == "count":
+                self.arity(node, 1)
+                if self.infer(node.args[0], ctx) != ty[1]:
+                    raise Refuse(node, "list count of a different type")
+                return ("i64",)
+            raise Refuse(node, f"unsupported list method {name}")
+        if ty[0] == "dict":
+            if name == "keys":
+                self.arity(node, 0)
+                return ("list", ty[1])
+            if name == "values":
+                self.arity(node, 0)
+                return ("list", ty[2])
+            if name == "get":
+                if not 1 <= len(node.args) <= 2 or node.keywords:
+                    raise Refuse(node, "dict get takes one or two arguments")
+                if self.infer(node.args[0], ctx) != ty[1]:
+                    raise Refuse(node, "dict get key of a different type")
+                if len(node.args) == 2:
+                    if self.infer(node.args[1], ctx) != ty[2]:
+                        raise Refuse(node, "dict get default of a different type")
+                    return ty[2]
+                return ("opt", ty[2])
+            raise Refuse(node, f"unsupported dict method {name}")
+        raise Refuse(node, f"unsupported method call {name}")
 
     def callee_name(self, node, ctx):
         if not isinstance(node.func, ast.Name):
@@ -785,7 +1077,7 @@ class Translator:
                 return string_literal(node.value)
             if node.value is None:
                 if expected and expected[0] == "opt":
-                    return f"none {render_type(expected[1])}"
+                    return f"none {self.type_registry.render(expected[1])}"
                 if expected == ("unit",):
                     return "nil"
                 raise Refuse(node, "None outside an Optional or unit context")
@@ -829,7 +1121,7 @@ class Translator:
             elem = expected[1] if expected and expected[0] == "list" else None
             if not node.elts:
                 if expected and expected[0] == "list":
-                    return f"empty {render_type(expected[1])}"
+                    return f"empty {self.type_registry.render(expected[1])}"
                 raise Refuse(node, "cannot infer the element type of []")
             if elem is None:
                 elem = self.infer(node.elts[0], ctx)
@@ -847,7 +1139,12 @@ class Translator:
         if isinstance(node, ast.Attribute):
             raise Refuse(node, "attribute access is not supported")
         if isinstance(node, ast.Tuple):
-            raise Refuse(node, "tuples are not supported")
+            if not node.elts:
+                raise Refuse(node, "an empty tuple has no Aleph equivalent")
+            ty = self.infer(node, ctx, expected)
+            name = self.type_registry.render(ty)
+            return name + " " + " ".join(
+                self.expr(item, ctx, field) for item, field in zip(node.elts, ty[1]))
         if isinstance(node, ast.Lambda):
             raise Refuse(node, "lambda is only supported as a key function")
         raise Refuse(node, f"unsupported expression {type(node).__name__}")
@@ -866,11 +1163,11 @@ class Translator:
         if isinstance(node.op, ast.Mod):
             if left_ty != ("i64",) or right_ty != ("i64",):
                 raise Refuse(node, "modulo is only supported on integers")
-            if not (isinstance(node.right, ast.Constant) and isinstance(node.right.value, int)
-                    and not isinstance(node.right.value, bool) and node.right.value > 0):
-                raise Refuse(node, "modulo is supported only with a positive constant divisor")
             rem = f"% {left} {right}"
-            return f"if < {rem} 0 + {rem} {right} {rem}"
+            added = f"+ {rem} {right}"
+            return (f"if != {rem} 0 if < {left} 0 "
+                    f"if < {right} 0 {rem} {added} "
+                    f"if < {right} 0 {added} {rem} {rem}")
         target = ("f64",) if ("f64",) in (left_ty, right_ty) else ("i64",)
         if isinstance(node.op, ast.Div):
             if left_ty == ("i64",) and right_ty == ("i64",):
@@ -878,8 +1175,17 @@ class Translator:
             left = self.coerce_num(left, left_ty, ("f64",))
             right = self.coerce_num(right, right_ty, ("f64",))
             return f"/ {left} {right}"
-        if isinstance(node.op, (ast.FloorDiv, ast.Mod, ast.Pow)):
-            raise Refuse(node, f"{type(node.op).__name__} is not supported")
+        if isinstance(node.op, ast.FloorDiv):
+            if left_ty != ("i64",) or right_ty != ("i64",):
+                raise Refuse(node, "floor division is only supported on integers")
+            quotient = f"/ {left} {right}"
+            remainder = f"% {left} {right}"
+            decrease = f"- {quotient} 1"
+            return (f"if != {remainder} 0 if < {left} 0 "
+                    f"if < {right} 0 {quotient} {decrease} "
+                    f"if < {right} 0 {decrease} {quotient} {quotient}")
+        if isinstance(node.op, ast.Pow):
+            raise Refuse(node, "exponentiation is not supported")
         if not isinstance(node.op, (ast.Add, ast.Sub, ast.Mult)):
             raise Refuse(node, "unsupported binary operator")
         op = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*"}[type(node.op)]
@@ -897,9 +1203,9 @@ class Translator:
     def expr_compare(self, node, ctx):
         parts = []
         left = node.left
-        left_ty = self.infer(left, ctx)
+        left_ty = self.infer(left, ctx) if not self.is_none(left) else ("unit",)
         for op, right in zip(node.ops, node.comparators):
-            right_ty = self.infer(right, ctx)
+            right_ty = self.infer(right, ctx) if not self.is_none(right) else ("unit",)
             if isinstance(op, (ast.Is, ast.IsNot)) or (
                     isinstance(op, (ast.Eq, ast.NotEq))
                     and (self.is_none(left) or self.is_none(right))):
@@ -914,8 +1220,11 @@ class Translator:
             elif isinstance(op, (ast.In, ast.NotIn)):
                 if left_ty == ("str",) and right_ty == ("str",):
                     text = f"contains {self.expr(right, ctx)} {self.expr(left, ctx)}"
-                elif right_ty[0] == "list" and left_ty == right_ty[1]:
-                    text = f"has index {self.expr(right, ctx)} {self.expr(left, ctx)}"
+                elif right_ty[0] in ("list", "set") and left_ty == right_ty[1]:
+                    right_text = self.expr(right, ctx)
+                    if right_ty[0] == "set":
+                        right_text = f"uniq {right_text}"
+                    text = f"has index {right_text} {self.expr(left, ctx)}"
                 else:
                     raise Refuse(node, "membership test on an unsupported pair of types")
                 if isinstance(op, ast.NotIn):
@@ -931,6 +1240,20 @@ class Translator:
                 if op_name in ("<", "<=", ">", ">="):
                     if not self.numeric(left_ty):
                         raise Refuse(node, "ordering comparison of non-numeric values")
+                elif left_ty[0] == "tuple":
+                    if op_name not in ("==", "!="):
+                        raise Refuse(node, "ordering comparison of tuples")
+                    _name, fields = self.type_registry.tuple(left_ty[1])
+                    left_text = self.expr(left, ctx)
+                    right_text = self.expr(right, ctx)
+                    equal = [f"== .{field} {left_text} .{field} {right_text}"
+                             for field in fields]
+                    check = equal[-1]
+                    for part in reversed(equal[:-1]):
+                        check = f"and {part} {check}"
+                    parts.append(f"not {check}" if op_name == "!=" else check)
+                    left, left_ty = right, right_ty
+                    continue
                 elif left_ty not in (("i64",), ("f64",), ("str",), ("bool",)):
                     raise Refuse(node, "comparison of non-primitive values")
                 parts.append(f"{op_name} {self.expr(left, ctx)} {self.expr(right, ctx)}")
@@ -951,6 +1274,36 @@ class Translator:
 
     def expr_subscript(self, node, ctx):
         value_ty = self.infer(node.value, ctx)
+        if value_ty == ("str",):
+            chars = f'split {self.expr(node.value, ctx)} ""'
+            if isinstance(node.slice, ast.Slice):
+                step = node.slice.step
+                if step is None:
+                    lo = "0" if node.slice.lower is None else \
+                        self.bound_expr(node.slice.lower, ctx, chars)
+                    hi = f"len {chars}" if node.slice.upper is None else \
+                        self.bound_expr(node.slice.upper, ctx, chars)
+                    return f'join slice {chars} {lo} {hi} ""'
+                if self.int_constant(step) == -1 \
+                        and node.slice.lower is None and node.slice.upper is None:
+                    return f'join rev {chars} ""'
+                raise Refuse(node, "string slice needs no step or a full reverse")
+            index = node.slice
+            if self.infer(index, ctx) != ("i64",):
+                raise Refuse(node, "string index is not an integer")
+            if isinstance(index, ast.Constant) and isinstance(index.value, int) \
+                    and index.value >= 0:
+                return f"nth {chars} {index.value}"
+            text = self.expr(index, ctx)
+            return f"nth {chars} if < {text} 0 + {text} len {chars} {text}"
+        if value_ty[0] == "tuple":
+            index = self.int_constant(node.slice)
+            if index is None:
+                raise Refuse(node, "tuple index must be a constant integer")
+            if not -len(value_ty[1]) <= index < len(value_ty[1]):
+                raise Refuse(node, "tuple index out of range")
+            _name, fields = self.type_registry.tuple(value_ty[1])
+            return f".{fields[index]} {self.expr(node.value, ctx)}"
         if value_ty[0] != "list":
             raise Refuse(node, "indexing or slicing a non-list value")
         value = self.expr(node.value, ctx)
@@ -979,7 +1332,71 @@ class Translator:
             return text
         return f"if < {text} 0 + {text} len {value} {text}"
 
+    def sorted_input(self, node, ctx):
+        ty = self.infer(node, ctx)
+        text = self.expr(node, ctx)
+        if ty[0] == "set":
+            return f"uniq {text}"
+        return text
+
+    def expr_method(self, node, ctx, expected=None):
+        recv = node.func.value
+        ty = self.infer(recv, ctx)
+        name = node.func.attr
+        text = self.expr(recv, ctx)
+        if ty == ("str",):
+            if name == "split":
+                if not node.args:
+                    return f"fields {text}"
+                return f"split {text} {self.expr(node.args[0], ctx)}"
+            if name in ("strip", "trim"):
+                return f"trim {text}"
+            if name in ("lower", "upper"):
+                return f"{name} {text}"
+            if name == "startswith":
+                return f"starts {text} {self.expr(node.args[0], ctx)}"
+            if name == "endswith":
+                return f"ends {text} {self.expr(node.args[0], ctx)}"
+            if name == "join":
+                return f"join {self.expr(node.args[0], ctx)} {text}"
+            if name == "count":
+                arg = self.expr(node.args[0], ctx)
+                chars = f'split {text} ""'
+                arg_chars = f'split {arg} ""'
+                return (f"if == len {arg_chars} 0 + len {chars} 1 "
+                        f"- len split {text} {arg} 1")
+            if name == "find":
+                arg = self.expr(node.args[0], ctx)
+                arg_chars = f'split {arg} ""'
+                parts = f"split {text} {arg}"
+                return (f"if == len {arg_chars} 0 0 "
+                        f"if == len {parts} 1 -1 len split nth {parts} 0 \"\"")
+            if name == "replace":
+                old = self.expr(node.args[0], ctx)
+                new = self.expr(node.args[1], ctx)
+                return f"join split {text} {old} {new}"
+        if ty[0] == "list" and name == "count":
+            x = self.expr(node.args[0], ctx)
+            a = self.fresh("a", ctx, node)
+            return f"len filter lam {a} == {a} {x} {text}"
+        if ty[0] == "dict":
+            if name == "keys":
+                return f"keys {text}"
+            if name == "values":
+                return f"vals {text}"
+            if name == "get":
+                got = f"get {text} {self.expr(node.args[0], ctx)}"
+                if len(node.args) == 2:
+                    return f"else {got} {self.expr(node.args[1], ctx)}"
+                return got
+        raise Refuse(node, f"unsupported method call {name}")
+
     def expr_call(self, node, ctx, expected=None):
+        math = self.math_function(node)
+        if math is not None:
+            return self.expr_math(node, ctx, math)
+        if isinstance(node.func, ast.Attribute):
+            return self.expr_method(node, ctx, expected)
         name = self.callee_name(node, ctx)
         if name == "len":
             self.arity(node, 1)
@@ -988,8 +1405,21 @@ class Translator:
             self.arity(node, 1)
             return f"abs {self.expr(node.args[0], ctx)}"
         if name in ("min", "max"):
-            if len(node.args) < 2 or node.keywords:
-                raise Refuse(node, f"{name} needs its positional arguments")
+            if node.keywords:
+                raise Refuse(node, f"{name} with keyword arguments is not supported")
+            if len(node.args) == 1:
+                ty = self.infer(node.args[0], ctx)
+                items = self.expr(node.args[0], ctx)
+                if ty[0] == "set":
+                    items = f"uniq {items}"
+                    elem = ty[1]
+                else:
+                    elem = ty[1]
+                a = self.fresh("a", ctx, node)
+                x = self.fresh("x", ctx, node)
+                first = f"nth {items} 0"
+                rest = f"slice {items} 1 len {items}"
+                return f"fold lam {a} {x} {name} {a} {x} {first} {rest}"
             types = [self.infer(arg, ctx) for arg in node.args]
             if len(set(types)) != 1:
                 raise Refuse(node, f"{name} of mixed numeric types")
@@ -1003,7 +1433,11 @@ class Translator:
             arg = node.args[0]
             if isinstance(arg, ast.GeneratorExp):
                 return f"sum {self.expr_comp(arg, ctx)}"
-            return f"sum {self.expr(arg, ctx)}"
+            ty = self.infer(arg, ctx)
+            text = self.expr(arg, ctx)
+            if ty[0] == "set":
+                text = f"uniq {text}"
+            return f"sum {text}"
         if name == "sorted":
             if node.keywords:
                 keys = [k for k in node.keywords if k.arg == "key"]
@@ -1015,12 +1449,14 @@ class Translator:
                 if len(node.args) != 1:
                     raise Refuse(node, "sorted needs one positional argument")
                 list_ty = self.infer(node.args[0], ctx)
+                if list_ty[0] == "set":
+                    list_ty = ("list", list_ty[1])
                 if list_ty[0] != "list":
                     raise Refuse(node, "sorted of a non-list value")
                 return f"sortby {self.lambda_expr(key, ctx, list_ty[1])} " \
-                       f"{self.expr(node.args[0], ctx)}"
+                       f"{self.sorted_input(node.args[0], ctx)}"
             self.arity(node, 1)
-            return f"sort {self.expr(node.args[0], ctx)}"
+            return f"sort {self.sorted_input(node.args[0], ctx)}"
         if name == "reversed":
             self.arity(node, 1)
             return f"rev {self.expr(node.args[0], ctx)}"
@@ -1078,17 +1514,32 @@ class Translator:
                 raise Refuse(node, "range needs one to three positional arguments")
             if len(node.args) == 1:
                 return f"range 0 {self.expr(node.args[0], ctx, ('i64',))}"
+            start = self.expr(node.args[0], ctx, ("i64",))
+            stop = self.expr(node.args[1], ctx, ("i64",))
             if len(node.args) == 2:
-                return f"range {self.expr(node.args[0], ctx, ('i64',))} " \
-                       f"{self.expr(node.args[1], ctx, ('i64',))}"
+                return f"range {start} {stop}"
             step = node.args[2]
-            if not (isinstance(step, ast.Constant) and step.value == 1):
-                raise Refuse(node, "range with a step other than 1")
-            return f"range {self.expr(node.args[0], ctx, ('i64',))} " \
-                   f"{self.expr(node.args[1], ctx, ('i64',))}"
+            value = self.int_constant(step)
+            if value in (None, 0):
+                raise Refuse(node, "range needs a non-zero constant step")
+            if value == 1:
+                return f"range {start} {stop}"
+            if value > 0:
+                count = f"max 0 / + - {stop} {start} {value - 1} {value}"
+            else:
+                size = -value
+                count = f"max 0 / + - {start} {stop} {size - 1} {size}"
+            index = self.fresh("i", ctx, node)
+            return f"map lam {index} + {start} * {index} {value} range 0 {count}"
         if name == "list":
             self.arity(node, 1)
             return self.expr(node.args[0], ctx)
+        if name == "set":
+            self.arity(node, 1)
+            arg = node.args[0]
+            if self.infer(arg, ctx) == ("str",):
+                return f"uniq split {self.expr(arg, ctx)} \"\""
+            return f"uniq {self.expr(arg, ctx)}"
         info = self.resolve_function(name, ctx.info)
         if info is not None:
             if len(node.args) != len(info.params) or node.keywords:
@@ -1112,15 +1563,14 @@ class Translator:
 
     def expr_comp(self, node, ctx, expected=None):
         gen = node.generators[0]
-        iter_ty = self.infer(gen.iter, ctx)
-        if iter_ty[0] != "list":
-            raise Refuse(node, "comprehension over a non-list value")
-        elem_ty = iter_ty[1]
-        target = gen.target.id
-        binder = self.fresh(target, ctx, node)
-        child = ctx.child(binders={target: binder})
-        child.binders_types[target] = elem_ty
-        iter_text = self.expr(gen.iter, ctx)
+        spec = self.comp_plan(node, ctx, expected)
+        iter_text = spec["iter_text"]
+        binder = self.fresh(spec["index"], ctx, node)
+        child = ctx.child(binders={spec["index"]: binder})
+        child.binders_types[spec["index"]] = spec["index_type"]
+        for py, (template, ty) in spec["bindings"].items():
+            child.subst[py] = (template.format(i=binder), ty)
+        target = spec["index"]
         elt_expected = expected[1] if expected and expected[0] == "list" else None
         if gen.ifs:
             cond = self.condition(gen.ifs[0], child)
@@ -1135,6 +1585,26 @@ class Translator:
 
     def examples(self, info):
         doc = ast.get_docstring(info.node, clean=True) or ""
+        out = self.examples_from_doc(doc, info)
+        if not out and info.parent is None and info.py_name in self.prompt_docs:
+            out = self.examples_from_doc(self.prompt_docs[info.py_name], info)
+        if not out:
+            if info.py_name == self.entry_name:
+                raise Refuse(info.node, "no examples")
+            out = self.default_example(info)
+        return out
+
+    def default_example(self, info):
+        """A helper used only by the entry function still needs an ex line.
+
+        Call it on default values and require that call to equal itself: this
+        checks that the helper is total on its base case without inventing an
+        expected value we cannot know statically."""
+        args = [default_value(ty, self.type_registry) for _py, ty in info.params]
+        call = " ".join([info.name] + args)
+        return [" ex " + call + " = " + call]
+
+    def examples_from_doc(self, doc, info):
         lines = doc.splitlines()
         out = []
         i = 0
@@ -1157,14 +1627,12 @@ class Translator:
             if len(call_node.args) != len(info.params):
                 continue
             try:
-                args = [value_expr(literal_value(arg), ty)
+                args = [value_expr(literal_value(arg), ty, self.type_registry)
                         for arg, (_py, ty) in zip(call_node.args, info.params)]
-                want = value_expr(literal_value(want_node), info.ret)
+                want = value_expr(literal_value(want_node), info.ret, self.type_registry)
             except Refuse:
                 continue
             out.append(" ex " + " ".join([info.name] + args) + " = " + want)
-        if not out:
-            raise Refuse(info.node, "no examples")
         return out
 
     def translate_function(self, info):
@@ -1181,9 +1649,9 @@ class Translator:
             raise Refuse(info.node, "no examples")
         header = f"fn {info.name}"
         if info.params:
-            header += " " + " ".join(f"{info.locals[py]}:{render_type(ty)}"
+            header += " " + " ".join(f"{info.locals[py]}:{self.type_registry.render(ty)}"
                                      for py, ty in info.params)
-        header += f" -> {render_type(info.ret)}"
+        header += f" -> {self.type_registry.render(info.ret)}"
         return [header] + ex_lines + lines + [" " + result]
 
     def is_docstring(self, node):
@@ -1208,8 +1676,9 @@ class Translator:
             return f"some {text}"
         if got == ("i64",) and expected == ("f64",):
             return f"tof {text}"
-        raise Refuse(node, f"type mismatch: expected {render_type(expected)}, "
-                      f"found {render_type(got)}")
+        raise Refuse(node, f"type mismatch: expected "
+                      f"{self.type_registry.render(expected)}, "
+                      f"found {self.type_registry.render(got)}")
 
     def body_lines(self, info, stmts, ctx):
         # A single-accumulator for loop becomes fold; everything else is straight-line.
@@ -1264,12 +1733,39 @@ class Translator:
             raise Refuse(stmt, f"unsupported statement {type(stmt).__name__}")
         raise Refuse(owner, "function does not end with a return")
 
+    def ensure_local(self, py, ctx):
+        if py not in ctx.locals:
+            used = set(RESERVED) | set(self.all_function_names) | set(ctx.locals.values())
+            ctx.locals[py] = unique(ident(py), used)
+        return ctx.locals[py]
+
     def emit_binding(self, stmt, ctx, lines):
+        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 \
+                and isinstance(stmt.targets[0], (ast.Tuple, ast.List)):
+            elts = stmt.targets[0].elts
+            if not elts or not all(isinstance(item, ast.Name) for item in elts):
+                raise Refuse(stmt, "assignment target must be a single name")
+            ty = self.infer(stmt.value, ctx)
+            if ty[0] != "tuple" or len(ty[1]) != len(elts):
+                raise Refuse(stmt, "tuple unpacking needs a tuple of the same size")
+            text = self.expr(stmt.value, ctx, ty)
+            tmp = self.fresh("tupvalue", ctx, stmt)
+            lines.append(f" let {tmp} {text}")
+            _name, fields = self.type_registry.tuple(ty[1])
+            for item, field, field_ty in zip(elts, fields, ty[1]):
+                py = item.id
+                if py in ctx.let_done:
+                    raise Refuse(stmt, "reassigned local variable")
+                name = self.ensure_local(py, ctx)
+                ctx.types[py] = field_ty
+                ctx.let_done.add(py)
+                lines.append(f" let {name} .{field} {tmp}")
+            return
         if isinstance(stmt, ast.AnnAssign):
             target = stmt.target
             if stmt.value is None:
                 raise Refuse(stmt, "annotation without a value")
-            ty = annotation_type(stmt.annotation)
+            ty = annotation_type(stmt.annotation, self.type_registry)
             if not isinstance(target, ast.Name):
                 raise Refuse(stmt, "assignment target must be a name")
             py = target.id
@@ -1332,40 +1828,82 @@ class Translator:
 
     # -- loops as fold -------------------------------------------------------
 
+    def iter_parts(self, node, ctx):
+        """Return (list text, element type) for a Python iterable."""
+        ty = self.infer(node, ctx)
+        if ty[0] == "list":
+            return self.expr(node, ctx), ty[1]
+        if ty == ("str",):
+            return f'split {self.expr(node, ctx)} ""', ("str",)
+        raise Refuse(node, "loop over a non-list value")
+
+    def loop_target_spec(self, for_stmt, ctx):
+        target = for_stmt.target
+        if isinstance(target, ast.Name):
+            text, elem = self.iter_parts(for_stmt.iter, ctx)
+            return {"names": [target.id], "index": target.id, "index_type": elem,
+                    "iter_text": text, "bindings": {}}
+        names = []
+        if isinstance(target, (ast.Tuple, ast.List)):
+            for item in target.elts:
+                if not isinstance(item, ast.Name):
+                    raise Refuse(target, "loop target must be a name")
+                names.append(item.id)
+        else:
+            raise Refuse(target, "loop target must be a name")
+        call = for_stmt.iter
+        if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) \
+                and not call.keywords:
+            if call.func.id == "enumerate" and len(call.args) == 1 and len(names) == 2:
+                text, elem = self.iter_parts(call.args[0], ctx)
+                return {"names": names, "index": names[0], "index_type": ("i64",),
+                        "iter_text": f"range 0 len {text}",
+                        "bindings": {names[1]: (f"nth {text} {{i}}", elem)}}
+            if call.func.id == "zip" and len(call.args) == 2 and len(names) == 2:
+                left_text, left_ty = self.iter_parts(call.args[0], ctx)
+                right_text, right_ty = self.iter_parts(call.args[1], ctx)
+                index = unique("zi", set(names) | RESERVED | set(ctx.locals.values()))
+                return {"names": names, "index": index, "index_type": ("i64",),
+                        "iter_text": f"range 0 min len {left_text} len {right_text}",
+                        "bindings": {names[0]: (f"nth {left_text} {{i}}", left_ty),
+                                     names[1]: (f"nth {right_text} {{i}}", right_ty)}}
+        raise Refuse(target, "loop target must be a name")
+
     def fold_body(self, info, stmts, ctx, for_index):
         for_stmt = stmts[for_index]
         if isinstance(for_stmt, ast.AsyncFor):
             raise Refuse(for_stmt, "async loop")
         if for_stmt.orelse:
             raise Refuse(for_stmt, "for/else is not supported")
-        if not isinstance(for_stmt.target, ast.Name):
-            raise Refuse(for_stmt, "loop target must be a name")
-        loop_py = for_stmt.target.id
-        after = [s for s in stmts[for_index + 1:] if not (self.is_docstring(s) or isinstance(s, ast.Pass))]
+        spec = self.loop_target_spec(for_stmt, ctx)
+        loop_names = set(spec["names"])
+        after = [s for s in stmts[for_index + 1:]
+                 if not (self.is_docstring(s) or isinstance(s, ast.Pass))]
         if len(after) != 1 or not isinstance(after[0], ast.Return):
             raise Refuse(for_stmt, "only one loop followed by a return is supported")
         before = stmts[:for_index]
 
-        # The loop may assign exactly one accumulator.
         assigned = []
-        for node in self.loop_nodes(for_stmt.body):
-            targets = []
-            if isinstance(node, ast.Assign):
-                targets = node.targets
-            elif isinstance(node, (ast.AnnAssign, ast.AugAssign)):
-                targets = [node.target]
-            for target in targets:
-                if not isinstance(target, ast.Name):
-                    raise Refuse(node, "assignment to a non-name in a loop")
-                if target.id != loop_py and target.id not in assigned:
-                    assigned.append(target.id)
-        if len(assigned) != 1:
-            raise Refuse(for_stmt, "loop body must update exactly one accumulator")
-        acc_py = assigned[0]
+        top_assigned = set()
+        self.loop_assigned(for_stmt.body, loop_names, assigned, top_assigned, False)
 
-        # Init assignment before the loop, then ordinary lets.
-        init_expr = None
-        init_type = None
+        init_stmts = {}
+        for stmt in before:
+            target = self.assignment_target(stmt)
+            if target is not None and target.id in assigned:
+                init_stmts[target.id] = stmt
+        acc_names = [py for py in assigned if py in init_stmts]
+        temps = set(assigned) - set(acc_names)
+        if not acc_names:
+            raise Refuse(for_stmt, "loop body does not update an accumulator")
+        if any(py not in top_assigned for py in temps):
+            raise Refuse(for_stmt, "temporary variable assigned only inside a branch")
+        for py in acc_names:
+            if py in ctx.let_done:
+                raise Refuse(for_stmt, "accumulator is also used as an ordinary local")
+
+        # Ordinary locals and early returns before the loop, then the initial
+        # expressions of the accumulators (they become the fold's seed).
         lines = []
         for stmt in before:
             if self.is_docstring(stmt) or isinstance(stmt, ast.Pass):
@@ -1374,133 +1912,342 @@ class Translator:
                 continue
             if isinstance(stmt, (ast.Import, ast.ImportFrom)):
                 continue
+            target = self.assignment_target(stmt)
+            if target is not None and target.id in assigned:
+                continue
+            if any(self.uses_name(stmt, py) for py in acc_names):
+                raise Refuse(stmt, "accumulator used before the loop")
             if isinstance(stmt, ast.If):
                 if len(stmt.body) == 1 and isinstance(stmt.body[0], ast.Return) \
                         and not stmt.orelse:
-                    if self.uses_name(stmt.test, acc_py) or \
-                            self.uses_name(stmt.body[0].value, acc_py):
-                        raise Refuse(stmt, "accumulator used before the loop")
                     cond = self.condition(stmt.test, ctx)
                     value = self.return_expr(stmt.body[0], ctx, info.ret)
                     lines.append(f" if {cond} {value}")
                     continue
                 raise Refuse(stmt, "if before a loop")
             if isinstance(stmt, (ast.Assign, ast.AnnAssign)):
-                target = stmt.targets[0] if isinstance(stmt, ast.Assign) else stmt.target
-                if not isinstance(target, ast.Name):
-                    raise Refuse(stmt, "assignment target must be a name")
-                if target.id == acc_py:
-                    if init_expr is not None:
-                        raise Refuse(stmt, "accumulator initialized more than once")
-                    ann = annotation_type(stmt.annotation) if isinstance(stmt, ast.AnnAssign) else None
-                    if isinstance(stmt, ast.AnnAssign) and stmt.value is None:
-                        raise Refuse(stmt, "annotation without a value")
-                    if self.uses_name(stmt.value, acc_py):
-                        raise Refuse(stmt, "accumulator used before the loop")
-                    init_expr = self.expr(stmt.value, ctx, ann)
-                    init_type = self.infer(stmt.value, ctx, ann)
-                    if ann is not None:
-                        init_expr = self.coerce(init_expr, init_type, ann, stmt)
-                        init_type = ann
-                    continue
-                if self.uses_name(stmt.value, acc_py):
-                    raise Refuse(stmt, "accumulator used before the loop")
                 self.emit_binding(stmt, ctx, lines)
                 continue
             raise Refuse(stmt, "statement before a loop")
-        if init_expr is None or acc_py not in info.assigned:
-            raise Refuse(for_stmt, "accumulator is not initialized before the loop")
-        if acc_py in ctx.let_done:
-            raise Refuse(for_stmt, "accumulator is also used as an ordinary local")
-        ctx.types[acc_py] = init_type
 
         # Iterator and its element type.
-        iter_ty = self.infer(for_stmt.iter, ctx)
-        if iter_ty[0] != "list":
-            raise Refuse(for_stmt, "loop over a non-list value")
-        elem_ty = iter_ty[1]
-        iter_text = self.expr(for_stmt.iter, ctx)
+        elem_ty = spec["index_type"]
+        iter_text = spec["iter_text"]
 
-        # Fresh binders for the accumulator and the loop variable.
+        init_text = {}
+        init_ty = {}
+        for stmt in before:
+            target = self.assignment_target(stmt)
+            if target is None or target.id not in acc_names:
+                continue
+            py = target.id
+            if py in init_text:
+                raise Refuse(stmt, "accumulator initialized more than once")
+            ann = annotation_type(stmt.annotation, self.type_registry) if isinstance(stmt, ast.AnnAssign) else None
+            if isinstance(stmt, ast.AnnAssign) and stmt.value is None:
+                raise Refuse(stmt, "annotation without a value")
+            hint = ann
+            if hint is None and isinstance(stmt.value, ast.List) and not stmt.value.elts:
+                elem_hint = self.empty_list_hint(py, spec, for_stmt.body, ctx, info, after[0])
+                if elem_hint is not None:
+                    hint = ("list", elem_hint)
+            if hint is None and isinstance(stmt.value, ast.Constant) and stmt.value.value is None:
+                inner = self.none_hint(py, spec, for_stmt.body, ctx, after[0])
+                if inner is not None:
+                    hint = ("opt", inner)
+            text = self.expr(stmt.value, ctx, hint)
+            got = self.infer(stmt.value, ctx, hint)
+            if ann is not None:
+                text = self.coerce(text, got, ann, stmt)
+                got = ann
+            if py in ctx.subst:
+                raise Refuse(stmt, "accumulator initialized more than once")
+            init_text[py] = text
+            init_ty[py] = got
+            ctx.types[py] = got
+            ctx.subst[py] = (text, got)
+
+        accs = {py: init_ty[py] for py in acc_names}
         used = set(RESERVED) | set(self.all_function_names) | set(ctx.locals.values())
-        acc_binder = unique(ident(acc_py), used)
-        if ident(loop_py) == acc_binder:
-            loop_binder = unique(ident(loop_py) + "x", used)
+        state_binder = unique("state", used)
+        index_py = spec["index"]
+        if ident(index_py) == state_binder:
+            loop_binder = unique(ident(index_py) + "x", used)
         else:
-            loop_binder = unique(ident(loop_py), used)
-        loop_ctx = ctx.child(binders={loop_py: loop_binder, acc_py: acc_binder})
-        loop_ctx.binders_types[loop_py] = elem_ty
-        loop_ctx.binders_types[acc_py] = init_type
+            loop_binder = unique(ident(index_py), used)
+        loop_ctx = ctx.child(binders={index_py: loop_binder})
+        loop_ctx.binders_types[index_py] = spec["index_type"]
+        for py, (template, ty) in spec["bindings"].items():
+            loop_ctx.subst[py] = (template.format(i=loop_binder), ty)
 
-        body_expr = self.loop_steps(for_stmt.body, acc_binder, acc_py, init_type, loop_ctx,
-                                    for_stmt)
-        fold = f"fold lam {acc_binder} {loop_binder} {body_expr} {init_expr} {iter_text}"
+        state = state_binder
+        if len(accs) == 1:
+            py = acc_names[0]
+            fields = None
+            init_state = init_text[py]
+            type_name = None
+            values = {py: state}
+        else:
+            type_name, field_names = self.record_type([init_ty[py] for py in acc_names])
+            fields = {py: field for py, field in zip(acc_names, field_names)}
+            init_state = type_name + " " + " ".join(init_text[py] for py in acc_names)
+            values = {py: f".{fields[py]} {state}" for py in acc_names}
+
+        values = self.state_values(for_stmt.body, values, accs, fields, temps, loop_ctx,
+                                   for_stmt)
+        if type_name is None:
+            body_state = values[acc_names[0]]
+        else:
+            body_state = type_name + " " + " ".join(values[py] for py in acc_names)
+        fold = f"fold lam {state_binder} {loop_binder} {body_state} {init_state} {iter_text}"
 
         ret = after[0]
         ret_ctx = ctx.child()
-        ret_ctx.types[acc_py] = init_type
-        ret_ctx.subst[acc_py] = (fold, init_type)
+        if len(accs) == 1:
+            ret_ctx.types[acc_names[0]] = init_ty[acc_names[0]]
+            ret_ctx.subst[acc_names[0]] = (fold, init_ty[acc_names[0]])
+        else:
+            result_name = unique("looped", set(RESERVED) | set(self.all_function_names)
+                                 | set(ctx.locals.values()) | {state_binder, loop_binder})
+            lines.append(f" let {result_name} {fold}")
+            for py in acc_names:
+                ret_ctx.types[py] = init_ty[py]
+                ret_ctx.subst[py] = (f".{fields[py]} {result_name}", init_ty[py])
         result = self.return_expr(ret, ret_ctx, info.ret)
         return lines, result
 
-    def loop_nodes(self, stmts):
-        for stmt in stmts:
-            yield stmt
-            if isinstance(stmt, ast.If):
-                yield from self.loop_nodes(stmt.body)
-                yield from self.loop_nodes(stmt.orelse)
-            elif isinstance(stmt, (ast.For, ast.While, ast.FunctionDef)):
-                raise Refuse(stmt, "nested loop or function in a loop body")
+    def assignment_target(self, stmt):
+        if isinstance(stmt, ast.Assign):
+            if len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+                return stmt.targets[0]
+            return None
+        if isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+            return stmt.target
+        return None
 
-    def loop_steps(self, stmts, acc_name, acc_py, acc_ty, ctx, owner):
-        current = acc_name
+    def loop_assigned(self, stmts, loop_names, out, top, conditional):
+        for stmt in stmts:
+            if isinstance(stmt, ast.If):
+                self.loop_assigned(stmt.body, loop_names, out, top, True)
+                self.loop_assigned(stmt.orelse, loop_names, out, top, True)
+                continue
+            if isinstance(stmt, (ast.For, ast.AsyncFor, ast.While, ast.FunctionDef,
+                                 ast.AsyncFunctionDef)):
+                raise Refuse(stmt, "nested loop or function in a loop body")
+            targets = []
+            if isinstance(stmt, ast.Assign):
+                targets = stmt.targets
+            elif isinstance(stmt, (ast.AnnAssign, ast.AugAssign)):
+                targets = [stmt.target]
+            elif isinstance(stmt, ast.Expr):
+                if not self.is_append(stmt.value):
+                    raise Refuse(stmt, "expression statement with effects")
+                targets = [stmt.value.func.value]
+            for target in targets:
+                if not isinstance(target, ast.Name):
+                    raise Refuse(stmt, "assignment to a non-name in a loop")
+                if target.id not in loop_names and target.id not in out:
+                    out.append(target.id)
+                if target.id not in loop_names and not conditional:
+                    top.add(target.id)
+
+    def is_append(self, node):
+        return isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
+            and node.func.attr == "append" and isinstance(node.func.value, ast.Name)
+
+    def empty_list_hint(self, py, spec, body, ctx, info, ret_stmt):
+        char_ctx = ctx.child()
+        for name in spec["names"]:
+            char_ctx.types[name] = spec["index_type"]
+        for name, (_template, ty) in spec["bindings"].items():
+            char_ctx.types[name] = ty
+        for node in self.walk_loop_body(body):
+            value = None
+            if isinstance(node, ast.Expr) and self.is_append(node.value) \
+                    and node.value.func.value.id == py and len(node.value.args) == 1:
+                value = node.value.args[0]
+            elif isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name) \
+                    and node.target.id == py and isinstance(node.op, ast.Add):
+                value = node.value
+            if value is None:
+                continue
+            try:
+                ty = self.infer(value, char_ctx)
+            except Refuse:
+                continue
+            if ty[0] == "list":
+                return ty[1]
+            return ty
+        if isinstance(ret_stmt.value, ast.Name) and ret_stmt.value.id == py \
+                and info.ret[0] == "list":
+            return info.ret[1]
+        return None
+
+    def none_hint(self, py, spec, body, ctx, ret_stmt):
+        char_ctx = ctx.child()
+        for name in spec["names"]:
+            char_ctx.types[name] = spec["index_type"]
+        for name, (_template, ty) in spec["bindings"].items():
+            char_ctx.types[name] = ty
+        for node in self.walk_loop_body(body):
+            value = None
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 \
+                    and isinstance(node.targets[0], ast.Name) and node.targets[0].id == py:
+                value = node.value
+            elif isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name) \
+                    and node.target.id == py:
+                value = node.value
+            if value is None:
+                continue
+            try:
+                ty = self.infer(value, char_ctx)
+            except Refuse:
+                continue
+            if ty != ("unit",):
+                return ty
+        return None
+
+    def walk_loop_body(self, stmts):
+        for stmt in stmts:
+            if isinstance(stmt, ast.If):
+                yield stmt
+                yield from self.walk_loop_body(stmt.body)
+                yield from self.walk_loop_body(stmt.orelse)
+            elif isinstance(stmt, (ast.For, ast.AsyncFor, ast.While, ast.FunctionDef,
+                                   ast.AsyncFunctionDef)):
+                raise Refuse(stmt, "nested loop or function in a loop body")
+            else:
+                yield stmt
+
+    def record_type(self, types):
+        key = tuple(types)
+        if key in self.record_types:
+            return self.record_types[key]
+        name = unique("loopstate", self.type_names)
+        fields = [f"f{i}" for i in range(len(types))]
+        decl = f"type {name} " + " ".join(f"{field}:{self.type_registry.render(ty)}"
+                                          for field, ty in zip(fields, types))
+        self.type_decls.append(decl)
+        self.record_types[key] = (name, fields)
+        return name, fields
+
+    def read_acc(self, py, state, fields):
+        if fields is None:
+            return state
+        return f".{fields[py]} {state}"
+
+    def set_subs(self, ctx, state, accs, fields):
+        for py, ty in accs.items():
+            ctx.subst[py] = (self.read_acc(py, state, fields), ty)
+
+    def new_state(self, state, updates, accs, fields):
+        if fields is None:
+            return updates[next(iter(updates))]
+        parts = [updates.get(py, self.read_acc(py, state, fields)) for py in accs]
+        return self.record_types[tuple(accs.values())][0] + " " + " ".join(parts)
+
+    def set_sub_values(self, ctx, values, accs):
+        for py, ty in accs.items():
+            ctx.subst[py] = (values[py], ty)
+
+    def state_values(self, stmts, values, accs, fields, temps, ctx, owner):
+        values = dict(values)
         for stmt in stmts:
             if self.is_docstring(stmt) or isinstance(stmt, ast.Pass):
                 continue
             if isinstance(stmt, ast.Assign):
-                if len(stmt.targets) != 1 or not isinstance(stmt.targets[0], ast.Name) \
-                        or stmt.targets[0].id != acc_py:
-                    raise Refuse(stmt, "loop body assigns something other than the accumulator")
+                if len(stmt.targets) != 1 or not isinstance(stmt.targets[0], ast.Name):
+                    raise Refuse(stmt, "loop body assigns something other than an accumulator")
+                py = stmt.targets[0].id
+                self.set_sub_values(ctx, values, accs)
+                if py not in accs:
+                    if py not in temps:
+                        raise Refuse(stmt, "loop body assigns something other than an accumulator")
+                    text = self.expr(stmt.value, ctx)
+                    ctx.subst[py] = (text, self.infer(stmt.value, ctx))
+                    continue
+                text = self.expr(stmt.value, ctx, accs[py])
+                text = self.coerce(text, self.infer(stmt.value, ctx, accs[py]), accs[py], stmt)
+                values[py] = text
+                continue
+            if isinstance(stmt, ast.AnnAssign):
+                if not isinstance(stmt.target, ast.Name):
+                    raise Refuse(stmt, "loop body assigns something other than an accumulator")
                 if stmt.value is None:
-                    raise Refuse(stmt, "assignment without a value")
-                ctx.subst[acc_py] = (current, acc_ty)
-                text = self.expr(stmt.value, ctx, acc_ty)
-                current = self.coerce(text, self.infer(stmt.value, ctx, acc_ty), acc_ty, stmt)
+                    raise Refuse(stmt, "annotation without a value")
+                py = stmt.target.id
+                self.set_sub_values(ctx, values, accs)
+                if py not in accs:
+                    if py not in temps:
+                        raise Refuse(stmt, "loop body assigns something other than an accumulator")
+                    text = self.expr(stmt.value, ctx)
+                    ctx.subst[py] = (text, self.infer(stmt.value, ctx))
+                    continue
+                values[py] = self.coerce(self.expr(stmt.value, ctx, accs[py]),
+                                         self.infer(stmt.value, ctx, accs[py]), accs[py], stmt)
                 continue
             if isinstance(stmt, ast.AugAssign):
-                if not isinstance(stmt.target, ast.Name) or stmt.target.id != acc_py:
-                    raise Refuse(stmt, "loop body updates something other than the accumulator")
+                if not isinstance(stmt.target, ast.Name) or stmt.target.id not in accs:
+                    raise Refuse(stmt, "loop body updates something other than an accumulator")
+                py = stmt.target.id
+                ty = accs[py]
+                self.set_sub_values(ctx, values, accs)
+                left = values[py]
+                right = self.expr(stmt.value, ctx)
+                right_ty = self.infer(stmt.value, ctx)
+                if isinstance(stmt.op, ast.Add) and ty[0] in ("list", "str"):
+                    if right_ty != ty:
+                        raise Refuse(stmt, "accumulator update changes the type")
+                    values[py] = f"cat {left} {right}"
+                    continue
                 if not isinstance(stmt.op, (ast.Add, ast.Sub, ast.Mult)):
                     raise Refuse(stmt, "unsupported accumulator update")
                 op = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*"}[type(stmt.op)]
-                ctx.subst[acc_py] = (current, acc_ty)
-                right = self.expr(stmt.value, ctx)
-                right_ty = self.infer(stmt.value, ctx)
-                left = current
-                target = ("f64",) if ("f64",) in (acc_ty, right_ty) else ("i64",)
-                if not self.numeric(acc_ty) or not self.numeric(right_ty):
+                target = ("f64",) if ("f64",) in (ty, right_ty) else ("i64",)
+                if not self.numeric(ty) or not self.numeric(right_ty):
                     raise Refuse(stmt, "accumulator update is not numeric")
-                if target != acc_ty:
+                if target != ty:
                     raise Refuse(stmt, "accumulator changes numeric type")
-                left = self.coerce_num(left, acc_ty, target)
+                left = self.coerce_num(left, ty, target)
                 right = self.coerce_num(right, right_ty, target)
-                current = f"{op} {left} {right}"
+                values[py] = f"{op} {left} {right}"
+                continue
+            if isinstance(stmt, ast.Expr):
+                if not self.is_append(stmt.value):
+                    raise Refuse(stmt, "expression statement with effects")
+                call = stmt.value
+                py = call.func.value.id
+                if py not in accs or accs[py][0] != "list":
+                    raise Refuse(stmt, "append to a value that is not a loop accumulator")
+                if len(call.args) != 1 or call.keywords:
+                    raise Refuse(stmt, "append needs one argument")
+                self.set_sub_values(ctx, values, accs)
+                elem = accs[py][1]
+                text = self.coerce(self.expr(call.args[0], ctx, elem),
+                                   self.infer(call.args[0], ctx, elem), elem, stmt)
+                values[py] = f"push {values[py]} {text}"
                 continue
             if isinstance(stmt, ast.If):
-                if stmt.orelse:
-                    ctx.subst[acc_py] = (current, acc_ty)
-                    cond = self.condition(stmt.test, ctx)
-                    then = self.loop_steps(stmt.body, current, acc_py, acc_ty, ctx, stmt)
-                    other = self.loop_steps(stmt.orelse, current, acc_py, acc_ty, ctx, stmt)
-                    current = f"if {cond} {then} {other}"
-                else:
-                    ctx.subst[acc_py] = (current, acc_ty)
-                    cond = self.condition(stmt.test, ctx)
-                    then = self.loop_steps(stmt.body, current, acc_py, acc_ty, ctx, stmt)
-                    current = f"if {cond} {then} {current}"
+                self.set_sub_values(ctx, values, accs)
+                cond = self.condition(stmt.test, ctx)
+                base = dict(values)
+                then_values = self.state_values(stmt.body, dict(base), accs, fields, temps,
+                                                ctx, stmt)
+                self.set_sub_values(ctx, base, accs)
+                other_values = self.state_values(stmt.orelse, dict(base), accs, fields, temps,
+                                                 ctx, stmt) if stmt.orelse else dict(base)
+                merged = {}
+                for py in accs:
+                    if then_values[py] == other_values[py]:
+                        merged[py] = then_values[py]
+                    else:
+                        merged[py] = f"if {cond} {then_values[py]} {other_values[py]}"
+                values = merged
+                self.set_sub_values(ctx, values, accs)
                 continue
-            raise Refuse(stmt, f"unsupported statement in a loop body: {type(stmt).__name__}")
-        return current
+            raise Refuse(stmt, f"unsupported statement in a loop body: "
+                          f"{type(stmt).__name__}")
+        return values
 
     # -- module --------------------------------------------------------------
 
@@ -1516,23 +2263,26 @@ class Translator:
             raise Refuse(stmt, "module-level statement")
         if not self.top:
             raise Refuse(self.tree, "no functions")
-        out = []
+        body = []
         for info in sorted(self.functions, key=lambda i: i.name):
-            out.extend(self.translate_function(info))
+            body.extend(self.translate_function(info))
+        out = sorted(self.type_decls) + body
         return "\n".join(out) + "\n"
 
     def check_import(self, stmt):
         if isinstance(stmt, ast.ImportFrom):
-            if stmt.module == "typing" and stmt.level == 0:
+            if stmt.module in ("typing", "math") and stmt.level == 0:
                 return
             bound = [alias.asname or alias.name for alias in stmt.names]
             if all(name not in self.loaded for name in bound):
                 return
-            raise Refuse(stmt, "import other than from typing")
+            raise Refuse(stmt, "import other than from typing or math")
         bound = [alias.asname or alias.name.split(".")[0] for alias in stmt.names]
+        if all(alias.name == "math" for alias in stmt.names):
+            return
         if all(name not in self.loaded for name in bound):
             return
-        raise Refuse(stmt, "import other than typing")
+        raise Refuse(stmt, "import other than typing or math")
 
 
 class Ctx:
@@ -1559,8 +2309,8 @@ class Ctx:
         return out
 
 
-def translate_source(source):
-    return Translator(source).translate()
+def translate_source(source, prompt=None, aleph_prompt=None):
+    return Translator(source, prompt, aleph_prompt).translate()
 
 
 def main(argv=None):
