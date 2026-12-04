@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T17:39:35+00:00",
+ "at": "2026-12-04T17:44:38+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-base-r1.jsonl",
-  "done": 123,
+  "done": 126,
   "total": 156,
-  "first_pass": 106,
-  "final_pass": 120,
+  "first_pass": 108,
+  "final_pass": 123,
   "last": {
-   "problem": "HumanEval_128_prod_signs",
-   "first": "no-compile",
+   "problem": "HumanEval_131_digits",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 1909,
-   "reasoning_tail": "We need correct string to single line with \\n escapes. Original prompt doc is escaped internally? We must output doc \"You are given... \\nsum ...\\n\\nExample:\" with literal backslash n sequences, not actual newlines. Need ensure Aleph string escapes `\\n`. So line:\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\nNo actual newline inside string. Code block can span but doc line one physical line.\n\nNeed maybe body parse issue? Check provided errors only string. Fix.\n\nAnswer only code block.",
-   "code": "fn psign x:i64 -> i64\n ex psign -3 = -1\n ex psign 0 = 0\n ex psign 7 = 1\n if < x 0 -1 if == x 0 0 1\nfn prodsigns arr:list i64 -> opt i64\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n ex prodsigns [1 2 2 -4] = some -9\n ex prodsigns [0 1] = some 0\n ex prodsigns empty i64 = none i64\n if == len arr 0 none i64\n some * fold lam a x + a abs x 0 arr fold lam a x * a psign x 1 arr\n"
+   "rounds": 1,
+   "reasoning_tokens": 2981,
+   "reasoning_tail": "gits), product odd digits =9^18? Actually 19 digits all 9 product 9^19=1.35e18 fits. So no R001. For negative min? We return 0 for <=0. Good.\n\nNeed maybe helper can be named `prod` but no.\n\nLet's ensure no `doc` helpers? Helpers without doc okay.\n\nShould we include `ex oddprod 0 0 = 0`? Not needed but maybe at least one. Fine.\n\nNeed only code block.\n\nBut let's consider if the language's parser treats `if == n 0 acc` as condition `== n 0` and return `acc`, then next lines. Yes.\n\nOne subtlety: The body grammar \"let`/`do`/`if c E` (return E if c)*, one result `E`.\" `if` guard expression E has to be a single expression no newline. `if == % d 2 0 oddprod r acc` yes.\n\nAnother subtlety: `let r / n 10` after `let d % n 10`, no shadowing. Good.\n\nCould simplify helper using `if == % d 2 0 oddprod r acc` where condition parse `== % d 2 0`: `==` arity 2, first `% d 2`, second `0`. Good.\n\nNow answer.",
+   "code": "fn digits n:i64 -> i64\n doc \"Given a positive integer n, return the product of the odd digits.\\nReturn 0 if all digits are even.\\nFor example:\"\n ex digits 1 = 1\n ex digits 4 = 0\n ex digits 235 = 15\n if <= n 0 0 oddprod n 0\n\nfn oddprod n:i64 acc:i64 -> i64\n ex oddprod 235 0 = 15\n ex oddprod 4 0 = 0\n if == n 0 acc\n let d % n 10\n let r / n 10\n if == % d 2 0 oddprod r acc\n if == acc 0 oddprod r d\n oddprod r * acc d\n"
   }
  },
  "queue": [
