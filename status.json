@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T22:36:29+00:00",
+ "at": "2026-12-04T22:41:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 15,
+  "done": 21,
   "total": 30,
-  "first_pass": 11,
-  "final_pass": 15,
+  "first_pass": 16,
+  "final_pass": 21,
   "last": {
-   "problem": "HumanEval_78_hex_key",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3405,
-   "reasoning_tail": "next expression? In Aleph `@f` is function ref. `map @inc [1 2 3]`. So @primehex then split. Fine.\n\nCould use `fold lam acc c + acc primehex c 0 split num \"\"` but no.\n\nNeed maybe helper ex lines count. We have two ex lines. Helper body \"if ... 1 0\". Good.\n\nLet's ensure no extra blank line after doc? Original had doc then ex. Fine.\n\nOne thought: In Aleph, `==` perhaps cannot compare strings? Spec: `== !=` same primitive -> bool. str primitive. Yes.\n\nPotential precedence: `if or or ... == c \"D\" 1 0` The final `== c \"D\"` returns bool, then if branches. Fine. But the `or` chain is right-associative because prefix. Fine.\n\nCould simplify with `contains` but no need.\n\nNeed final answer code only.\n\nWait, maybe helper name `primehex` conflicts with none. fine.\n\nLet's consider whether `sum` on `map` may need explicit parentheses? The language no parens, so prefix arity. Fine.\n\nLet's produce final.",
-   "code": "fn primehex c:str -> i64\n ex primehex \"2\" = 1\n ex primehex \"C\" = 0\n if or or or or or == c \"2\" == c \"3\" == c \"5\" == c \"7\" == c \"B\" == c \"D\" 1 0\n\nfn hexkey num:str -> i64\n doc \"You have been tasked to write a function that receives\\na hexadecimal number as a string and counts the number of hexadecimal\\ndigits that are primes (prime number, or a prime, is a natural number\\ngreater than 1 that is not a product of two smaller natural numbers).\\nHexadecimal digits are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F.\\nPrime numbers are 2, 3, 5, 7, 11, 13, 17,...\\nSo you have to determine a number of the following digits: 2, 3, 5, 7,\\nB (=decimal 11), D (=decimal 13).\\nNote: you may assume the input is always correct or empty string,\\nand symbols A,B,C,D,E,F are always uppercase.\\nExamples:\"\n ex hexkey \"AB\" = 1\n ex hexkey \"1077E\" = 2\n ex hexkey \"ABED1A33\" = 4\n ex hexkey \"123456789ABCDEF0\" = 6\n ex hexkey \"2020\" = 2\n sum map @primehex split num \"\"\n"
+   "reasoning_tokens": 5651,
+   "reasoning_tail": "nd not ... nth chars i scan ...` The true branch `nth chars i` and false branch `scan chars - i 1`. To know end of true branch, parse `nth` (arity2) consumes `chars` and `i`; then false branch starts at `scan`. Good.\n\nPotential issue `scan chars - i 1` parse as `scan chars (- i 1)`. Fine.\n\nPotential issue in condition: `and not isvowel ... not isvowel ...` The second arg to outer `and` is `and (not ...) (not ...)`. How does parser know first `and`'s second arg starts at `and`? It parses expression which is `and ...`; yes. So outer `and A (and B C)`. Good.\n\nCould simplify with helper `iscons` but no.\n\nLet's maybe use a helper `between chars i -> bool` to make readability and less possibility of parsing? But each helper adds ex. Could be fine. Yet current is okay.\n\nNeed maybe body lines must start with one space exactly. The line ` if < i 1 \"\" ...` begins one space. Good.\n\nFinal code only.",
+   "code": "fn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let chars split word \"\"\n let start - len chars 2\n scan chars start\n\nfn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"B\" = false\n contains \"aeiouAEIOU\" c\n\nfn scan chars:list str i:i64 -> str\n ex scan split \"yogurt\" \"\" 4 = \"u\"\n ex scan split \"quick\" \"\" 3 = \"\"\n if < i 1 \"\" if and isvowel nth chars i and not isvowel nth chars - i 1 not isvowel nth chars + i 1 nth chars i scan chars - i 1\n"
   }
  },
  "queue": [
