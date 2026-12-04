@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T18:13:53+00:00",
+ "at": "2026-12-04T18:18:56+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-base-r1.jsonl",
-  "done": 143,
+  "done": 148,
   "total": 156,
-  "first_pass": 121,
-  "final_pass": 139,
+  "first_pass": 125,
+  "final_pass": 144,
   "last": {
-   "problem": "HumanEval_150_x_or_y",
+   "problem": "HumanEval_155_even_odd_count",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5383,
-   "reasoning_tail": " requiring 2 args, so second arg = `/ n d`. Good.\n\nAlternatively write `if > / n d d`? That would be `>` first arg `/ n d` (n/d), second d => n/d > d, opposite. So our `> d / n d` is right.\n\nNeed ensure `nodiv` body recursion `nodiv n + d 2`: tokens `nodiv`, `n`, `+`, `d`, `2`. `nodiv` 2 args: first n, second `+ d 2` = d+2. Correct.\n\nNow `isprime` body parse: `if < n 2 false if == n 2 true if == % n 2 0 false nodiv n 3`.\n`if` 3 args:\n1. `< n 2`\n2. `false`\n3. `if == n 2 true if == % n 2 0 false nodiv n 3`\nThen second if:\n1. `== n 2`\n2. true\n3. `if == % n 2 0 false nodiv n 3`\nThen third if:\n1. `== % n 2 0`\n2. false\n3. `nodiv n 3`\nGood.\n\nPotential canonical issue: Parentheses not allowed anyway.\n\nNeed ensure `doc` string escaping: In final answer, inside markdown code block, backslashes preserved. The prompt shows doc line with `\\n` sequences. We'll include them exactly. Good.\n\nLet's final.",
-   "code": "fn nodiv n:i64 d:i64 -> bool\n ex nodiv 9 3 = false\n ex nodiv 9 2 = true\n if > d / n d true if == % n d 0 false nodiv n + d 2\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 7 = true\n ex isprime 15 = false\n if < n 2 false if == n 2 true if == % n 2 0 false nodiv n 3\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if isprime n x y\n"
+   "reasoning_tokens": 1822,
+   "reasoning_tail": "r only code in ```aleph block and nothing else. The system says \"You are a programmer. Answer with code only, as asked.\" So final code block only. Include doc exactly? They said keep header, doc and ex lines. We'll reproduce doc string. The doc line has escaped newlines? Provided `doc \"Given an integer. return a tuple that has the number of even and odd digits respectively.\\n\\n Example:\"` likely actual newline escapes. We'll keep as is. Need maybe doc line cannot have actual newline? It's escaped in prompt. Use `\\n\\n`.\n\nOne concern: Aleph operator `abs` on i64. Yes.\n\nCould use `let odds fold ...` then result. Is multiple let allowed? Yes \"let/do/if c E (return E if c)*, one result E\". Multiple lets okay.\n\nPotential issue `split` on empty string for num=0? `show abs 0` = \"0\"; fine.\n\nPotential issue function name evenoddcount all lowercase letters fine. `evenoddcount` okay.\n\nLet's produce.",
+   "code": "type tup0 a:i64 b:i64\nfn evenoddcount num:i64 -> tup0\n doc \"Given an integer. return a tuple that has the number of even and odd digits respectively.\\n\\n Example:\"\n ex evenoddcount -12 = tup0 1 1\n ex evenoddcount 123 = tup0 1 2\n let ds split show abs num \"\"\n let odds fold lam acc c + acc % - else ord c 0 48 2 0 ds\n tup0 - len ds odds odds\n"
   }
  },
  "queue": [
