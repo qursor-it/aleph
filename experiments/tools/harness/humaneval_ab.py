@@ -2,13 +2,14 @@
 """EXP-002 on HumanEval: the same model writes Aleph (with llms.txt) or Python.
 
 Usage:
-  humaneval_ab.py run --model BACKEND:NAME --lang aleph|python --out LOG.jsonl
+  humaneval_ab.py run --model BACKEND:NAME --lang aleph|surface|python --out LOG.jsonl
       [--rep N] [--rounds 5] [--only NAME,NAME] [--limit N] [--llms PATH] [--overhead N]
   humaneval_ab.py calibrate --model opencode:NAME     tokens of an empty call
   humaneval_ab.py summary LOG.jsonl [--overhead N]    (default: the log's own overhead)
 
 One session per problem: the model answers, the visible check runs (Aleph:
-`aleph check --json`; Python: compile and the prompt's doctests), its output
+`aleph check --json`; surface: convert to prefix then the same check; Python:
+compile and the prompt's doctests), its output
 is fed back, up to --rounds. The session stops at the first answer that
 passes the visible check. Hidden tests only score each round; the model never
 sees them. Problems: the 156 of humaneval-aleph.jsonl, Python from the
@@ -35,10 +36,14 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 HE = REPO / "experiments" / "benchmarks" / "humaneval"
+SURFACE_DIR = REPO / "experiments" / "tools" / "surface"
 sys.path.insert(0, str(HE))
+sys.path.insert(0, str(SURFACE_DIR))
 import evaluate  # noqa: E402
+import surface as surface_tool  # noqa: E402
 
 LLMS = REPO / "llms.txt"
+SURFACE_LLMS = REPO / "experiments" / "devprobe" / "llms-surface.txt"
 ALEPH_BIN = os.environ.get("ALEPH") or str(REPO / "target" / "debug" / "aleph")
 evaluate.ALEPH = ALEPH_BIN
 
@@ -47,6 +52,13 @@ CALIBRATE_MESSAGE = "Reply with only the number 4."
 FIRST = {
     "aleph": (
         "You are writing code in Aleph. Its complete reference is between the lines.\n"
+        "-----\n{llms}-----\n"
+        "Complete the function below. Keep its header, doc and ex lines; add the body and any "
+        "helper functions (each with at least one ex line).\n"
+        "Answer with the complete code in one ```aleph block and nothing else.\n\n{prompt}"
+    ),
+    "surface": (
+        "You are writing code in Aleph's surface syntax. Its complete reference is between the lines.\n"
         "-----\n{llms}-----\n"
         "Complete the function below. Keep its header, doc and ex lines; add the body and any "
         "helper functions (each with at least one ex line).\n"
@@ -144,6 +156,31 @@ def code_block(text, lang):
     return blocks[0][1] if blocks else text
 
 
+def answer_tag(lang):
+    return "aleph" if lang in ("aleph", "surface") else lang
+
+
+def to_surface_code(code):
+    """Convert a complete canonical prefix program to surface syntax with the compiler AST."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp, "code.aph")
+        path.write_text(code, encoding="utf-8")
+        tree = surface_tool.load_ast(str(path), ALEPH_BIN)
+    return surface_tool.to_surface(code, tree)
+
+
+def surface_prompt(prob):
+    """The problem's Aleph header/doc/ex lines in surface syntax (no body yet)."""
+    source = prob["aleph"]["prompt"].rstrip("\n") + "\n nil\n"
+    converted = to_surface_code(source)
+    lines = converted.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    if not lines or lines[-1].strip() != "nil":
+        raise RuntimeError("to-surface did not keep the prompt body marker")
+    return "\n".join(lines[:-1]) + "\n"
+
+
 def run_cmd(args, cwd, timeout=20):
     # opencode finds its config through $PWD, which subprocess does not update with cwd
     env = {**os.environ, "PWD": str(cwd)}
@@ -203,11 +240,13 @@ def hidden_score(lang, code, prob):
 class FakeBackend:
     def __init__(self, path):
         self.answers = json.load(open(path))
+        self.messages = []
 
     def start(self):
         pass
 
     def send(self, message):
+        self.messages.append(message)
         return self.answers.pop(0), {}
 
 
@@ -285,23 +324,43 @@ def git_head():
     return out.strip() if rc == 0 else "unknown"
 
 
-def session(backend, lang, prob, rounds, llms_path=LLMS):
+def session(backend, lang, prob, rounds, llms_path=None):
+    if llms_path is None:
+        llms_path = SURFACE_LLMS if lang == "surface" else LLMS
     llms = pathlib.Path(llms_path).read_text(encoding="utf-8")
-    message = FIRST[lang].format(llms=llms, prompt=prob[lang]["prompt"])
+    prompt = surface_prompt(prob) if lang == "surface" else prob[lang]["prompt"]
+    message = FIRST[lang].format(llms=llms, prompt=prompt)
     backend.start()
     log = []
     for n in range(1, rounds + 1):
         t0 = time.time()
         text, usage = backend.send(message)
         reasoning_text = usage.pop("reasoning_text", "")
-        code = code_block(text, lang)
-        ok, out = visible_check(lang, code, prob)
-        log.append({"round": n, "usage": usage, "reasoning_text": reasoning_text,
-                    "wall_s": round(time.time() - t0, 1), "visible_ok": ok,
-                    "hidden": hidden_score(lang, code, prob), "code": code, "check": "" if ok else out})
+        code = code_block(text, answer_tag(lang))
+        prefix = code
+        if lang == "surface":
+            try:
+                prefix = surface_tool.convert(code)
+            except surface_tool.SurfaceError as error:
+                prefix = None
+                out = json.dumps({"error": "surface syntax", "line": error.line,
+                                  "col": error.col, "why": error.why}, separators=(",", ":"))
+                ok, hidden = False, "no-compile"
+            else:
+                ok, out = visible_check("aleph", prefix, prob)
+                hidden = hidden_score("aleph", prefix, prob)
+        else:
+            ok, out = visible_check(lang, code, prob)
+            hidden = hidden_score(lang, code, prob)
+        record = {"round": n, "usage": usage, "reasoning_text": reasoning_text,
+                  "wall_s": round(time.time() - t0, 1), "visible_ok": ok,
+                  "hidden": hidden, "code": code, "check": "" if ok else out}
+        if lang == "surface":
+            record["prefix"] = prefix
+        log.append(record)
         if ok:
             break
-        message = FEEDBACK.format(output=out, lang=lang)
+        message = FEEDBACK.format(output=out, lang=answer_tag(lang))
     return log
 
 
@@ -322,7 +381,10 @@ def log_overhead(records):
 
 def cmd_run(a):
     out = pathlib.Path(a.out)
-    llms_path = pathlib.Path(a.llms) if a.llms else LLMS
+    if a.llms:
+        llms_path = pathlib.Path(a.llms)
+    else:
+        llms_path = SURFACE_LLMS if a.lang == "surface" else LLMS
     done = set()
     if out.exists():
         done = {(r["name"], r["lang"], r["rep"]) for r in map(json.loads, out.open())}
@@ -468,7 +530,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--model", required=True)
-    r.add_argument("--lang", required=True, choices=["aleph", "python"])
+    r.add_argument("--lang", required=True, choices=["aleph", "surface", "python"])
     r.add_argument("--out", required=True)
     r.add_argument("--rep", type=int, default=1)
     r.add_argument("--rounds", type=int, default=5)

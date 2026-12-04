@@ -1,13 +1,13 @@
 ---
 id: E2
 title: A second surface, the same tree
-status: proposed
+status: building
 branch: agent/explore-e2
 ---
 
 **Hypothesis.** What the model reconstructs is the prefix notation without delimiters (T-100: about 62% of syntax reasoning is counting arguments of nested calls). A surface with `f(a, b)` calls and infix operators, parsed into the same canonical AST, cuts reasoning sharply.
 
-**Work.** A second front end (`.aphx` or a `--surface c` flag) that parses calls `f(a, b)`, infix `+ - * / % < <= > >= == !=` with usual precedence, `if c then a else b` or `if(c, a, b)`, into the existing AST: checker, interpreter, C backend, examples and capabilities unchanged. `aleph fmt --surface prefix` prints the canonical prefix text, so stored programs keep one canonical form. Golden tests: every program in `tests/aph` round-trips prefix -> surface -> prefix byte-identical. A language card for the surface. Proposed ADR; adoption is the owner's.
+**Work.** Prototype first, compiler later. `experiments/tools/surface/surface.py` converts the surface, line by line, into canonical prefix Aleph: calls `f(a, b)`, infix `+ - * / % == != < <= > >=` with usual precedence, `and`/`or`/`not`, `if(c, a, b)`, lambdas `lam(x, y) => E`, list literals `[a, b]`; item lines (`fn`, `ex`, `let`, `do`, `doc`, `use`, `type`) keep their structure. Because the output is prefix Aleph, checker, interpreter, C backend, examples and capabilities are unchanged and the tree is the same by construction; line numbers are preserved, so compiler feedback still points to the right line. The reverse printer (prefix to surface) uses the compiler's own parse, and every program in `tests/aph` must round-trip prefix -> surface -> prefix byte-identical. A language card for the surface. A compiler front end and a Proposed ADR come only if the path is promoted; adoption is the owner's. (Card revised 4 Dec 2026, before any run.)
 
 **Measure.** 30 x 3 with the surface card; the harness checks and scores the code through the second front end.
 
