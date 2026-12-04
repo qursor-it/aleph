@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T18:55:19+00:00",
+ "at": "2026-12-04T19:00:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 18,
+  "done": 24,
   "total": 156,
-  "first_pass": 17,
-  "final_pass": 18,
+  "first_pass": 23,
+  "final_pass": 24,
   "last": {
-   "problem": "HumanEval_17_parse_music",
+   "problem": "HumanEval_24_largest_divisor",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1919,
-   "reasoning_tail": "example uses `@inc`. Both valid. Lambda avoids fnref. The only concern with lambda is that its body references `==` with strings, supported for primitive. Fine.\n\nMaybe hidden test checks exact output only. no issue.\n\nI lean no helper. But instructions mention helper possibly. Complete code in block.\n\nDouble-check ex line: `ex parsemusic \"o o| .| o| o| .| .| .| .| o o\" = [4 2 1 2 2 1 1 1 1 4 4]` Given tokens count: o(4), o|(2), .|(1), o|(2), o|(2), .|(1), .|(1), .|(1), .|(1), o(4), o(4) = 11 vals exactly. Good.\n\nShould body perhaps use `map lam n (if (== n \"o\") ...)`.\n\nNo trailing semicolons.\n\nOne issue: Aleph identifier regex `[a-z][a-z0-9]*`; `parsemusic` valid.\n\nPotential doc string escapes `\\n` in doc: given. Keep exactly? In code block we can preserve doc line with `\\n` escapes. Yes.\n\nNeed answer with complete code in one ```aleph block and nothing else. No prose.\n\nLet's write final.",
-   "code": "fn parsemusic musicstring:str -> list i64\n doc \"Input to this function is a string representing musical notes in a special ASCII format.\\nYour task is to parse this string and return list of integers corresponding to how many beats does each\\nnot last.\\n\\nHere is a legend:\\n'o' - whole note, lasts four beats\\n'o|' - half note, lasts two beats\\n'.|' - quater note, lasts one beat\"\n ex parsemusic \"o o| .| o| o| .| .| .| .| o o\" = [4 2 1 2 2 1 1 1 1 4 4]\n map lam t (if (== t \"o\") 4 (if (== t \"o|\") 2 1)) (fields musicstring)\n"
+   "reasoning_tokens": 5063,
+   "reasoning_tail": "2 > 1/2=0 true ->1. d=1. if d==n true ->1.\nn=2 -> sf 2 2: 2 > 2/2=1 true ->2; d=2; equal ->1.\nn=4 -> sf d=2: 2 > 4/2=2 false; 4%2=0 ->2; d=2 !=4 ->4/2=2. Correct.\nn=15 ->3 ->5.\nn=21 -> d=2 no; d=3: 3 > 21/3=7 false; 21%3=0 ->3; 21/3=7. Largest proper divisor 7. Correct.\nn=27 -> d=3 ->9. Good.\nn=81 -> d=3 ->27. Good.\nn=121 -> d=11 ->11. Good.\nn=6 -> d=2 ->3. Good.\nn=8 -> d=2 ->4. Good.\nn=9 -> d=3 ->3. Good.\nn=10 -> d=2 ->5. Good.\nn=12 -> d=2 ->6. Good.\n\nBut what about n=0? largest divisor smaller than 0? could be 1? Not defined. Our 1. If n negative? 1. fine.\n\nPotential hidden test n=-15? \"number\" maybe positive. If they expect? largest divisor of -15 smaller than -15? Could be? Not likely.\n\nNow need ensure canonical syntax: `doc` line likely must be indented one space. Yes. `ex` one space. Body one space. Helper lines one space. Good.\n\nNo trailing explanation. Final with code block only.",
+   "code": "fn smallestfactor d:i64 n:i64 -> i64\n ex smallestfactor 2 15 = 3\n if (> d (/ n d)) n (if (== (% n d) 0) d (smallestfactor (+ d 1) n))\n\nfn largestdivisor n:i64 -> i64\n doc \"For a given number n, find the largest number that divides n evenly, smaller than n\"\n ex largestdivisor 15 = 5\n let d smallestfactor 2 n\n if (== d n) 1 (/ n d)\n"
   }
  },
  "queue": [
@@ -61,9 +61,24 @@
  ],
  "commits": [
   {
+   "at": "2026-12-04T19:56:39+01:00",
+   "author": "Claude",
+   "subject": "Merge agent/explore-e4: Python to Aleph translator, path closed"
+  },
+  {
+   "at": "2026-12-04T19:56:36+01:00",
+   "author": "Claude",
+   "subject": "bench: E4 round 2 done (43.7%), path closed below its 70% threshold"
+  },
+  {
    "at": "2026-12-04T19:48:37+01:00",
    "author": "Claude",
    "subject": "loop: exact model names for the Agents block"
+  },
+  {
+   "at": "2026-12-04T19:46:11+01:00",
+   "author": "Claude",
+   "subject": "bench: E4 round 2 (partial), translator coverage 31.3%"
   },
   {
    "at": "2026-12-04T19:38:03+01:00",
@@ -71,24 +86,9 @@
    "subject": "bench: full EXP-002 baseline rep 1 on 156 (T-107)"
   },
   {
-   "at": "2026-12-04T19:02:39+01:00",
+   "at": "2026-12-04T19:20:10+01:00",
    "author": "Claude",
-   "subject": "Merge agent/explore-e1: lite card for E1"
-  },
-  {
-   "at": "2026-12-04T19:02:37+01:00",
-   "author": "Claude",
-   "subject": "bench: E1 lite language card llms-lite2.txt"
-  },
-  {
-   "at": "2026-12-04T18:55:03+01:00",
-   "author": "Claude",
-   "subject": "loop: exploration cards E1-E4 and tasks T-113, T-114"
-  },
-  {
-   "at": "2026-12-04T18:29:39+01:00",
-   "author": "Claude",
-   "subject": "loop: every commit names the LLMs, versions and tasks"
+   "subject": "bench: E4 round 1, Python to Aleph translator (11.3% coverage)"
   }
  ],
  "last_report": {
@@ -105,7 +105,7 @@
    "updated": "2026-12-04T18:55:13+00:00",
    "thinking": "element type of [] | 11 |\n| import other than from typing or math | 11 |\n| nested loop or function in a loop body | 7 |\n| unknown name n | 7 |\n| if without a return on every path | 7 |\n| comparison of different types | 6 |\n| dict literals are not supported | 6 |\n| int() is supported only on an int, bool or str | 6 |\n\nScratch files were kept only under `.agent-tmp/`; `.tmp/` was removed. No commits made.\n\n## Follow-ups\n- Biggest remaining gap is `while` loops (23); a recursive-helper lowering would need a safe strategy for generated helper examples (E001) to avoid nontermination.\n- `re`/`collections`/`decimal`/`hashlib` imports have no safe Aleph equivalents and remain refused.\n- Optional accumulators initialized to `None` still refuse because narrowing across `is None`/comparison/append is not implemented.\n- `int(float)` still refused: Aleph has no exact f64→i64 truncation/floor builtin.",
    "last_tool": "bash: cd <percorso> && timeout 60 python3 - <<'EOF'\nimport sys\nsys.path.insert(0,'experiments/tools/py2aleph')\nimport test_py2aleph as t\nprint('fixtures',len(t.FIXTURES))\nprint('re",
-   "files_changed": 3
+   "files_changed": 0
   },
   {
    "id": "loop",
