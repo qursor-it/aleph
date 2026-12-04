@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T17:58:44+00:00",
+ "at": "2026-12-04T18:03:47+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-base-r1.jsonl",
-  "done": 133,
+  "done": 134,
   "total": 156,
   "first_pass": 113,
-  "final_pass": 130,
+  "final_pass": 131,
   "last": {
-   "problem": "HumanEval_139_special_factorial",
-   "first": "pass",
+   "problem": "HumanEval_140_fix_spaces",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2393,
-   "reasoning_tail": "params need not conflict with helper function name? Fine.\n\nPotential names unique not builtin/type: `fact` okay. `specialfactorial` okay.\n\nCould there be issue using same function name as task? Fine.\n\nShould we include `ex specialfactorial 1 = 1`, `2 = 2`, maybe not necessary. But ex lines must be hermetic. Add maybe extra examples? \"Keep its ... ex lines\" likely can add? Could keep just one. Helper fact ex lines.\n\nLet's verify specialfactorial 4: fact 4 = 24; specialfactorial 3 = fact 3 * specialfactorial 2 = 6 * (2 * 1) =12; total 288.\n\nMaybe more efficient to calculate using accumulator in one helper? But okay.\n\nHowever maybe Aleph has no forward references? Order free. Fine.\n\nNeed ensure doc string quotes and escapes. The doc string includes `\\n` and also maybe `\\\"`? No quote inside. Good.\n\nCould `doc` line break? It's one line with escaped `\\n`. Good.\n\nLet's output only aleph block.",
-   "code": "fn fact k:i64 -> i64\n ex fact 0 = 1\n ex fact 4 = 24\n if == k 0 1 * k fact - k 1\n\nfn specialfactorial n:i64 -> i64\n doc \"The Brazilian factorial is defined as:\\nbrazilian_factorial(n) = n! * (n-1)! * (n-2)! * ... * 1!\\nwhere n > 0\\n\\nFor example:\\n\\nThe function will receive an integer as input and should return the special\\nfactorial of this integer.\"\n ex specialfactorial 4 = 288\n if == n 1 1 * fact n specialfactorial - n 1\n"
+   "rounds": 3,
+   "reasoning_tokens": 33088,
+   "reasoning_tail": "but user only reported these.\n\nLet's craft corrected code.\n\nPotential subtlety: The `if` full expression then branch `fixacc .out a + .run a 1`. Does parser know the then branch ends before the else expression starts? The then branch expression is a constructor application with arity 2: `fixacc` consumes `.out a` and `+ .run a 1`. But the else expression begins with `fixacc` too. Wait tokens after then branch: `... + .run a 1 fixacc fixrun ...`. The `+ .run a 1` is arg2 of fixacc. Does `+` consume `1` only? `+` arity 2: args `.run a` and `1`. Then next token `fixacc` begins else. Good.\nThen else `fixacc fixrun .out a .run a c 0`. Constructor arity 2: first arg `fixrun .out a .run a c`, second 0. Good.\nSo full if parses.\n\nNow, could the body line be too long? Fine.\n\nNeed output only code block. Ensure doc line has escaped `\\n` not actual newline. In final answer, write `\\n`.\n\nLet's final.",
+   "code": "type fixacc out:str run:i64\nfn fixrun out:str n:i64 c:str -> str\n ex fixrun \"a\" 0 \"b\" = \"ab\"\n ex fixrun \"a\" 1 \"b\" = \"a_b\"\n ex fixrun \"a\" 3 \"b\" = \"a-b\"\n let d if > n 2 \"-\" repeat \"_\" n\n cat cat out d c\nfn fixstep a:fixacc c:str -> fixacc\n ex .out fixstep fixacc \"\" 0 \"x\" = \"x\"\n ex .out fixstep fixacc \"a\" 0 \" \" = \"a\"\n ex .run fixstep fixacc \"a\" 0 \" \" = 1\n ex .out fixstep fixacc \"a\" 3 \"b\" = \"a-b\"\n if == c \" \" fixacc .out a + .run a 1 fixacc fixrun .out a .run a c 0\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n let a fold @fixstep fixacc \"\" 0 split text \"\"\n let b fixstep a \"\"\n .out b\n"
   }
  },
  "queue": [
@@ -65,6 +65,16 @@
  ],
  "commits": [
   {
+   "at": "2026-12-04T19:02:39+01:00",
+   "author": "Claude",
+   "subject": "Merge agent/explore-e1: lite card for E1"
+  },
+  {
+   "at": "2026-12-04T19:02:37+01:00",
+   "author": "Claude",
+   "subject": "bench: E1 lite language card llms-lite2.txt"
+  },
+  {
    "at": "2026-12-04T18:55:03+01:00",
    "author": "Claude",
    "subject": "loop: exploration cards E1-E4 and tasks T-113, T-114"
@@ -83,16 +93,6 @@
    "at": "2026-12-04T16:22:00+01:00",
    "author": "opencode",
    "subject": "bench: guard one-language metrics in harness"
-  },
-  {
-   "at": "2026-12-04T16:18:38+01:00",
-   "author": "Claude",
-   "subject": "loop: tasks T-107..T-112, full 156x3 confirmation of variant P2"
-  },
-  {
-   "at": "2026-12-04T16:10:57+01:00",
-   "author": "opencode",
-   "subject": "bench: run EXP-002 variant P2 on sample30 (T-105)"
   }
  ],
  "last_report": {
