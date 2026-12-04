@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:25:05+00:00",
+ "at": "2026-12-04T23:30:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 24,
+  "done": 29,
   "total": 30,
-  "first_pass": 23,
-  "final_pass": 24,
+  "first_pass": 28,
+  "final_pass": 29,
   "last": {
-   "problem": "HumanEval_124_valid_date",
+   "problem": "HumanEval_159_eat",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 21635,
-   "reasoning_tail": "s err for invalid, no trap. Overflow returns err per spec. Fine.\n\nNow, could `int` on a huge string allocate? Date length is arbitrary; but input is a date string, likely short. Even if huge, split allocates. Fine.\n\nNow, `len ys` uses bytes; for 4 ASCII digits. Good.\n\nNow, one thing: Aleph `int` on \"0000\" returns ok 0. Not used for year; only month/day. Fine.\n\nNow, answer.\n\nLet me produce the final code block. Ensure no extra commentary. Use exactly the doc line with \\n escapes.\n\nWait, I should double check that the given doc line as originally has \"doc \" immediately after one space indentation. Yes.\n\nNow, also the header line `fn validdate date:str -> bool`. Keep.\n\nNow, the ex lines exactly:\n```\n ex validdate \"03-11-2000\" = true\n ex validdate \"15-01-2012\" = false\n ex validdate \"04-0-2040\" = false\n ex validdate \"06-04-2020\" = true\n ex validdate \"06/04/2020\" = false\n```\n\nGood.\n\nNow final.",
-   "code": "fn digit c:str -> bool\n ex digit \"5\" = true\n ex digit \"a\" = false\n contains \"0123456789\" c\n\nfn alldigits s:str -> bool\n ex alldigits \"123\" = true\n ex alldigits \"12a\" = false\n fold lam acc c and acc digit c true split s \"\"\n\nfn maxdays m:i64 -> i64\n ex maxdays 1 = 31\n ex maxdays 2 = 29\n ex maxdays 4 = 30\n ex maxdays 11 = 30\n ex maxdays 12 = 31\n if == m 2 29 if or == m 4 or == m 6 or == m 9 == m 11 30 31\n\nfn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date should be in the format: mm-dd-yyyy\"\n ex validdate \"03-11-2000\" = true\n ex validdate \"15-01-2012\" = false\n ex validdate \"04-0-2040\" = false\n ex validdate \"06-04-2020\" = true\n ex validdate \"06/04/2020\" = false\n"
+   "reasoning_tokens": 179,
+   "reasoning_tail": "Simple: if remaining >= need, total = number + need, left = remaining - need. Else total = number + remaining, left = 0.\n\nCheck examples: eat 5 6 10: need 6, remaining 10 -> total 11, left 4. eat 4 8 9 -> 12, 1. eat 1 10 10 -> 11, 0. eat 2 11 5 -> remaining 5 < 11, total 2+5=7, left 0. Good.\n\nNo parens, so nested if: `if >= remaining need [ + number need - remaining need ] [ + number remaining 0 ]`.\n\nHeader must be kept including doc and ex lines. Body then item expression.\n\nNote body items order: doc, ex, result. Fine.\n\nAlso helper functions - not needed.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if >= remaining need [+ number need - remaining need] [+ number remaining 0]\n"
   }
  },
  "queue": [
