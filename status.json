@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T18:29:59+00:00",
+ "at": "2026-12-04T18:35:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -106,9 +106,9 @@
    "exploration": "E4",
    "title": "E4 round 2. The translator in experiments/tools/py2aleph/…",
    "model": "deepseek-v4.1-flash",
-   "updated": "2026-12-04T18:29:55+00:00",
-   "thinking": "Only +1 from loops; \"loop body must update exactly one accumulator\" gone, replaced by \"accumulator is not initialized before the loop\" 21. Why? Maybe assigned detection includes loop var? No, excluded. Perhaps assignments in loop body are nested `if` and init uses tuple unpack `a, b = ...` before loop? Or accumulator assigned only inside loop with init as tuple unpack. Let's inspect these cases. Also maybe `init_stmts` target detection misses `Assign` with multiple targets? `result: List[int] = []` is AnnAssign fine. `init_stmts` uses assignment_target which only handles single Name; tuple unpack init `a,b = 0,1` -> target None, so a,b not found as init. Need tuple unpack support eventually.\n\nLet's categorize \"accumulator is not initialized\" cases.",
-   "last_tool": "bash: {}",
+   "updated": "2026-12-04T18:34:31+00:00",
+   "thinking": "Now compile a series of quick translation + aleph test for new constructs using Python script. Let me create test snippets for range step, floordiv, modulo negative, string iteration, enumerate, zip, multi-acc, append, set, math sqrt, split/join. Run check/test using the binary. We'll add to fixtures later.\n\nLet me write a quick harness in bash/python in /tmp, not repo.",
+   "last_tool": "bash: cd <percorso> && timeout 120 python3 - <<'EOF'\nimport sys,tempfile,subprocess,pathlib\nsys.path.insert(0,'experiments/tools/py2aleph'); import py2aleph\nALEPH='<percorso>",
    "files_changed": 3
   },
   {
