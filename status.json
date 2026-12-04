@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:30:08+00:00",
+ "at": "2026-12-04T23:35:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -12,21 +12,21 @@
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
   "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 29,
+  "spec": "experiments/devprobe/llms-lite2.txt",
+  "rep": "2",
+  "out": "experiments/results/EXP-002-e1-lite.jsonl",
+  "done": 35,
   "total": 30,
   "first_pass": 28,
-  "final_pass": 29,
+  "final_pass": 35,
   "last": {
-   "problem": "HumanEval_159_eat",
+   "problem": "HumanEval_29_filter_by_prefix",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 179,
-   "reasoning_tail": "Simple: if remaining >= need, total = number + need, left = remaining - need. Else total = number + remaining, left = 0.\n\nCheck examples: eat 5 6 10: need 6, remaining 10 -> total 11, left 4. eat 4 8 9 -> 12, 1. eat 1 10 10 -> 11, 0. eat 2 11 5 -> remaining 5 < 11, total 2+5=7, left 0. Good.\n\nNo parens, so nested if: `if >= remaining need [ + number need - remaining need ] [ + number remaining 0 ]`.\n\nHeader must be kept including doc and ex lines. Body then item expression.\n\nNote body items order: doc, ex, result. Fine.\n\nAlso helper functions - not needed.",
-   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if >= remaining need [+ number need - remaining need] [+ number remaining 0]\n"
+   "reasoning_tokens": 273,
+   "reasoning_tail": "ty str literal `\"\"`. ex line given uses `empty str`.\n\nNeed provide complete code in aleph block only. Keep header doc ex. Add body and helper functions each with at least one ex line. We can avoid helper. Body expression: `filter lam x starts x prefix strings`. Need ensure parser handles `lam x starts x prefix` then args to filter? Builtin arity 2: first lambda, second list. In examples `filter lam x > x 0 [-1 0 2]`. So yes.\n\nNeed output only code block. Maybe use `lam x starts x prefix` expression. Strings variable. Ensure `ex filterbyprefix empty str \"a\" = empty str` should typecheck? empty str is list str? `empty T` gives empty list? Spec says `[]` empty (T from context, else `empty T`). `empty str` list str. Fine.\n\nNeed complete code. Maybe no helper. But instruction \"add the body and any helper functions (each with at least one ex line).\" No helpers okay.\n\nAnswer with ```aleph only.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam x starts x prefix strings\n"
   }
  },
  "queue": [
@@ -102,8 +102,8 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T23:00:57+00:00",
-   "thinking": "Lite rep1 done: 30 sessions in ~37 min (22:23-23:00). 24 first-pass, final all 30 pass. Good.\n\nNow base rep1. Same command with llms.txt and base out.",
+   "updated": "2026-12-04T23:30:33+00:00",
+   "thinking": "Base rep1: 29 first-pass, 1 first wrong, final 30/30. ~30 min.\n\nNow rep2 lite and base. Time 23:30. 2 more reps x 2 arms = ~2h, finishing ~01:30. Within budget.\n\nLet me continue. rep2 lite.",
    "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; ONLY=$(python3 -c \"print(','.join(open('experiments/devprobe/sample30.txt').read().split()))\"); timeout 3400 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:op",
    "files_changed": 2
   }
