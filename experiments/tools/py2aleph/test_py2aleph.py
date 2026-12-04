@@ -481,6 +481,114 @@ def second_and_same(p: Tuple[int, int], q: Tuple[int, int]) -> int:
         return p[1]
     return p[0] - q[0] + 1
 ''',
+    "ssa_reassignment": '''
+def clamp(n: int) -> int:
+    """Rename each reassignment so the lets do not shadow.
+    >>> clamp(-5)
+    3
+    >>> clamp(8)
+    3
+    """
+    n = abs(n)
+    n = n - 2
+    n = max(n, 0)
+    return min(n, 3)
+''',
+    "return_in_loop": '''
+from typing import List
+
+
+def below_zero(operations: List[int]) -> bool:
+    """Detect a negative balance part way through.
+    >>> below_zero([1, 2, 3])
+    False
+    >>> below_zero([1, -5, 3])
+    True
+    """
+    balance = 0
+    for operation in operations:
+        balance += operation
+        if balance < 0:
+            return True
+    return False
+''',
+    "return_in_loop_no_accumulator": '''
+from typing import List
+
+
+def first_even(xs: List[int]) -> int:
+    """First even number, or -1.
+    >>> first_even([1, 2, 3])
+    2
+    >>> first_even([1, 3])
+    -1
+    """
+    for x in xs:
+        if x % 2 == 0:
+            return x
+    return -1
+''',
+    "tuple_loop_update": '''
+def fib(n: int) -> int:
+    """Fibonacci with a simultaneous tuple update.
+    >>> fib(10)
+    55
+    >>> fib(1)
+    1
+    """
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+''',
+    "dynamic_tuple_index": '''
+def fib4(n: int) -> int:
+    """Fib4 with a dynamic index into a literal tuple.
+    >>> fib4(5)
+    4
+    >>> fib4(6)
+    8
+    """
+    if n < 4:
+        return (0, 0, 2, 0)[n]
+    a, b, c, d = 0, 0, 2, 0
+    for _ in range(4, n + 1):
+        a, b, c, d = b, c, d, a + b + c + d
+    return d
+''',
+    "conditional_update": '''
+def vowels_count(s: str) -> int:
+    """Count vowels, with y only at the end.
+    >>> vowels_count("abcde")
+    2
+    >>> vowels_count("ACEDY")
+    3
+    """
+    word = s.lower()
+    count = sum(1 for ch in word if ch in "aeiou")
+    if word.endswith("y"):
+        count += 1
+    return count
+''',
+    "string_predicates": '''
+def classify(s: str) -> int:
+    """Count the predicates that hold.
+    >>> classify("abc")
+    2
+    >>> classify("123")
+    1
+    >>> classify("A1")
+    0
+    """
+    total = 0
+    if s.isalpha():
+        total += 1
+    if s.isdigit():
+        total += 1
+    if s.islower():
+        total += 1
+    return total
+''',
 }
 
 # (source, node type, fragment of the reason)
@@ -496,15 +604,17 @@ def loop(n: int) -> int:
     return n
 ''', "While", "loop"),
     ('''
-def reassign(n: int) -> int:
-    """Add two.
-    >>> reassign(1)
-    3
+from typing import List
+
+
+def put_first(xs: List[int]) -> List[int]:
+    """Update an element in place.
+    >>> put_first([1, 2])
+    [5, 2]
     """
-    n = n + 1
-    n = n + 1
-    return n
-''', "Assign", "reassigned"),
+    xs[0] = 5
+    return xs
+''', "Assign", "assignment target"),
     ('''
 from typing import Set
 
@@ -529,13 +639,13 @@ def shout(s: str) -> str:
     return s.swapcase()
 ''', "Call", "unsupported method call swapcase"),
     ('''
-def half(n: int) -> float:
-    """Half, as a float.
-    >>> half(4)
-    2.0
+def remainder(n: float) -> float:
+    """Float remainder.
+    >>> remainder(4.5)
+    0.5
     """
-    return n / 2
-''', "BinOp", "integer true division"),
+    return n % 2.0
+''', "BinOp", "modulo"),
     ('''
 def power(n: int, k: int) -> int:
     """Exponentiation.
@@ -545,13 +655,13 @@ def power(n: int, k: int) -> int:
     return n ** k
 ''', "BinOp", "exponentiation"),
     ('''
-def letters(s: str) -> bool:
-    """All letters.
-    >>> letters('ab')
-    True
+def title(s: str) -> str:
+    """Title case.
+    >>> title('ab')
+    'Ab'
     """
-    return s.isalpha()
-''', "Call", "unsupported method call isalpha"),
+    return s.title()
+''', "Call", "unsupported method call title"),
     ('''
 def untyped(x) -> int:
     """Needs a hint.
