@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T20:36:26+00:00",
+ "at": "2026-12-04T20:41:29+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 136,
+  "done": 143,
   "total": 156,
-  "first_pass": 122,
-  "final_pass": 132,
+  "first_pass": 129,
+  "final_pass": 139,
   "last": {
-   "problem": "HumanEval_142_sum_squares",
-   "first": "no-compile",
+   "problem": "HumanEval_150_x_or_y",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 14826,
-   "reasoning_tail": " lst k)` and `(range...)` okay. So line: `fold lam acc k (+ acc (tweak lst k)) 0 (range 0 (len lst))`.\n\nBut need ensure lambda body parsing ends at correct point: `lam acc k (+ acc (tweak lst k))` body expression probably `(+ acc (tweak lst k))`. Then next arg `0`, list. Good.\n\nAlso maybe helper `tweak` name? P001 only. Could there be other issues? Let's check whether doc escapes okay. The error only lam. Fix.\n\nNeed output complete code only in aleph block. Should we also consider if helper ex line uses `tweak` fine. Let's produce.\n\nWait, could parser still complain about lambda's nested call? The error specifically \"lam only as function argument of filter fold map map2 mapr sortby\" because we wrote `(lam ...)`; removing parens should fix. In examples `filter lam i (> ...) (range ...)` no parens. Good.\n\nNeed maybe remove parentheses from `fold` lambda only, keep other parens. Final code.",
-   "code": "fn tweak xs:list i64 idx:i64 -> i64\n ex tweak [2 3] 0 = 4\n ex tweak [2 3 5 7 5] 4 = 125\n let v else (at xs idx) 0\n if (== (% idx 3) 0) (* v v) (if (== (% idx 4) 0) (* (* v v) v) v)\nfn sumsquares lst:list i64 -> i64\n doc \"\\\"\\nThis function will take a list of integers. For all entries in the list, the function shall square the integer entry if its index is a\\nmultiple of 3 and will cube the integer entry if its index is a multiple of 4 and not a multiple of 3. The function will not\\nchange the entries in the list whose indexes are not a multiple of 3 or 4. The function shall then return the sum of all entries.\\n\\nExamples:\"\n ex sumsquares [1 2 3] = 6\n ex sumsquares empty i64 = 0\n ex sumsquares [-1 -5 2 -1 -5] = -126\n fold lam acc k (+ acc (tweak lst k)) 0 (range 0 (len lst))\n"
+   "rounds": 1,
+   "reasoning_tokens": 5799,
+   "reasoning_tail": "o? range starts 2 so no. Good.\n\nOne concern: `range 2 n` for n=2 returns [] and special-cased. n<2 guard. Fine.\n\nDo we need `doc` before ex? We keep header doc ex in xory, then body. For helper, no doc, ex lines then body. Canonical order? Item body: <=1 doc, ex E=E+, then let/do/if..., one result E. If helper body is just result `if ...` after ex lines, valid. If body begins with `if (< n 2) false ...`, it's a result expression. Good. Body can be just expression.\n\nLet's make sure the nested `if` three args parse unambiguously. Aleph uses prefix arity from signatures; `if` builtin takes 3. `if (< n 2) false (if (== n 2) true (== 0 (len (filter ...))))`. Fine.\n\nPotential issue `%` i64 only, n and d i64. Good. == returns bool.\n\nPotential issue `len` on list. Good.\n\nI think final.\n\nBut wait, the initial system says \"You are a programmer. Answer with code only, as asked.\" So final code only.",
+   "code": "fn prime n:i64 -> bool\n ex prime 2 = true\n ex prime 7 = true\n ex prime 15 = false\n if (< n 2) false (if (== n 2) true (== 0 (len (filter lam d (== 0 (% n d)) (range 2 n)))))\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if (prime n) x y\n"
   }
  },
  "queue": [
