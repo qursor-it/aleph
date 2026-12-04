@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:35:11+00:00",
+ "at": "2026-12-04T23:38:13+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 35,
+  "done": 36,
   "total": 30,
-  "first_pass": 28,
-  "final_pass": 35,
+  "first_pass": 29,
+  "final_pass": 36,
   "last": {
-   "problem": "HumanEval_29_filter_by_prefix",
+   "problem": "HumanEval_39_prime_fib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 273,
-   "reasoning_tail": "ty str literal `\"\"`. ex line given uses `empty str`.\n\nNeed provide complete code in aleph block only. Keep header doc ex. Add body and helper functions each with at least one ex line. We can avoid helper. Body expression: `filter lam x starts x prefix strings`. Need ensure parser handles `lam x starts x prefix` then args to filter? Builtin arity 2: first lambda, second list. In examples `filter lam x > x 0 [-1 0 2]`. So yes.\n\nNeed output only code block. Maybe use `lam x starts x prefix` expression. Strings variable. Ensure `ex filterbyprefix empty str \"a\" = empty str` should typecheck? empty str is list str? `empty T` gives empty list? Spec says `[]` empty (T from context, else `empty T`). `empty str` list str. Fine.\n\nNeed complete code. Maybe no helper. But instruction \"add the body and any helper functions (each with at least one ex line).\" No helpers okay.\n\nAnswer with ```aleph only.",
-   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam x starts x prefix strings\n"
+   "reasoning_tokens": 17091,
+   "reasoning_tail": " Since it writes `if c a b` with no keywords. We'll trust.\n\nOne more possible issue: The language may require parentheses around nested if? No parens per spec \"No parens\". So prefix application arity resolves.\n\nLet's manually parse `if isprime a if == + c 1 n a pf n b + a b + c 1 pf n b + a b c` with function `if` maybe not normal application, but special. Could parser greedily parse `if` first arg as `isprime a`, second as `if ...`, third as `pf...`. The nested if in second position: `if == + c 1 n a pf n b + a b + c 1` is an expression. Then after it, `pf n b + a b c` is third arg. Since `if` nested expression consumes exactly three components, the parser can tell. Good.\n\nNow, actual `pf` for n=1: outer `if isprime a` where a=0 false -> else `pf n b + a b c` = `pf 1 1 1 0`. Good. Then eventually returns. Fine.\n\nLet's maybe add a `doc` to isprimefrom? Not needed.\n\nFinal code block only.",
+   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n if < n 1 0 pf n 0 1 0\n\nfn isprimefrom n:i64 d:i64 -> bool\n ex isprimefrom 5 5 = true\n ex isprimefrom 25 5 = false\n if > * d d n true if == % n d 0 false if == % n + d 2 0 false isprimefrom n + d 6\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n if < n 2 false if or == n 2 == n 3 true if or == % n 2 0 == % n 3 0 false isprimefrom n 5\n\nfn pf n:i64 a:i64 b:i64 c:i64 -> i64\n ex pf 1 0 1 0 = 2\n ex pf 2 0 1 0 = 3\n if isprime a if == + c 1 n a pf n b + a b + c 1 pf n b + a b c\n"
   }
  },
  "queue": [
