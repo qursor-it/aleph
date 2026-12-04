@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T20:31:23+00:00",
+ "at": "2026-12-04T20:36:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 132,
+  "done": 136,
   "total": 156,
-  "first_pass": 119,
-  "final_pass": 128,
+  "first_pass": 122,
+  "final_pass": 132,
   "last": {
-   "problem": "HumanEval_138_is_equal_to_sum_even",
-   "first": "pass",
+   "problem": "HumanEval_142_sum_squares",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 266,
-   "reasoning_tail": "We need answer only aleph code block. Need solve function: can n be sum of exactly 4 positive even numbers. Let n = 2*(a+b+c+d) where a,b,c,d >=1. Minimum sum 4*2=8. Any even n >=8 can be written? For n=8: 2+2+2+2 yes. n=10: 2+2+2+4 yes. n=12 etc yes. Odd false. n<8 false. So return n >=8 and n even. n % 2 == 0.\n\nNeed follow Aleph syntax. Function header and doc/ex lines keep. Body. Could use `and (>= n 8) (== (% n 2) 0)`. Note `%` i64. Should be fine. They ask helper functions each with ex; none needed.\n\nNeed output complete code in one aleph block and nothing else.\n\nCheck boolean `and` 2 bool. `>=` numeric. `%` 2 i64. Good.\n\nPotential canonical grouping? No nested call as argument except maybe `(>= n 8)` and `(== (% n 2) 0)`. Parentheses allowed grouping. `and` operands are calls. Fine.\n\nAnswer.",
-   "code": "fn isequaltosumeven n:i64 -> bool\n doc \"Evaluate whether the given number n can be written as the sum of exactly 4 positive even numbers\\nExample\"\n ex isequaltosumeven 4 = false\n ex isequaltosumeven 6 = false\n ex isequaltosumeven 8 = true\n and (>= n 8) (== (% n 2) 0)\n"
+   "rounds": 2,
+   "reasoning_tokens": 14826,
+   "reasoning_tail": " lst k)` and `(range...)` okay. So line: `fold lam acc k (+ acc (tweak lst k)) 0 (range 0 (len lst))`.\n\nBut need ensure lambda body parsing ends at correct point: `lam acc k (+ acc (tweak lst k))` body expression probably `(+ acc (tweak lst k))`. Then next arg `0`, list. Good.\n\nAlso maybe helper `tweak` name? P001 only. Could there be other issues? Let's check whether doc escapes okay. The error only lam. Fix.\n\nNeed output complete code only in aleph block. Should we also consider if helper ex line uses `tweak` fine. Let's produce.\n\nWait, could parser still complain about lambda's nested call? The error specifically \"lam only as function argument of filter fold map map2 mapr sortby\" because we wrote `(lam ...)`; removing parens should fix. In examples `filter lam i (> ...) (range ...)` no parens. Good.\n\nNeed maybe remove parentheses from `fold` lambda only, keep other parens. Final code.",
+   "code": "fn tweak xs:list i64 idx:i64 -> i64\n ex tweak [2 3] 0 = 4\n ex tweak [2 3 5 7 5] 4 = 125\n let v else (at xs idx) 0\n if (== (% idx 3) 0) (* v v) (if (== (% idx 4) 0) (* (* v v) v) v)\nfn sumsquares lst:list i64 -> i64\n doc \"\\\"\\nThis function will take a list of integers. For all entries in the list, the function shall square the integer entry if its index is a\\nmultiple of 3 and will cube the integer entry if its index is a multiple of 4 and not a multiple of 3. The function will not\\nchange the entries in the list whose indexes are not a multiple of 3 or 4. The function shall then return the sum of all entries.\\n\\nExamples:\"\n ex sumsquares [1 2 3] = 6\n ex sumsquares empty i64 = 0\n ex sumsquares [-1 -5 2 -1 -5] = -126\n fold lam acc k (+ acc (tweak lst k)) 0 (range 0 (len lst))\n"
   }
  },
  "queue": [
@@ -65,6 +65,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-04T21:33:43+01:00",
+   "author": "Claude",
+   "subject": "loop: exploration card E5, Aleph against existing languages"
+  },
+  {
    "at": "2026-12-04T20:28:17+01:00",
    "author": "Claude",
    "subject": "loop: task T-115, measure the E2 surface"
@@ -88,11 +93,6 @@
    "at": "2026-12-04T20:20:32+01:00",
    "author": "Claude",
    "subject": "bench: E2 step 1, surface-to-prefix converter"
-  },
-  {
-   "at": "2026-12-04T20:17:55+01:00",
-   "author": "opencode",
-   "subject": "loop: E2 status building"
   }
  ],
  "last_report": {
