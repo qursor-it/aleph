@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:56:24+00:00",
+ "at": "2026-12-04T23:57:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 56,
+  "done": 57,
   "total": 30,
   "first_pass": 43,
-  "final_pass": 56,
+  "final_pass": 57,
   "last": {
-   "problem": "HumanEval_129_minPath",
+   "problem": "HumanEval_151_double_the_difference",
    "first": "no-compile",
    "final": "pass",
    "rounds": 2,
-   "reasoning_tokens": 25031,
-   "reasoning_tail": "rly `path` variable okay. `rest` okay. `flat` okay. `idx`, `nr`, `nc`. `n` etc.\n\nCould use `empty i64` but maybe `empty` is keyword and expects type. yes.\n\nNow, another potential issue: `flatten` helper might be considered recursive and function order? Self-recursion okay. Recursion >10,000 calls R004; N rows maybe small. Good.\n\nCould avoid recursion entirely in flatten by using fold. But recursion okay.\n\nLet's maybe use `fold` with `@addrow` to avoid recursion limit for many rows and potential stack. But not needed. Grid N rows could be up to maybe 1000; 1000 fine. If N=5000, grid 25M cells huge. So fine.\n\nNow, maybe `slice grid 1 n` when n=len grid; if n=1, slice grid 1 1 returns []. flatten [] then if n=0 returns empty i64. Good.\n\nNow, doc line length huge but okay.\n\nNeed maybe include blank line between minpath and helpers. Fine.\n\nLet's produce corrected code. Ensure only code block.",
-   "code": "fn minpath grid:list list i64 k:i64 -> list i64\n doc \"Given a grid with N rows and N columns (N >= 2) and a positive integer k,\\neach cell of the grid contains a value. Every integer in the range [1, N * N]\\ninclusive appears exactly once on the cells of the grid.\\n\\nYou have to find the minimum path of length k in the grid. You can start\\nfrom any cell, and in each step you can move to any of the neighbor cells,\\nin other words, you can go to cells which share an edge with you current\\ncell.\\nPlease note that a path of length k means visiting exactly k cells (not\\nnecessarily distinct).\\nYou CANNOT go off the grid.\\nA path A (of length k) is considered less than a path B (of length k) if\\nafter making the ordered lists of the values on the cells that A and B go\\nthrough (let's call them lst_A and lst_B), lst_A is lexicographically less\\nthan lst_B, in other words, there exist an integer index i (1 <= i <= k)\\nsuch that lst_A[i] < lst_B[i] and for any j (1 <= j < i) we have\\nlst_A[j] = lst_B[j].\\nIt is guaranteed that the answer is unique.\\nReturn an ordered list of the values on the cells that the minimum path go through.\\n\\nExamples:\"\n ex minpath [[1 2 3] [4 5 6] [7 8 9]] 3 = [1 "
+   "reasoning_tokens": 16096,
+   "reasoning_tail": "quare ...\" `ex ` 3, odd 3 => underscore col7? Wait \"ex odd_square\" positions: 1 e,2 x,3 space,4 o,5 d,6 d,7 _,8 s. Error col8 maybe `s` after invalid underscore. Anyway remove underscores. Rename helper `oddsquare` or `oddsq`. Also `whole` fine. Need check any other invalid tokens: `doublethedifference` no underscore. `whole` fine. `lst` fine. `acc` fine. So just rename `odd_square` to `oddsquare`. Also line 7 invalid at col26 due underscore. Good.\n\nNeed maybe other semantic issues? Let's fix with helper `oddsquare`. Must keep header/doc/ex lines exactly. Now helper names no underscore.\n\nLet's output complete corrected code. Need maybe test parse further. Potential issue `let n whole x` after ex okay. The line 9 helper header. All identifiers valid.\n\nLet's ensure no uppercase? `i64` type builtin okay token. `f64`. Good.\n\nCould there be invalid token `-1`? No.\n\nNow answer only code block.",
+   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n fold lam acc x + acc oddsquare x 0 lst\n\nfn oddsquare x:f64 -> i64\n ex oddsquare 3.0 = 9\n ex oddsquare 2.0 = 0\n ex oddsquare -1.0 = 0\n ex oddsquare 1.5 = 0\n let n whole x\n if < x 0.0 0\n if == n -1 0\n if == % n 2 1 * n n 0\n\nfn whole x:f64 -> i64\n ex whole 3.0 = 3\n ex whole 2.0 = 2\n ex whole 1.5 = -1\n ex whole 0.0 = 0\n let parts split show x \".\"\n let frac else at parts 1 \"\"\n if == frac \"0\" else int nth parts 0 -1 -1\n"
   }
  },
  "queue": [
