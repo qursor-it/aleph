@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T20:26:20+00:00",
+ "at": "2026-12-04T20:31:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 126,
+  "done": 132,
   "total": 156,
-  "first_pass": 113,
-  "final_pass": 122,
+  "first_pass": 119,
+  "final_pass": 128,
   "last": {
-   "problem": "HumanEval_131_digits",
+   "problem": "HumanEval_138_is_equal_to_sum_even",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4061,
-   "reasoning_tail": "oss functions same names allowed likely.\n\nCould use `rem`? no.\n\nThe answer should be only code block. No explanation. Ensure triple backticks aleph. Good.\n\nWait, maybe the evaluator wants literally complete code, not helper before? likely any.\n\nLet's verify arithmetic for all odd digits including 0. digits 0? Problem positive integer. n=0 would return 0.\n\nWould product overflow for positive i64 max 19 digits; if all odd digits 9^19 = 1.35e18 < 9.22e18, within i64. Good. But product could have many odd 9s ~1.35e18, fine. If n positive i64, max product of odd digits is 9^19? For 19-digit number, yes 9^19 = 1.3508e18. Within. If n max 9223372036854775807, odd digits product maybe 9^? okay. No overflow. Good.\n\nWait multiplication intermediate could exceed final? We multiply only odd digits, max 9^19, okay.\n\nNeed maybe handle `%` with negative? n positive per prompt. Fine.\n\nLet's just answer.",
-   "code": "fn digitproduct n:i64 p:i64 seen:i64 -> i64\n doc \"Multiplies the odd digits of n, using seen to remember whether any odd digit occurred.\"\n ex digitproduct 0 1 0 = 0\n ex digitproduct 4 1 0 = 0\n ex digitproduct 235 1 0 = 15\n let d (% n 10)\n let rest (/ n 10)\n if (== n 0) (if (== seen 0) 0 p) (if (== (% d 2) 0) (digitproduct rest p seen) (digitproduct rest (* p d) 1))\nfn digits n:i64 -> i64\n doc \"Given a positive integer n, return the product of the odd digits.\\nReturn 0 if all digits are even.\\nFor example:\"\n ex digits 1 = 1\n ex digits 4 = 0\n ex digits 235 = 15\n digitproduct n 1 0\n"
+   "reasoning_tokens": 266,
+   "reasoning_tail": "We need answer only aleph code block. Need solve function: can n be sum of exactly 4 positive even numbers. Let n = 2*(a+b+c+d) where a,b,c,d >=1. Minimum sum 4*2=8. Any even n >=8 can be written? For n=8: 2+2+2+2 yes. n=10: 2+2+2+4 yes. n=12 etc yes. Odd false. n<8 false. So return n >=8 and n even. n % 2 == 0.\n\nNeed follow Aleph syntax. Function header and doc/ex lines keep. Body. Could use `and (>= n 8) (== (% n 2) 0)`. Note `%` i64. Should be fine. They ask helper functions each with ex; none needed.\n\nNeed output complete code in one aleph block and nothing else.\n\nCheck boolean `and` 2 bool. `>=` numeric. `%` 2 i64. Good.\n\nPotential canonical grouping? No nested call as argument except maybe `(>= n 8)` and `(== (% n 2) 0)`. Parentheses allowed grouping. `and` operands are calls. Fine.\n\nAnswer.",
+   "code": "fn isequaltosumeven n:i64 -> bool\n doc \"Evaluate whether the given number n can be written as the sum of exactly 4 positive even numbers\\nExample\"\n ex isequaltosumeven 4 = false\n ex isequaltosumeven 6 = false\n ex isequaltosumeven 8 = true\n and (>= n 8) (== (% n 2) 0)\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous one-task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T20:02:01+00:00",
-   "thinking": "77 in 25 min → ~2.6/min. Remaining 79 → ~30 min. Continue.",
+   "updated": "2026-12-04T20:27:03+00:00",
+   "thinking": "126/156, 30 left. ~15 min. Continue.",
    "last_tool": "bash: cd <percorso> && for i in $(seq 1 25); do if ! ps -p 2739514 >/dev/null 2>&1; then echo \"PROCESS_ENDED\"; break; fi; sleep 60; done; echo \"lines=$(wc -l < experiments/results/EXP-00",
    "files_changed": 1
   }
