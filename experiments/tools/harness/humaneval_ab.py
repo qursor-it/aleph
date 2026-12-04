@@ -394,17 +394,25 @@ def session_tokens(rec, overhead):
 
 
 def result_metrics(records, overhead, resamples=2000, seed=0):
-    """EXP-002 metrics per language, gaps with 95% bootstrap intervals resampling problems."""
+    """EXP-002 metrics per language, gaps with 95% bootstrap intervals resampling problems.
+
+    One-sided logs (a run with one language) report that language's metrics only; the
+    aleph/python gap and ratio need both languages and are skipped when one is absent.
+    """
     by = {}
     for r in records:
         by.setdefault(r["name"], {}).setdefault(r["lang"], []).append(r)
-    names = sorted(n for n, v in by.items() if "aleph" in v and "python" in v)
+    langs = sorted({lang for v in by.values() for lang in v})
+    paired = "aleph" in langs and "python" in langs
+    names = sorted(n for n, v in by.items() if "aleph" in v and "python" in v) if paired else sorted(by)
+    if not names:
+        names = sorted(by)
 
     def stats(sample):
-        acc = {lang: {"n": 0, "first": 0, "final": 0, "rounds": 0, "tokens": 0} for lang in ("aleph", "python")}
+        acc = {}
         for n in sample:
             for lang, recs in by[n].items():
-                a = acc[lang]
+                a = acc.setdefault(lang, {"n": 0, "first": 0, "final": 0, "rounds": 0, "tokens": 0})
                 for r in recs:
                     a["n"] += 1
                     a["first"] += r["first"] == "pass"
@@ -413,13 +421,14 @@ def result_metrics(records, overhead, resamples=2000, seed=0):
                     a["tokens"] += sum(session_tokens(r, overhead))
         out = {}
         for lang, a in acc.items():
-            out[lang] = {"pass@1": a["first"] / a["n"], "pass_final": a["final"] / a["n"],
-                         "rounds": a["rounds"] / a["n"], "tokens_per_solved": a["tokens"] / max(a["final"], 1)}
+            if a["n"]:
+                out[lang] = {"pass@1": a["first"] / a["n"], "pass_final": a["final"] / a["n"],
+                             "rounds": a["rounds"] / a["n"], "tokens_per_solved": a["tokens"] / max(a["final"], 1)}
         return out
 
     point = stats(names)
     rng = random.Random(seed)
-    boots = [stats([rng.choice(names) for _ in names]) for _ in range(resamples)]
+    boots = [stats([rng.choice(names) for _ in names]) for _ in range(resamples)] if names else []
 
     def ci(f):
         vals = sorted(f(b) for b in boots)
@@ -429,7 +438,11 @@ def result_metrics(records, overhead, resamples=2000, seed=0):
     for key, unit in (("pass@1", "share"), ("pass_final", "share"), ("rounds", "rounds"),
                       ("tokens_per_solved", "tokens")):
         for lang in ("python", "aleph"):
+            if lang not in point:
+                continue
             metrics.append({"name": key, "value": round(point[lang][key], 4), "unit": unit, "condition": lang})
+        if not (paired and "aleph" in point and "python" in point):
+            continue
         if unit == "tokens":
             metrics.append({"name": key + " ratio aleph/python",
                             "value": round(point["aleph"][key] / point["python"][key], 3), "unit": "ratio",
@@ -438,11 +451,13 @@ def result_metrics(records, overhead, resamples=2000, seed=0):
             metrics.append({"name": key + " gap aleph-python", "value": round(point["aleph"][key] - point["python"][key], 4),
                             "unit": unit, "ci95": ci(lambda b: b["aleph"][key] - b["python"][key])})
     for lang in ("python", "aleph"):
-        rows = [session_tokens(r, overhead) for n in names for r in by[n][lang]]
+        if lang not in point:
+            continue
+        rows = [session_tokens(r, overhead) for n in names for r in by[n].get(lang, [])]
         for i, part in enumerate(("net input", "output", "reasoning")):
             metrics.append({"name": f"median {part} tokens per session", "value": statistics.median(t[i] for t in rows),
                             "unit": "tokens", "condition": lang})
-        walls = [sum(rd["wall_s"] for rd in r["rounds"]) for n in names for r in by[n][lang]]
+        walls = [sum(rd["wall_s"] for rd in r["rounds"]) for n in names for r in by[n].get(lang, [])]
         metrics.append({"name": "median wall-clock per session", "value": statistics.median(walls), "unit": "s",
                         "condition": lang})
     return metrics

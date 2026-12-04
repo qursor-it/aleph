@@ -125,6 +125,32 @@ class HumanEvalABTest(unittest.TestCase):
         self.assertEqual(m[("tokens_per_solved ratio aleph/python", None)]["value"], 3.0)
         self.assertEqual(m[("tokens_per_solved ratio aleph/python", None)]["ci95"], [3.0, 3.0])
 
+    def test_result_metrics_one_language_log(self):
+        def rec(name, first, tokens):
+            return {"name": name, "lang": "aleph", "first": first, "final": "pass", "rounds": [
+                {"usage": {"input": tokens, "output": 0, "steps": 1}, "wall_s": 1.0, "code": ""}]}
+        recs = [rec("a", "pass", 100), rec("b", "wrong", 300)]
+        m = h.result_metrics(recs, overhead=0, resamples=10)
+        by = {(x["name"], x.get("condition")): x for x in m}
+        self.assertEqual(by[("pass@1", "aleph")]["value"], 0.5)
+        self.assertEqual(by[("pass_final", "aleph")]["value"], 1.0)
+        self.assertNotIn("python", {x.get("condition") for x in m})
+        names = {x["name"] for x in m}
+        self.assertNotIn("pass@1 gap aleph-python", names)
+        self.assertNotIn("tokens_per_solved ratio aleph/python", names)
+
+    def test_metrics_command_runs_on_a_one_language_log(self):
+        rec = {"name": "p", "lang": "aleph", "first": "pass", "final": "pass", "overhead": 0,
+               "rounds": [{"usage": {"input": 10, "output": 2, "steps": 1}, "wall_s": 1.0, "code": "x"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            log = pathlib.Path(tmp, "log.jsonl")
+            log.write_text(json.dumps(rec) + "\n")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                h.main(["metrics", str(log)])
+        rows = json.loads(buf.getvalue())
+        self.assertIn(("pass@1", "aleph"), {(x["name"], x.get("condition")) for x in rows})
+
     def test_summary_counts_pass_rounds_and_net_tokens(self):
         rec = {"lang": "aleph", "first": "wrong", "final": "pass",
                "rounds": [{"usage": {"input": 6000, "output": 100, "steps": 1}, "code": "x"},

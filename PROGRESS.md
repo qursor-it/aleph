@@ -1214,3 +1214,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - decisions: no ADR (ADR-0055 already Proposed). Inbox `inbox/2026-12-04T15-01-T-105.md`, decision: adopt optional parentheses + the "show them" prompt, or confirm on 156/second model before merging. Branch `agent/loop-parens` still never merged without the owner.
 - tests: Python devprobe suite green, Rust 419 passed, clippy/fmt clean (no compiler change).
 - next: T-106 (harness metrics guard) or, if the owner approves ADR-0055, a confirmation run with `llms-parens2.txt` on the full 156 problems / second model.
+
+## 2026-12-04T15:21 T-106 done (autonoma)
+- `experiments/tools/harness/humaneval_ab.py`: `result_metrics` no longer assumes both languages. It collects the languages present, uses the aleph/python intersection only for paired gaps, and otherwise all problem names; `stats` only emits a language with n>0, an empty sample no longer bootstraps, and the gap/ratio rows plus their CIs are added only when both `aleph` and `python` are in the point stats. Median/wall rows use `by[n].get(lang, [])`, so one-sided logs (T-101/T-104/T-105 style) report that language's metrics instead of a `ZeroDivisionError`.
+- tests: new `test_result_metrics_one_language_log` and `test_metrics_command_runs_on_a_one_language_log`; Python harness discover 22/22; `metrics` on `experiments/results/EXP-002-base2.jsonl` exits 0 with 8 aleph-only rows (no gap/ratio). Rust 419 passed, clippy/fmt clean (no compiler change).
+- decisions: no ADR (harness tool bug fix, no language/spec change). No inbox: no numbers, no decision needed.
+- next: T-106 done; the next unchecked task is the owner decision on ADR-0055 (optional parentheses), not an agent task.
