@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:05:53+00:00",
+ "at": "2026-12-04T23:11:56+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 5,
+  "done": 6,
   "total": 30,
-  "first_pass": 5,
-  "final_pass": 5,
+  "first_pass": 6,
+  "final_pass": 6,
   "last": {
-   "problem": "HumanEval_29_filter_by_prefix",
+   "problem": "HumanEval_39_prime_fib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 408,
-   "reasoning_tail": " starts s prefix strings` should parse: filter takes fn, list. `lam s starts s prefix` body expression. Yes.\n\nPotential issue T005 binders may not reuse param/local/fn. Binder `s` not reuse. Fine.\n\nNeed ensure `empty str` for expected list? In ex line `filterbyprefix empty str \"a\" = empty str`. That's given. Our body filter returns list str.\n\nCould use `filter lam x starts x prefix strings`. Need maybe function name filterbyprefix contains prefix? no.\n\nAnswer exactly one aleph block and nothing else. Keep ex lines. Body indented one space. Doc line? Header line then doc one space. ex lines one space. Body one space. Is `doc` line before ex. Yes.\n\nNeed no helper likely. Let's produce.\n\nOne nuance: `filter` is builtin and `starts` signature str,str->bool. Starting from `starts x prefix`. Good.\n\nPotential canonical formatting uses `lam x starts x prefix`. Fine.\n\nLet's final code block only.",
-   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
+   "reasoning_tokens": 21475,
+   "reasoning_tail": "ood.\n\nOne more thought: Could `isqrt` helper name conflict with builtin `sqrt`? No, `isqrt` distinct. T005 says fn names unique, not builtin. `isqrt` not builtin. Good.\n\nCould `pf` helper name conflict with any ctor? no.\n\nNow let's maybe include `doc` for `pf`? no.\n\nLet's make sure `isprime` line not too ambiguous with `range 3 + isqrt n 1 0`: The final `0` is second arg of `==`. Parser: after `==`, first arg is `len filter ... range 3 + isqrt n 1`; second arg `0`. Since `len` unary consumes `filter` which consumes lambda and `range`; the `range`'s second arg is `+ isqrt n 1`. Then `0` remains. The parser knows `==` arity 2, so after parsing first arg, it parses second as `0`. Good.\n\nBut wait: In `+ isqrt n 1`, `+` binary first arg `isqrt n`, second `1`. Good.\n\nNow `frame`? fine.\n\nNow maybe `filter` lambda body `== % n d 0`: `==` binary first `% n d`, second `0`. Good.\n\nNow final answer.",
+   "code": "fn isqrt n:i64 -> i64\n ex isqrt 0 = 0\n ex isqrt 1 = 1\n ex isqrt 9 = 3\n ex isqrt 10 = 3\n if < n 2 n isqrtb n 1 n\n\nfn isqrtb n:i64 lo:i64 hi:i64 -> i64\n ex isqrtb 9 1 9 = 3\n ex isqrtb 10 1 10 = 3\n let mid + lo / - hi lo 2\n if > lo hi hi if <= mid / n mid isqrtb n + mid 1 hi isqrtb n lo - mid 1\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n ex isprime 13 = true\n if < n 2 false if < n 4 true if == % n 2 0 false == len filter lam d == % n d 0 range 3 + isqrt n 1 0\n\nfn pf a:i64 b:i64 k:i64 n:i64 -> i64\n ex pf 1 2 0 1 = 2\n ex pf 1 2 0 5 = 89\n if isprime a if == + k 1 n a pf b + a b + k 1 n pf b + a b k n\n\nfn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n pf 1 2 0 n\n"
   }
  },
  "queue": [
