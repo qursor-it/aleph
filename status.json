@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:00:25+00:00",
+ "at": "2026-12-04T19:05:29+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 24,
+  "done": 34,
   "total": 156,
-  "first_pass": 23,
-  "final_pass": 24,
+  "first_pass": 32,
+  "final_pass": 34,
   "last": {
-   "problem": "HumanEval_24_largest_divisor",
+   "problem": "HumanEval_35_max_element",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5063,
-   "reasoning_tail": "2 > 1/2=0 true ->1. d=1. if d==n true ->1.\nn=2 -> sf 2 2: 2 > 2/2=1 true ->2; d=2; equal ->1.\nn=4 -> sf d=2: 2 > 4/2=2 false; 4%2=0 ->2; d=2 !=4 ->4/2=2. Correct.\nn=15 ->3 ->5.\nn=21 -> d=2 no; d=3: 3 > 21/3=7 false; 21%3=0 ->3; 21/3=7. Largest proper divisor 7. Correct.\nn=27 -> d=3 ->9. Good.\nn=81 -> d=3 ->27. Good.\nn=121 -> d=11 ->11. Good.\nn=6 -> d=2 ->3. Good.\nn=8 -> d=2 ->4. Good.\nn=9 -> d=3 ->3. Good.\nn=10 -> d=2 ->5. Good.\nn=12 -> d=2 ->6. Good.\n\nBut what about n=0? largest divisor smaller than 0? could be 1? Not defined. Our 1. If n negative? 1. fine.\n\nPotential hidden test n=-15? \"number\" maybe positive. If they expect? largest divisor of -15 smaller than -15? Could be? Not likely.\n\nNow need ensure canonical syntax: `doc` line likely must be indented one space. Yes. `ex` one space. Body one space. Helper lines one space. Good.\n\nNo trailing explanation. Final with code block only.",
-   "code": "fn smallestfactor d:i64 n:i64 -> i64\n ex smallestfactor 2 15 = 3\n if (> d (/ n d)) n (if (== (% n d) 0) d (smallestfactor (+ d 1) n))\n\nfn largestdivisor n:i64 -> i64\n doc \"For a given number n, find the largest number that divides n evenly, smaller than n\"\n ex largestdivisor 15 = 5\n let d smallestfactor 2 n\n if (== d n) 1 (/ n d)\n"
+   "reasoning_tokens": 558,
+   "reasoning_tail": "2036854775808? int grammar -?[1-9][0-9]* so -9223372036854775808 fits? It's -922... maybe parsing as i64 min? Could use neg? Not needed.\n\nPotential issue fold may not infer A? It gets list i64, B i64 from nth. Fine.\n\nNeed only answer code in aleph block. Ensure syntax canonical-ish. Body lines one space. `doc` line one space. ex lines one space. body expression one space.\n\nCould use `fold lam a x (max a x) (nth l 0) (slice l 1 (len l))`.\n\nLet's think Aleph parser arity: function call linear. Parentheses grouping. In `fold lam a x (max a x) (nth l 0) (slice l 1 (len l))`, lambda binder names a x. `max a x` 2. fine.\n\nBut ex lines for main? They said keep header, doc and ex lines; add body and helper functions (each with at least one ex line). No helper needed.\n\nNeed possibly use `nth` on list l. Type list i64, index i64. `nth` returns T. `slice list T,i64,i64->list T`.\n\nComplete code only.",
+   "code": "fn maxelement l:list i64 -> i64\n doc \"Return maximum element in the list.\"\n ex maxelement [1 2 3] = 3\n ex maxelement [5 3 -5 2 -3 3 9 0 123 1 -10] = 123\n fold lam a x (max a x) (nth l 0) (slice l 1 (len l))\n"
   }
  },
  "queue": [
