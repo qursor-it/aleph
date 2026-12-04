@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:15:35+00:00",
+ "at": "2026-12-04T19:20:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 48,
+  "done": 60,
   "total": 156,
-  "first_pass": 44,
-  "final_pass": 46,
+  "first_pass": 54,
+  "final_pass": 58,
   "last": {
-   "problem": "HumanEval_51_remove_vowels",
+   "problem": "HumanEval_63_fibfib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1056,
-   "reasoning_tail": "e)\" but not required. Complete code with only fn removevowels, preserving header doc ex lines. Ex line `ex removevowels \"\" = \"\"` okay.\n\nOne concern: `lam` in filter with 1 binder, no try. `(contains \"aeiouAEIOU\" c)` in lam. `join list str,str`. Good.\n\nCanonical? Parentheses group but recommended. `join (filter lam c (not (contains \"aeiouAEIOU\" c)) (split text \"\")) \"\"`. Parsing: filter takes fn, list. `lam c ...` body likely consumes expression `(not ...)`. Filter second arg `(split text \"\")`. But when passing `lam` as arg, lambda body might greedily parse `(split...)` as part? In examples: `filter lam x (> x 0) [-1 0 2]`, `filter lam i (> (else (at xs i) 0) t) (range 0 (len xs))` so lam body is next expr and then list arg. Fine.\n\nCould also define helper to be safe? no need. But each helper would require ex. We can answer simple.\n\nNeed only code block nothing else. Ensure no extra prose.",
-   "code": "fn removevowels text:str -> str\n doc \"removevowels is a function that takes string and returns string without vowels.\"\n ex removevowels \"\" = \"\"\n ex removevowels \"abcdef\" = \"bcdf\"\n ex removevowels \"aaaaa\" = \"\"\n ex removevowels \"aaBAA\" = \"B\"\n ex removevowels \"zbcd\" = \"zbcd\"\n join (filter lam c (not (contains \"aeiouAEIOU\" c)) (split text \"\")) \"\"\n"
+   "reasoning_tokens": 2542,
+   "reasoning_tail": "r. Need ex for fibfib use body then helper earlier? no.\n\nPotential issue in ex: all `ex` sides see globals only, so fibfib ex can call fibfib? Ex `fibfib 5 = 4` left side calling function itself? In examples `ex fib 0 = 0` within fn fib, yes okay. It likely evaluates fn. Helper ex `go 5 ...` good.\n\nPotential issue T005: helper param `i` could be considered same as name? No fn names include fibfib, go. builtins include `int`, etc. Single-letter names allowed. `a`, `b`, `c` could conflict with type? No.\n\nPotential issue: Arithmetic operands same numeric. `a b c` i64. Good.\n\nPotential issue: `if` requires same branches i64. Good.\n\nPotential issue: The body of helper result is `if ...`. In examples yes.\n\nPotential issue: There is a global name `go` maybe keyword? Keywords list no `go`. Fine.\n\nCould optimize number of helper ex. At least one ex. Two okay.\n\nAnswer only code block nothing else.",
+   "code": "fn fibfib n:i64 -> i64\n doc \"The FibFib number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfibfib(0) == 0\\nfibfib(1) == 0\\nfibfib(2) == 1\\nfibfib(n) == fibfib(n-1) + fibfib(n-2) + fibfib(n-3).\\nPlease write a function to efficiently compute the n-th element of the fibfib number sequence.\"\n ex fibfib 1 = 0\n ex fibfib 5 = 4\n ex fibfib 8 = 24\n if (<= n 1) 0 (go n 0 0 0 1)\n\nfn go target:i64 i:i64 a:i64 b:i64 c:i64 -> i64\n ex go 5 0 0 0 1 = 4\n ex go 0 0 0 0 1 = 0\n if (== i target) a (go target (+ i 1) b c (+ (+ a b) c))\n"
   }
  },
  "queue": [
@@ -96,6 +96,17 @@
   "title": "T-107 EXP-002 full baseline (rep 1, 156 problems, plain llms.txt) — done"
  },
  "workers": [
+  {
+   "id": "w-e2",
+   "worktree": "aleph-explore-e2",
+   "exploration": "E2",
+   "title": "E2 surface converter",
+   "model": "deepseek-v4.1-flash",
+   "updated": "2026-12-04T19:20:17+00:00",
+   "thinking": "ug/aleph python3 -m unittest -v test_surface.py` — `Ran 7 tests ... OK` (all full programs check-clean, already canonical, and test-passing).\n- Without `ALEPH`, the same suite passes with the compiler-backed program test skipped.\n- `python3 surface.py to-prefix` examples:\n  - `f(a, b) + g(c) * h()` → `+ f a b * g c h`\n  - `if(a == b, x + 1, -x)` → `if == a b + x 1 neg x`\n  - `match(o, some x => x * 2, none => 0)` → `match o some x * x 2 none 0`\n- Syntax error example: line 3, column 7 → `{\"error\":\"surface syntax\",\"line\":3,\"col\":7,\"why\":\"unexpected end of line\"}`, exit 3.\n\n## Follow-ups\n- Compiler-backed full-program tests require `ALEPH` to point at a built compiler (or `target/debug/aleph` in the repo); otherwise they skip.\n- Unary minus is parsed tighter than `*`, and literal negation stays a literal (`-3`); this was not specified further in the task.\n- Not committed, per instructions.",
+   "last_tool": "bash: find experiments/tools/surface -maxdepth 2 -type f -printf '%P %s bytes\\n'; git status --short; git diff --stat -- experiments/tools/surface 2>/dev/null || true",
+   "files_changed": 0
+  },
   {
    "id": "loop",
    "worktree": "aleph-loop",
