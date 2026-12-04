@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:21:03+00:00",
+ "at": "2026-12-04T23:25:05+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 21,
+  "done": 24,
   "total": 30,
-  "first_pass": 20,
-  "final_pass": 21,
+  "first_pass": 23,
+  "final_pass": 24,
   "last": {
-   "problem": "HumanEval_118_get_closest_vowel",
+   "problem": "HumanEval_124_valid_date",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7007,
-   "reasoning_tail": "O(n) but filter lambda heavier. Recursion should be accepted.\n\nCheck `scan` is recursive but no explicit `fn` recursion restriction. Allowed.\n\nCould there be a builtin name collision with `scan`? No.\n\nNow potential issue with `ex candidate [\"q\" \"u\" \"i\" \"c\" \"k\"] 2 = false` at i=2: conditions: >2 0 true; <2 (-5? len5 -> i<4 true); `isc atord xs - 2 1 \"\"` = isc \"u\" = false; `and` short-circuit stops maybe then result false. Good.\n\n`ex scan [\"q\"...] 3 = \"\"`: candidate at 3 c false; at 2 false; at 1 false; at 0 base \"\". Good.\n\n`ex atord [\"a\"] 5 \"z\"`: at returns none because out of bounds, else \"z\". Good.\n\n`ex isc \"a\" = false`: not contains vowels \"a\" -> false. Good.\n\nPotential issue: In candidate, we compute `not isc current` last, but current vowel condition should maybe be before checking neighbors? Doesn't matter. If current consonant, left/right maybe and then E false. Good.\n\nLet's final.",
-   "code": "fn isc c:str -> bool\n ex isc \"b\" = true\n ex isc \"a\" = false\n not contains \"aeiouAEIOU\" c\n\nfn atord xs:list str i:i64 d:str -> str\n ex atord [\"a\" \"b\"] 1 \"z\" = \"b\"\n ex atord [\"a\"] 5 \"z\" = \"z\"\n else at xs i d\n\nfn candidate xs:list str i:i64 -> bool\n ex candidate [\"y\" \"o\" \"g\" \"u\" \"r\" \"t\"] 3 = true\n ex candidate [\"q\" \"u\" \"i\" \"c\" \"k\"] 2 = false\n and and and and > i 0 < i - len xs 1 isc atord xs - i 1 \"\" isc atord xs + i 1 \"\" not isc atord xs i \"\"\n\nfn scan xs:list str i:i64 -> str\n ex scan [\"y\" \"o\" \"g\" \"u\" \"r\" \"t\"] 4 = \"u\"\n ex scan [\"q\" \"u\" \"i\" \"c\" \"k\"] 3 = \"\"\n if < i 1 \"\" if candidate xs i atord xs i \"\" scan xs - i 1\n\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let xs split word \"\"\n scan xs - len xs 2\n"
+   "reasoning_tokens": 21635,
+   "reasoning_tail": "s err for invalid, no trap. Overflow returns err per spec. Fine.\n\nNow, could `int` on a huge string allocate? Date length is arbitrary; but input is a date string, likely short. Even if huge, split allocates. Fine.\n\nNow, `len ys` uses bytes; for 4 ASCII digits. Good.\n\nNow, one thing: Aleph `int` on \"0000\" returns ok 0. Not used for year; only month/day. Fine.\n\nNow, answer.\n\nLet me produce the final code block. Ensure no extra commentary. Use exactly the doc line with \\n escapes.\n\nWait, I should double check that the given doc line as originally has \"doc \" immediately after one space indentation. Yes.\n\nNow, also the header line `fn validdate date:str -> bool`. Keep.\n\nNow, the ex lines exactly:\n```\n ex validdate \"03-11-2000\" = true\n ex validdate \"15-01-2012\" = false\n ex validdate \"04-0-2040\" = false\n ex validdate \"06-04-2020\" = true\n ex validdate \"06/04/2020\" = false\n```\n\nGood.\n\nNow final.",
+   "code": "fn digit c:str -> bool\n ex digit \"5\" = true\n ex digit \"a\" = false\n contains \"0123456789\" c\n\nfn alldigits s:str -> bool\n ex alldigits \"123\" = true\n ex alldigits \"12a\" = false\n fold lam acc c and acc digit c true split s \"\"\n\nfn maxdays m:i64 -> i64\n ex maxdays 1 = 31\n ex maxdays 2 = 29\n ex maxdays 4 = 30\n ex maxdays 11 = 30\n ex maxdays 12 = 31\n if == m 2 29 if or == m 4 or == m 6 or == m 9 == m 11 30 31\n\nfn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date should be in the format: mm-dd-yyyy\"\n ex validdate \"03-11-2000\" = true\n ex validdate \"15-01-2012\" = false\n ex validdate \"04-0-2040\" = false\n ex validdate \"06-04-2020\" = true\n ex validdate \"06/04/2020\" = false\n"
   }
  },
  "queue": [
