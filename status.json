@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T22:57:42+00:00",
+ "at": "2026-12-04T23:02:47+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -12,21 +12,21 @@
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
   "lang": "aleph",
-  "spec": "experiments/devprobe/llms-lite2.txt",
+  "spec": "llms.txt",
   "rep": "1",
-  "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 26,
+  "out": "experiments/results/EXP-002-e1-base.jsonl",
+  "done": 3,
   "total": 30,
-  "first_pass": 19,
-  "final_pass": 26,
+  "first_pass": 3,
+  "final_pass": 3,
   "last": {
-   "problem": "HumanEval_129_minPath",
+   "problem": "HumanEval_4_mean_absolute_deviation",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 29149,
-   "reasoning_tail": "ach step you can move to any of the neighbor cells,\\nin other words, you can go to cells which share an edge with you current\\ncell.\\nPlease note that a path of length k means visiting exactly k cells (not\\nnecessarily distinct).\\nYou CANNOT go off the grid.\\nA path A (of length k) is considered less than a path B (of length k) if\\nafter making the ordered lists of the values on the cells that A and B go\\nthrough (let's call them lst_A and lst_B), lst_A is lexicographically less\\nthan lst_B, in other words, there exist an integer index i (1 <= i <= k)\\nsuch that lst_A[i] < lst_B[i] and for any j (1 <= j < i) we have\\nlst_A[j] = lst_B[j].\\nIt is guaranteed that the answer is unique.\\nReturn an ordered list of the values on the cells that the minimum path go through.\\n\\nExamples:\"\n\nCheck original \"you current cell\" missing 'r' indeed. Keep.\n\"minimum path go through\" keep.\n\nNow, code block.",
-   "code": "fn dirs -> list list i64\n doc \"The four orthogonal directions.\"\n ex dirs = [[-1 0] [1 0] [0 -1] [0 1]]\n [[-1 0] [1 0] [0 -1] [0 1]]\n\nfn flat grid:list list i64 -> list i64\n doc \"Flatten the grid row by row.\"\n ex flat [[1 2] [3 4]] = [1 2 3 4]\n fold lam acc row cat acc row empty i64 grid\n\nfn posone grid:list list i64 -> list i64\n doc \"Return [row col] of the cell containing value 1.\"\n ex posone [[5 9 3] [4 1 6] [7 8 2]] = [1 1]\n let n len grid\n let p else index flat grid 1 0\n let r / p n\n let c % p n\n [r c]\n\nfn sval state:list i64 n:i64 r:i64 c:i64 -> i64\n doc \"Read a grid value from the encoded state; 0 means outside.\"\n ex sval [2 1 2 3 4 0 0 1] 2 1 0 = 3\n ex sval [2 1 2 3 4 0 0 1] 2 -1 0 = 0\n if or or < r 0 >= r n or < c 0 >= c n 0 nth state + 1 + * r n c\n\nfn sbetter state:list i64 n:i64 r:i64 c:i64 i:i64 acc:list i64 -> list i64\n doc \"Consider direction i and keep the smaller neighbor.\"\n ex sbetter [2 1 2 3 4 0 0 1] 2 0 0 1 [0 0 9] = [1 0 3]\n let d nth dirs i\n let rr + r nth d 0\n let cc + c nth d 1\n let v sval state n rr cc\n if > v 0 if < v nth acc 2 [rr cc v] acc acc\n\nfn sbestscan state:list i64 n:i64 r:i64 c:i64 i:i64 acc:list i64 -> list i64\n doc \"Scan all four directions for "
+   "reasoning_tokens": 4616,
+   "reasoning_tail": " of `mean` because helper name `mean` might conflict with local? no. \"meanabsolutedeviation\" has mean substring, no.\n\nLet's write with helper ex lines at least one. Use only one `ex` each. final ex line original. Good.\n\nOne more thought: T005: \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" In helper `mean xs:list f64`, param `xs`. Is `xs` used as param in helper `madsum`? duplicate param across functions maybe not. Already thought scopes. If super strict global uniqueness, duplicate `xs` across helpers could be an issue. But examples in prompt have multiple fns with param `n`? Actually `fn inc n:i64`, `fn fib n:i64` across different functions both use `n`; the examples are check-clean. So reuse across functions is allowed. Good.\n\nWe can even use `numbers` in helper but no need.\n\nPotential parse issue: `madsum` helper name maybe treated as param? no.\n\nLet's final.",
+   "code": "fn mean xs:list f64 -> f64\n ex mean [1.0 2.0 3.0 4.0] = 2.5\n / fold lam total n + total n 0.0 xs tof len xs\n\nfn madsum xs:list f64 c:f64 -> f64\n ex madsum [1.0 2.0 3.0 4.0] 2.5 = 4.0\n fold lam total n + total abs - n c 0.0 xs\n\nfn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n / madsum numbers mean numbers tof len numbers\n"
   }
  },
  "queue": [
@@ -102,10 +102,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T22:23:56+00:00",
-   "thinking": "I'll write it via a bash variable using python from sample30.txt, so the command is self-contained:\n\nONLY=$(python3 -c \"print(','.join(open('experiments/devprobe/sample30.txt').read().split()))\")\ntimeout 3400 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --rep 1 --only \"$ONLY\" --llms experiments/devprobe/llms-lite2.txt --overhead 8076 --out experiments/results/EXP-002-e1-lite.jsonl\n\nWait: does the log need to be in same directory? Yes.\n\nThe bash tool timeout must be > 3400s. Set 3600000 ms.\n\nI'll run lite rep1. Let me also pipe output to tee to a temp log? The tool captures full output. But output is one line per session, 30 lines, fine. But if truncated, full output saved. I'll not tee.\n\nOne concern: opencode might need API config / network. Let me just run.\n\nLet me start. I'll monitor. Let me set the todo list first.",
+   "updated": "2026-12-04T23:00:57+00:00",
+   "thinking": "Lite rep1 done: 30 sessions in ~37 min (22:23-23:00). 24 first-pass, final all 30 pass. Good.\n\nNow base rep1. Same command with llms.txt and base out.",
    "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; ONLY=$(python3 -c \"print(','.join(open('experiments/devprobe/sample30.txt').read().split()))\"); timeout 3400 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:op",
-   "files_changed": 1
+   "files_changed": 2
   }
  ]
 }
