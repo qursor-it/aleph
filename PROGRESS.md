@@ -1174,3 +1174,12 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - decisions: no ADR, no spec/compiler change (task says notes only). Top candidate for owner option D: optional parentheses to group a prefix argument (targets the 61.6%); type annotations mostly copy the given header; expression-level `let` smaller. Inbox `inbox/2026-12-03T23-17-T-100.md`.
 - tests: Python syntaxcost 19/19, reasoncls 14/14; Rust 415 passed, clippy/fmt clean (no compiler change).
 - next: owner decides option D; if approved, ADR + prototype optional parentheses and measure on the 30-problem sample before adopting.
+
+## 2026-12-04T08:05 T-102 done (autonoma)
+- Lexer, parser, printer prototype of optional parentheses (ADR-0055, Proposed): `(` `)` lex as punctuation; `( EXPR )` parses as the inner expression (no AST node, same ids/types/spans as its tokens); a call that meets `)` with arguments missing is P002 (expected/found), a missing `)` is P001 `expected )`; the printer has no node to emit, so `aleph fmt` drops the parentheses. No checker/interp/cgen change.
+- Docs: `adr/0055-optional-parentheses.md` (Proposed, measurement only); grammar `expr` alternative and SPEC §5 note marked `Proposed, ADR-0055`; `llms.txt` untouched. `compiler/src/llms.rs` digests for SPEC/grammar updated after reviewing that llms.txt prose is unchanged.
+- Goldens: `tests/aph/paren_nested.{aph,fmt}` (nested calls, fmt drops them), `paren_arity.{aph,diag}` (P002 inside parens), `paren_unbalanced.{aph,diag}` (P001 expected `)`); unit tests compare the parenthesised AST to the unparenthesised one and cover lexer tokens.
+- Task order: T-101 was not taken. It is a run whose own text requires the same window as variant P (T-104), so it only makes sense next to T-104; this worktree is the T-102 prototype branch. No inbox: no numbers and no new decision (owner already approved the prototype).
+- tests: 419 passed, clippy/fmt clean (`cargo fmt --all`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all`).
+- decisions: ADR-0055 Proposed, never merged without the owner.
+- next: T-103 write `experiments/devprobe/llms-parens.txt` against this compiler, then T-104 run variant P and T-101 in the same window; T-101 stays unchecked until then.

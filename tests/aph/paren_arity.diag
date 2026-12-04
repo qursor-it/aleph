@@ -1,0 +1,1 @@
+{"code":"P002","severity":"error","file":"tests/aph/paren_arity.aph","line":2,"col":9,"msg":"wrong number of arguments","expected":"1","found":"0"}

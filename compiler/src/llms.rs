@@ -39,12 +39,12 @@ pub const SOURCE_DIGESTS: &[SourceDigest] = &[
     SourceDigest {
         path: "spec/SPEC.md",
         contents: SPEC,
-        hash: 0xca42d47d79abd3f7,
+        hash: 0x164ce4234bd0bef,
     },
     SourceDigest {
         path: "spec/grammar.ebnf",
         contents: GRAMMAR,
-        hash: 0xb571e9e2090ac57d,
+        hash: 0x9206bc22586fa49c,
     },
     SourceDigest {
         path: "spec/diagnostics.md",

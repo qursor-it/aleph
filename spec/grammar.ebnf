@@ -48,9 +48,13 @@ expr        = literal
             | "else" " " expr " " expr
             | "." ident " " expr
             | "match" " " expr arm { arm }          (* ADR-0034 *)
-            | "lam" { " " ident } " " expr ;         (* ADR-0037; only as the fn argument
+            | "lam" { " " ident } " " expr          (* ADR-0037; only as the fn argument
                                                         of map filter fold map2, binder
                                                         count = that parameter's arity *)
+            | "(" expr ")" ;                         (* Proposed, ADR-0055: groups any
+                                                        expression; the inner call must be
+                                                        complete (else P002) and the printer
+                                                        drops the parentheses *)
 arm         = " " ident { " " ident } " " expr ;    (* variant, binders, body *)
 
 call        = ident { " " expr } ;                   (* exactly arity(ident) args *)

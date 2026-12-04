@@ -690,6 +690,7 @@ impl<'a> ExprCtx<'a> {
                 ))
             }
             TokenKind::LBracket => self.parse_list(pos, env, depth, span),
+            TokenKind::LParen => self.parse_paren(pos, env, depth),
             _ => Err(p001(self.file, token, "expected expression")),
         }
     }
@@ -913,7 +914,11 @@ impl<'a> ExprCtx<'a> {
         let mut args = Vec::with_capacity(count);
         let mut index = pos + 1;
         for _ in 0..count {
-            if index >= self.tokens.len() || matches!(&self.tokens[index].kind, TokenKind::RBracket)
+            if index >= self.tokens.len()
+                || matches!(
+                    &self.tokens[index].kind,
+                    TokenKind::RBracket | TokenKind::RParen
+                )
             {
                 return Err(p002(self.file, head, count, args.len()));
             }
@@ -1194,6 +1199,21 @@ impl<'a> ExprCtx<'a> {
         ))
     }
 
+    /// `( EXPR )`: grouping that does not reach the AST (ADR-0055, proposed).
+    /// The inner expression must be complete; a call that runs into the
+    /// closing parenthesis with arguments missing is P002 (see `parse_args`).
+    fn parse_paren(&self, pos: usize, env: &Env, depth: usize) -> PResult<(ast::Expr, usize)> {
+        let (expr, next) = self.parse(pos + 1, env, depth + 1)?;
+        if matches!(
+            self.tokens.get(next).map(|token| &token.kind),
+            Some(TokenKind::RParen)
+        ) {
+            Ok((expr, next + 1))
+        } else {
+            Err(self.diagnostic_at(next, "expected )"))
+        }
+    }
+
     fn head_arity(&self, token: &Token, env: &Env) -> Option<HeadArity> {
         match &token.kind {
             TokenKind::Int(_) | TokenKind::Float(_) | TokenKind::Str(_) | TokenKind::FnRef(_) => {
@@ -1403,7 +1423,8 @@ fn can_start_expr(token: &Token) -> bool {
         | TokenKind::FnRef(_)
         | TokenKind::Op(_)
         | TokenKind::Field(_)
-        | TokenKind::LBracket => true,
+        | TokenKind::LBracket
+        | TokenKind::LParen => true,
         TokenKind::Keyword(_) => {
             is_keyword(token, "true")
                 || is_keyword(token, "false")
@@ -2422,6 +2443,51 @@ fn main -> res unit str
         assert_eq!(diagnostic.code, "P001");
         assert_eq!(diagnostic.msg, "expected ]");
         assert_eq!((diagnostic.line, diagnostic.col), (2, 6));
+    }
+
+    #[test]
+    fn parens_group_arguments_without_changing_the_ast() {
+        assert_eq!(
+            expr_kind("+ (len [1 2 3]) (len [4])"),
+            expr_kind("+ len [1 2 3] len [4]")
+        );
+        assert_eq!(
+            expr_kind("print (show (len [1 2 3]))"),
+            expr_kind("print show len [1 2 3]")
+        );
+        assert_eq!(
+            expr_kind("(if true 1 (len [2]))"),
+            expr_kind("if true 1 len [2]")
+        );
+    }
+
+    #[test]
+    fn a_call_inside_parens_must_be_complete() {
+        let diagnostic = one_error("fn f -> unit\n print (show)\n");
+        assert_eq!(diagnostic.code, "P002");
+        assert_eq!(diagnostic.expected.as_deref(), Some("1"));
+        assert_eq!(diagnostic.found.as_deref(), Some("0"));
+        assert_eq!((diagnostic.line, diagnostic.col), (2, 9));
+
+        let diagnostic = one_error("fn f -> unit\n print (+ 1)\n");
+        assert_eq!(diagnostic.code, "P002");
+        assert_eq!(diagnostic.expected.as_deref(), Some("2"));
+        assert_eq!(diagnostic.found.as_deref(), Some("1"));
+        assert_eq!((diagnostic.line, diagnostic.col), (2, 9));
+    }
+
+    #[test]
+    fn unbalanced_parens_are_p001() {
+        let diagnostic = one_error("fn f -> unit\n print (show 1\n");
+        assert_eq!(diagnostic.code, "P001");
+        assert_eq!(diagnostic.msg, "expected )");
+        assert_eq!((diagnostic.line, diagnostic.col), (2, 15));
+
+        let diagnostic = one_error("fn f -> unit\n print )\n");
+        assert_eq!(diagnostic.code, "P002");
+        assert_eq!(diagnostic.expected.as_deref(), Some("1"));
+        assert_eq!(diagnostic.found.as_deref(), Some("0"));
+        assert_eq!((diagnostic.line, diagnostic.col), (2, 2));
     }
 
     #[test]

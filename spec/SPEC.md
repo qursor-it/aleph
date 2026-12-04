@@ -130,7 +130,9 @@ Type syntax is prefix with fixed arity, like expressions: `res list i64 str` = r
 
 ## 5. Expressions
 
-All expressions are prefix with fixed arity. There are no parentheses. The parser is arity-directed: it MUST first collect all function signatures and record types of the file (pass 1), then parse bodies (pass 2).
+All expressions are prefix with fixed arity. The parser is arity-directed: it MUST first collect all function signatures and record types of the file (pass 1), then parse bodies (pass 2).
+
+> **Proposed, ADR-0055:** `( EXPR )` may group any argument expression. The expression inside must be complete (a call with arguments missing before `)` is P002); parentheses do not create an AST node and the canonical printer drops them.
 
 | Form | Arity | Type rule |
 |---|---|---|

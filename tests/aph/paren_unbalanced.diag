@@ -1,0 +1,1 @@
+{"code":"P001","severity":"error","file":"tests/aph/paren_unbalanced.aph","line":2,"col":15,"msg":"expected )"}

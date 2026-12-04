@@ -3,7 +3,8 @@
 //! The AST is the source of truth: [`print_file`] renders it as the single
 //! canonical text. Every keyword and operator spelling comes from [`lexicon`]
 //! or the AST spelling helpers; only punctuation that the lexicon does not
-//! model (`:`, `[`, `]`, `=`, `"`) is written literally.
+//! model (`:`, `[`, `]`, `=`, `"`) is written literally. Parentheses are not
+//! an AST node (ADR-0055, proposed), so grouping parentheses are dropped.
 
 use crate::ast::{self, BinOp, ExprKind, StmtKind, TypeKind, UnOp};
 use crate::lexicon;

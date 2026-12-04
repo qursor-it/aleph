@@ -55,6 +55,10 @@ pub enum TokenKind {
     Param(String),
     LBracket,
     RBracket,
+    /// `(`, grouping an argument expression (ADR-0055, proposed).
+    LParen,
+    /// `)`, closing a parenthesised argument expression (ADR-0055, proposed).
+    RParen,
     Eq,
     Arrow,
     /// `|`, separating sum variants (ADR-0034).
@@ -183,6 +187,14 @@ impl<'a> LineScanner<'a> {
                 let start = self.pos;
                 self.pos += 1;
                 tokens.push(self.token(TokenKind::RBracket, start, self.pos));
+            } else if byte == b'(' {
+                let start = self.pos;
+                self.pos += 1;
+                tokens.push(self.token(TokenKind::LParen, start, self.pos));
+            } else if byte == b')' {
+                let start = self.pos;
+                self.pos += 1;
+                tokens.push(self.token(TokenKind::RParen, start, self.pos));
             } else if byte == b'-'
                 && self.pos + 1 < self.len()
                 && self.byte(self.pos + 1).is_ascii_digit()
@@ -676,6 +688,33 @@ mod tests {
             vec![TokenKind::Int("3".to_string()), TokenKind::RBracket]
         );
         assert_eq!(kinds("]]"), vec![TokenKind::RBracket, TokenKind::RBracket]);
+    }
+
+    #[test]
+    fn parens_group_arguments() {
+        assert_eq!(
+            kinds("(show 1)"),
+            vec![
+                TokenKind::LParen,
+                ident("show"),
+                TokenKind::Int("1".to_string()),
+                TokenKind::RParen,
+            ]
+        );
+        assert_eq!(
+            kinds("((1))"),
+            vec![
+                TokenKind::LParen,
+                TokenKind::LParen,
+                TokenKind::Int("1".to_string()),
+                TokenKind::RParen,
+                TokenKind::RParen,
+            ]
+        );
+        assert_eq!(
+            kinds("1)"),
+            vec![TokenKind::Int("1".to_string()), TokenKind::RParen]
+        );
     }
 
     #[test]
