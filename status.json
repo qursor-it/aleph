@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:25:42+00:00",
+ "at": "2026-12-04T19:30:45+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 66,
+  "done": 72,
   "total": 156,
-  "first_pass": 60,
-  "final_pass": 64,
+  "first_pass": 66,
+  "final_pass": 70,
   "last": {
-   "problem": "HumanEval_69_search",
+   "problem": "HumanEval_75_is_multiply_prime",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1739,
-   "reasoning_tail": "than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\nThis is one line with \\n escapes. Keep.\n\nNeed maybe no `doc` on helper allowed? At most one doc per function body, not required. helper ex at least one. Fine.\n\nBut `ex` sides see globals only. freq ex calls freq. Good.\n\nNeed ensure `filter` lambda body can call function `freq`? In search lambda v body `(>= (freq lst v) v)`. Parentheses grouping recommended. Is `freq` global accessible in lambda? yes.\n\nPotential subtlety: `sort lst` type list i64. `uniq` returns list i64. Good.\n\nPotential issue: `filter` lambda body may not accept expression with nested call not parenthesized? We use parens.\n\nNow could answer only code. Need no explanation. Use ```aleph. Ensure final no extra.",
-   "code": "fn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n let cs filter lam v (>= (freq lst v) v) (uniq (sort lst))\n fold lam acc x (if (> x acc) x acc) -1 cs\n\nfn freq xs:list i64 v:i64 -> i64\n ex freq [1 1 2] 1 = 2\n len (filter lam y (== y v) xs)\n"
+   "reasoning_tokens": 14316,
+   "reasoning_tail": "(+ d 1) k) false (== n 1)\n```\n\nThis is canonical style? The spec says \"Wrap every nested call that is itself an argument in parentheses\" but `if` is not a call. It might be okay. However, it's less readable; human readability not goal. But parsing could be ambiguous if someone misreads. Arity resolves.\n\nMaybe best to use parentheses for clarity and because grouping parentheses are explicitly allowed. The final answer isn't checked for canonical formatting likely. Keep parentheses.\n\nPotential issue: `if` after `if` without parens may be interpreted as body `if c E` statement? No, within expression.\n\nLet's maybe choose multi-line nested if as initially, because canonical formatting likely would do that, and layout free. But single-line avoids risk. I'll use single-line with parentheses around nested ifs. The code is valid.\n\nNow, I need ensure final output is only code block. Let's provide.",
+   "code": "fn factor n:i64 d:i64 k:i64 -> bool\n ex factor 30 2 3 = true\n ex factor 12 2 3 = true\n ex factor 49 2 3 = false\n if (> k 0) (if (> n 1) (if (> d n) false (if (== (% n d) 0) (factor (/ n d) d (- k 1)) (factor n (+ d 1) k))) false) (== n 1)\n\nfn ismultiplyprime a:i64 -> bool\n doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"\n ex ismultiplyprime 30 = true\n factor a 2 3\n"
   }
  },
  "queue": [
@@ -57,38 +57,42 @@
   {
    "id": "T-114",
    "text": "E3 feasibility, no model runs beyond 3 calls: can `opencode run` with a custom agent in `.agent-tmp/` expose a `check` and a `parse` tool ba"
+  },
+  {
+   "id": "T-115",
+   "text": "E2 run: the 30 sampled problems x 3 reps with `--lang surface` (card `experiments/devprobe/llms-surface.txt`, answers converted by `experime"
   }
  ],
  "commits": [
   {
-   "at": "2026-12-04T19:56:39+01:00",
+   "at": "2026-12-04T20:28:17+01:00",
    "author": "Claude",
-   "subject": "Merge agent/explore-e4: Python to Aleph translator, path closed"
+   "subject": "loop: task T-115, measure the E2 surface"
   },
   {
-   "at": "2026-12-04T19:56:36+01:00",
+   "at": "2026-12-04T20:28:17+01:00",
    "author": "Claude",
-   "subject": "bench: E4 round 2 done (43.7%), path closed below its 70% threshold"
+   "subject": "Merge agent/explore-e2: surface converter, card and harness language"
   },
   {
-   "at": "2026-12-04T19:48:37+01:00",
+   "at": "2026-12-04T20:28:15+01:00",
    "author": "Claude",
-   "subject": "loop: exact model names for the Agents block"
+   "subject": "bench: E2 step 3, surface language card and harness language"
   },
   {
-   "at": "2026-12-04T19:46:11+01:00",
+   "at": "2026-12-04T20:24:43+01:00",
    "author": "Claude",
-   "subject": "bench: E4 round 2 (partial), translator coverage 31.3%"
+   "subject": "bench: E2 step 2, prefix-to-surface printer and round trip"
   },
   {
-   "at": "2026-12-04T19:38:03+01:00",
+   "at": "2026-12-04T20:20:32+01:00",
+   "author": "Claude",
+   "subject": "bench: E2 step 1, surface-to-prefix converter"
+  },
+  {
+   "at": "2026-12-04T20:17:55+01:00",
    "author": "opencode",
-   "subject": "bench: full EXP-002 baseline rep 1 on 156 (T-107)"
-  },
-  {
-   "at": "2026-12-04T19:20:10+01:00",
-   "author": "Claude",
-   "subject": "bench: E4 round 1, Python to Aleph translator (11.3% coverage)"
+   "subject": "loop: E2 status building"
   }
  ],
  "last_report": {
@@ -102,9 +106,9 @@
    "exploration": "E2",
    "title": "E2 surface converter",
    "model": "deepseek-v4.1-flash",
-   "updated": "2026-12-04T19:25:13+00:00",
-   "thinking": "Write. I can use Python to generate a draft in .agent-tmp, then use Write with content. Let's do a hybrid: use Python to produce draft and validate conversions. Then Read draft (or cat via Python print) and compose final with Write. But composing 8KB file may be error prone. Alternatively use Python script to write directly is acceptable for generated content? Hmm.\n\nI think it's okay to use Python to generate the file because it's a data file transformed from another using tooling. But instruction \"DO NOT use bash ... Write files: Use Write (NOT echo >/cat <<EOF)\". We shouldn't use shell redirection. Running a Python script that writes a file may violate spirit. Let's use Write tool with full content. We can still validate after with a script that only reads. Good.\n\nLet's compose llms-surface.txt. Need ensure examples exactly from converted output. Include trailing newline.\n\nLet's write.",
-   "last_tool": "write: {}",
+   "updated": "2026-12-04T19:27:48+00:00",
+   "thinking": "arness/test_humaneval_ab.py` — added surface tests using `FakeBackend`: correct surface answer passes, syntax error yields feedback and `no-compile`.\n\n## Verification\n- Card sizes: `llms.txt` 8315 chars = 2079 chars/4; `llms-surface.txt` 9049 chars = 2263 chars/4.\n- Example conversion/check: 10/10 blocks converted with `to-surface`; all 10 round-trip through `to-prefix` and pass `aleph check --json` with no F001.\n- Unchanged sections verified byte-identical: Types, Builtins, Capabilities/Semantics through CLI.\n- All 156 problem prompts convert to surface successfully.\n- `ALEPH=... python3 -m unittest -v test_humaneval_ab.py` — `Ran 18 tests ... OK`.\n- `ALEPH=... python3 -m unittest -v test_surface.py` — `Ran 9 tests ... OK`.\n\n## Follow-ups\n- Pre-existing `ResourceWarning`s about unclosed fixture files remain in harness tests; they do not affect results.\n- Not committed, per instructions.",
+   "last_tool": "bash: git status --short; find experiments/tools/surface experiments/tools/harness experiments/devprobe -name '__pycache__' -o -name '*.pyc' | head; git diff --stat",
    "files_changed": 0
   },
   {
