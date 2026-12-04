@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T20:41:29+00:00",
+ "at": "2026-12-04T20:46:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 143,
+  "done": 149,
   "total": 156,
-  "first_pass": 129,
-  "final_pass": 139,
+  "first_pass": 134,
+  "final_pass": 145,
   "last": {
-   "problem": "HumanEval_150_x_or_y",
+   "problem": "HumanEval_156_int_to_mini_roman",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5799,
-   "reasoning_tail": "o? range starts 2 so no. Good.\n\nOne concern: `range 2 n` for n=2 returns [] and special-cased. n<2 guard. Fine.\n\nDo we need `doc` before ex? We keep header doc ex in xory, then body. For helper, no doc, ex lines then body. Canonical order? Item body: <=1 doc, ex E=E+, then let/do/if..., one result E. If helper body is just result `if ...` after ex lines, valid. If body begins with `if (< n 2) false ...`, it's a result expression. Good. Body can be just expression.\n\nLet's make sure the nested `if` three args parse unambiguously. Aleph uses prefix arity from signatures; `if` builtin takes 3. `if (< n 2) false (if (== n 2) true (== 0 (len (filter ...))))`. Fine.\n\nPotential issue `%` i64 only, n and d i64. Good. == returns bool.\n\nPotential issue `len` on list. Good.\n\nI think final.\n\nBut wait, the initial system says \"You are a programmer. Answer with code only, as asked.\" So final code only.",
-   "code": "fn prime n:i64 -> bool\n ex prime 2 = true\n ex prime 7 = true\n ex prime 15 = false\n if (< n 2) false (if (== n 2) true (== 0 (len (filter lam d (== 0 (% n d)) (range 2 n)))))\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if (prime n) x y\n"
+   "reasoning_tokens": 6878,
+   "reasoning_tail": "inal, let's double-check if helper functions would be better for readability; no, direct recursion.\n\nBut there is a possibility that a recursive function called within its own ex lines? Not here. The exs test 19 etc. The body recursive call can call global fn. Fine.\n\nLet's think about performance: worst case 1000 -> returns \"m\" one call. 999 -> 900 -> \"cm\" + 99 -> 90 -> \"xc\" + 9 -> \"ix\" = 4 calls. Actually greedy reduces fast. For 388 -> 300? 100 repeated 3 times, etc. Max calls for 999 is less than 10. For 888: 500,100,100,100,50,10,10,10,5,1,1,1 = 12. So depth tiny. Fine.\n\nPotential issue: For 1000, returns \"m\"; requirement \"positive integer <=1000\" maybe 1000 should be \"m\". Yes.\n\nCheck 4 -> \"iv\"; 9 -> \"ix\"; 40 -> \"xl\"; 90 -> \"xc\"; 400 -> \"cd\"; 900 -> \"cm\". Good.\n\nNeed ensure all identifiers lowercase: inttominiroman, number. Yes. Type str. Strings lowercase. `>=` operator.\n\nNow final.",
+   "code": "fn inttominiroman number:i64 -> str\n doc \"Given a positive integer, obtain its roman numeral equivalent as a string,\\nand return it in lowercase.\\nRestrictions: 1 <= num <= 1000\\n\\nExamples:\"\n ex inttominiroman 19 = \"xix\"\n ex inttominiroman 152 = \"clii\"\n ex inttominiroman 426 = \"cdxxvi\"\n if (>= number 1000) \"m\" (if (>= number 900) (cat \"cm\" (inttominiroman (- number 900))) (if (>= number 500) (cat \"d\" (inttominiroman (- number 500))) (if (>= number 400) (cat \"cd\" (inttominiroman (- number 400))) (if (>= number 100) (cat \"c\" (inttominiroman (- number 100))) (if (>= number 90) (cat \"xc\" (inttominiroman (- number 90))) (if (>= number 50) (cat \"l\" (inttominiroman (- number 50))) (if (>= number 40) (cat \"xl\" (inttominiroman (- number 40))) (if (>= number 10) (cat \"x\" (inttominiroman (- number 10))) (if (>= number 9) (cat \"ix\" (inttominiroman (- number 9))) (if (>= number 5) (cat \"v\" (inttominiroman (- number 5))) (if (>= number 4) (cat \"iv\" (inttominiroman (- number 4))) (if (>= number 1) (cat \"i\" (inttominiroman (- number 1))) \"\"))))))))))))\n"
   }
  },
  "queue": [
