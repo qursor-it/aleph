@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:20:39+00:00",
+ "at": "2026-12-04T19:25:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 60,
+  "done": 66,
   "total": 156,
-  "first_pass": 54,
-  "final_pass": 58,
+  "first_pass": 60,
+  "final_pass": 64,
   "last": {
-   "problem": "HumanEval_63_fibfib",
+   "problem": "HumanEval_69_search",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2542,
-   "reasoning_tail": "r. Need ex for fibfib use body then helper earlier? no.\n\nPotential issue in ex: all `ex` sides see globals only, so fibfib ex can call fibfib? Ex `fibfib 5 = 4` left side calling function itself? In examples `ex fib 0 = 0` within fn fib, yes okay. It likely evaluates fn. Helper ex `go 5 ...` good.\n\nPotential issue T005: helper param `i` could be considered same as name? No fn names include fibfib, go. builtins include `int`, etc. Single-letter names allowed. `a`, `b`, `c` could conflict with type? No.\n\nPotential issue: Arithmetic operands same numeric. `a b c` i64. Good.\n\nPotential issue: `if` requires same branches i64. Good.\n\nPotential issue: The body of helper result is `if ...`. In examples yes.\n\nPotential issue: There is a global name `go` maybe keyword? Keywords list no `go`. Fine.\n\nCould optimize number of helper ex. At least one ex. Two okay.\n\nAnswer only code block nothing else.",
-   "code": "fn fibfib n:i64 -> i64\n doc \"The FibFib number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfibfib(0) == 0\\nfibfib(1) == 0\\nfibfib(2) == 1\\nfibfib(n) == fibfib(n-1) + fibfib(n-2) + fibfib(n-3).\\nPlease write a function to efficiently compute the n-th element of the fibfib number sequence.\"\n ex fibfib 1 = 0\n ex fibfib 5 = 4\n ex fibfib 8 = 24\n if (<= n 1) 0 (go n 0 0 0 1)\n\nfn go target:i64 i:i64 a:i64 b:i64 c:i64 -> i64\n ex go 5 0 0 0 1 = 4\n ex go 0 0 0 0 1 = 0\n if (== i target) a (go target (+ i 1) b c (+ (+ a b) c))\n"
+   "reasoning_tokens": 1739,
+   "reasoning_tail": "than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\nThis is one line with \\n escapes. Keep.\n\nNeed maybe no `doc` on helper allowed? At most one doc per function body, not required. helper ex at least one. Fine.\n\nBut `ex` sides see globals only. freq ex calls freq. Good.\n\nNeed ensure `filter` lambda body can call function `freq`? In search lambda v body `(>= (freq lst v) v)`. Parentheses grouping recommended. Is `freq` global accessible in lambda? yes.\n\nPotential subtlety: `sort lst` type list i64. `uniq` returns list i64. Good.\n\nPotential issue: `filter` lambda body may not accept expression with nested call not parenthesized? We use parens.\n\nNow could answer only code. Need no explanation. Use ```aleph. Ensure final no extra.",
+   "code": "fn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n let cs filter lam v (>= (freq lst v) v) (uniq (sort lst))\n fold lam acc x (if (> x acc) x acc) -1 cs\n\nfn freq xs:list i64 v:i64 -> i64\n ex freq [1 1 2] 1 = 2\n len (filter lam y (== y v) xs)\n"
   }
  },
  "queue": [
@@ -102,9 +102,9 @@
    "exploration": "E2",
    "title": "E2 surface converter",
    "model": "deepseek-v4.1-flash",
-   "updated": "2026-12-04T19:20:17+00:00",
-   "thinking": "ug/aleph python3 -m unittest -v test_surface.py` — `Ran 7 tests ... OK` (all full programs check-clean, already canonical, and test-passing).\n- Without `ALEPH`, the same suite passes with the compiler-backed program test skipped.\n- `python3 surface.py to-prefix` examples:\n  - `f(a, b) + g(c) * h()` → `+ f a b * g c h`\n  - `if(a == b, x + 1, -x)` → `if == a b + x 1 neg x`\n  - `match(o, some x => x * 2, none => 0)` → `match o some x * x 2 none 0`\n- Syntax error example: line 3, column 7 → `{\"error\":\"surface syntax\",\"line\":3,\"col\":7,\"why\":\"unexpected end of line\"}`, exit 3.\n\n## Follow-ups\n- Compiler-backed full-program tests require `ALEPH` to point at a built compiler (or `target/debug/aleph` in the repo); otherwise they skip.\n- Unary minus is parsed tighter than `*`, and literal negation stays a literal (`-3`); this was not specified further in the task.\n- Not committed, per instructions.",
-   "last_tool": "bash: find experiments/tools/surface -maxdepth 2 -type f -printf '%P %s bytes\\n'; git status --short; git diff --stat -- experiments/tools/surface 2>/dev/null || true",
+   "updated": "2026-12-04T19:25:13+00:00",
+   "thinking": "Write. I can use Python to generate a draft in .agent-tmp, then use Write with content. Let's do a hybrid: use Python to produce draft and validate conversions. Then Read draft (or cat via Python print) and compose final with Write. But composing 8KB file may be error prone. Alternatively use Python script to write directly is acceptable for generated content? Hmm.\n\nI think it's okay to use Python to generate the file because it's a data file transformed from another using tooling. But instruction \"DO NOT use bash ... Write files: Use Write (NOT echo >/cat <<EOF)\". We shouldn't use shell redirection. Running a Python script that writes a file may violate spirit. Let's use Write tool with full content. We can still validate after with a script that only reads. Good.\n\nLet's compose llms-surface.txt. Need ensure examples exactly from converted output. Include trailing newline.\n\nLet's write.",
+   "last_tool": "write: {}",
    "files_changed": 0
   },
   {
