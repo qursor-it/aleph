@@ -1,0 +1,94 @@
+{
+ "at": "2026-12-04T17:36:59+00:00",
+ "loop": {
+  "alive": true,
+  "model": "DeepSeek v4.1 flash high (opencode-go)",
+  "last_iteration": {
+   "at": "2026-12-04T16:22:07+01:00",
+   "commit": "bench: guard one-language metrics in harness"
+  },
+  "current_task": "T-107"
+ },
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "aleph",
+  "spec": "llms.txt",
+  "rep": "1",
+  "out": "experiments/results/EXP-002-full-base-r1.jsonl",
+  "done": 123,
+  "total": 156,
+  "first_pass": 106,
+  "final_pass": 120,
+  "last": {
+   "problem": "HumanEval_128_prod_signs",
+   "first": "no-compile",
+   "final": "pass",
+   "rounds": 2,
+   "reasoning_tokens": 1909,
+   "reasoning_tail": "We need correct string to single line with \\n escapes. Original prompt doc is escaped internally? We must output doc \"You are given... \\nsum ...\\n\\nExample:\" with literal backslash n sequences, not actual newlines. Need ensure Aleph string escapes `\\n`. So line:\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\nNo actual newline inside string. Code block can span but doc line one physical line.\n\nNeed maybe body parse issue? Check provided errors only string. Fix.\n\nAnswer only code block.",
+   "code": "fn psign x:i64 -> i64\n ex psign -3 = -1\n ex psign 0 = 0\n ex psign 7 = 1\n if < x 0 -1 if == x 0 0 1\nfn prodsigns arr:list i64 -> opt i64\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n ex prodsigns [1 2 2 -4] = some -9\n ex prodsigns [0 1] = some 0\n ex prodsigns empty i64 = none i64\n if == len arr 0 none i64\n some * fold lam a x + a abs x 0 arr fold lam a x * a psign x 1 arr\n"
+  }
+ },
+ "queue": [
+  {
+   "id": "T-107",
+   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 1: all 156 problems (no `--only`"
+  },
+  {
+   "id": "T-108",
+   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm parens, rep 1: all 156 problems (no `--onl"
+  },
+  {
+   "id": "T-109",
+   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 2: all 156 problems (no `--only`"
+  },
+  {
+   "id": "T-110",
+   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm parens, rep 2: all 156 problems (no `--onl"
+  },
+  {
+   "id": "T-111",
+   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 3: all 156 problems (no `--only`"
+  },
+  {
+   "id": "T-112",
+   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm parens, rep 3: all 156 problems (no `--onl"
+  }
+ ],
+ "commits": [
+  {
+   "at": "2026-12-04T18:29:39+01:00",
+   "author": "Claude",
+   "subject": "loop: every commit names the LLMs, versions and tasks"
+  },
+  {
+   "at": "2026-12-04T17:39:08+01:00",
+   "author": "Claude",
+   "subject": "loop: agents write blog notes on relevant findings"
+  },
+  {
+   "at": "2026-12-04T16:22:00+01:00",
+   "author": "opencode",
+   "subject": "bench: guard one-language metrics in harness"
+  },
+  {
+   "at": "2026-12-04T16:18:38+01:00",
+   "author": "Claude",
+   "subject": "loop: tasks T-107..T-112, full 156x3 confirmation of variant P2"
+  },
+  {
+   "at": "2026-12-04T16:10:57+01:00",
+   "author": "opencode",
+   "subject": "bench: run EXP-002 variant P2 on sample30 (T-105)"
+  },
+  {
+   "at": "2026-12-04T14:19:26+01:00",
+   "author": "Claude",
+   "subject": "loop: task T-105, parentheses shown in every spec example"
+  }
+ ],
+ "last_report": {
+  "file": "2026-12-04T15-01-T-105.md",
+  "title": "T-105 EXP-002 variant P2 (parentheses shown in the examples) on sample30 — done"
+ }
+}
