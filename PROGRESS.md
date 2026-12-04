@@ -1220,3 +1220,11 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: new `test_result_metrics_one_language_log` and `test_metrics_command_runs_on_a_one_language_log`; Python harness discover 22/22; `metrics` on `experiments/results/EXP-002-base2.jsonl` exits 0 with 8 aleph-only rows (no gap/ratio). Rust 419 passed, clippy/fmt clean (no compiler change).
 - decisions: no ADR (harness tool bug fix, no language/spec change). No inbox: no numbers, no decision needed.
 - next: T-106 done; the next unchecked task is the owner decision on ADR-0055 (optional parentheses), not an agent task.
+
+## 2026-12-04T18:37 T-107 done (autonoma)
+- EXP-002 full baseline arm, rep 1: all 156 problems x aleph, plain `llms.txt` (sha16 `7b2ae6d7381731af`), `--overhead 8076`, T-102 compiler (run meta commit `7819d8f`), `--thinking` on, 15:29–18:36 UTC. Log `experiments/results/EXP-002-full-base-r1.jsonl` (156 sessions, 180 rounds, 0 errors/retries/empty reasoning; finished inside `timeout 13000`).
+- Numbers: pass@1 130/156 (83.3%), final 152/156 (97.4%), rounds 1.154. Median raw input 11509.5, visible output 221.5, reasoning 4471.5; mean reasoning 6424.7 (1,002,248 total); tokens/solved (raw in + out + reasoning, total/solved) 22746. 134 sessions one round, 20 two, 2 three.
+- anomalies: 26 first-round misses (19 no-compile, 7 wrong), 22 fixed; 4 final misses all wrong-logic answers whose visible examples passed (`47_median`, `92_any_int`, `116_sort_array`, `141_file_name_check`). Branch advanced by the orchestrator mid-run (docs/tasks T-113/T-114 only); session meta `7819d8f` so all sessions share one compiler. Inbox `inbox/2026-12-04T18-37-T-107.md`.
+- tests: cargo fmt/clippy clean, cargo test 419 passed (no compiler change this run).
+- decisions: no ADR. Next is T-108 (parens arm, rep 1) in the nearest window for a fair raw comparison.
+- next: run T-108 with `experiments/devprobe/llms-parens2.txt`, then compare tokens/solved and reasoning against this log.
