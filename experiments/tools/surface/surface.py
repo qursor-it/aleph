@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Convert the E2 surface syntax to canonical prefix Aleph.
+"""Convert between the E2 surface syntax and canonical prefix Aleph.
 
 Usage:
   python3 surface.py to-prefix FILE
+  python3 surface.py to-surface FILE.aph
 
 The conversion is line by line, so output line N always corresponds to input
 line N. Standard library only.
 """
 import json
+import os
+import pathlib
 import re
+import subprocess
 import sys
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
+DEFAULT_ALEPH = REPO_ROOT / "target" / "debug" / "aleph"
 
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 FNREF = re.compile(r"@[A-Za-z_][A-Za-z0-9_]*")
@@ -449,9 +456,263 @@ def convert(text):
     return "\n".join(convert_line(line, index + 1) for index, line in enumerate(lines))
 
 
+def escape_str(value):
+    text = []
+    for ch in value:
+        if ch == "\n":
+            text.append("\\n")
+        elif ch == "\t":
+            text.append("\\t")
+        elif ch == '"':
+            text.append('\\"')
+        elif ch == "\\":
+            text.append("\\\\")
+        else:
+            text.append(ch)
+    return "".join(text)
+
+
+def type_text(ty):
+    kind = ty["kind"]
+    if kind in ("i64", "f64", "bool", "str", "unit", "json"):
+        return kind
+    if kind == "named":
+        return ty["name"]
+    if kind == "list":
+        return "list " + type_text(ty["elem"])
+    if kind == "opt":
+        return "opt " + type_text(ty["elem"])
+    if kind == "res":
+        return "res %s %s" % (type_text(ty["ok"]), type_text(ty["err"]))
+    if kind == "dict":
+        return "dict %s %s" % (type_text(ty["key"]), type_text(ty["val"]))
+    raise ValueError("unknown type kind %r" % kind)
+
+
+def type_expr(ty):
+    kind = ty["kind"]
+    if kind in ("i64", "f64", "bool", "str", "unit", "json"):
+        return kind
+    if kind == "named":
+        return ty["name"]
+    if kind == "list":
+        return "list(%s)" % type_expr(ty["elem"])
+    if kind == "opt":
+        return "opt(%s)" % type_expr(ty["elem"])
+    if kind == "res":
+        return "res(%s, %s)" % (type_expr(ty["ok"]), type_expr(ty["err"]))
+    if kind == "dict":
+        return "dict(%s, %s)" % (type_expr(ty["key"]), type_expr(ty["val"]))
+    raise ValueError("unknown type kind %r" % kind)
+
+
+def expr_precedence(expr):
+    kind = expr["kind"]
+    if kind == "bin_op":
+        return BINARY[expr["op"]]
+    if kind == "un_op":
+        return NOT_PREC if expr["op"] == "not" else UNARY_PREC
+    return 100
+
+
+def child_text(expr, parent_prec, right=False):
+    text = surface_expr(expr)
+    prec = expr_precedence(expr)
+    if prec < parent_prec or (right and prec == parent_prec):
+        return "(" + text + ")"
+    return text
+
+
+def surface_expr(expr):
+    kind = expr["kind"]
+
+    if kind == "int":
+        return str(expr["value"])
+    if kind == "float":
+        return expr["value"]
+    if kind == "str":
+        return '"' + escape_str(expr["value"]) + '"'
+    if kind == "bool":
+        return "true" if expr["value"] else "false"
+    if kind == "nil":
+        return "nil"
+    if kind == "var":
+        return expr["name"]
+    if kind == "fn_ref":
+        return "@" + expr["name"]
+
+    if kind == "call":
+        args = ", ".join(surface_expr(arg) for arg in expr["args"])
+        return "%s(%s)" % (expr["callee"], args)
+
+    if kind == "bin_op":
+        prec = BINARY[expr["op"]]
+        left = child_text(expr["lhs"], prec)
+        right = child_text(expr["rhs"], prec, right=True)
+        return "%s %s %s" % (left, expr["op"], right)
+
+    if kind == "un_op":
+        if expr["op"] == "not":
+            return "not " + child_text(expr["operand"], NOT_PREC)
+        operand = expr["operand"]
+        if operand["kind"] in ("int", "float"):
+            return "neg(%s)" % surface_expr(operand)
+        return "-" + child_text(operand, UNARY_PREC)
+
+    if kind == "if":
+        return "if(%s, %s, %s)" % (
+            surface_expr(expr["cond"]),
+            surface_expr(expr["then"]),
+            surface_expr(expr["else"]),
+        )
+
+    if kind == "list":
+        return "[%s]" % ", ".join(surface_expr(elem) for elem in expr["elems"])
+    if kind == "empty_list":
+        return "[]"
+    if kind == "empty":
+        return "empty(%s)" % type_expr(expr["ty"])
+    if kind == "dict":
+        return type_expr(expr["ty"])
+
+    if kind == "field":
+        return ".%s(%s)" % (expr["name"], surface_expr(expr["value"]))
+    if kind == "some":
+        return "some(%s)" % surface_expr(expr["value"])
+    if kind == "none":
+        return "none(%s)" % type_expr(expr["ty"])
+    if kind == "ok":
+        return "ok(%s)" % surface_expr(expr["value"])
+    if kind == "err":
+        return "err(%s)" % surface_expr(expr["value"])
+    if kind == "try":
+        return "try(%s)" % surface_expr(expr["value"])
+    if kind == "else":
+        return "else(%s, %s)" % (
+            surface_expr(expr["value"]),
+            surface_expr(expr["default"]),
+        )
+    if kind == "has":
+        return "has(%s)" % surface_expr(expr["value"])
+    if kind == "is_ok":
+        return "isok(%s)" % surface_expr(expr["value"])
+
+    if kind == "match":
+        parts = [surface_expr(expr["value"])]
+        for arm in expr["arms"]:
+            pattern = [arm["variant"]] + arm["binders"]
+            parts.append(" ".join(pattern) + " => " + surface_expr(arm["body"]))
+        return "match(%s)" % ", ".join(parts)
+
+    if kind == "lam":
+        binders = ", ".join(expr["binders"])
+        return "lam(%s) => %s" % (binders, surface_expr(expr["body"]))
+
+    raise ValueError("unknown expression kind %r" % kind)
+
+
+def use_text(item):
+    text = "use " + item["cap"]
+    if item.get("path") is not None:
+        text += ' "' + escape_str(item["path"]) + '"'
+    return text
+
+
+def typedef_text(item):
+    text = "type " + item["name"]
+    for field in item["fields"]:
+        text += " %s:%s" % (field["name"], type_text(field["ty"]))
+    for variant in item["variants"]:
+        text += " | " + variant["name"]
+        for field in variant["fields"]:
+            text += " %s:%s" % (field["name"], type_text(field["ty"]))
+    return text
+
+
+def fn_header(fn):
+    parts = ["fn", fn["name"]]
+    for param in fn["params"]:
+        parts.append("%s:%s" % (param["name"], type_text(param["ty"])))
+    parts.append("->")
+    parts.append(type_text(fn["ret"]))
+    return " ".join(parts)
+
+
+def doc_line(fn, lines):
+    candidates = [example["line"] for example in fn["examples"]]
+    candidates.extend(stmt["line"] for stmt in fn["stmts"])
+    candidates.append(fn["result"]["line"])
+    end = min(candidates)
+    for lineno in range(fn["line"] + 1, end):
+        if lineno <= len(lines) and lines[lineno - 1].lstrip().startswith("doc "):
+            return lineno
+    return fn["line"] + 1
+
+
+def to_surface(source, tree):
+    lines = source.split("\n")
+
+    def put(lineno, text):
+        while len(lines) < lineno:
+            lines.append("")
+        lines[lineno - 1] = text
+
+    for item in tree.get("uses", []):
+        put(item["line"], use_text(item))
+    for item in tree.get("types", []):
+        put(item["line"], typedef_text(item))
+    for fn in tree.get("fns", []):
+        put(fn["line"], fn_header(fn))
+        if fn.get("doc") is not None:
+            put(doc_line(fn, lines), ' doc "' + escape_str(fn["doc"]) + '"')
+        for example in fn["examples"]:
+            put(
+                example["line"],
+                " ex %s = %s"
+                % (surface_expr(example["lhs"]), surface_expr(example["rhs"])),
+            )
+        for stmt in fn["stmts"]:
+            kind = stmt["kind"]
+            if kind == "let":
+                text = " let %s = %s" % (
+                    stmt["name"],
+                    surface_expr(stmt["value"]),
+                )
+            elif kind == "do":
+                text = " do " + surface_expr(stmt["value"])
+            elif kind == "guard":
+                text = " guard(%s, %s)" % (
+                    surface_expr(stmt["cond"]),
+                    surface_expr(stmt["value"]),
+                )
+            else:
+                raise ValueError("unknown statement kind %r" % kind)
+            put(stmt["line"], text)
+        put(fn["result"]["line"], " " + surface_expr(fn["result"]))
+
+    return "\n".join(lines)
+
+
+def aleph_binary(aleph=None):
+    return str(aleph or os.environ.get("ALEPH") or DEFAULT_ALEPH)
+
+
+def load_ast(path, aleph=None):
+    result = subprocess.run(
+        [aleph_binary(aleph), "ast", str(path)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    if result.returncode != 0:
+        raise RuntimeError((result.stderr or result.stdout).strip())
+    return json.loads(result.stdout)
+
+
 def main(argv):
-    if len(argv) != 3 or argv[1] != "to-prefix":
+    if len(argv) != 3 or argv[1] not in ("to-prefix", "to-surface"):
         sys.stderr.write("usage: surface.py to-prefix FILE\n")
+        sys.stderr.write("       surface.py to-surface FILE.aph\n")
         return 2
     try:
         with open(argv[2], encoding="utf-8") as source:
@@ -459,6 +720,14 @@ def main(argv):
     except OSError as error:
         sys.stderr.write(str(error) + "\n")
         return 2
+    if argv[1] == "to-surface":
+        try:
+            output = to_surface(text, load_ast(argv[2]))
+        except (OSError, RuntimeError, ValueError) as error:
+            sys.stderr.write(str(error) + "\n")
+            return 1
+        sys.stdout.write(output)
+        return 0
     try:
         output = convert(text)
     except SurfaceError as error:

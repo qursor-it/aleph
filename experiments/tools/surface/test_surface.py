@@ -13,6 +13,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import surface  # noqa: E402
+import roundtrip  # noqa: E402
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 ALEPH = os.environ.get("ALEPH") or str(REPO_ROOT / "target" / "debug" / "aleph")
@@ -251,6 +252,28 @@ class CliTest(unittest.TestCase):
         payload = json.loads(result.stderr)
         self.assertEqual(payload["line"], 1)
         self.assertEqual(payload["col"], 3)
+
+
+@unittest.skipUnless(HAVE_ALEPH, "aleph binary not found; set ALEPH")
+class ToSurfaceCliTest(unittest.TestCase):
+    def test_to_surface(self):
+        path = REPO_ROOT / "tests" / "aph" / "explain_lam.aph"
+        result = subprocess.run(
+            [sys.executable, str(SURFACE), "to-surface", str(path)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ex above([1, 5], 2) = [5]", result.stdout)
+
+
+@unittest.skipUnless(HAVE_ALEPH, "aleph binary not found; set ALEPH")
+class RoundTripTest(unittest.TestCase):
+    def test_golden_sample(self):
+        result = roundtrip.run(limit=30, aleph=ALEPH)
+        self.assertGreater(result["total"], 0)
+        self.assertEqual(result["failures"], [])
 
 
 @unittest.skipUnless(HAVE_ALEPH, "aleph binary not found; set ALEPH")
