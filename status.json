@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:11:56+00:00",
+ "at": "2026-12-04T23:16:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 6,
+  "done": 13,
   "total": 30,
-  "first_pass": 6,
-  "final_pass": 6,
+  "first_pass": 12,
+  "final_pass": 13,
   "last": {
-   "problem": "HumanEval_39_prime_fib",
+   "problem": "HumanEval_72_will_it_fly",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 21475,
-   "reasoning_tail": "ood.\n\nOne more thought: Could `isqrt` helper name conflict with builtin `sqrt`? No, `isqrt` distinct. T005 says fn names unique, not builtin. `isqrt` not builtin. Good.\n\nCould `pf` helper name conflict with any ctor? no.\n\nNow let's maybe include `doc` for `pf`? no.\n\nLet's make sure `isprime` line not too ambiguous with `range 3 + isqrt n 1 0`: The final `0` is second arg of `==`. Parser: after `==`, first arg is `len filter ... range 3 + isqrt n 1`; second arg `0`. Since `len` unary consumes `filter` which consumes lambda and `range`; the `range`'s second arg is `+ isqrt n 1`. Then `0` remains. The parser knows `==` arity 2, so after parsing first arg, it parses second as `0`. Good.\n\nBut wait: In `+ isqrt n 1`, `+` binary first arg `isqrt n`, second `1`. Good.\n\nNow `frame`? fine.\n\nNow maybe `filter` lambda body `== % n d 0`: `==` binary first `% n d`, second `0`. Good.\n\nNow final answer.",
-   "code": "fn isqrt n:i64 -> i64\n ex isqrt 0 = 0\n ex isqrt 1 = 1\n ex isqrt 9 = 3\n ex isqrt 10 = 3\n if < n 2 n isqrtb n 1 n\n\nfn isqrtb n:i64 lo:i64 hi:i64 -> i64\n ex isqrtb 9 1 9 = 3\n ex isqrtb 10 1 10 = 3\n let mid + lo / - hi lo 2\n if > lo hi hi if <= mid / n mid isqrtb n + mid 1 hi isqrtb n lo - mid 1\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n ex isprime 13 = true\n if < n 2 false if < n 4 true if == % n 2 0 false == len filter lam d == % n d 0 range 3 + isqrt n 1 0\n\nfn pf a:i64 b:i64 k:i64 n:i64 -> i64\n ex pf 1 2 0 1 = 2\n ex pf 1 2 0 5 = 89\n if isprime a if == + k 1 n a pf b + a b + k 1 n pf b + a b k n\n\nfn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n pf 1 2 0 n\n"
+   "reasoning_tokens": 1573,
+   "reasoning_tail": "ia `rev` and `show`. Valid.\n\nLet's think if `show q` canonical output includes spaces? yes `[1 2]`. Reversed `[2 1]`. Comparing string equality. Fine.\n\nPotential issue: `show` of list is allowed only \"list of primitive or json\". q list i64 primitive, yes.\n\nPotential issue: `sum q` builtin `sum list i64->i64`, yes.\n\nPotential issue: `and` short circuits but `<=` okay.\n\nPotential issue: if q empty? Example not given. Palindrome empty and sum 0 <= w. If w negative, false. `show []` empty list from context? Here q is list i64 so show [] works. `rev []` works. Fine.\n\nPotential issue: negative ints formatting, e.g., [1 -1] show `[1 -1]`, rev `[-1 1]` false; palindrome with negatives works.\n\nPotential issue: `show` f64? Not relevant.\n\nNow, maybe Aleph's grammar for `doc` expects a string with escaped newlines? The prompt says doc \"...\" escapes \\n \\t \\\\\" \\\\, so yes.\n\nLet's produce final exactly.",
+   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and == show q show rev q <= sum q w\n"
   }
  },
  "queue": [
