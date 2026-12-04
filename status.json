@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:46:19+00:00",
+ "at": "2026-12-04T23:51:21+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 48,
+  "done": 55,
   "total": 30,
-  "first_pass": 38,
-  "final_pass": 48,
+  "first_pass": 43,
+  "final_pass": 55,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
+   "problem": "HumanEval_127_intersection",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1508,
-   "reasoning_tail": "ch element.\"` In final code block, should include backslash-n literal characters, not actual newlines? The prompt contains `\\n` inside doc string. We should write `\\n` escape. Um in markdown, to represent code literally use `\\n`, yes.\n\nNeed maybe function doc then ex lines and body. Let's produce.\n\nBut let's think if maybe \"2nd smallest element\" non-distinct? Example [1 1] -> none is unusual: if sorted and indexing 1 gives 1, but expected none, so distinct. Yes.\n\nCould there be negative etc. uniq sort works.\n\nNeed be careful `empty i64` as argument to nextsmallest: ex line okay. `uniq sort empty i64`? `sort` requires list T; `empty i64` gets T from context? In expression `sort empty i64`, parser sees sort one arg; arg `empty i64` returns empty list i64. Good.\n\nNeed maybe `none i64` can be inferred from return type, but okay.\n\nLet's ensure no punctuation? Answer \"```aleph\\n...\\n```\" only.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n let sorted uniq sort lst\n if >= len sorted 2 at sorted 1 none i64\n"
+   "reasoning_tokens": 1234,
+   "reasoning_tail": ": d=2 4>3 true. n=4: d=2 4>4 false, 4%2=0 -> false. n=9 d2: 4>9 false, 9%2 !=0 -> d3: 9>9 false, 9%3=0 -> false. n=25 d2... d5 25>25 false, 25%5=0 false. Good. n=49 etc.\n\nLength `- hi lo`. For overlap [-3,-1] hi=-1 lo=-3 => 2 yes.\n\nNeed maybe min/max helper names no conflict builtins max/min. Use maxint/minint.\n\nOne subtlety: field access syntax `.a interval1` - in examples type `type NAME FIELD*` and expression `.f e`. Yes.\n\nMain? The prompt says complete function below, likely just function and helpers, no main required. Provide code in one aleph block only. Ensure doc string has escaped quotes as given; output exactly. The doc includes newlines encoded `\\n`. Keep.\n\nCould define intersection after helpers or before. Fine.\n\nLet's formulate. Since answer code only. Use `fn primecheck n:i64 d:i64 -> bool` requires ex. Good.\n\nPotential issue boolean literals true/false okay.\n\nLet's output.",
+   "code": "type tup0 a:i64 b:i64\n\nfn maxint a:i64 b:i64 -> i64\n ex maxint 1 2 = 2\n ex maxint 3 2 = 3\n if > a b a b\n\nfn minint a:i64 b:i64 -> i64\n ex minint 1 2 = 1\n ex minint 3 2 = 2\n if < a b a b\n\nfn primecheck n:i64 d:i64 -> bool\n ex primecheck 7 2 = true\n ex primecheck 9 2 = false\n if > * d d n true (if == 0 % n d false (primecheck n + d 1))\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 1 = false\n ex isprime 9 = false\n if < n 2 false (primecheck n 2)\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't inte"
   }
  },
  "queue": [
