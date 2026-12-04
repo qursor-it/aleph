@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:03:49+00:00",
+ "at": "2026-12-04T23:05:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 3,
+  "done": 5,
   "total": 30,
-  "first_pass": 3,
-  "final_pass": 3,
+  "first_pass": 5,
+  "final_pass": 5,
   "last": {
-   "problem": "HumanEval_4_mean_absolute_deviation",
+   "problem": "HumanEval_29_filter_by_prefix",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4616,
-   "reasoning_tail": " of `mean` because helper name `mean` might conflict with local? no. \"meanabsolutedeviation\" has mean substring, no.\n\nLet's write with helper ex lines at least one. Use only one `ex` each. final ex line original. Good.\n\nOne more thought: T005: \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" In helper `mean xs:list f64`, param `xs`. Is `xs` used as param in helper `madsum`? duplicate param across functions maybe not. Already thought scopes. If super strict global uniqueness, duplicate `xs` across helpers could be an issue. But examples in prompt have multiple fns with param `n`? Actually `fn inc n:i64`, `fn fib n:i64` across different functions both use `n`; the examples are check-clean. So reuse across functions is allowed. Good.\n\nWe can even use `numbers` in helper but no need.\n\nPotential parse issue: `madsum` helper name maybe treated as param? no.\n\nLet's final.",
-   "code": "fn mean xs:list f64 -> f64\n ex mean [1.0 2.0 3.0 4.0] = 2.5\n / fold lam total n + total n 0.0 xs tof len xs\n\nfn madsum xs:list f64 c:f64 -> f64\n ex madsum [1.0 2.0 3.0 4.0] 2.5 = 4.0\n fold lam total n + total abs - n c 0.0 xs\n\nfn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n / madsum numbers mean numbers tof len numbers\n"
+   "reasoning_tokens": 408,
+   "reasoning_tail": " starts s prefix strings` should parse: filter takes fn, list. `lam s starts s prefix` body expression. Yes.\n\nPotential issue T005 binders may not reuse param/local/fn. Binder `s` not reuse. Fine.\n\nNeed ensure `empty str` for expected list? In ex line `filterbyprefix empty str \"a\" = empty str`. That's given. Our body filter returns list str.\n\nCould use `filter lam x starts x prefix strings`. Need maybe function name filterbyprefix contains prefix? no.\n\nAnswer exactly one aleph block and nothing else. Keep ex lines. Body indented one space. Doc line? Header line then doc one space. ex lines one space. Body one space. Is `doc` line before ex. Yes.\n\nNeed no helper likely. Let's produce.\n\nOne nuance: `filter` is builtin and `starts` signature str,str->bool. Starting from `starts x prefix`. Good.\n\nPotential canonical formatting uses `lam x starts x prefix`. Fine.\n\nLet's final code block only.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
   }
  },
  "queue": [
