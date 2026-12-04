@@ -48,6 +48,7 @@ ALEPH_BIN = os.environ.get("ALEPH") or str(REPO / "target" / "debug" / "aleph")
 evaluate.ALEPH = ALEPH_BIN
 
 CALIBRATE_MESSAGE = "Reply with only the number 4."
+EMPTY_WAITS = (5, 15)  # seconds between retries of an empty (not a service error) answer
 
 FIRST = {
     "aleph": (
@@ -264,7 +265,13 @@ class OpencodeBackend:
         self.session = None
 
     def send(self, message):
-        """One model turn; server or rate-limit errors are retried after 30, 60, 120, 240 s."""
+        """One model turn.
+
+        A service error (rc != 0, an `error` in usage) is retried after 30, 60,
+        120, 240 s and then raises BackendError. An empty answer with no service
+        error is returned after one attempt: `send_with_empty_retry` retries it
+        and, if it stays empty, records a failed session instead of aborting.
+        """
         prior = self.session
         for retries, wait in enumerate((30, 60, 120, 240, None)):
             text, usage = self._send_once(message)
@@ -272,6 +279,9 @@ class OpencodeBackend:
                 usage["retries"] = retries
                 return text, usage
             self.session = prior  # a failed call must not become the conversation
+            usage["retries"] = retries
+            if not usage.get("error"):
+                return "", usage
             if wait is None:
                 raise BackendError(usage.get("error", "empty answer"))
             time.sleep(wait)
@@ -324,6 +334,24 @@ def git_head():
     return out.strip() if rc == 0 else "unknown"
 
 
+def send_with_empty_retry(backend, message):
+    """Send a turn, retrying an empty answer after short waits.
+
+    A genuine service error is retried inside the backend and, if it persists,
+    raises BackendError (the arm stops, a resumed run retries the problem). An
+    answer that comes back empty with no service error is retried here; if it
+    stays empty, ("", usage) is returned so the caller records a failed session
+    and the run continues with the next problem.
+    """
+    for wait in EMPTY_WAITS + (None,):
+        text, usage = backend.send(message)
+        if text:
+            return text, usage
+        if wait is None:
+            return "", usage
+        time.sleep(wait)
+
+
 def session(backend, lang, prob, rounds, llms_path=None):
     if llms_path is None:
         llms_path = SURFACE_LLMS if lang == "surface" else LLMS
@@ -334,8 +362,14 @@ def session(backend, lang, prob, rounds, llms_path=None):
     log = []
     for n in range(1, rounds + 1):
         t0 = time.time()
-        text, usage = backend.send(message)
+        text, usage = send_with_empty_retry(backend, message)
         reasoning_text = usage.pop("reasoning_text", "")
+        if not text:
+            log.append({"round": n, "usage": usage, "reasoning_text": "",
+                        "wall_s": round(time.time() - t0, 1), "visible_ok": False,
+                        "hidden": "error", "code": "", "check": "",
+                        "error": (usage.get("error") or "empty answer")[:500]})
+            break
         code = code_block(text, answer_tag(lang))
         prefix = code
         if lang == "surface":
@@ -406,6 +440,8 @@ def cmd_run(a):
         rec = {"exp": "EXP-002", "bench": "humaneval", "name": prob["name"], "task_id": prob["task_id"],
                "lang": a.lang, "model": a.model, "rep": a.rep, **meta, "rounds": rounds,
                "first": rounds[0]["hidden"], "final": rounds[-1]["hidden"]}
+        if rounds[-1].get("error"):
+            rec["error"] = rounds[-1]["error"]
         with out.open("a") as f:
             f.write(json.dumps(rec) + "\n")
         print(f"{prob['name']:28} {a.lang:6} rounds {len(rounds)} first {rec['first']:10} final {rec['final']}",

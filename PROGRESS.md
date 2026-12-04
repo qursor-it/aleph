@@ -1236,3 +1236,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - decisions: no ADR, no spec/compiler change. Inbox `inbox/2026-12-04T21-44-T-108.md`, decision needed: adopt parentheses for the reasoning drop alone (cost bar not met) or stop the line; and how to treat a never-answering problem. New task T-116 (harness records an empty answer as a failed session) added before resuming T-108.
 - tests: cargo fmt/clippy clean, cargo test 419 passed (no compiler change this run).
 - next: do T-116, then resume T-108 (same command; it skips the 154 done sessions) to get the last 2 sessions.
+
+## 2026-12-04T22:00 T-116 done (autonoma)
+- `experiments/tools/harness/humaneval_ab.py`: an empty model answer with no service error no longer raises `BackendError` and aborts the whole arm. `OpencodeBackend.send` now retries only genuine service errors (`usage["error"]`, rc != 0) with the existing 30/60/120/240 s backoff and raises after 5 attempts; an empty no-error answer is returned after one attempt. New `send_with_empty_retry` (waits `EMPTY_WAITS = (5, 15)`) retries it inside `session`; if it stays empty, `session` records one failed round (`hidden: "error"`, empty `code`, short `error`) and the run moves on. `cmd_run` copies that `error` to the session record, so `first`/`final` are `error` (not `pass`).
+- tests: +3 in `test_humaneval_ab.py` (empty once then valid -> `pass`; never answers -> one failed round and only 1+len(EMPTY_WAITS) sends; `cmd_run` writes a record with `error` instead of aborting). Python harness discover 28/28. Rust 419 passed (330+2+1+54+1+5+1+8+8+6+3), clippy/fmt clean (no compiler change).
+- decisions: no ADR. No inbox (tool bug fix, no numbers, no decision).
+- next: T-108 is unblocked; resume the parens rep 1 run (same command, the runner skips the 154 done sessions) to get the last 2 sessions.

@@ -161,6 +161,64 @@ class HumanEvalABTest(unittest.TestCase):
             h.time.sleep = sleep
         self.assertEqual((len(calls), b.session), (5, "good"))
 
+    def test_empty_answer_is_retried_then_used(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = pathlib.Path(tmp, "a.json")
+            answers.write_text(json.dumps(["", block(self.al_good, "aleph")]))
+            backend = h.FakeBackend(str(answers))
+            sleep, h.time.sleep = h.time.sleep, lambda s: None
+            try:
+                rounds = h.session(backend, "aleph", self.prob, 1)
+            finally:
+                h.time.sleep = sleep
+        self.assertEqual([r["hidden"] for r in rounds], ["pass"])
+        self.assertNotIn("error", rounds[0])
+
+    def test_never_answering_backend_records_a_failed_session(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = pathlib.Path(tmp, "a.json")
+            answers.write_text(json.dumps(["", "", "", "", ""]))
+            backend = h.FakeBackend(str(answers))
+            sleep, h.time.sleep = h.time.sleep, lambda s: None
+            try:
+                rounds = h.session(backend, "aleph", self.prob, 3)
+            finally:
+                h.time.sleep = sleep
+        self.assertEqual(len(rounds), 1)
+        self.assertEqual(rounds[0]["hidden"], "error")
+        self.assertFalse(rounds[0]["visible_ok"])
+        self.assertEqual(rounds[0]["code"], "")
+        self.assertIn("error", rounds[0])
+        self.assertEqual(len(backend.messages), 1 + len(h.EMPTY_WAITS))
+
+    def test_run_records_an_empty_answer_instead_of_aborting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp, "log.jsonl")
+
+            class Backend:
+                def start(self):
+                    pass
+
+                def send(self, message):
+                    return "", {"steps": 1}
+
+            saved = (h.make_backend, h.problems, h.git_head, h.time.sleep)
+            h.make_backend = lambda spec, wd: Backend()
+            h.problems = lambda: [self.prob]
+            h.git_head = lambda: "deadbeef"
+            h.time.sleep = lambda s: None
+            try:
+                args = argparse.Namespace(out=str(out), llms=None, model="fake:x", lang="aleph",
+                                          rep=1, rounds=3, only=None, limit=None, overhead=0)
+                h.cmd_run(args)
+            finally:
+                h.make_backend, h.problems, h.git_head, h.time.sleep = saved
+            rec = json.loads(out.read_text(encoding="utf-8"))
+        self.assertNotEqual(rec["first"], "pass")
+        self.assertNotEqual(rec["final"], "pass")
+        self.assertIn("error", rec)
+        self.assertEqual(len(rec["rounds"]), 1)
+
     def test_result_metrics_gap_and_ratio(self):
         def rec(name, lang, first, tokens):
             return {"name": name, "lang": lang, "first": first, "final": "pass", "rounds": [
