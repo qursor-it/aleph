@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T22:05:07+00:00",
+ "at": "2026-12-04T22:10:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-108"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "aleph",
+  "spec": "experiments/devprobe/llms-parens2.txt",
+  "rep": "1",
+  "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
+  "done": 154,
+  "total": 156,
+  "first_pass": 139,
+  "final_pass": 150,
+  "last": {
+   "problem": "HumanEval_161_solve",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 4331,
+   "reasoning_tail": "II only, and `isupper`/`islower` based ord. What about `ord` of uppercase/lowercase returns codepoint. Good.\n\nPotential issue: `ord` signature `ord str->opt i64`. For a single char string. `split s \"\"` yields each char. Good.\n\nPotential issue: `else (ord c) 0` if c is multi-character? split yields single Unicode char. Fine.\n\nPotential issue: If `ord c` returns none, default 0. Fine.\n\nPotential issue: `if` conditions maybe require `if c E` body statement? In expression context `if c a b` is ternary. We use nested ternary. Good.\n\nPotential issue: Use of `and`/`or` with function calls: short-circuit but fine.\n\nPotential issue: `contains` not.\n\nPotential issue: The number 65 and 90 are i64. Good.\n\nPotential issue: In Aleph, `>=` is keyword? ops. Fine.\n\nPotential issue: `-` not.\n\nLet's finalize.\n\nWait, could we simplify with `count`? No.\n\nLet's ensure final only code in block. Use ```aleph.\n\n",
+   "code": "fn isupper c:str -> bool\n ex isupper \"A\" = true\n ex isupper \"a\" = false\n let n else (ord c) 0\n and (>= n 65) (<= n 90)\n\nfn islower c:str -> bool\n ex islower \"a\" = true\n ex islower \"A\" = false\n let n else (ord c) 0\n and (>= n 97) (<= n 122)\n\nfn isletter c:str -> bool\n ex isletter \"A\" = true\n ex isletter \"1\" = false\n or (isupper c) (islower c)\n\nfn swapcase c:str -> str\n ex swapcase \"A\" = \"a\"\n ex swapcase \"b\" = \"B\"\n ex swapcase \"1\" = \"1\"\n if (isupper c) (lower c) (if (islower c) (upper c) c)\n\nfn anyletter cs:list str -> bool\n ex anyletter [\"1\" \"a\"] = true\n ex anyletter [\"1\" \"#\"] = false\n fold lam a c (or a (isletter c)) false cs\n\nfn revstr s:str -> str\n ex revstr \"abc\" = \"cba\"\n join (rev (split s \"\")) \"\"\n\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n if (anyletter (split s \"\")) (join (map @swapcase (split s \"\")) \"\") (revstr s)\n"
+  }
+ },
  "queue": [
   {
    "id": "T-108",
@@ -87,9 +106,9 @@
    "exploration": null,
    "title": "Autonomous compiler engineering run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T22:01:38+00:00",
-   "thinking": "Need to find cargo path. Maybe <percorso>",
-   "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && timeout 1800 cargo test --all 2>&1 | tail -30; echo \"test rc=${PIPESTATUS[0]}\"",
+   "updated": "2026-12-04T22:05:52+00:00",
+   "thinking": "Now run the 2 remaining sessions. Use timeout. The task says wrap in timeout 13000. Let's run with timeout 5000 maybe, but AGENTS says one run at a time and 4h max. Should be quick, but empty answers take 5+15 waits x2 maybe. Use timeout 3600 (1 hour) to be safe. Actually the run could hit \"never answers\" and record error. Let's execute. This uses network model calls, allowed as an experiment run task.\n\nNeed working dir. Run from repo root.",
+   "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && timeout 5400 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang ",
    "files_changed": 0
   }
  ]
