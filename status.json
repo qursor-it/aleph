@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T18:29:01+00:00",
+ "at": "2026-12-04T18:29:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -98,5 +98,29 @@
  "last_report": {
   "file": "2026-12-04T15-01-T-105.md",
   "title": "T-105 EXP-002 variant P2 (parentheses shown in the examples) on sample30 — done"
- }
+ },
+ "workers": [
+  {
+   "id": "w-e4",
+   "worktree": "aleph-explore-e4",
+   "exploration": "E4",
+   "title": "E4 round 2. The translator in experiments/tools/py2aleph/…",
+   "model": "deepseek-v4.1-flash",
+   "updated": "2026-12-04T18:29:55+00:00",
+   "thinking": "Only +1 from loops; \"loop body must update exactly one accumulator\" gone, replaced by \"accumulator is not initialized before the loop\" 21. Why? Maybe assigned detection includes loop var? No, excluded. Perhaps assignments in loop body are nested `if` and init uses tuple unpack `a, b = ...` before loop? Or accumulator assigned only inside loop with init as tuple unpack. Let's inspect these cases. Also maybe `init_stmts` target detection misses `Assign` with multiple targets? `result: List[int] = []` is AnnAssign fine. `init_stmts` uses assignment_target which only handles single Name; tuple unpack init `a,b = 0,1` -> target None, so a,b not found as init. Need tuple unpack support eventually.\n\nLet's categorize \"accumulator is not initialized\" cases.",
+   "last_tool": "bash: {}",
+   "files_changed": 3
+  },
+  {
+   "id": "loop",
+   "worktree": "aleph-loop",
+   "exploration": null,
+   "title": "Aleph compiler autonomous task iteration",
+   "model": "deepseek-v4.1-flash-high",
+   "updated": "2026-12-04T15:28:55+00:00",
+   "thinking": "The smoke works; one problem in ~57s. 156 problems at ~57s each ≈ 2.5h. Good. Note the smoke wrote 1 record. Now run the full 156 (it will skip the done one). Wrap in timeout 13000.\n\nActually wait: the task specifies `--rep 1` and all 156. The smoke used rep 1 and limit 1 so it's consistent. Good. Now run the full command. Let me also double-check the overhead: I passed 8076 as required. Good.\n\nLet me launch. I'll capture output to a log file too, and use timeout 13000. The bash tool timeout set slightly above. This is a long wait. Let me run it.\n\nI should consider that command output 156 lines; that's fine, will be captured.\n\nLet me run.",
+   "last_tool": "bash: cd <percorso> && date -u && timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --rep 1 --llms llms.tx",
+   "files_changed": 1
+  }
+ ]
 }
