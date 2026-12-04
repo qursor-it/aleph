@@ -1,11 +1,11 @@
 {
- "at": "2026-12-04T21:43:50+00:00",
+ "at": "2026-12-04T21:48:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-04T19:38:06+01:00",
-   "commit": "bench: full EXP-002 baseline rep 1 on 156 (T-107)"
+   "at": "2026-12-04T22:46:21+01:00",
+   "commit": "bench: full EXP-002 parens rep 1, cut at 154 (T-108)"
   },
   "current_task": "T-108"
  },
@@ -46,6 +46,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-04T22:46:14+01:00",
+   "author": "opencode",
+   "subject": "bench: full EXP-002 parens rep 1, cut at 154 (T-108)"
+  },
+  {
    "at": "2026-12-04T21:33:43+01:00",
    "author": "Claude",
    "subject": "loop: exploration card E5, Aleph against existing languages"
@@ -69,28 +74,23 @@
    "at": "2026-12-04T20:24:43+01:00",
    "author": "Claude",
    "subject": "bench: E2 step 2, prefix-to-surface printer and round trip"
-  },
-  {
-   "at": "2026-12-04T20:20:32+01:00",
-   "author": "Claude",
-   "subject": "bench: E2 step 1, surface-to-prefix converter"
   }
  ],
  "last_report": {
-  "file": "2026-12-04T18-37-T-107.md",
-  "title": "T-107 EXP-002 full baseline (rep 1, 156 problems, plain llms.txt) — done"
+  "file": "2026-12-04T21-44-T-108.md",
+  "title": "T-108 EXP-002 full parens arm, rep 1 (154/156) — partial"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous one-task run",
+   "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T21:43:48+00:00",
-   "thinking": "Again \"empty answer\" on HumanEval_162_string_to_md5. This is now 2 failures (1 in first run, 1 in resume). AGENTS says 3 consecutive failures → stop run, report in inbox and end session. But it's the same problem each time, deterministic on this task. It's likely the model produces an empty answer for md5 (maybe the opencode call times out because the model reasons too long / md5 is hard). Let me inspect the backend send and error to see usage/error. Maybe there's a timeout. Let me look at lines 240-290 of the new harness.\n\nActually the error is \"empty answer\" meaning opencode returned no text. Could be the model output only reasoning and no text? Or timeout. Let me look at send() and whether there's a timeout.",
-   "last_tool": "bash: cd <percorso> && sed -n '235,300p' experiments/tools/harness/humaneval_ab.py",
-   "files_changed": 1
+   "updated": "2026-12-04T21:47:15+00:00",
+   "thinking": "cargo not on PATH. Find it.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; cd <percorso> && timeout 1800 cargo test --all 2>&1 | tail -30; echo \"TEST_EXIT=${PIPESTATUS[0]}\"",
+   "files_changed": 0
   }
  ]
 }
