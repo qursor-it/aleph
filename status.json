@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:30:45+00:00",
+ "at": "2026-12-04T19:35:49+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 72,
+  "done": 75,
   "total": 156,
-  "first_pass": 66,
-  "final_pass": 70,
+  "first_pass": 69,
+  "final_pass": 73,
   "last": {
-   "problem": "HumanEval_75_is_multiply_prime",
+   "problem": "HumanEval_78_hex_key",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 14316,
-   "reasoning_tail": "(+ d 1) k) false (== n 1)\n```\n\nThis is canonical style? The spec says \"Wrap every nested call that is itself an argument in parentheses\" but `if` is not a call. It might be okay. However, it's less readable; human readability not goal. But parsing could be ambiguous if someone misreads. Arity resolves.\n\nMaybe best to use parentheses for clarity and because grouping parentheses are explicitly allowed. The final answer isn't checked for canonical formatting likely. Keep parentheses.\n\nPotential issue: `if` after `if` without parens may be interpreted as body `if c E` statement? No, within expression.\n\nLet's maybe choose multi-line nested if as initially, because canonical formatting likely would do that, and layout free. But single-line avoids risk. I'll use single-line with parentheses around nested ifs. The code is valid.\n\nNow, I need ensure final output is only code block. Let's provide.",
-   "code": "fn factor n:i64 d:i64 k:i64 -> bool\n ex factor 30 2 3 = true\n ex factor 12 2 3 = true\n ex factor 49 2 3 = false\n if (> k 0) (if (> n 1) (if (> d n) false (if (== (% n d) 0) (factor (/ n d) d (- k 1)) (factor n (+ d 1) k))) false) (== n 1)\n\nfn ismultiplyprime a:i64 -> bool\n doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"\n ex ismultiplyprime 30 = true\n factor a 2 3\n"
+   "reasoning_tokens": 2352,
+   "reasoning_tail": "imal digits that are primes\" - count occurrences among digits yes.\n\nCould using contains as predicate be acceptable. Yes.\n\nWe might include helper with ex? No need. They specifically \"add the body and any helper functions (each with at least one ex line)\" means optional. Simpler one-liner.\n\nNeed test all examples mentally.\n\nOne more subtlety: Aleph ex statements in function maybe need body after ex. Our body is `len (filter ...)`. fine.\n\nCould `split num \"\"` parse `\"\"` empty string okay. For empty num -> split \"\" \"\" -> [] -> filter [] -> [] -> len 0. Good.\n\nShould we worry 'show'? no.\n\nAnswer only code. We need maybe preserve \"doc\" exactly including line breaks? I'll produce:\n\n```\nfn hexkey num:str -> i64\n doc \"...\"\n ex ...\n ...\n len (filter lam c (contains \"2357BD\" c) (split num \"\"))\n```\n\nNo extra helper.\n\nBut is `contains \"2357BD\" c` treating each char as substring. yes.\n\nLet's answer.",
+   "code": "fn hexkey num:str -> i64\n doc \"You have been tasked to write a function that receives\\na hexadecimal number as a string and counts the number of hexadecimal\\ndigits that are primes (prime number, or a prime, is a natural number\\ngreater than 1 that is not a product of two smaller natural numbers).\\nHexadecimal digits are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F.\\nPrime numbers are 2, 3, 5, 7, 11, 13, 17,...\\nSo you have to determine a number of the following digits: 2, 3, 5, 7,\\nB (=decimal 11), D (=decimal 13).\\nNote: you may assume the input is always correct or empty string,\\nand symbols A,B,C,D,E,F are always uppercase.\\nExamples:\"\n ex hexkey \"AB\" = 1\n ex hexkey \"1077E\" = 2\n ex hexkey \"ABED1A33\" = 4\n ex hexkey \"123456789ABCDEF0\" = 6\n ex hexkey \"2020\" = 2\n len (filter lam c (contains \"2357BD\" c) (split num \"\"))\n"
   }
  },
  "queue": [
