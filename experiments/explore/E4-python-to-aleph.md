@@ -16,3 +16,5 @@ branch: agent/explore-e4
 **Cost.** Compiler-side work only; runs while the model queue is busy.
 
 ## Outcome
+
+**Round 1 (4 Dec 2026, translator v1, `experiments/tools/py2aleph/RESULTS.md`).** Of 460 passing Python sessions, 52 (11.3%) are translated; all 52 pass `aleph check` and the hidden tests. The translator refuses rather than guess, so precision is 100% and coverage is the open question. Top refusals are gaps of the translator, not of Aleph: loops updating more than one variable (41), method calls such as `.append` and `.split` (33), functions without docstring examples (33), imports such as `math` (45), `set` and `Tuple` (50). Decision: one more round aimed at these reasons, then judge against the 70% threshold; the threshold does not change.
