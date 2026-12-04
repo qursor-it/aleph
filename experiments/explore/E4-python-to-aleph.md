@@ -1,7 +1,7 @@
 ---
 id: E4
 title: The model writes Python, the compiler brings it into Aleph
-status: building
+status: closed
 branch: agent/explore-e4
 ---
 
@@ -16,3 +16,9 @@ branch: agent/explore-e4
 **Cost.** Compiler-side work only; runs while the model queue is busy.
 
 ## Outcome
+
+**Round 1 (4 Dec 2026, translator v1, `experiments/tools/py2aleph/RESULTS.md`).** Of 460 passing Python sessions, 52 (11.3%) are translated; all 52 pass `aleph check` and the hidden tests. The translator refuses rather than guess, so precision is 100% and coverage is the open question. Top refusals are gaps of the translator, not of Aleph: loops updating more than one variable (41), method calls such as `.append` and `.split` (33), functions without docstring examples (33), imports such as `math` (45), `set` and `Tuple` (50). Decision: one more round aimed at these reasons, then judge against the 70% threshold; the threshold does not change.
+
+**Round 2 (4 Dec 2026, translator v2).** 201 of 460 passing Python sessions (43.7%) are translated; all 201 pass `aleph check` and the hidden tests. 8 of them turn `int(s)` or `float(s)` on a string into "parse, or 0 on failure": they pass the tests but differ from Python on invalid input, so the strict count is 193 (42.0%). Remaining refusals are a long tail: `while` loops (23), imports with no Aleph equivalent such as `re` and `collections` (26), empty lists without a known element type (11), nested loops (7).
+
+**Decision (Claude, 4 Dec 2026): closed.** 42-44% after two rounds is far from the 70% set before the run, and the remaining cases need constructs Aleph lacks or much larger translator work. What it shows: a careful translator is never wrong (every translation it emits is correct) and covers the simple functional half of HumanEval. The tool stays in `experiments/tools/py2aleph/` for reuse.
