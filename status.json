@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T20:21:17+00:00",
+ "at": "2026-12-04T20:26:20+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 123,
+  "done": 126,
   "total": 156,
-  "first_pass": 110,
-  "final_pass": 119,
+  "first_pass": 113,
+  "final_pass": 122,
   "last": {
-   "problem": "HumanEval_128_prod_signs",
+   "problem": "HumanEval_131_digits",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2439,
-   "reasoning_tail": "05: In prodsigns `lam x` binder name x; helper `sign` has param x, but globals? Parameter names local to function, not global. Fine.\n\nNeed only code. Let's make final block.\n\nBut before final, think if `fold` lambda's binder `a` may reuse builtin? No. `x` okay. Init 1 i64. Could type inference infer B=i64, A=i64. yes.\n\nNow, does `sum` on map maybe names? Fine.\n\nLet's consider if builtins `abs` generic T i64/f64 can be passed to map lambda. okay.\n\nLet's output.\n\nNeed \"Answer with the complete code in one ```aleph block and nothing else.\" So only block. But ensure no extra text. Good.\n\nLet's test mentally canonical form: parentheses around nested calls recommended. `(*)` arguments? `(* (sum ...) (fold ...))` accepted.\n\nOne nuance: `if` branches same type: then `none i64` is opt i64, else `some ...` is opt i64. Good.\n\nPotential issue `none i64` syntax uses type argument; okay.\n\nLet's final.",
-   "code": "fn sign x:i64 -> i64\n ex sign -4 = -1\n ex sign 0 = 0\n ex sign 5 = 1\n if (< x 0) -1 (if (== x 0) 0 1)\n\nfn prodsigns arr:list i64 -> opt i64\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n ex prodsigns [1 2 2 -4] = some -9\n ex prodsigns [0 1] = some 0\n ex prodsigns empty i64 = none i64\n if (== (len arr) 0) (none i64) (some (* (sum (map lam x (abs x) arr)) (fold lam a x (* a (sign x)) 1 arr)))\n"
+   "reasoning_tokens": 4061,
+   "reasoning_tail": "oss functions same names allowed likely.\n\nCould use `rem`? no.\n\nThe answer should be only code block. No explanation. Ensure triple backticks aleph. Good.\n\nWait, maybe the evaluator wants literally complete code, not helper before? likely any.\n\nLet's verify arithmetic for all odd digits including 0. digits 0? Problem positive integer. n=0 would return 0.\n\nWould product overflow for positive i64 max 19 digits; if all odd digits 9^19 = 1.35e18 < 9.22e18, within i64. Good. But product could have many odd 9s ~1.35e18, fine. If n positive i64, max product of odd digits is 9^19? For 19-digit number, yes 9^19 = 1.3508e18. Within. If n max 9223372036854775807, odd digits product maybe 9^? okay. No overflow. Good.\n\nWait multiplication intermediate could exceed final? We multiply only odd digits, max 9^19, okay.\n\nNeed maybe handle `%` with negative? n positive per prompt. Fine.\n\nLet's just answer.",
+   "code": "fn digitproduct n:i64 p:i64 seen:i64 -> i64\n doc \"Multiplies the odd digits of n, using seen to remember whether any odd digit occurred.\"\n ex digitproduct 0 1 0 = 0\n ex digitproduct 4 1 0 = 0\n ex digitproduct 235 1 0 = 15\n let d (% n 10)\n let rest (/ n 10)\n if (== n 0) (if (== seen 0) 0 p) (if (== (% d 2) 0) (digitproduct rest p seen) (digitproduct rest (* p d) 1))\nfn digits n:i64 -> i64\n doc \"Given a positive integer n, return the product of the odd digits.\\nReturn 0 if all digits are even.\\nFor example:\"\n ex digits 1 = 1\n ex digits 4 = 0\n ex digits 235 = 15\n digitproduct n 1 0\n"
   }
  },
  "queue": [
