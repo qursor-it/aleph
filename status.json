@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T17:44:38+00:00",
+ "at": "2026-12-04T17:48:38+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-base-r1.jsonl",
-  "done": 126,
+  "done": 127,
   "total": 156,
   "first_pass": 108,
-  "final_pass": 123,
+  "final_pass": 124,
   "last": {
-   "problem": "HumanEval_131_digits",
-   "first": "pass",
+   "problem": "HumanEval_132_is_nested",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2981,
-   "reasoning_tail": "gits), product odd digits =9^18? Actually 19 digits all 9 product 9^19=1.35e18 fits. So no R001. For negative min? We return 0 for <=0. Good.\n\nNeed maybe helper can be named `prod` but no.\n\nLet's ensure no `doc` helpers? Helpers without doc okay.\n\nShould we include `ex oddprod 0 0 = 0`? Not needed but maybe at least one. Fine.\n\nNeed only code block.\n\nBut let's consider if the language's parser treats `if == n 0 acc` as condition `== n 0` and return `acc`, then next lines. Yes.\n\nOne subtlety: The body grammar \"let`/`do`/`if c E` (return E if c)*, one result `E`.\" `if` guard expression E has to be a single expression no newline. `if == % d 2 0 oddprod r acc` yes.\n\nAnother subtlety: `let r / n 10` after `let d % n 10`, no shadowing. Good.\n\nCould simplify helper using `if == % d 2 0 oddprod r acc` where condition parse `== % d 2 0`: `==` arity 2, first `% d 2`, second `0`. Good.\n\nNow answer.",
-   "code": "fn digits n:i64 -> i64\n doc \"Given a positive integer n, return the product of the odd digits.\\nReturn 0 if all digits are even.\\nFor example:\"\n ex digits 1 = 1\n ex digits 4 = 0\n ex digits 235 = 15\n if <= n 0 0 oddprod n 0\n\nfn oddprod n:i64 acc:i64 -> i64\n ex oddprod 235 0 = 15\n ex oddprod 4 0 = 0\n if == n 0 acc\n let d % n 10\n let r / n 10\n if == % d 2 0 oddprod r acc\n if == acc 0 oddprod r d\n oddprod r * acc d\n"
+   "rounds": 2,
+   "reasoning_tokens": 8094,
+   "reasoning_tail": "f at59. Yes.\n\nSo corrected line:\n` if == state 4 4 if == c \"[\" if < state 2 + state 1 state if == c \"]\" if == state 2 3 if == state 3 4 state state`\n\nLet's test logically:\nstate 4 -> 4.\nc \"[\":\n state<2 -> state+1\n else -> state\nc \"]\":\n if state==2 -> 3\n else if state==3 -> 4\n else -> state\nelse (c neither, but input only brackets) -> state.\nWorks. Note when state=4, outer returns 4 before char processing. Good.\n\nNeed answer complete corrected code in aleph block only. Use same helper ex. Should we add ex for step 4? Not necessary. Maybe add final state. Let's ensure no other parse errors. Need maybe line col and parse. Let's maybe use guarded if lines instead to avoid complexity? But current fix should pass. Let's analyze potential with `if == state 4 4 if...` Outer `if` condition `== state 4`, true `4`, false `if...` okay. Good.\n\nNeed preserve header/doc/ex lines. Yes.\n\nFinal code only.",
+   "code": "fn step state:i64 c:str -> i64\n ex step 0 \"[\" = 1\n ex step 1 \"[\" = 2\n ex step 2 \"]\" = 3\n ex step 3 \"]\" = 4\n if == state 4 4 if == c \"[\" if < state 2 + state 1 state if == c \"]\" if == state 2 3 if == state 3 4 state state\nfn isnested string:str -> bool\n doc \"Create a function that takes a string as input which contains only square brackets.\\nThe function should return True if and only if there is a valid subsequence of brackets\\nwhere at least one bracket in the subsequence is nested.\"\n ex isnested \"[[]]\" = true\n ex isnested \"[]]]]]]][[[[[]\" = false\n ex isnested \"[][]\" = false\n ex isnested \"[]\" = false\n ex isnested \"[[][]]\" = true\n ex isnested \"[[]][[\" = true\n == fold @step 0 split string \"\" 4\n"
   }
  },
  "queue": [
