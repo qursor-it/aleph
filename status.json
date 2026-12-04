@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:35:49+00:00",
+ "at": "2026-12-04T19:40:52+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 75,
+  "done": 79,
   "total": 156,
-  "first_pass": 69,
-  "final_pass": 73,
+  "first_pass": 73,
+  "final_pass": 77,
   "last": {
-   "problem": "HumanEval_78_hex_key",
+   "problem": "HumanEval_82_prime_length",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2352,
-   "reasoning_tail": "imal digits that are primes\" - count occurrences among digits yes.\n\nCould using contains as predicate be acceptable. Yes.\n\nWe might include helper with ex? No need. They specifically \"add the body and any helper functions (each with at least one ex line)\" means optional. Simpler one-liner.\n\nNeed test all examples mentally.\n\nOne more subtlety: Aleph ex statements in function maybe need body after ex. Our body is `len (filter ...)`. fine.\n\nCould `split num \"\"` parse `\"\"` empty string okay. For empty num -> split \"\" \"\" -> [] -> filter [] -> [] -> len 0. Good.\n\nShould we worry 'show'? no.\n\nAnswer only code. We need maybe preserve \"doc\" exactly including line breaks? I'll produce:\n\n```\nfn hexkey num:str -> i64\n doc \"...\"\n ex ...\n ...\n len (filter lam c (contains \"2357BD\" c) (split num \"\"))\n```\n\nNo extra helper.\n\nBut is `contains \"2357BD\" c` treating each char as substring. yes.\n\nLet's answer.",
-   "code": "fn hexkey num:str -> i64\n doc \"You have been tasked to write a function that receives\\na hexadecimal number as a string and counts the number of hexadecimal\\ndigits that are primes (prime number, or a prime, is a natural number\\ngreater than 1 that is not a product of two smaller natural numbers).\\nHexadecimal digits are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F.\\nPrime numbers are 2, 3, 5, 7, 11, 13, 17,...\\nSo you have to determine a number of the following digits: 2, 3, 5, 7,\\nB (=decimal 11), D (=decimal 13).\\nNote: you may assume the input is always correct or empty string,\\nand symbols A,B,C,D,E,F are always uppercase.\\nExamples:\"\n ex hexkey \"AB\" = 1\n ex hexkey \"1077E\" = 2\n ex hexkey \"ABED1A33\" = 4\n ex hexkey \"123456789ABCDEF0\" = 6\n ex hexkey \"2020\" = 2\n len (filter lam c (contains \"2357BD\" c) (split num \"\"))\n"
+   "reasoning_tokens": 3351,
+   "reasoning_tail": "5 -> isprime 5 -> nodiv 2 5: 4>5? false, 5%2=1, nodiv 3 5: 9>5 true -> true. Good.\n- \"abcdcba\": 7 -> true.\n- \"kittens\": 7 -> true.\n- \"orange\": 6 -> isprime 6: nodiv 2 6: 4>6 false, 6%2=0 -> false. Good.\n\nHelpers:\n- nodiv 2 5 true. nodiv 2 4: 4>4 false, 4%2=0 false? condition `== (% 4 2) 0` true -> false. Good.\n- nodiv 2 2: 4>2 true -> true.\n- isprime 2 true: <2 false, nodiv 2 2 true.\n- isprime 3 true: 4>3 true.\n- isprime 4 false.\n- isprime 11: d=2 4>11 false, 11%2=1, d=3 9>11 false, 11%3=2, d=4 16>11 true, true.\nGood.\n\nPotential concern: `isprime` helper references `nodiv` defined after it. Order free per spec: \"Layout/order free (`aleph fmt` canonicalizes).\" So okay.\n\nOne more thought: Top-level items canonical order maybe `use`, `type`, `fn`. Among fns order may be arbitrary; fmt canonicalizes perhaps alphabetical? If order free, checker should accept. Good.\n\nNow final code block only.",
+   "code": "fn primelength string:str -> bool\n doc \"Write a function that takes a string and returns True if the string\\nlength is a prime number or False otherwise\\nExamples\"\n ex primelength \"Hello\" = true\n ex primelength \"abcdcba\" = true\n ex primelength \"kittens\" = true\n ex primelength \"orange\" = false\n isprime (len string)\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 4 = false\n ex isprime 11 = true\n if (< n 2) false (nodiv 2 n)\n\nfn nodiv d:i64 n:i64 -> bool\n ex nodiv 2 5 = true\n ex nodiv 2 4 = false\n ex nodiv 2 2 = true\n if (> (* d d) n) true (if (== (% n d) 0) false (nodiv (+ d 1) n))\n"
   }
  },
  "queue": [
@@ -101,6 +101,17 @@
  },
  "workers": [
   {
+   "id": "loop",
+   "worktree": "aleph-loop",
+   "exploration": null,
+   "title": "Aleph compiler autonomous one-task run",
+   "model": "deepseek-v4.1-flash-high",
+   "updated": "2026-12-04T19:36:58+00:00",
+   "thinking": "77 in 25 min → ~2.6/min. Remaining 79 → ~30 min. Continue.",
+   "last_tool": "bash: cd <percorso> && for i in $(seq 1 25); do if ! ps -p 2739514 >/dev/null 2>&1; then echo \"PROCESS_ENDED\"; break; fi; sleep 60; done; echo \"lines=$(wc -l < experiments/results/EXP-00",
+   "files_changed": 1
+  },
+  {
    "id": "w-e2",
    "worktree": "aleph-explore-e2",
    "exploration": "E2",
@@ -110,17 +121,6 @@
    "thinking": "arness/test_humaneval_ab.py` — added surface tests using `FakeBackend`: correct surface answer passes, syntax error yields feedback and `no-compile`.\n\n## Verification\n- Card sizes: `llms.txt` 8315 chars = 2079 chars/4; `llms-surface.txt` 9049 chars = 2263 chars/4.\n- Example conversion/check: 10/10 blocks converted with `to-surface`; all 10 round-trip through `to-prefix` and pass `aleph check --json` with no F001.\n- Unchanged sections verified byte-identical: Types, Builtins, Capabilities/Semantics through CLI.\n- All 156 problem prompts convert to surface successfully.\n- `ALEPH=... python3 -m unittest -v test_humaneval_ab.py` — `Ran 18 tests ... OK`.\n- `ALEPH=... python3 -m unittest -v test_surface.py` — `Ran 9 tests ... OK`.\n\n## Follow-ups\n- Pre-existing `ResourceWarning`s about unclosed fixture files remain in harness tests; they do not affect results.\n- Not committed, per instructions.",
    "last_tool": "bash: git status --short; find experiments/tools/surface experiments/tools/harness experiments/devprobe -name '__pycache__' -o -name '*.pyc' | head; git diff --stat",
    "files_changed": 0
-  },
-  {
-   "id": "loop",
-   "worktree": "aleph-loop",
-   "exploration": null,
-   "title": "Aleph compiler autonomous one-task run",
-   "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T19:11:53+00:00",
-   "thinking": "40 sessions in ~27 min. Remaining 116 sessions → ~78 min. So total ~1h45m, faster than baseline. Let me continue polling.",
-   "last_tool": "bash: cd <percorso> && for i in $(seq 1 25); do if ! ps -p 2739514 >/dev/null 2>&1; then echo \"PROCESS_ENDED\"; break; fi; sleep 60; done; echo \"lines=$(wc -l < experiments/results/EXP-00",
-   "files_changed": 1
   }
  ]
 }
