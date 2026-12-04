@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:10:32+00:00",
+ "at": "2026-12-04T19:15:35+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 38,
+  "done": 48,
   "total": 156,
-  "first_pass": 35,
-  "final_pass": 37,
+  "first_pass": 44,
+  "final_pass": 46,
   "last": {
-   "problem": "HumanEval_40_triples_sum_to_zero",
+   "problem": "HumanEval_51_remove_vowels",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 14315,
-   "reasoning_tail": "d.\n\nWait, one concern: The `ex` lines of the target function may be checked before helper functions if helpers are after, but we put helpers before. Fine.\n\nPotential issue: The target function's `ex` lines expect `triplessumtozero` to be a global. It is. During checking target's ex lines, helper functions are defined earlier; target itself is being defined. The ex calls target recursively? Ex lines are examples evaluated by `aleph test`, which runs the function. Fine.\n\nNow, do we need a `main` function? The task only asks complete function; no main. `aleph test` can run ex lines without main. Many examples don't have main except some. So no main needed.\n\nPotential issue: Aleph requires every file with no main? `check` fine; `test` fine. Good.\n\nLet's maybe not include extra helpers before target because the target's `doc` line must be \"<=1 doc\" and function body. Fine.\n\nLet's output code.",
-   "code": "fn pairsfrom l:list i64 i:i64 lo:i64 hi:i64 -> bool\n ex pairsfrom [-2 1 1 3] 0 1 3 = true\n ex pairsfrom [1 2 3] 0 1 2 = false\n if (>= lo hi) false\n if (== (+ (nth l lo) (nth l hi)) (neg (nth l i))) true\n if (< (+ (nth l lo) (nth l hi)) (neg (nth l i))) (pairsfrom l i (+ lo 1) hi) (pairsfrom l i lo (- hi 1))\n\nfn triplesfrom l:list i64 i:i64 -> bool\n ex triplesfrom [-2 1 1 3] 0 = true\n ex triplesfrom [1 2 3 7] 0 = false\n let n len l\n if (>= (+ i 2) n) false\n if (pairsfrom l i (+ i 1) (- n 1)) true\n triplesfrom l (+ i 1)\n\nfn triplessumtozero l:list i64 -> bool\n doc \"triplessumtozero takes a list of integers as an input.\\nit returns True if there are three distinct elements in the list that\\nsum to zero, and False otherwise.\"\n ex triplessumtozero [1 3 5 0] = false\n ex triplessumtozero [1 3 -2 1] = true\n ex triplessumtozero [1 2 3 7] = false\n ex triplessumtozero [2 4 -5 3 9 7] = true\n ex triplessumtozero [1] = false\n let s sort l\n triplesfrom s 0\n"
+   "reasoning_tokens": 1056,
+   "reasoning_tail": "e)\" but not required. Complete code with only fn removevowels, preserving header doc ex lines. Ex line `ex removevowels \"\" = \"\"` okay.\n\nOne concern: `lam` in filter with 1 binder, no try. `(contains \"aeiouAEIOU\" c)` in lam. `join list str,str`. Good.\n\nCanonical? Parentheses group but recommended. `join (filter lam c (not (contains \"aeiouAEIOU\" c)) (split text \"\")) \"\"`. Parsing: filter takes fn, list. `lam c ...` body likely consumes expression `(not ...)`. Filter second arg `(split text \"\")`. But when passing `lam` as arg, lambda body might greedily parse `(split...)` as part? In examples: `filter lam x (> x 0) [-1 0 2]`, `filter lam i (> (else (at xs i) 0) t) (range 0 (len xs))` so lam body is next expr and then list arg. Fine.\n\nCould also define helper to be safe? no need. But each helper would require ex. We can answer simple.\n\nNeed only code block nothing else. Ensure no extra prose.",
+   "code": "fn removevowels text:str -> str\n doc \"removevowels is a function that takes string and returns string without vowels.\"\n ex removevowels \"\" = \"\"\n ex removevowels \"abcdef\" = \"bcdf\"\n ex removevowels \"aaaaa\" = \"\"\n ex removevowels \"aaBAA\" = \"B\"\n ex removevowels \"zbcd\" = \"zbcd\"\n join (filter lam c (not (contains \"aeiouAEIOU\" c)) (split text \"\")) \"\"\n"
   }
  },
  "queue": [
@@ -97,24 +97,13 @@
  },
  "workers": [
   {
-   "id": "w-e4",
-   "worktree": "aleph-explore-e4",
-   "exploration": "E4",
-   "title": "E4 round 2. The translator in experiments/tools/py2aleph/…",
-   "model": "deepseek-v4.1-flash",
-   "updated": "2026-12-04T18:55:13+00:00",
-   "thinking": "element type of [] | 11 |\n| import other than from typing or math | 11 |\n| nested loop or function in a loop body | 7 |\n| unknown name n | 7 |\n| if without a return on every path | 7 |\n| comparison of different types | 6 |\n| dict literals are not supported | 6 |\n| int() is supported only on an int, bool or str | 6 |\n\nScratch files were kept only under `.agent-tmp/`; `.tmp/` was removed. No commits made.\n\n## Follow-ups\n- Biggest remaining gap is `while` loops (23); a recursive-helper lowering would need a safe strategy for generated helper examples (E001) to avoid nontermination.\n- `re`/`collections`/`decimal`/`hashlib` imports have no safe Aleph equivalents and remain refused.\n- Optional accumulators initialized to `None` still refuse because narrowing across `is None`/comparison/append is not implemented.\n- `int(float)` still refused: Aleph has no exact f64→i64 truncation/floor builtin.",
-   "last_tool": "bash: cd <percorso> && timeout 60 python3 - <<'EOF'\nimport sys\nsys.path.insert(0,'experiments/tools/py2aleph')\nimport test_py2aleph as t\nprint('fixtures',len(t.FIXTURES))\nprint('re",
-   "files_changed": 0
-  },
-  {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
    "title": "Aleph compiler autonomous one-task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T18:46:46+00:00",
-   "thinking": "lly. I'll use sleep in bash with a timeout larger. But the tool killed at 120s even with `sleep 20` because background job kept it alive. To poll with sleep, I should use a foreground sleep command only (no background jobs). Let me sleep e.g. 900s (15 min) with tool timeout 950000ms. The tool default is 120s, so I must pass timeout param.\n\nLet me write a polling loop that sleeps and reports, with timeout around 20 min, repeated. I'll do a sleep 1200 then report count. Actually to reduce number of calls, sleep ~25 min each = 1500000ms.\n\nLet me poll with a command that sleeps 1500s then prints status. Set timeout 1600000. But if the run finishes earlier, we wait unnecessarily up to 25 min, that's fine.\n\nActually better: poll loop that checks every 60s and exits when the process ends OR after ~1500s, printing count periodically. That way if run finishes we proceed promptly.\n\nLet me do that.",
+   "updated": "2026-12-04T19:11:53+00:00",
+   "thinking": "40 sessions in ~27 min. Remaining 116 sessions → ~78 min. So total ~1h45m, faster than baseline. Let me continue polling.",
    "last_tool": "bash: cd <percorso> && for i in $(seq 1 25); do if ! ps -p 2739514 >/dev/null 2>&1; then echo \"PROCESS_ENDED\"; break; fi; sleep 60; done; echo \"lines=$(wc -l < experiments/results/EXP-00",
    "files_changed": 1
   }
