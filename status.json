@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T22:31:26+00:00",
+ "at": "2026-12-04T22:36:29+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 6,
+  "done": 15,
   "total": 30,
-  "first_pass": 5,
-  "final_pass": 6,
+  "first_pass": 11,
+  "final_pass": 15,
   "last": {
-   "problem": "HumanEval_39_prime_fib",
-   "first": "no-compile",
+   "problem": "HumanEval_78_hex_key",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 28958,
-   "reasoning_tail": "es it determine the end of `pf` false expression? `pf` has arity 4. Good. Then outer false expression starts. This is deterministic.\n\nOne potential ambiguity: `if isprime a if ...` Outer if condition `isprime a`; true branch begins `if ...`; false branch? The inner if consumes its 3 args, then remaining `pf b...` is outer false. Good.\n\nNow, maybe the language has no parentheses but nested if works via arity.\n\nLet's final code.\n\nWait, the first error expected 3 found 1 at line13 could also be because `if` requires 3 args and line13 only 1; our combined line has 3. Good.\n\nLet's ensure all helper ex lines still valid and no line after result due blank lines? Blank lines ignored? They were in prior code and no errors about blank. Fine.\n\nOne more thought: `isprime` with `let m - n 1` and then one-line nested if. The `let` statement consumes rest of line; next line result. Good.\n\nLet's answer.",
-   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n if < n 1 0 pf 2 3 0 n\n\nfn pf a:i64 b:i64 found:i64 target:i64 -> i64\n ex pf 2 3 0 1 = 2\n ex pf 3 5 1 2 = 3\n if isprime a if == + found 1 target a pf b + a b + found 1 target pf b + a b found target\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 4 = false\n ex isprime 97 = true\n let m - n 1\n if < n 2 false if == n 2 true if == % n 2 0 false mrlist [2 3 5 7 11 13 17 19 23 29 31 37] n oddpart m ctz m\n\nfn mrlist b:list i64 n:i64 d:i64 s:i64 -> bool\n ex mrlist [2] 3 1 1 = true\n if == len b 0 true if >= nth b 0 n true if mrpass nth b 0 n d s mrlist slice b 1 len b n d s false\n\nfn mrpass a:i64 n:i64 d:i64 s:i64 -> bool\n ex mrpass 2 13 3 2 = true\n let x powmod a d n\n if or == x 1 == x - n 1 true mrsquares x n - s 1\n\nfn mrsquares x:i64 n:i64 k:i64 -> bool\n ex mrsquares 2 5 1 = true\n if == k 0 false mrsquares1 x n k\n\nfn mrsquares1 x:i64 n:i64 k:i64 -> bool\n ex mrsquares1 2 5 1 = true\n let y mulmod x x n\n if == y - n 1 true mrsquares y n - k 1\n\nfn powmod a:i64 e:i64 m:i64 -> i64"
+   "rounds": 1,
+   "reasoning_tokens": 3405,
+   "reasoning_tail": "next expression? In Aleph `@f` is function ref. `map @inc [1 2 3]`. So @primehex then split. Fine.\n\nCould use `fold lam acc c + acc primehex c 0 split num \"\"` but no.\n\nNeed maybe helper ex lines count. We have two ex lines. Helper body \"if ... 1 0\". Good.\n\nLet's ensure no extra blank line after doc? Original had doc then ex. Fine.\n\nOne thought: In Aleph, `==` perhaps cannot compare strings? Spec: `== !=` same primitive -> bool. str primitive. Yes.\n\nPotential precedence: `if or or ... == c \"D\" 1 0` The final `== c \"D\"` returns bool, then if branches. Fine. But the `or` chain is right-associative because prefix. Fine.\n\nCould simplify with `contains` but no need.\n\nNeed final answer code only.\n\nWait, maybe helper name `primehex` conflicts with none. fine.\n\nLet's consider whether `sum` on `map` may need explicit parentheses? The language no parens, so prefix arity. Fine.\n\nLet's produce final.",
+   "code": "fn primehex c:str -> i64\n ex primehex \"2\" = 1\n ex primehex \"C\" = 0\n if or or or or or == c \"2\" == c \"3\" == c \"5\" == c \"7\" == c \"B\" == c \"D\" 1 0\n\nfn hexkey num:str -> i64\n doc \"You have been tasked to write a function that receives\\na hexadecimal number as a string and counts the number of hexadecimal\\ndigits that are primes (prime number, or a prime, is a natural number\\ngreater than 1 that is not a product of two smaller natural numbers).\\nHexadecimal digits are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F.\\nPrime numbers are 2, 3, 5, 7, 11, 13, 17,...\\nSo you have to determine a number of the following digits: 2, 3, 5, 7,\\nB (=decimal 11), D (=decimal 13).\\nNote: you may assume the input is always correct or empty string,\\nand symbols A,B,C,D,E,F are always uppercase.\\nExamples:\"\n ex hexkey \"AB\" = 1\n ex hexkey \"1077E\" = 2\n ex hexkey \"ABED1A33\" = 4\n ex hexkey \"123456789ABCDEF0\" = 6\n ex hexkey \"2020\" = 2\n sum map @primehex split num \"\"\n"
   }
  },
  "queue": [
