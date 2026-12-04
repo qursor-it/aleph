@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T20:01:04+00:00",
+ "at": "2026-12-04T20:06:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 108,
+  "done": 111,
   "total": 156,
-  "first_pass": 97,
-  "final_pass": 105,
+  "first_pass": 100,
+  "final_pass": 108,
   "last": {
-   "problem": "HumanEval_112_reverse_delete",
+   "problem": "HumanEval_115_max_fill",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5845,
-   "reasoning_tail": " check.\\nExample\"\n ex reversedelete \"abcde\" \"ae\" = tup0 \"bcd\" false\n ex reversedelete \"abcdef\" \"b\" = tup0 \"acdef\" false\n ex reversedelete \"abcdedcba\" \"ab\" = tup0 \"cdedc\" true\n let chars split s \"\"\n let keep filter lam x (not (contains c x)) chars\n let out join keep \"\"\n tup0 out (== out (join (rev (split out \"\")) \"\"))\n```\n\nWould `split out \"\"` be parsed correctly inside parentheses? `(split out \"\")` -> split takes two args: out and \"\". Good.\n\nPotential issue: The final line has `tup0 out (== out ...)`. `tup0` takes 2 args. First is `out`; second begins with `(== ...)`. Good.\n\nNow, maybe `==` on strings is allowed only primitive; str is primitive, yes.\n\nLet's think about whether `join (rev (split out \"\")) \"\"` is canonical recommended. yes.\n\nOne possible issue: `split` on string with empty separator returns Unicode chars, but for empty string returns [] as specified. Good.\n\nNow, the answer.",
-   "code": "type tup0 a:str b:bool\nfn reversedelete s:str c:str -> tup0\n doc \"Task\\nWe are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\\nthen check if the result string is palindrome.\\nA string is called palindrome if it reads the same backward as forward.\\nYou should return a tuple containing the result string and True/False for the check.\\nExample\"\n ex reversedelete \"abcde\" \"ae\" = tup0 \"bcd\" false\n ex reversedelete \"abcdef\" \"b\" = tup0 \"acdef\" false\n ex reversedelete \"abcdedcba\" \"ab\" = tup0 \"cdedc\" true\n let chars split s \"\"\n let keep filter lam x (not (contains c x)) chars\n let out join keep \"\"\n tup0 out (== out (join (rev (split out \"\")) \"\"))\n"
+   "reasoning_tokens": 4765,
+   "reasoning_tail": ")\n```\nBut helper adds complexity and an extra ex. User says \"any helper functions (each with at least one ex line)\" optional. No need.\n\nHowever an important subtlety: Aleph's `map` built-in requires function value; `lam` can only be passed as higher-order arg. `map lam row ... grid` is a higher-order arg. Good.\n\nAnother subtlety: `sum (map lam row ... grid)` outer sum likely parses as `sum (map ...)`, but `sum` may consume `map` application. Parentheses help.\n\nLet's final.\n\nWait, need maybe use `%`? no.\n\nPotential parse issue in `(/ (+ (sum row) (- capacity 1)) capacity)`: `(- capacity 1)` is fine. `+` with `(sum row)` and `(- capacity 1)`. Fine.\n\nPotential issue with `capacity` being maybe a keyword? No.\n\nI can final now. But let's think if integer division rounding toward negative? all non-negative.\n\nThe answer should be only one aleph block. Good.\n\nNeed no mention of tool. Final code.",
+   "code": "fn maxfill grid:list list i64 capacity:i64 -> i64\n doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n ex maxfill [[0 0 1 0] [0 1 0 0] [1 1 1 1]] 1 = 6\n ex maxfill [[0 0 1 1] [0 0 0 0] [1 1 1 1] [0 1 1 1]] 2 = 5\n ex maxfill [[0 0 0] [0 0 0]] 5 = 0\n sum (map lam row (/ (+ (sum row) (- capacity 1)) capacity) grid)\n"
   }
  },
  "queue": [
@@ -106,7 +106,7 @@
    "exploration": null,
    "title": "Aleph compiler autonomous one-task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T19:36:58+00:00",
+   "updated": "2026-12-04T20:02:01+00:00",
    "thinking": "77 in 25 min → ~2.6/min. Remaining 79 → ~30 min. Continue.",
    "last_tool": "bash: cd <percorso> && for i in $(seq 1 25); do if ! ps -p 2739514 >/dev/null 2>&1; then echo \"PROCESS_ENDED\"; break; fi; sleep 60; done; echo \"lines=$(wc -l < experiments/results/EXP-00",
    "files_changed": 1
