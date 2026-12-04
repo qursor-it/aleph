@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:16:00+00:00",
+ "at": "2026-12-04T23:21:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 13,
+  "done": 21,
   "total": 30,
-  "first_pass": 12,
-  "final_pass": 13,
+  "first_pass": 20,
+  "final_pass": 21,
   "last": {
-   "problem": "HumanEval_72_will_it_fly",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1573,
-   "reasoning_tail": "ia `rev` and `show`. Valid.\n\nLet's think if `show q` canonical output includes spaces? yes `[1 2]`. Reversed `[2 1]`. Comparing string equality. Fine.\n\nPotential issue: `show` of list is allowed only \"list of primitive or json\". q list i64 primitive, yes.\n\nPotential issue: `sum q` builtin `sum list i64->i64`, yes.\n\nPotential issue: `and` short circuits but `<=` okay.\n\nPotential issue: if q empty? Example not given. Palindrome empty and sum 0 <= w. If w negative, false. `show []` empty list from context? Here q is list i64 so show [] works. `rev []` works. Fine.\n\nPotential issue: negative ints formatting, e.g., [1 -1] show `[1 -1]`, rev `[-1 1]` false; palindrome with negatives works.\n\nPotential issue: `show` f64? Not relevant.\n\nNow, maybe Aleph's grammar for `doc` expects a string with escaped newlines? The prompt says doc \"...\" escapes \\n \\t \\\\\" \\\\, so yes.\n\nLet's produce final exactly.",
-   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and == show q show rev q <= sum q w\n"
+   "reasoning_tokens": 7007,
+   "reasoning_tail": "O(n) but filter lambda heavier. Recursion should be accepted.\n\nCheck `scan` is recursive but no explicit `fn` recursion restriction. Allowed.\n\nCould there be a builtin name collision with `scan`? No.\n\nNow potential issue with `ex candidate [\"q\" \"u\" \"i\" \"c\" \"k\"] 2 = false` at i=2: conditions: >2 0 true; <2 (-5? len5 -> i<4 true); `isc atord xs - 2 1 \"\"` = isc \"u\" = false; `and` short-circuit stops maybe then result false. Good.\n\n`ex scan [\"q\"...] 3 = \"\"`: candidate at 3 c false; at 2 false; at 1 false; at 0 base \"\". Good.\n\n`ex atord [\"a\"] 5 \"z\"`: at returns none because out of bounds, else \"z\". Good.\n\n`ex isc \"a\" = false`: not contains vowels \"a\" -> false. Good.\n\nPotential issue: In candidate, we compute `not isc current` last, but current vowel condition should maybe be before checking neighbors? Doesn't matter. If current consonant, left/right maybe and then E false. Good.\n\nLet's final.",
+   "code": "fn isc c:str -> bool\n ex isc \"b\" = true\n ex isc \"a\" = false\n not contains \"aeiouAEIOU\" c\n\nfn atord xs:list str i:i64 d:str -> str\n ex atord [\"a\" \"b\"] 1 \"z\" = \"b\"\n ex atord [\"a\"] 5 \"z\" = \"z\"\n else at xs i d\n\nfn candidate xs:list str i:i64 -> bool\n ex candidate [\"y\" \"o\" \"g\" \"u\" \"r\" \"t\"] 3 = true\n ex candidate [\"q\" \"u\" \"i\" \"c\" \"k\"] 2 = false\n and and and and > i 0 < i - len xs 1 isc atord xs - i 1 \"\" isc atord xs + i 1 \"\" not isc atord xs i \"\"\n\nfn scan xs:list str i:i64 -> str\n ex scan [\"y\" \"o\" \"g\" \"u\" \"r\" \"t\"] 4 = \"u\"\n ex scan [\"q\" \"u\" \"i\" \"c\" \"k\"] 3 = \"\"\n if < i 1 \"\" if candidate xs i atord xs i \"\" scan xs - i 1\n\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let xs split word \"\"\n scan xs - len xs 2\n"
   }
  },
  "queue": [
