@@ -1198,3 +1198,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - first-round misses 8 (5 no-compile, 3 wrong: prime_fib, sort_array, get_odd_collatz, hex_key, get_closest_vowel, intersection), all fixed by round 2-3; final 90/90.
 - decisions: no ADR, no compiler change. The clearer L002/P002 messages did not move first-pass outside sample noise (+1 session); cost is flat within drift.
 - next: T-104 (variant P) should run in the next iteration, ideally immediately, so its raw totals share the same provider window as this fresh baseline; this worktree `agent/loop-parens` has the T-102 compiler.
+
+## 2026-12-04T13:05 T-104 done (autonoma)
+- EXP-002 variant P (optional parentheses) run: 30 sampled problems x aleph x 3 reps, `--llms experiments/devprobe/llms-parens.txt` (sha16 `bd00274b0381cc9c`), T-102 compiler at commit `b05ade6`, `--thinking` on, calibrated overhead 8076 stored. Log `experiments/results/EXP-002-varP.jsonl` (90 sessions, 96 rounds, 0 empty reasoning, 2 retries, 0 errors), 10:40–13:00 UTC.
+- pass@1 82/90 (91.1%), final 88/90 (97.8%), rounds 1.07 vs base2 (T-101, same window, plain `llms.txt`) 82/90, 90/90, 1.11. Median raw input 11443 vs 11372, reasoning 4693 vs 3636.5, output 261.5 vs 256; tokens/solved raw 22332 vs 22793 (−2.0%). The 2 final misses are both `39_prime_fib` wrong logic, not syntax.
+- Parentheses were used in only 2 of 90 sessions (both round 1, both eventually pass; base2 0). reasoncls primary syntax 36.8% vs 36.7; syntaxcost nested-call-arity primary 67.8% vs 63.2: the prompt did not change reasoning about nested calls. Inbox `inbox/2026-12-04T13-05-T-104.md`, decision needed: drop optional parentheses or test a stronger prompt.
+- tests: Rust 419 passed, clippy/fmt clean (no compiler change this run). No new tasks added; owner/orchestrator decides the parentheses line.
+- next: variant P can stop; the remaining lever is nested-call arity reasoning itself (T-100), not the optional parentheses.
