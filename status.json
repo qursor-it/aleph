@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T17:48:38+00:00",
+ "at": "2026-12-04T17:53:41+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-base-r1.jsonl",
-  "done": 127,
+  "done": 133,
   "total": 156,
-  "first_pass": 108,
-  "final_pass": 124,
+  "first_pass": 113,
+  "final_pass": 130,
   "last": {
-   "problem": "HumanEval_132_is_nested",
-   "first": "no-compile",
+   "problem": "HumanEval_139_special_factorial",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 8094,
-   "reasoning_tail": "f at59. Yes.\n\nSo corrected line:\n` if == state 4 4 if == c \"[\" if < state 2 + state 1 state if == c \"]\" if == state 2 3 if == state 3 4 state state`\n\nLet's test logically:\nstate 4 -> 4.\nc \"[\":\n state<2 -> state+1\n else -> state\nc \"]\":\n if state==2 -> 3\n else if state==3 -> 4\n else -> state\nelse (c neither, but input only brackets) -> state.\nWorks. Note when state=4, outer returns 4 before char processing. Good.\n\nNeed answer complete corrected code in aleph block only. Use same helper ex. Should we add ex for step 4? Not necessary. Maybe add final state. Let's ensure no other parse errors. Need maybe line col and parse. Let's maybe use guarded if lines instead to avoid complexity? But current fix should pass. Let's analyze potential with `if == state 4 4 if...` Outer `if` condition `== state 4`, true `4`, false `if...` okay. Good.\n\nNeed preserve header/doc/ex lines. Yes.\n\nFinal code only.",
-   "code": "fn step state:i64 c:str -> i64\n ex step 0 \"[\" = 1\n ex step 1 \"[\" = 2\n ex step 2 \"]\" = 3\n ex step 3 \"]\" = 4\n if == state 4 4 if == c \"[\" if < state 2 + state 1 state if == c \"]\" if == state 2 3 if == state 3 4 state state\nfn isnested string:str -> bool\n doc \"Create a function that takes a string as input which contains only square brackets.\\nThe function should return True if and only if there is a valid subsequence of brackets\\nwhere at least one bracket in the subsequence is nested.\"\n ex isnested \"[[]]\" = true\n ex isnested \"[]]]]]]][[[[[]\" = false\n ex isnested \"[][]\" = false\n ex isnested \"[]\" = false\n ex isnested \"[[][]]\" = true\n ex isnested \"[[]][[\" = true\n == fold @step 0 split string \"\" 4\n"
+   "rounds": 1,
+   "reasoning_tokens": 2393,
+   "reasoning_tail": "params need not conflict with helper function name? Fine.\n\nPotential names unique not builtin/type: `fact` okay. `specialfactorial` okay.\n\nCould there be issue using same function name as task? Fine.\n\nShould we include `ex specialfactorial 1 = 1`, `2 = 2`, maybe not necessary. But ex lines must be hermetic. Add maybe extra examples? \"Keep its ... ex lines\" likely can add? Could keep just one. Helper fact ex lines.\n\nLet's verify specialfactorial 4: fact 4 = 24; specialfactorial 3 = fact 3 * specialfactorial 2 = 6 * (2 * 1) =12; total 288.\n\nMaybe more efficient to calculate using accumulator in one helper? But okay.\n\nHowever maybe Aleph has no forward references? Order free. Fine.\n\nNeed ensure doc string quotes and escapes. The doc string includes `\\n` and also maybe `\\\"`? No quote inside. Good.\n\nCould `doc` line break? It's one line with escaped `\\n`. Good.\n\nLet's output only aleph block.",
+   "code": "fn fact k:i64 -> i64\n ex fact 0 = 1\n ex fact 4 = 24\n if == k 0 1 * k fact - k 1\n\nfn specialfactorial n:i64 -> i64\n doc \"The Brazilian factorial is defined as:\\nbrazilian_factorial(n) = n! * (n-1)! * (n-2)! * ... * 1!\\nwhere n > 0\\n\\nFor example:\\n\\nThe function will receive an integer as input and should return the special\\nfactorial of this integer.\"\n ex specialfactorial 4 = 288\n if == n 1 1 * fact n specialfactorial - n 1\n"
   }
  },
  "queue": [
