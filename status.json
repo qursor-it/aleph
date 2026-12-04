@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T22:46:36+00:00",
+ "at": "2026-12-04T22:51:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 24,
+  "done": 25,
   "total": 30,
   "first_pass": 18,
-  "final_pass": 24,
+  "final_pass": 25,
   "last": {
-   "problem": "HumanEval_124_valid_date",
-   "first": "no-compile",
+   "problem": "HumanEval_127_intersection",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 32298,
-   "reasoning_tail": "nth parts 2 and valid2 nth parts 0 1 12 valday nth parts 0 nth parts 1`\n  and2:\n  - B1: `isyear nth parts 2`\n  - B2: `and valid2 nth parts 0 1 12 valday nth parts 0 nth parts 1`\n    and3:\n    - C: `valid2 nth parts 0 1 12`\n    - D: `valday nth parts 0 nth parts 1`\nGood.\n\nNow, is `and` right-associative? The parser uses arity, so this token sequence parses as nested. good.\n\nNeed output complete corrected code only. Use same code with line changed. But wait maybe there is still an issue: we use `and` condition count. Let's maybe add explicit `and` correctly for valday top? We did. Good.\n\nLet's ensure no extra and in `isyear`: `and == count s 4 and not starts s \"-\" isok int s` = and1(A, and2(B,C)) = 2 ands. Good.\n\n`valid2`: same.\n\nNow, think if the error could also be interpreted as `and` expected2 found1 because the whole line had one extra and at end; yes.\n\nLet's final with complete code.",
-   "code": "fn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date should be in the format: mm-dd-yyyy\"\n ex validdate \"03-11-2000\" = true\n ex validdate \"15-01-2012\" = false\n ex validdate \"04-0-2040\" = false\n ex validdate \"06-04-2020\" = true\n ex validdate \"06/04/2020\" = false\n let parts split date \"-\"\n and == len parts 3 and isyear nth parts 2 and valid2 nth parts 0 1 12 valday nth parts 0 nth parts 1\n\nfn valid2 s:str lo:i64 hi:i64 -> bool\n ex valid2 \"03\" 1 12 = true\n ex valid2 \"13\" 1 12 = false\n ex valid2 \"3\" 1 12 = false\n and == count s 2 and not starts s \"-\" match int s ok n and >= n lo <= n hi err e false\n\nfn isyear s:str -> bool\n ex isyear \"2000\" = true\n ex isyear \"20a0"
+   "rounds": 4,
+   "reasoning_tokens": 28367,
+   "reasoning_tail": "lse; if we change expected to false, no error. I think change expected to false is minimal. But it leaves two false witnessloop examples, less coverage. Not important. Maybe change to `ex witnessloop 2 1 5 = true` to avoid duplicate. Let's decide.\n\nNeed output complete corrected code in one aleph block nothing else. Use same order no blank lines. Let's draft with line `ex witnessloop 2 1 5 = true`. But wait line count maybe checker ties ex to node; no. Good.\n\nLet's double-check all original intersection examples pass with our isprime. We changed nothing else. Original third: length = -1 - (-3) = 2, isprime 2 -> true -> YES. Good. First length 0 -> false -> NO. Second length 1 -> false -> NO. Good.\n\nPotential hidden issue: `isprime` for n negative not used. Fine.\n\nNow, should we worry about canonical F001? We removed blank lines. The corrected code has no blank lines. Good.\n\nLet's output.",
+   "code": "type tup0 a:i64 b:i64\nfn addmod a:i64 b:i64 m:i64 -> i64\n ex addmod 3 4 5 = 2\n ex addmod 1 1 10 = 2\n if >= b - m a - b - m a + a b\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let lo max .a interval1 .a interval2\n let hi min .b interval1 .b interval2\n if > lo hi \"NO\" if isprime - hi lo \"YES\" \"NO\"\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n "
   }
  },
  "queue": [
