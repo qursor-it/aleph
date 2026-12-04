@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T20:11:10+00:00",
+ "at": "2026-12-04T20:16:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 114,
+  "done": 120,
   "total": 156,
-  "first_pass": 102,
-  "final_pass": 110,
+  "first_pass": 108,
+  "final_pass": 116,
   "last": {
-   "problem": "HumanEval_118_get_closest_vowel",
+   "problem": "HumanEval_124_valid_date",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2961,
-   "reasoning_tail": "nts somewhere? But examples quick: \"quick\" vowels u,i; i between u and c so not; u between q and i so not. They return \"\". This matches immediate neighbors. \"yogurt\" o between y,g (would also qualify) and u between g,r; closest from right is u. So good.\n\nCould \"FULL\" U between F,L, yes.\n\nNeed answer only code in aleph block. No explanation. We'll provide.\n\nBefore final, verify Aleph syntax for \"ex\" expected literal maybe function call no parenthesization needed? We use parenthesized. Good.\n\nPotential concern: `contains \"aeiouAEIOU\" c` parser arity from signature, okay.\n\nPotential concern: `not (isvowel c)` uses parentheses grouping. Fine.\n\nPotential concern: function result body `scanright cs (- (len cs) 2)` maybe arithmetic grouping. `len cs` builtin one arg, okay. `(- (len cs) 2)` good. Need type i64.\n\nPotential concern: `ex getclosestvowel \"quick\" = \"\"` reserved? fine.\n\nLet's produce.",
-   "code": "fn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"B\" = false\n contains \"aeiouAEIOU\" c\n\nfn iscons c:str -> bool\n ex iscons \"b\" = true\n ex iscons \"A\" = false\n not (isvowel c)\n\nfn scanright cs:list str i:i64 -> str\n ex scanright (split \"yogurt\" \"\") 4 = \"u\"\n ex scanright (split \"ab\" \"\") 0 = \"\"\n if (< i 1) \"\" (if (and (isvowel (nth cs i)) (and (iscons (nth cs (- i 1))) (iscons (nth cs (+ i 1))))) (nth cs i) (scanright cs (- i 1)))\n\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n scanright cs (- (len cs) 2)\n"
+   "reasoning_tokens": 23086,
+   "reasoning_tail": "l issue: In `validdate`, `let okd and (>= dy 1) (<= dy (daysin mo))` — `and` is binary; first `(>= dy 1)`, second `(<= dy (daysin mo))`. Good.\n\nPotential issue: `let okm and (>= mo 1) (<= mo 12)` — good.\n\nPotential issue: `let mo else (twodigit (else (at ps 0) \"\")) 0` — outer `else` args: first `(twodigit ...)`, second `0`. Good.\n\nPotential issue: `let ps split date \"-\"` — `split` is prefix with 2 args. Good.\n\nPotential issue: `at ps 0` — `at` list, index. Good.\n\nNow, let's maybe think if `digits` helper could be simplified or if `filter` returns list of chars but `len` of `split s \"\"` for empty s is 0, and `digits \"\"` true. We don't use it on empty except yearok len4 false, twodigit len2 false. So fine.\n\nNow, one more thought: In Aleph, the function name `digits` might be parsed as an identifier `digits`; okay.\n\nNow, final answer. Ensure no extra prose. Include exact doc. Let's produce.",
+   "code": "fn digits s:str -> bool\n ex digits \"2020\" = true\n ex digits \"20a0\" = false\n == (len (filter lam c (contains \"0123456789\" c) (split s \"\"))) (len s)\n\nfn twodigit s:str -> opt i64\n ex twodigit \"03\" = some 3\n ex twodigit \"3\" = none i64\n ex twodigit \"0a\" = none i64\n if (and (== (len s) 2) (digits s)) (some (else (int s) 0)) none i64\n\nfn yearok y:str -> bool\n ex yearok \"2020\" = true\n ex yearok \"202\" = false\n and (== (len y) 4) (digits y)\n\nfn daysin m:i64 -> i64\n ex daysin 1 = 31\n ex daysin 2 = 29\n ex daysin 4 = 30\n ex daysin 12 = 31\n if (== m 2) 29 (if (or (== m 4) (or (== m 6) (or (== m 9) (== m 11)))) 30 31)\n\nfn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date sh"
   }
  },
  "queue": [
