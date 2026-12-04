@@ -1,0 +1,138 @@
+# Aleph (lite)
+
+Aleph: a small typed language for agents.
+The order of functions does not matter; the compiler reports any error as JSON with the exact node.
+
+## Lexical
+Body lines start with one space. ident `[a-z][a-z0-9]*`; int `0|-?[1-9][0-9]*`; float `-?[0-9]+\.[0-9]+`; str `"..."` escapes `\n \t \" \\`; ops `+ - * / % == != < <= > >=`. Keywords: `fn type use let do ex doc if try some none ok err else has isok empty nil true false and or not neg match lam`.
+
+## Items
+`use CAP ["PREFIX"]`; `type NAME FIELD*` (field `f:T`; ctor `NAME a b`; `.f e`); sum `type NAME | V FIELD* | ..` (ctor `V a`); `fn NAME PARAM* -> TYPE` (param `x:T`; `main` -> `unit`/`res unit str`). Body: optional `doc`, `ex E = E`+, `let`/`do`/`if c E`, one result `E`.
+
+## Types
+`i64 f64 bool str unit`; `list T`; `opt T`; `res T E`; `dict K V` (K i64/bool/str; `dict K V` empty; immutable, ascending, not showable/comparable). Records and sums are types. Builtins generic, user fns not. `json x` for jsonable x (unit bool i64 f64 str json, list json, dict str json); NaN null; depth >256 R005.
+
+## Expressions
+No parens; arity from signatures/ctors/builtins. `+ - * / %` same numeric (`%` i64); `== !=` same primitive -> bool; `< <= > >=` numeric -> bool; `and or` bool short-circuit; `not` bool; `neg` numeric; `if c a b` bool/same; `[e..]` list T; `[]` empty (T from context, else `empty T`); `empty T`/`none T`; `.f e`; `some`/`ok`/`err`; `try e` res -> T or early err; `else e d` opt/res default; `has`/`isok` -> bool; `match e V b.. E ..`: one arm per variant, binder per field, same type (`some x A none B`; `ok x A err e B`). `@f`/`lam x.. E` (1 binder map/filter/mapr/sortby, 2 fold/map2).
+
+### Builtins
+`name signature`; effectful: `!` capability.
+abs T->T (T i64/f64)
+args ()->list str
+at list T,i64->opt T
+cat T,T->T (T str/list)
+chr i64->opt str
+contains str,str->bool
+count str->i64
+del dict A B,A->dict A B
+ends str,str->bool
+env str->opt str ! env
+eprint str->unit !
+fetch str->res str str ! net.host
+fields str->list str
+filter (A->bool),list A->list A
+float str->res f64 str
+fold (B,A->B),B,list A->B
+get dict A B,A->opt B
+index list A,A->opt i64 (A primitive)
+int str->res i64 str
+jbool json->opt bool
+jdict json->opt dict str json
+jint json->opt i64
+jlist json->opt list json
+jnum json->opt f64
+join list str,str->str
+jparse str->res json str
+json T->json (T jsonable)
+jstr json->opt str
+keys dict A B->list A
+len T->i64 (T str/list)
+lower str->str
+map (A->B),list A->list B
+map2 (A,B->T),list A,list B->list T
+mapr (A->res B T),list A->res list B T
+max T,T->T (T i64/f64)
+min T,T->T (T i64/f64)
+now ()->i64 ! time
+nth list T,i64->T
+okor opt T|res T U,E->res T E
+ord str->opt i64
+print str->unit !
+push list T,T->list T
+put dict A B,A,B->dict A B
+range i64,i64->list i64
+read str->res str str ! fs.read
+repeat str,i64->str
+rev list T->list T
+show T->str (T primitive, list of primitive or json)
+size dict A B->i64
+slice list T,i64,i64->list T
+sort list T->list T (T primitive)
+sortby (A->T),list A->list A (T i64/f64/str; stable)
+split str,str->list str
+sqrt f64->f64
+starts str,str->bool
+sum list i64->i64
+tof i64->f64
+trim str->str
+uniq list T->list T (T primitive)
+upper str->str
+vals dict A B->list B
+write str,str->res unit str ! fs.write
+
+## Capabilities
+Deny by default. `use fs.read "PREFIX"`/`use fs.write "PREFIX"` (`read`/`write`), `use env` (`env`), `use time` (`now` ms), `use net.host "HOST"` (`fetch` http(s) GET; status >=400 err). `..` never covered.
+
+## Semantics
+`ex` sides see globals only; examples hermetic (no args, output dropped). `print`/`eprint` add LF. `show`: i64 decimal; f64 Rust `{:?}` (`1.0`, `0.1`, `1e20`); list `[1 2]` (str quoted, `[]` empty); json compact. `jint` integers, `jnum` any number. `upper`/`lower` ASCII only. `at` negative/oob -> `none`; `nth` oob -> R006. `slice` clamps to `[0 len]`; `range a b` half-open (>1e7 -> R005); `count`/`len` str: bytes; `split s ""` -> Unicode chars (`split "" ""` -> `[]`); `int` `-?[0-9]+` in i64 (leading zeros) else `err "invalid int"`; `float` `-?[0-9]+\.[0-9]+` else `err "invalid float"`. recursion >10,000 calls -> R004. `main err e` -> stderr, exit 1.
+
+## Examples
+
+```
+fn demo -> unit
+ ex sort [3 1 2] = [1 2 3]
+ ex else float "x" 0.0 = 0.0
+ nil
+fn main -> unit
+ do print show sort [3 1 2]
+ do print show split "a,b,c" ","
+ do print show [1.0 2.5]
+ nil
+```
+
+```
+use fs.read "data"
+use fs.write "out"
+fn up text:str -> str
+ ex up "aB c" = "AB C"
+ upper text
+fn main -> res unit str
+ let text try read "data/in.txt"
+ let saved try write "out/up.txt" up text
+ ok nil
+```
+
+```
+fn pick o:opt i64 -> i64
+ ex pick some 5 = 5
+ ex pick none i64 = 0
+ else o 0
+fn plus r:res i64 str -> res i64 str
+ ex plus ok 41 = ok 42
+ let n try r
+ ok + n 1
+fn main -> unit
+ do print show isok plus ok 41
+ nil
+```
+
+```
+fn inc n:i64 -> i64
+ ex inc 1 = 2
+ + n 1
+fn main -> unit
+ do print show map @inc [1 2 3]
+ do print show filter lam x > x 0 [-1 0 2]
+ do print show fold lam a x + a x 0 [1 2 3 4]
+ nil
+```
