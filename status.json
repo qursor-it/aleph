@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:40:52+00:00",
+ "at": "2026-12-04T19:45:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-full-parens-r1.jsonl",
-  "done": 79,
+  "done": 88,
   "total": 156,
-  "first_pass": 73,
-  "final_pass": 77,
+  "first_pass": 81,
+  "final_pass": 86,
   "last": {
-   "problem": "HumanEval_82_prime_length",
+   "problem": "HumanEval_91_is_bored",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3351,
-   "reasoning_tail": "5 -> isprime 5 -> nodiv 2 5: 4>5? false, 5%2=1, nodiv 3 5: 9>5 true -> true. Good.\n- \"abcdcba\": 7 -> true.\n- \"kittens\": 7 -> true.\n- \"orange\": 6 -> isprime 6: nodiv 2 6: 4>6 false, 6%2=0 -> false. Good.\n\nHelpers:\n- nodiv 2 5 true. nodiv 2 4: 4>4 false, 4%2=0 false? condition `== (% 4 2) 0` true -> false. Good.\n- nodiv 2 2: 4>2 true -> true.\n- isprime 2 true: <2 false, nodiv 2 2 true.\n- isprime 3 true: 4>3 true.\n- isprime 4 false.\n- isprime 11: d=2 4>11 false, 11%2=1, d=3 9>11 false, 11%3=2, d=4 16>11 true, true.\nGood.\n\nPotential concern: `isprime` helper references `nodiv` defined after it. Order free per spec: \"Layout/order free (`aleph fmt` canonicalizes).\" So okay.\n\nOne more thought: Top-level items canonical order maybe `use`, `type`, `fn`. Among fns order may be arbitrary; fmt canonicalizes perhaps alphabetical? If order free, checker should accept. Good.\n\nNow final code block only.",
-   "code": "fn primelength string:str -> bool\n doc \"Write a function that takes a string and returns True if the string\\nlength is a prime number or False otherwise\\nExamples\"\n ex primelength \"Hello\" = true\n ex primelength \"abcdcba\" = true\n ex primelength \"kittens\" = true\n ex primelength \"orange\" = false\n isprime (len string)\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 4 = false\n ex isprime 11 = true\n if (< n 2) false (nodiv 2 n)\n\nfn nodiv d:i64 n:i64 -> bool\n ex nodiv 2 5 = true\n ex nodiv 2 4 = false\n ex nodiv 2 2 = true\n if (> (* d d) n) true (if (== (% n d) 0) false (nodiv (+ d 1) n))\n"
+   "reasoning_tokens": 4651,
+   "reasoning_tail": "m...I am\" split \".\" produces \"I am\", \"\", \"\", \"I am\" -> 2. Good.\n- \"Iam\" -> 0.\n- \"I'm\" -> 0.\n- \"I\\tam\" -> fields I -> 1. Good.\n- \" Hello I am\" -> first word Hello -> 0.\n- \"Hello. I am\" -> 1.\n\nPotential issue split uses delimiter string not regex, good.\n\nBut is replacement via explode correct? It splits each string by \"?\" then \"!\" sequentially, yes all delimiters. For each delimiter, it applies to all current pieces; order doesn't matter much. `.`, `?`, `!` all delimit. So sentences returns pieces including empty. Good.\n\nCould optimize but no need.\n\nNow, could there be issue with recursion limit? Explode fold over list; fine. isbored direct.\n\nNow final answer only code block.\n\nLet's make sure syntax for `doc` line exactly as requested. The doc string contains `\\n`. In final markdown block, backslashes should remain. We'll write.\n\nNeed maybe include no blank lines? Fine.\n\nLet's craft final.",
+   "code": "fn explode xs:list str sep:str -> list str\n ex explode [\"a.b\" \"c\"] \".\" = [\"a\" \"b\" \"c\"]\n fold lam acc part (cat acc (split part sep)) [] xs\n\nfn sentences s:str -> list str\n ex sentences \"Hi. I am? Yes\" = [\"Hi\" \" I am\" \" Yes\"]\n explode (explode (explode [s] \".\") \"?\") \"!\"\n\nfn begins p:str -> i64\n ex begins \"I am\" = 1\n ex begins \"i am\" = 0\n ex begins \" I\" = 1\n if (== (else (at (fields (trim p)) 0) \"\") \"I\") 1 0\n\nfn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n sum (map @begins (sentences s))\n"
   }
  },
  "queue": [
