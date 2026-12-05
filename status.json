@@ -1,10 +1,10 @@
 {
- "at": "2026-12-05T15:18:59+00:00",
+ "at": "2026-12-05T15:27:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-05T12:26:12+01:00",
+   "at": "2026-12-05T16:26:42+01:00",
    "commit": "stashed leftovers of an aborted iteration"
   },
   "current_task": "T-117"
@@ -85,9 +85,9 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "New session - 2026-12-05T11:26:14.512Z",
+   "title": "New session - 2026-12-05T15:26:44.420Z",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T11:26:16+00:00",
+   "updated": "2026-12-05T15:26:46+00:00",
    "thinking": "ne task per run. Small, verified steps beat big unverified ones.\n- The spec is the authority. If it is ambiguous, write a Proposed ADR, decide minimally, continue.\n- Never push, never rewrite git history, never use the network except cargo and the model calls of an experiment run a task asks for, never touch loop/, opencode.json or AGENTS.md.\n- If PROGRESS.md shows you already failed this task in the previous 2 runs, mark it BLOCKED with the reason, commit, and stop.\n- Do not ask questions: nobody is watching. Decide, record the decision, continue. Questions for a person go in the inbox report.\n- The machine is shared with production services: put `timeout` on every command, `timeout 1800` on cargo test, only one cargo test at a time, never `pgrep -f`/`pkill -f`, never docker or services.\n- Before step 4, build the compiler if `target/debug/aleph` is missing: experiment runners need it.\"",
    "last_tool": "",
    "files_changed": 2
