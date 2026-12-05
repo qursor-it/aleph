@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:37:46+00:00",
+ "at": "2026-12-05T04:40:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 23,
+  "done": 25,
   "total": 30,
-  "first_pass": 21,
-  "final_pass": 23,
+  "first_pass": 23,
+  "final_pass": 25,
   "last": {
-   "problem": "HumanEval_123_get_odd_collatz",
+   "problem": "HumanEval_127_intersection",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3667,
-   "reasoning_tail": " with types, `[5 1]` list i64. fine.\n\nPotential issue: `getoddcollatz` doc string includes newline escape `\\n` but also the line ends with `\"` after period. We need include the whole doc exactly as one line. It might be very long but okay.\n\nLet's write final code. Ensure no markdown language? The answer must be ```aleph ...```. Good.\n\nWait, maybe we can improve helper to use `cat [n]` only when n odd. Our expression does that. But base `n==1` catches. Good.\n\nOne thought: The function name `getoddcollatz` includes \"getodd\" but if parse `fn NAME` ident `[a-z][a-z0-9]*`, lowercase letters only, okay.\n\nMaybe hidden tests expect the returned list sorted in increasing order and no duplicates. Does our method produce duplicates if sequence hits 1 then continues? We stop at 1. Does Casting? no.\n\nLet's reflect: Collatz sequence for n=1 is [1]. Our helper returns [1] due to base. Fine.\n\nNow final.",
-   "code": "fn getoddcollatz n:i64 -> list i64\n doc \"Given a positive integer n, return a sorted list that has the odd numbers in collatz sequence.\\n\\nThe Collatz conjecture is a conjecture in mathematics that concerns a sequence defined\\nas follows: start with any positive integer n. Then each term is obtained from the\\nprevious term as follows: if the previous term is even, the next term is one half of\\nthe previous term. If the previous term is odd, the next term is 3 times the previous\\nterm plus 1. The conjecture is that no matter what value of n, the sequence will always reach 1.\\n\\nNote:\\n    1. Collatz(1) is [1].\\n    2. returned list sorted in increasing order.\\n\\nFor example:\\ngetoddcollatz(5) returns [1, 5] # The collatz sequence for 5 is [5, 16, 8, 4, 2, 1], so the odd numbers are only 1, and 5.\"\n ex getoddcollatz 5 = [1 5]\n sort collodd n\nfn collodd n:i64 -> list i64\n ex collodd 5 = [5 1]\n if == n 1 [1] if == % n 2 0 collodd / n 2 cat [n] collodd + * 3 n 1\n"
+   "reasoning_tokens": 1281,
+   "reasoning_tail": "r literal `-?[1-9][0-9]*` ok. Then intersection: lo=max(-3,-5)=-3, hi=min(-1,5)=-1, hi-lo=2 prime -> YES. ✓\n\nSecond: (-1,1),(0,4): lo=max(-1,0)=0, hi=min(1,4)=1, length 1 -> not prime -> NO. ✓\n\nFirst: (1,2),(2,3): lo=max(1,2)=2, hi=min(2,3)=2, lo>hi? 2>2 false, length 0 -> no -> NO. ✓\n\nNow body indentation: top-level items col0; body lines one space. Example given:\n\n```\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"...\"\n ex ...\n let lo max ...\n```\n\nOne space indent. Good.\n\nLet me format.\n\nAlso note `max`/`min` builtins require same type, i64 fine.\n\nWrite final answer code only.\n\nCheck helper ex lines count: hasdiv 7 3: d=3, 3*3=9 >7 -> false. Good. hasdiv 9 3: 3*3=9 >9? no; 9%3==0 true. Good.\n\nprime ex prime 7: n>=2, n!=2, 7%2=1 not 0, not hasdiv 7 3 -> hasdiv 7 3 false, not false=true. Good.\n\nMaybe add ex prime 9 = false to test composite odd; hasdiv 9 3 true. Good.\n\nFinal.",
+   "code": "type tup0 a:i64 b:i64\nfn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 9 3 = true\n ex hasdiv 7 3 = false\n ex hasdiv 25 3 = true\n if > * d d n false if == % n d 0 true hasdiv n + d 2\nfn prime n:i64 -> bool\n ex prime 0 = false\n ex prime 1 = false\n ex prime 2 = true\n ex prime 4 = false\n ex prime 7 = true\n ex prime 9 = false\n if < n 2 false if == n 2 true if == % n 2 0 false not hasdiv n 3\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex inter"
   }
  },
  "queue": [
