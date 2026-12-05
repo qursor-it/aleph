@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:38:59+00:00",
+ "at": "2026-12-05T00:42:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 72,
+  "done": 76,
   "total": 30,
-  "first_pass": 56,
-  "final_pass": 72,
+  "first_pass": 59,
+  "final_pass": 76,
   "last": {
-   "problem": "HumanEval_63_fibfib",
+   "problem": "HumanEval_86_anti_shuffle",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6987,
-   "reasoning_tail": " one expression E. `step` unary consumes s. Then next token `[` starts fold's second arg. Since fold expects 3 args, parser parses lambda as first arg: it sees lam, two binders, then parses one expression. Yes.\n\nPotential concern: In Aleph, `lam` body may greedily consume entire rest? No, arity/known expression grammar.\n\nPotential issue with variable shadowing: helper parameter `s`, lambda binder `s` same name. That's okay? It may shadow but no conflict. Could rename lambda `acc` and `x`: `lam acc x step acc` maybe clearer. Use `acc`.\n\n`step` expects list i64. Good.\n\nMaybe \"each with at least one ex line\": step has one. fibfib has 3 original ex lines. Good.\n\nCould there be an issue with `ex step [0 0 1] = [0 1 1]` because ex inputs don't have type context for empty? No.\n\nOne more subtlety: \"The order of functions does not matter\" so helper after fibfib okay. We placed before.\n\nNow final.",
-   "code": "fn step s:list i64 -> list i64\n ex step [0 0 1] = [0 1 1]\n let a nth s 0\n let b nth s 1\n let c nth s 2\n let d + a + b c\n [b c d]\n\nfn fibfib n:i64 -> i64\n doc \"The FibFib number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfibfib(0) == 0\\nfibfib(1) == 0\\nfibfib(2) == 1\\nfibfib(n) == fibfib(n-1) + fibfib(n-2) + fibfib(n-3).\\nPlease write a function to efficiently compute the n-th element of the fibfib number sequence.\"\n ex fibfib 1 = 0\n ex fibfib 5 = 4\n ex fibfib 8 = 24\n let r if < n 2 0 if == n 2 1 nth fold lam acc x step acc [0 0 1] range 3 + n 1 2\n r\n"
+   "reasoning_tokens": 2091,
+   "reasoning_tail": "here all the characters arranged in\nascending order based on ascii value.\nNote: You should keep the order of words and blank spaces in the sentence.\n\nFor example:\"\n```\nDoes Aleph allow multiline string literal? Spec str `\\\"...\\\"` escapes `\\n`. It may not allow literal newlines. The prompt's doc had `\\n` escape sequences. We should use actual `\\n` escape within one line:\n```\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n```\nYes keep doc as escaped newlines. In markdown code block, keep backslash n literal. Good.\n\nNo extra.\n\nNeed maybe `sort` vs `sortby`; sort chars. Good.\n\nLet's final.",
+   "code": "fn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n let cs split w \"\"\n join sort cs \"\"\n\nfn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n let ws split s \" \"\n join map @sortword ws \" \"\n"
   }
  },
  "queue": [
