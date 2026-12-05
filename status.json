@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:45:51+00:00",
+ "at": "2026-12-05T04:50:56+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 26,
+  "done": 29,
   "total": 30,
-  "first_pass": 23,
-  "final_pass": 26,
+  "first_pass": 26,
+  "final_pass": 29,
   "last": {
-   "problem": "HumanEval_129_minPath",
-   "first": "no-compile",
+   "problem": "HumanEval_159_eat",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 36413,
-   "reasoning_tail": "he doc line's content exactly matches canonical; it's from our code so yes. If we alter anything, F001 may trigger. But only warning. Still.\n\nNow, another thought: The T010 error message says `\"expected\":\"empty T\",\"found\":\"[]\"`, suggesting the fix is use `empty T`. Good.\n\nNow, maybe using `empty list i64` still results in type `list list i64`; no issue.\n\nLet's final answer only code block. But before, consider whether canonical order requires `bestcs` first; if we output canonical order, F001 gone. However does canonical sorting put `minpath` before `neigh`? Alphabetical: bestcs, cell, findone, item, minpath, neigh, nextcell, walk. Yes. We'll use that.\n\nNow, one more possible issue: `empty list i64` might be printed canonically as `empty list i64`; fine. But perhaps canonical requires `empty (list i64)`? No parens in language. The type parser likely parses `list i64`. Good.\n\nLet's final.",
-   "code": "fn bestcs cs:list list i64 i:i64 b:list i64 -> list i64\n ex bestcs [[2 0 1] [3 1 0]] 0 [2 0 1] = [2 0 1]\n ex bestcs [[3 1 0] [2 0 1]] 0 [3 1 0] = [2 0 1]\n if == i len cs b bestcs cs + i 1 if < nth nth cs i 0 nth b 0 nth cs i b\nfn cell g:list list i64 r:i64 c:i64 -> i64\n ex cell [[1 2] [3 4]] 1 0 = 3\n nth nth g r c\nfn findone g:list list i64 r:i64 -> list i64\n ex findone [[2 3] [1 4]] 0 = [1 0]\n let row nth g r\n let c else index row 1 -1\n if < c 0 findone g + r 1 [r c]\nfn item g:list list i64 r:i64 c:i64 -> list i64\n ex item [[5 6] [7 8]] 0 1 = [6 0 1]\n [cell g r c r c]\nfn minpath grid:list list i64 k:i64 -> list i64\n doc \"Given a grid with N rows and N columns (N >= 2) and a positive integer k,\\neach cell of the grid contains a value. Every integer in the range [1, N * N]\\ninclusive appears exactly once on the cells of the grid.\\n\\nYou have to find the minimum path of length k in the grid. You can start\\nfrom any cell, and in each step you can move to any of the neighbor cells,\\nin other words, you can go to cells which share an edge with you current\\ncell.\\nPlease note that a path of length k means visiting exactly k cells (not\\nnecessarily distinct).\\nYou CANNOT go off the grid.\\"
+   "rounds": 1,
+   "reasoning_tokens": 362,
+   "reasoning_tail": "re E separated; `<` etc. \"min need remaining\" builtin. List syntax `[e e]`, so `[ + number min need remaining - remaining min need remaining ]`. Does parser handle `+ number min need remaining - remaining ...` with arity? It is prefix arity known. That's fine.\n\nBut perhaps cleaner body:\n let m min need remaining\n [ + number m - remaining m ]\n\nNeed keep header/doc/ex. Helpers optional. Should not add helper. Need ensure canonical format? Ex doc string includes newline escapes; preserve.\n\nOne consideration: list element type inferred from return `list i64`, okay.\n\nNeed answer code only. Use doc line exactly. Put body after ex. Does order allow body after ex and let? yes ex then let. Function body grammar: <=1 doc, ex E=E +, let/do/if*, one result. So yes.\n\nNeed maybe `number` param shadows builtin? no.\n\nLet's produce exact code. Ensure constraints don't require checks.\n\nNo additional text.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n let eaten min need remaining\n [ + number eaten - remaining eaten ]\n"
   }
  },
  "queue": [
