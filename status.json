@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T01:22:34+00:00",
+ "at": "2026-12-05T01:27:36+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 82,
+  "done": 85,
   "total": 30,
-  "first_pass": 79,
-  "final_pass": 82,
+  "first_pass": 82,
+  "final_pass": 85,
   "last": {
-   "problem": "HumanEval_119_match_parens",
-   "first": "no-compile",
+   "problem": "HumanEval_127_intersection",
+   "first": "pass",
    "final": "pass",
-   "rounds": 3,
-   "reasoning_tokens": 12584,
-   "reasoning_tail": "= scanres -1 -1\n if == len xs 0 scanres b lo\n let nb if == nth xs 0 \"(\" + b 1 - b 1\n scan slice xs 1 len xs nb min lo nb\n```\n\nCheck canonical string in F001 did not include blank lines. This should match maybe.\n\nWait there is possibility canonical form would reorder `scan` before `matchparens`? Given canonical shows matchparens then scan, so alphabetical. good.\n\nOne subtle issue: The canonical output in F001 is generated from the submitted code which had `scan` first. It reordered to goodorder, matchparens, scan. Yes.\n\nPotential issue: Type declarations maybe sorted before functions, no blank. Good.\n\nLet's double-check `ex goodorder scanres 1 0 scanres -1 -1 = true`: In canonical order, yes.\n\nNow is there any need to use `split` on `nth lst 0`: parse `split nth lst 0 \"\"`. Since `nth` expects list T, i64, result T=str; okay. But potential type inference for list literal? no.\n\nLet's final.",
-   "code": "type scanres bal:i64 low:i64\nfn goodorder p:scanres q:scanres -> bool\n ex goodorder scanres 1 0 scanres -1 -1 = true\n ex goodorder scanres -1 -1 scanres 1 0 = false\n let okstart if >= .low p 0 true false\n let okreach if >= + .bal p .low q 0 true false\n let okbal if == + .bal p .bal q 0 true false\n if not okstart false\n if not okreach false\n okbal\nfn matchparens lst:list str -> str\n doc \"You are given a list of two strings, both strings consist of open\\nparentheses '(' or close parentheses ')' only.\\nYour job is to check if it is possible to concatenate the two strings in\\nsome order, that the resulting string will be good.\\nA string S is considered to be good if and only if all parentheses in S\\nare balanced. For example: the string '(())()' is good, while the string\\n'())' is not.\\nReturn 'Yes' if there's a way to make a good string, and return 'No' otherwise.\\n\\nExamples:\"\n ex matchparens [\"()(\" \")\"] = \"Yes\"\n ex matchparens [\")\" \")\"] = \"No\"\n let one scan split nth lst 0 \"\" 0 0\n let two scan split nth lst 1 \"\" 0 0\n if or goodorder one two goodorder two one \"Yes\" \"No\"\nfn scan xs:list str b:i64 lo:i64 -> scanres\n ex scan [\"(\" \")\"] 0 0 = scanres 0 0\n ex scan [\")\"] 0 0 = scanres -1 -1"
+   "rounds": 1,
+   "reasoning_tokens": 5691,
+   "reasoning_tail": "nce: The interval intersection length. They define length as end - start, with closed interval. In original problem (maybe Edabit) \"length of intersection\" might be `end - start` not inclusive count. Example confirms (2,3) length 1. Good.\n\nAnother nuance: If intervals overlap at one point, length 0, not prime => NO. Our code.\n\nNow final answer code only.\n\nLet's ensure no tabs, one space indent. Use exactly.\n\nOne possible issue: `primefrom` body `if > d / n d true` no parentheses. In Aleph, operators are prefix? Spec examples: `+ n 1`, `< n 2`, `% n d`; yes operators prefix. `> d / n d` means `>` with args `d` and `/ n d`. Good. `if > d / n d true` is statement-if early return. Then `if == 0 % n d false`; then final `primefrom n + d 2`. Good.\n\nPotential parsing of `if == 0 % n d false`: `==` args are `0` and `% n d`. Good.\n\nPotential issue: `%` is i64 only and n,d i64. Good.\n\nLet's final.",
+   "code": "type tup0 a:i64 b:i64\n\nfn primefrom n:i64 d:i64 -> bool\n ex primefrom 9 3 = false\n ex primefrom 7 3 = true\n if > d / n d true\n if == 0 % n d false\n primefrom n + d 2\n\nfn prime n:i64 -> bool\n ex prime 2 = true\n ex prime 1 = false\n ex prime 9 = false\n ex prime 7 = true\n if <= n 1 false\n if < n 4 true\n if == 0 % n 2 false\n primefrom n 3\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex inters"
   }
  },
  "queue": [
