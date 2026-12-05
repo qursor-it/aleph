@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T02:07:05+00:00",
+ "at": "2026-12-05T02:12:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1.jsonl",
-  "done": 1,
+  "done": 2,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_1_separate_paren_groups",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 5,
-   "reasoning_tokens": 33598,
-   "reasoning_tail": " because it parsed `else (if ... )` as **a function call argument list** where the first argument ended at `(i+1)`? Hmm.\n\nLet's just remove outer parens and see.\n\nAlso, the `if ... else if ...` chain: grammar `if cond a else b` where b can be `if ...`. Should be fine.\n\nNew line:\n` if i + 1 >= n false else if j >= n hasclosefrom numbers threshold (i + 1) (i + 2) n else if abs (numbers[i] - numbers[j]) < threshold true else hasclosefrom numbers threshold i (j + 1) n`\n\nWait, `numbers[i]` indexing. The line 5 didn't use indexing. Could be a future error, but let's get past this one.\n\nBut there's an ambiguity: `if j >= n hasclosefrom numbers threshold (i + 1) (i + 2) n else ...` — the then-expression is a call. The parser must stop at `else`, fine.\n\nHowever `if abs (numbers[i] - numbers[j]) < threshold true else ...`: cond is `abs(...) < threshold`, then-expr `true`. Fine.\n\nLet's output this.",
-   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n hasclosefrom numbers threshold 0 1 (len numbers)\n\nfn hasclosefrom numbers:list f64 threshold:f64 i:int j:int n:int -> bool\n doc \"Check all index pairs (i, j) with i < j < n for a distance below threshold.\"\n ex hasclosefrom [1.0 2.0 3.0] 0.5 0 1 3 = false\n ex hasclosefrom [1.0 2.8 3.0] 0.3 0 1 3 = true\n if i + 1 >= n false else if j >= n hasclosefrom numbers threshold (i + 1) (i + 2) n else if abs (numbers[i] - numbers[j]) < threshold true else hasclosefrom numbers threshold i (j + 1) n\n"
+   "reasoning_tokens": 36472,
+   "reasoning_tail": "=`. The first error at `=` in `>=` might indicate `=` isn't an operator. Let's use `==` for comparisons to be safe? But if `==` is wrong, error. In the earlier attempts, our conditions used `=` in `s[i] = \"(\"`, `depth = 0` etc.; no errors were reported for those because parsing failed earlier at line 9. If `=` were invalid, we'd see errors for line 12 etc. in the colon attempt? The colon attempt had lexer errors at colons, but line 12 col17 colon; there could be an `=` at col12 not flagged. Lexer would flag invalid `=` if it were invalid, but it didn't. So `=` is a valid token (lexer). It could still be assignment/not equality semantically, but likely equality.\n\nThus `>=` line 9 P002 was about `>` arity or `=` in operator. Using `i = len s` avoids.\n\nLet's proceed.\n\nOne more: Could the language require `then` for if but it's a **function** named then? No.\n\nLet's output the inline if/else.",
+   "code": "fn separateparengroups parenstring:str -> list str\n doc \"Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\\nseparate those group into separate strings and return the list of those.\\nSeparate groups are balanced (each open brace is properly closed) and not nested within each other\\nIgnore any spaces in the input string.\"\n ex separateparengroups \"( ) (( )) (( )( ))\" = [\"()\" \"(())\" \"(()())\"]\n walk parenstring 0 0 \"\" []\n\nfn walk s:str i:int depth:int cur:str groups:list str -> list str\n doc \"Scan s from index i, collecting balanced parenthesised groups; cur is the group being built.\"\n ex walk \"()\" 0 0 \"\" [] = [\"()\"]\n if (i = len s) groups else (if (s[i] = \"(\") (walk s (i + 1) (depth + 1) (cur + \"(\") groups) else (if (s[i] = \")\") (if (depth = 0) (walk s (i + 1) 0 cur groups) else (if (depth = 1) (walk s (i + 1) 0 \"\" (groups + [(cur + \")\")])) else (walk s (i + 1) (depth - 1) (cur + \")\") groups)) else (walk s (i + 1) depth cur groups)))\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph autonomous compiler loop iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T02:01:22+00:00",
-   "thinking": "One session took ~5–6 min with 5 rounds (no-card struggles, as H5.1 predicts). At that rate 156 sessions won't fit one iteration. Let me measure the steady-state rate over the next several minutes before deciding how to size it.",
-   "last_tool": "bash: cd <percorso> && sleep 500; echo \"=== sessions ===\"; wc -l experiments/results/EXP-005-nocard-r1.jsonl 2>/dev/null; echo \"=== tail ===\"; tail -6 .agent-tmp/t117.log; echo \"=== elap",
+   "updated": "2026-12-05T02:10:42+00:00",
+   "thinking": "Sessions are ~6 min each because with no card the model uses all 5 rounds (a strong H5.1 signal). 156 sessions at this rate is ~15h. I'll let it accumulate a resumable partial within this iteration's budget, then report. Polling.",
+   "last_tool": "bash: cd <percorso> && sleep 900; echo \"=== sessions ===\"; wc -l experiments/results/EXP-005-nocard-r1.jsonl 2>/dev/null; echo \"=== tail ===\"; tail -8 .agent-tmp/t117.log; echo \"=== elap",
    "files_changed": 1
   }
  ]
