@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:42:02+00:00",
+ "at": "2026-12-05T00:47:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 76,
+  "done": 80,
   "total": 30,
-  "first_pass": 59,
-  "final_pass": 76,
+  "first_pass": 62,
+  "final_pass": 80,
   "last": {
-   "problem": "HumanEval_86_anti_shuffle",
+   "problem": "HumanEval_101_words_string",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2091,
-   "reasoning_tail": "here all the characters arranged in\nascending order based on ascii value.\nNote: You should keep the order of words and blank spaces in the sentence.\n\nFor example:\"\n```\nDoes Aleph allow multiline string literal? Spec str `\\\"...\\\"` escapes `\\n`. It may not allow literal newlines. The prompt's doc had `\\n` escape sequences. We should use actual `\\n` escape within one line:\n```\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n```\nYes keep doc as escaped newlines. In markdown code block, keep backslash n literal. Good.\n\nNo extra.\n\nNeed maybe `sort` vs `sortby`; sort chars. Good.\n\nLet's final.",
-   "code": "fn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n let cs split w \"\"\n join sort cs \"\"\n\nfn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n let ws split s \" \"\n join map @sortword ws \" \"\n"
+   "reasoning_tokens": 3673,
+   "reasoning_tail": "e consumed by len. So `>` second arg is 0. Good.\n\nNow, do we need `ex` on helper? no helpers.\n\nBut is `filter` lambda parameter type inference okay for `len w`? len works on str or list, from list str element type str. Fine.\n\nPotential alternative: maybe `split` on a space that yields leading empty due to leading spaces; filter handles.\n\nAnswer only code block.\n\nWait: The instruction says answer with complete code in one ```aleph block and nothing else. So final only block.\n\nLet me double check doc escaping: The original doc string contains `\\\"...\\\"` in prompt because quoted. Actual code should be `doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"`. Keep.\n\nOne more consideration: In Aleph, is `filter` argument order `filter (A->bool),list A` as stated, yes.\n\nI think done.",
+   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n filter lam w > len w 0 split join split s \",\" \" \" \" \"\n"
   }
  },
  "queue": [
