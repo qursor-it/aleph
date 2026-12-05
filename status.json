@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:19:45+00:00",
+ "at": "2026-12-05T00:21:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 54,
+  "done": 55,
   "total": 30,
-  "first_pass": 53,
-  "final_pass": 54,
+  "first_pass": 54,
+  "final_pass": 55,
   "last": {
-   "problem": "HumanEval_124_valid_date",
+   "problem": "HumanEval_127_intersection",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7901,
-   "reasoning_tail": "\nCheck `not isdigits ms`: parses not (isdigits ms). Good.\n\nPotential issue: `if not == len ms 2 false` could parse `not` applied to `== len ms 2`, but maybe `not` has lower precedence and parser sees `not` expects bool, then parses `== len ms 2`. Yes.\n\nNow, is there a chance `len filter lam ...` parses as `len (filter (lam c (contains \"0123456789\")) c ...)` no, lambda body is the entire expression after binder until its arity complete; `contains` needs 2 args. The second arg `c` is consumed. Good.\n\nLet's maybe parenthesize not possible. Fine.\n\nOne more thought: Could `split s \"\"` be parsed within lambda body? No, lambda body `contains \"0123456789\" c` is complete after c. Then `split s \"\"` starts as second arg of filter. Good.\n\nNow, canonical check may warn F001 if line grouping not canonical? But tests likely use `test` not `check --strict`. The prompt only asks code. Fine.\n\nLet's final.",
-   "code": "fn isdigits s:str -> bool\n ex isdigits \"03\" = true\n ex isdigits \"0a\" = false\n == len filter lam c contains \"0123456789\" c split s \"\" len s\nfn maxday m:i64 -> i64\n ex maxday 1 = 31\n ex maxday 2 = 29\n ex maxday 4 = 30\n ex maxday 11 = 30\n if == m 2 29\n if == m 4 30\n if == m 6 30\n if == m 9 30\n if == m 11 30\n 31\nfn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date should be in the format: mm-dd-yyyy\"\n ex validdate \"03-11-2000\" = true\n ex validdate \"15-01-2012\" = false\n ex validdate \"04-0-2040\" = false\n ex validdate \"06-04-2020\" = true\n ex validdate \"06/04/2020\" = false\n let parts split date \"-\"\n if != len parts 3 false\n let ms nth parts 0\n let ds nth parts 1\n let "
+   "reasoning_tokens": 5337,
+   "reasoning_tail": " would, under JSON, be `\\\\\\\"`? Hmm actually if the whole user content were JSON-encoded, then `\\\"YES\\\"` in the decoded content requires the JSON to have `\\\\\\\"YES\\\\\\\"`. I can't know. But valid Aleph dictates my choice. Go.\n\nActually hold on, let me reconsider whether the intended actual Aleph source should have `\\\"YES\\\"` (escaped) — yes because it's inside a string. And the opening `\"` after doc should be unescaped. In the prompt display, opening shows `\\\"` which is likely because the whole message is quoted. But internal also shows `\\\"` because Aleph needs escapes. Both look same in display. Consistent enough.\n\nSo final.\n\nLet me also double check that `primeiter` ex `ex primeiter 9 2 = false`: 9: d=2, 4>9? no. 9%2=1. recurse primeiter 9 3: 9>9? no. 9%3=0 -> false. Good.\n\n`ex primeiter 2 2 = true`: d*d=4 > 2 -> true. Good.\n\nisprime 2 -> primeiter 2 2 -> true.\n\nAll good. Provide only code.",
+   "code": "type tup0 a:i64 b:i64\nfn primeiter n:i64 d:i64 -> bool\n ex primeiter 7 2 = true\n ex primeiter 9 2 = false\n ex primeiter 2 2 = true\n if > * d d n true\n if == % n d 0 false\n primeiter n + d 1\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 4 = false\n ex isprime 1 = false\n if < n 2 false\n primeiter n 2\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersectio"
   }
  },
  "queue": [
