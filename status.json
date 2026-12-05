@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:50:56+00:00",
+ "at": "2026-12-05T04:51:58+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -11,22 +11,22 @@
  },
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 29,
+  "lang": "surface",
+  "spec": "experiments/devprobe/llms-surface.txt",
+  "rep": "2",
+  "out": "experiments/results/EXP-002-e2-surface.jsonl",
+  "done": 31,
   "total": 30,
-  "first_pass": 26,
-  "final_pass": 29,
+  "first_pass": 27,
+  "final_pass": 30,
   "last": {
-   "problem": "HumanEval_159_eat",
+   "problem": "HumanEval_0_has_close_elements",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 362,
-   "reasoning_tail": "re E separated; `<` etc. \"min need remaining\" builtin. List syntax `[e e]`, so `[ + number min need remaining - remaining min need remaining ]`. Does parser handle `+ number min need remaining - remaining ...` with arity? It is prefix arity known. That's fine.\n\nBut perhaps cleaner body:\n let m min need remaining\n [ + number m - remaining m ]\n\nNeed keep header/doc/ex. Helpers optional. Should not add helper. Need ensure canonical format? Ex doc string includes newline escapes; preserve.\n\nOne consideration: list element type inferred from return `list i64`, okay.\n\nNeed answer code only. Use doc line exactly. Put body after ex. Does order allow body after ex and let? yes ex then let. Function body grammar: <=1 doc, ex E=E +, let/do/if*, one result. So yes.\n\nNeed maybe `number` param shadows builtin? no.\n\nLet's produce exact code. Ensure constraints don't require checks.\n\nNo additional text.",
-   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n let eaten min need remaining\n [ + number eaten - remaining eaten ]\n"
+   "reasoning_tokens": 2314,
+   "reasoning_tail": "sion and map. More complex.\n\nCould have:\n```\nfn closeat xs:list f64 i:i64 t:f64 -> bool\n ex closeat([1.0, 2.0], 0, 0.5) = false\n ex closeat([1.0, 1.2], 0, 0.3) = true\n if(i + 1 >= len(xs), false, if(abs(nth(xs, i + 1) - nth(xs, i)) < t, true, closeat(xs, i + 1, t)))\n```\nFor first [1,2] t .5 diff 1 false, recursion base false. Good.\n\nWould checker complain about doc string line? Keep exact.\n\nLet's think if `sort` on list f64 with -? okay.\n\nCould there be an issue with `<` vs threshold if threshold negative? returns false always due abs >=0 and t negative. Good.\n\nNeed \"numbers closer to each other than given threshold\" perhaps \"at most threshold\"? Examples 0.3 and 0.2 true. If exactly threshold maybe not. \"closer\" means strict <, likely. Good.\n\nNeed maybe \"any two numbers closer\" often codewars \"hasCloseElements\" checks absolute difference < threshold. Yes.\n\nLet's produce final only block.",
+   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements([1.0, 2.0, 3.0], 0.5) = false\n ex hascloseelements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3) = true\n closeat(sort(numbers), 0, threshold)\n\nfn closeat xs:list f64 i:i64 t:f64 -> bool\n ex closeat([1.0, 2.0], 0, 0.5) = false\n ex closeat([1.0, 1.2], 0, 0.3) = true\n if(i + 1 >= len(xs), false, if(abs(nth(xs, i + 1) - nth(xs, i)) < t, true, closeat(xs, i + 1, t)))\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T04:01:18+00:00",
-   "thinking": "Surface rep 1 done (29/30 pass final). Now base (aleph) rep 1.",
+   "updated": "2026-12-05T04:50:57+00:00",
+   "thinking": "Fast. Continuing: surface rep 2, then base rep 2.",
    "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && ONLY=$(paste -sd, experiments/devprobe/sample30.txt) && timeout 3000 python3 experiments/tools/harness/humaneval_ab.py run ",
    "files_changed": 2
   }
