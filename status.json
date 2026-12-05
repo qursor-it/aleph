@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:39:30+00:00",
+ "at": "2026-12-05T05:44:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 44,
+  "done": 50,
   "total": 30,
-  "first_pass": 40,
-  "final_pass": 43,
+  "first_pass": 45,
+  "final_pass": 49,
   "last": {
-   "problem": "HumanEval_75_is_multiply_prime",
+   "problem": "HumanEval_101_words_string",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 11510,
-   "reasoning_tail": "astfactor n d` (2 args). Good.\n      - arg2: `leastfactor n d` (2 args).\n      - arg3: `+ c 1` (2 args).\nSo parse correct.\n\nWhat if `leastfactor n + d 1` in its body parse: `leastfactor` expects 2 args: arg1 n, arg2 `+ d 1`. Good.\n\nOne concern: Some languages parse `leastfactor n d` as `leastfactor` with args n,d; fine.\n\nNow, should helper `divides` be named `isdivisible`? No issue.\n\nLet's maybe add an ex for `ismultiplyprime` false? The prompt says keep ex lines; maybe adding ex could be okay but not necessary. It says \"Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" It might mean don't remove existing ex; adding extra ex is probably allowed but maybe evaluation expects exact? Better keep only existing ex line. Helpers have at least one.\n\nNow, output only code block. Ensure no leading/trailing prose. Use ```aleph.\n\nLet's final.",
-   "code": "fn divides n:i64 d:i64 -> bool\n ex divides 10 2 = true\n ex divides 10 3 = false\n == % n d 0\n\nfn leastfactor n:i64 d:i64 -> i64\n ex leastfactor 30 2 = 2\n ex leastfactor 35 2 = 5\n if > d n n if divides n d d leastfactor n + d 1\n\nfn primefactors n:i64 d:i64 c:i64 -> bool\n ex primefactors 30 2 0 = true\n ex primefactors 8 2 0 = true\n ex primefactors 10 2 0 = false\n if > c 3 false if == n 1 == c 3 if > d n false primefactors / n leastfactor n d leastfactor n d + c 1\n\nfn ismultiplyprime a:i64 -> bool\n doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"\n ex ismultiplyprime 30 = true\n primefactors a 2 0\n"
+   "reasoning_tokens": 826,
+   "reasoning_tail": "gument. Yes.\n\nNeed preserve doc and ex lines exactly. Complete code in one aleph block only. Maybe the `doc` text specified contains newline escapes, copy exactly. Need include function header. Body result expression. Maybe trailing newline. Let's ensure no helper.\n\nPotential issue: `fold` with `empty str` B. Does fold infer B list str from lambda and initial. Should. But maybe empty str syntax: `empty T` where T is type. `empty str` is expression. Good.\n\nAlternative avoid fold by recursion? No.\n\nCan we use `map` then flatten with fold cat? Current fine.\n\nOne subtlety: `fields` splits on whitespace; for a segment \"Hi\" works. `fields \"  hi  \"` maybe trims and split. Yes.\n\nDoes `fields` treat any whitespace? likely. Input only spaces/commas. Good.\n\nNeed maybe commas adjacent spaces produce empty segments. `fields \"\"` = [] per split semantics maybe. Fine.\n\nNow final answer only aleph block.",
+   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n fold lam acc part cat acc fields part empty str split s \",\"\n"
   }
  },
  "queue": [
