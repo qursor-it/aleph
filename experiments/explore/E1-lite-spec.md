@@ -1,7 +1,7 @@
 ---
 id: E1
 title: Lite language card
-status: building
+status: running
 branch: agent/explore-e1
 ---
 
