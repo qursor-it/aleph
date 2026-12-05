@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:08:35+00:00",
+ "at": "2026-12-05T00:13:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 41,
+  "done": 48,
   "total": 30,
-  "first_pass": 40,
-  "final_pass": 41,
+  "first_pass": 47,
+  "final_pass": 48,
   "last": {
-   "problem": "HumanEval_60_sum_to_n",
+   "problem": "HumanEval_90_next_smallest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 190,
-   "reasoning_tail": "We need write Aleph code. Need sum 1..n. Available builtins: range, sum. range i64,i64 -> list i64 half-open. So sum range 1 + n 1. But n could be 0? Tests only 1+. Body: `sum range 1 + n 1`. Need no parens; arity from signatures. range takes two args: `range 1 + n 1` parses? `+ n 1` is expression, so range 1 (+ n 1). Fine.\n\nCheck ex sumton 30 = 465. yes.\n\nNeed helper functions? Not necessary. Add body only. Header doc ex preserved.\n\nCould simply:\nfn sumton n:i64 -> i64\n doc ...\n ex ...\n sum range 1 + n 1\n\nNeed ensure `sum` expects list i64. yes.\n\nNo helper. Answer only aleph block.",
-   "code": "fn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n sum range 1 + n 1\n"
+   "reasoning_tokens": 494,
+   "reasoning_tail": "s 1` returns i64. `some` 1. Fine.\n\nBut maybe `sort` requires list primitive yes i64. `uniq` list T primitive. So:\n\nfn nextsmallest lst:list i64 -> opt i64\n doc ...\n ex ...\n ex ...\n ex ...\n ex ...\n let nums uniq sort lst\n if < len nums 2 none i64 some nth nums 1\n\nNeed ensure names don't conflict with builtins/params etc. `nums` not builtin. Fine. Is `uniq` stable preserving sorted order yes. This is straightforward.\n\nBut maybe tests expect [2 1 1] -> some 2? uniq sort gives [1 2], yes.\n\nNeed answer only code block. No helper needed. Ensure doc string escaping? Keep exact. Since output in markdown code block. The doc line contains \\n literal escapes in actual source? In prompt it has `doc \"...\\n...\"`; likely should keep as given with backslash-n characters. In Aleph string escapes include \\n. We keep.\n\nNeed one ```aleph block and nothing else. Should we include blank? Fine.\n\nLet's produce.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n let nums uniq sort lst\n if < len nums 2 none i64 some nth nums 1\n"
   }
  },
  "queue": [
