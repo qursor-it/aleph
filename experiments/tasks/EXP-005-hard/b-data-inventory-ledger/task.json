@@ -1,0 +1,15 @@
+{
+  "id": "b-data-inventory-ledger",
+  "category": "data",
+  "statement": "The program takes no arguments. It reads ledger.tsv from the current directory and replays it as an inventory ledger of stock per (location, sku) pair; every pair starts at 0. Each line ends with LF and fields are separated by a single TAB character. Lines that are empty or start with `#` are ignored. Every other line is an operation, and lines are numbered from 1 counting every line of the file (including ignored ones). Operations: `IN<TAB>loc<TAB>sku<TAB>qty` adds qty to (loc, sku). `OUT<TAB>loc<TAB>sku<TAB>qty` subtracts qty from (loc, sku) if its stock is at least qty, otherwise it is rejected and changes nothing. `MOVE<TAB>from<TAB>to<TAB>sku<TAB>qty` subtracts qty from (from, sku) and adds it to (to, sku) if the stock at (from, sku) is at least qty and from differs from to; otherwise it is rejected and changes nothing. `COUNT<TAB>loc<TAB>sku<TAB>qty` sets the stock of (loc, sku) to qty and adds (qty minus the old stock) to a running adjustment total. A line is malformed (and changes nothing) if its first field is not one of these four operation names, if it has the wrong number of fields for its operation, if any loc or sku field is empty, or if qty is not a string of digits 0-9 with value at least 1 (for COUNT, a value of 0 is also allowed). While replaying, the program prints one line to stdout for each malformed line, `line N: malformed`, and for each rejected operation, `line N: rejected`, in file order. After the replay it prints `adjustment=A` where A is the signed adjustment total (for example `adjustment=-3`). It writes stock.tsv with one line `loc<TAB>sku<TAB>qty` for every pair whose final stock is not 0, sorted by loc and then sku (byte order); stock.tsv is empty if there is no such pair. Every output line ends with LF. All quantities fit in signed 64-bit integers.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "ledger.tsv"
+    ],
+    "write": [
+      "stock.tsv"
+    ]
+  },
+  "time_limit_s": 10
+}

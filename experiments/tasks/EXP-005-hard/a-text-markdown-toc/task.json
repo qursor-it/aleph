@@ -1,0 +1,13 @@
+{
+  "id": "a-text-markdown-toc",
+  "category": "text",
+  "statement": "The program reads doc.md from the current directory (lines separated by LF) and prints a table of contents on stdout. It writes no files.\n\nFenced code: a line that starts with three backticks (```) toggles fenced mode; such a fence line is never a heading. While in fenced mode (including an unclosed fence that runs to the end of the file) no line is a heading.\n\nA heading is a line outside fenced mode that starts with between 1 and 6 # characters, immediately followed by a space, and whose remaining text, after removing leading and trailing spaces, is non-empty. The number of leading # is its level and that remaining text is its TEXT. Lines starting with 7 or more #, with # not followed by a space, with leading spaces, or with empty text are not headings.\n\nSlug of a heading: take TEXT, convert ASCII uppercase letters to lowercase, then replace each space by -, keep ASCII letters, digits, - and _, and remove every other character (consecutive - are not merged). If the result is empty, the slug is section. Slugs must be unique: process headings in document order; if the slug is already used by an earlier heading, try SLUG-1, SLUG-2, ... and take the first one not already used (generated slugs count as used for later headings).\n\nOutput: one line per heading in document order: 2*(LEVEL-M) spaces, where M is the smallest level among all headings, then '- [TEXT](#SLUG)', ending with LF. If there are no headings, print nothing.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "doc.md"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

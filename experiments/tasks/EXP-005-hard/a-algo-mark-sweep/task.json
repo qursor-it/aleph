@@ -1,0 +1,13 @@
+{
+  "id": "a-algo-mark-sweep",
+  "category": "algorithm",
+  "statement": "The program reads heap.txt from the current directory and simulates a tiny garbage-collected heap, printing results on stdout.\n\nLines are separated by LF (a final LF does not create an extra line) and numbered from 1. Each line is split on runs of spaces and tabs into fields. Object names are arbitrary fields. The heap holds live objects; each live object has a set of references to live objects (possibly itself), and some live objects are roots. The commands are:\n- 'new X': create a live object X with no references, not a root. Invalid if X is already live (a name whose object was freed may be created again, as a new object).\n- 'ref X Y': add a reference from X to Y (adding an existing reference changes nothing). Invalid unless both X and Y are live.\n- 'unref X Y': remove the reference from X to Y. Invalid unless X is live and has a reference to Y.\n- 'root X': make X a root (no change if it already is). Invalid unless X is live.\n- 'unroot X': X stops being a root. Invalid unless X is a live root.\n- 'gc': an object is reachable if it is a root or is referenced by a reachable object. Every live object that is not reachable is freed: it stops being live, and its references disappear with it. Print 'gc freed ' followed by the names of the freed objects in ascending ASCII order separated by single spaces, or 'gc freed none'.\nAny other line (unknown command, wrong number of fields, empty line) or an invalid command prints 'error line N' with its line number and changes nothing.\n\nAfter the last line print 'live ' followed by all live objects and then 'roots ' followed by all roots, each list in ascending ASCII order separated by single spaces, or 'none' for an empty list. Every line ends with LF. Note that references from freed objects never keep anything alive, so cycles that are not reachable from a root are freed.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "heap.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

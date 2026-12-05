@@ -1,0 +1,16 @@
+{
+  "id": "a-files-line-diff",
+  "category": "files",
+  "statement": "The program reads old.txt and new.txt from the current directory, writes a line diff to diff.txt and prints a summary on stdout.\n\nEach file is a sequence of lines separated by LF; a final LF does not create an extra line (so an empty file has zero lines, and a file containing just LF has one empty line). Lines are compared exactly as strings. Each file has at most 400 lines.\n\nLet A[0..n-1] be the old lines and B[0..m-1] the new lines, and let L(i, j) be the length of the longest common subsequence of A[i..n-1] and B[j..m-1] (L is 0 when either part is empty). The diff is produced by this walk, starting with i = 0 and j = 0:\n- while i < n and j < m: if A[i] equals B[j], emit ' ' + A[i] and increase both i and j; otherwise, if L(i+1, j) >= L(i, j+1), emit '-' + A[i] and increase i; otherwise emit '+' + B[j] and increase j;\n- then emit '-' + A[k] for each remaining old line, in order, and then '+' + B[k] for each remaining new line, in order.\nEach emitted line is a one-character marker (space, '-' or '+') followed by the line text.\n\ndiff.txt contains the emitted lines in order, each followed by LF (empty if both files are empty). stdout is one line 'added X removed Y unchanged Z' followed by LF, where X, Y and Z count the emitted '+', '-' and ' ' lines.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "old.txt",
+      "new.txt"
+    ],
+    "write": [
+      "diff.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

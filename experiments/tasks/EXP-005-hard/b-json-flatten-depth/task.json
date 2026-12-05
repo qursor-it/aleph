@@ -1,0 +1,15 @@
+{
+  "id": "b-json-flatten-depth",
+  "category": "json",
+  "statement": "The program receives one argument D, a non-negative integer. It reads input.json from the current directory, one JSON value (numbers are integers, strings contain no escape sequences, object keys are non-empty and contain no `.`). It flattens the value into a single object and writes it to flat.json. The path of the root is empty; the path of an object member is the parent path, a `.` (omitted when the parent path is empty), and the key; the path of an array element is the same with the decimal index (from 0) instead of the key. Flattening descends into a value if it is a non-empty object or a non-empty array and its own path has fewer than D segments (when D is 0 there is no depth limit). Every value that is not descended into becomes one member of the result, with its path as key and the value itself, unchanged, as value (it may be a scalar, an empty object or array, or a nested object or array cut off by the depth limit). So a scalar root gives `{\"\":VALUE}`. flat.json contains the result in compact form: no whitespace at all, `,` and `:` as separators, object keys in ascending byte order at every level (also inside nested values), followed by a single LF. The program prints `entries=N` where N is the number of members of the result, followed by LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "input.json"
+    ],
+    "write": [
+      "flat.json"
+    ]
+  },
+  "time_limit_s": 10
+}

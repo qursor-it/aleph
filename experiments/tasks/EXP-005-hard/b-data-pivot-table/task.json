@@ -1,0 +1,15 @@
+{
+  "id": "b-data-pivot-table",
+  "category": "data",
+  "statement": "The program receives three arguments: a row field, a column field and a value field. It reads sales.csv from the current directory: a header line of comma-separated column names followed by zero or more data lines (no quoting, LF line endings, column names unique). If any of the three arguments is not a column name in the header, the program prints nothing to stdout, writes no file and exits with code 1 (stderr is not checked). Otherwise a data line is skipped (and counted) if its number of fields differs from the header's, or if its value field is not an integer (an optional leading `-` followed by one or more digits 0-9). For every other line, its value is added to the cell (row key, column key) given by the line's row-field and column-field values (keys may be empty strings). The program writes pivot.csv. Row keys and column keys are each sorted as follows: if every key in the set is an integer in the same syntax as above, they are sorted numerically ascending, equal values (such as `4` and `04`) ordered by byte order; otherwise they are sorted as strings in byte order. The first line is the row field name, then each column key, then `TOTAL`, comma-separated. Then one line per row key: the row key, then for each column key the cell sum, or an empty field if no line contributed to that cell, then the row total. The last line is `TOTAL`, then each column total, then the grand total. Numbers are written in plain decimal with a `-` for negative values and keys are written exactly as they appeared. Every line ends with LF. If no line contributed, pivot.csv has the header line `ROWFIELD,TOTAL` and the line `TOTAL,0`. The program prints `skipped=N` to stdout, followed by LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "sales.csv"
+    ],
+    "write": [
+      "pivot.csv"
+    ]
+  },
+  "time_limit_s": 10
+}

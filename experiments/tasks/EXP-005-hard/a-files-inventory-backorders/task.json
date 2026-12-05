@@ -1,0 +1,17 @@
+{
+  "id": "a-files-inventory-backorders",
+  "category": "files",
+  "statement": "The program reads stock.txt and events.txt from the current directory, simulates a warehouse with first-come-first-served backorders, prints an event log on stdout and writes stock_out.txt and pending.txt.\n\nBoth files have lines separated by LF (a final LF does not create an extra line). stock.txt: empty lines are ignored; every other line is ITEM QTY (one space, QTY a non-negative integer); items are unique and the file is well-formed. All quantities fit in signed 64-bit integers.\n\nevents.txt: lines are numbered from 1 and each is split on runs of spaces and tabs. A positive quantity is a non-empty string of ASCII digits whose value is greater than 0. The commands are:\n- order ID ITEM QTY (exactly 4 fields, QTY positive). If ID was already used by an earlier accepted order (whatever happened to it since), print 'line N: duplicate ID' (N the line number, ID the id) and ignore the line. Otherwise the order is accepted. An ITEM not seen before starts with stock 0. If ITEM has no pending backorders and its stock is at least QTY, the stock decreases by QTY and the program prints 'fulfilled ID'. Otherwise (even if the stock would suffice but other orders for the item are already waiting) the order is appended to the item's backorder queue and the program prints 'backordered ID'. Orders are never partially filled.\n- restock ITEM QTY (exactly 3 fields, QTY positive). The item's stock increases by QTY (an unknown item starts at 0) and the program prints 'restocked ITEM TOTAL' with the new stock. Then the item's queue is drained.\n- cancel ID (exactly 2 fields). If ID is a pending backorder, it is removed from its queue, the program prints 'cancelled ID', and that item's queue is drained. Otherwise (unknown, fulfilled or already cancelled) it prints 'cancel-failed ID'.\n- anything else (unknown command, wrong number of fields, bad quantity, empty line) prints 'line N: malformed'.\nDraining a queue: while the queue is non-empty and the stock is at least the QTY of the order at its head, remove that order, decrease the stock by its QTY and print 'fulfilled ID'. Stop at the first head order that does not fit (orders behind it wait, even smaller ones).\n\nEvery stdout line ends with LF. stock_out.txt: one line 'ITEM QTY' per item known at the end (from stock.txt, orders or restocks), in ascending ASCII order of ITEM. pending.txt: one line 'ID ITEM QTY' per order still pending, grouped by ITEM in ascending ASCII order and in queue order within an item. Every line ends with LF; a file with no lines is empty.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "stock.txt",
+      "events.txt"
+    ],
+    "write": [
+      "stock_out.txt",
+      "pending.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

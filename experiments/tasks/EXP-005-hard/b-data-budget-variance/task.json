@@ -1,0 +1,16 @@
+{
+  "id": "b-data-budget-variance",
+  "category": "data",
+  "statement": "The program receives one argument T, a non-negative integer threshold in percent. It reads budget.csv and actual.csv from the current directory. Both have the header line `dept,category,amount` followed by zero or more well-formed lines with three comma-separated fields (no quoting, LF line endings): non-empty dept and category names without spaces, and an amount that is an integer with an optional leading `-`. Amounts of lines with the same (dept, category) in the same file are added together. A key present in only one file has amount 0 in the other. For every key in either file, VARIANCE is actual minus budget. PCT is 100*VARIANCE/budget rounded to the nearest integer with exact halves rounded away from zero (so 2.5 becomes 3 and -2.5 becomes -3), written with a trailing `%`; it is `n/a` when the budget is 0. The FLAG is `OVER` when the budget is not 0 and PCT is greater than T, `NEW` when the budget is 0 and the actual is not 0, and empty otherwise. The program writes variance.txt as an aligned table with the columns DEPT, CATEGORY, BUDGET, ACTUAL, VARIANCE, PCT, FLAG: first a header row with these names, then one row per key sorted by dept and then category (byte order), then a row with DEPT `TOTAL`, an empty CATEGORY, and the sums of BUDGET, ACTUAL and VARIANCE over all keys, with PCT computed from those sums by the same rule and the FLAG computed by the same rule. Each column is as wide as its longest cell (header included). DEPT, CATEGORY and FLAG cells are padded with spaces on the right; BUDGET, ACTUAL, VARIANCE and PCT cells are padded on the left. Cells are joined with two spaces and trailing spaces are removed from each row. Each row ends with LF. Numbers are plain decimal with `-` for negative values. The program prints `over=N new=M` to stdout followed by LF, counting the OVER and NEW flags of the key rows (not the TOTAL row).",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "budget.csv",
+      "actual.csv"
+    ],
+    "write": [
+      "variance.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

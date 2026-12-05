@@ -8,8 +8,10 @@ Usage:
   harness.py summary LOG.jsonl
 
 CONDITION is one of python, bash, aleph-llms, aleph-llms-examples.
-BACKEND is fake:<answers.json> (offline tests) or openai:<model> (never run in
-tests). Python 3 standard library only. See README.md.
+BACKEND is fake:<answers.json> (offline tests), openai:<model> or
+opencode:<provider/model> (never run in tests).
+  harness.py run-suite --suite DIR --condition C --model M --cap-eur X --prices P
+      --out LOG.jsonl [--reps 3] [--limit N]   every task x reps, resumable Python 3 standard library only. See README.md.
 """
 import argparse
 import json
@@ -319,6 +321,37 @@ class OpenAIBackend:
         }
 
 
+class OpencodeChatBackend:
+    """`opencode run` (flat-fee OpenCode Go) behind the chat interface of run_task.
+
+    opencode keeps the conversation in its own session, so only the newest user
+    message is sent; the system prompt goes in front of the first one.
+    shortcut: reasoning text is not logged here (only its token count); add it
+    to the round record if EXP-005 C3 needs reasoncls.py on the suite.
+    """
+
+    def __init__(self, model):
+        import humaneval_ab  # sibling runner: same opencode agent, retries and token parsing
+
+        self.ab = humaneval_ab
+        self.chat = humaneval_ab.OpencodeBackend(model, REPO_ROOT / ".agent-tmp" / "suite-oc")
+
+    def complete(self, messages, seed=None):
+        if len(messages) == 2:
+            self.chat.start()
+            message = messages[0]["content"] + "\n\n" + messages[1]["content"]
+        else:
+            message = messages[-1]["content"]
+        text, usage = self.ab.send_with_empty_retry(self.chat, message)
+        cache_read = usage.get("cache_read", 0)
+        return {"text": text, "usage": {
+            "input": usage.get("input", 0) + cache_read + usage.get("cache_write", 0),
+            "cached_input": cache_read,
+            "output": usage.get("output", 0),
+            "reasoning": usage.get("reasoning", 0),
+        }}
+
+
 def make_backend(model, max_tokens=DEFAULT_MAX_TOKENS):
     if ":" not in model:
         raise SystemExit("--model must be BACKEND:NAME, e.g. fake:answers.json")
@@ -327,7 +360,9 @@ def make_backend(model, max_tokens=DEFAULT_MAX_TOKENS):
         return FakeBackend(name)
     if backend == "openai":
         return OpenAIBackend(name, max_tokens=max_tokens)
-    raise SystemExit(f"unknown backend {backend!r}; expected fake or openai")
+    if backend == "opencode":
+        return OpencodeChatBackend(name)
+    raise SystemExit(f"unknown backend {backend!r}; expected fake, openai or opencode")
 
 
 def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
@@ -541,6 +576,32 @@ def _cmd_run(args):
     return 0
 
 
+def _cmd_run_suite(args):
+    """Every task of a suite x reps (rep = seed), skipping (task, seed) pairs already logged."""
+    if args.condition == "aleph-llms-examples":
+        raise SystemExit("run-suite does not support aleph-llms-examples")
+    backend = make_backend(args.model, max_tokens=args.max_tokens)
+    prices = load_json(args.prices)
+    done = {(r.get("task"), r.get("seed")) for r in read_records(args.out)
+            if r.get("event") == "summary" and r.get("condition") == args.condition}
+    tasks = sorted(path for path in pathlib.Path(args.suite).iterdir() if (path / "task.json").is_file())
+    if args.limit:
+        tasks = tasks[: args.limit]
+    for rep_number in range(1, args.reps + 1):
+        for task_dir in tasks:
+            if (task_dir.name, rep_number) in done:
+                continue
+            records = run_task(task_dir, args.condition, backend, args.model, args.cap_eur, prices,
+                               args.out, rounds=args.rounds, seed=rep_number, llms_path=args.llms,
+                               max_tokens=args.max_tokens)
+            last = records[-1]
+            print(f"{task_dir.name:40} rep {rep_number} rounds {last['rounds']} passed {last['passed']}",
+                  flush=True)
+            if any(r.get("event") == "stopped" for r in records):
+                return 1
+    return 0
+
+
 def _cmd_summary(args):
     print(json.dumps(summarize(args.log), indent=2))
     return 0
@@ -564,6 +625,20 @@ def main(argv=None):
     run.add_argument("--llms", default=str(DEFAULT_LLMS))
     run.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
     run.set_defaults(func=_cmd_run)
+
+    suite_run = sub.add_parser("run-suite", help="every task of a suite, several reps, resumable")
+    suite_run.add_argument("--suite", required=True)
+    suite_run.add_argument("--condition", required=True, choices=sorted(CONDITIONS))
+    suite_run.add_argument("--model", required=True, help="fake:, openai: or opencode:PROVIDER/MODEL")
+    suite_run.add_argument("--cap-eur", type=float, required=True)
+    suite_run.add_argument("--prices", required=True)
+    suite_run.add_argument("--out", required=True)
+    suite_run.add_argument("--reps", type=int, default=3)
+    suite_run.add_argument("--limit", type=int)
+    suite_run.add_argument("--rounds", type=int, default=5)
+    suite_run.add_argument("--llms", default=str(DEFAULT_LLMS))
+    suite_run.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
+    suite_run.set_defaults(func=_cmd_run_suite)
 
     summary = sub.add_parser("summary", help="aggregate a log file")
     summary.add_argument("log")

@@ -1,0 +1,82 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "bank.csv": "ref,date,amount\nr1,2024-01-01,100\nr2,2024-01-02,-50\nr3,2024-01-03,70\n",
+      "book.csv": "ref,date,amount\nr1,2024-01-01,100\nr2,2024-01-02,-55\nr4,2024-01-04,20\n"
+    },
+    "stdout": "AMOUNT r2 -50 -55\nBANK_ONLY r3 2024-01-03 70\nBOOK_ONLY r4 2024-01-04 20\nmatched=1\ndifference=55\n",
+    "exit_code": 0
+  },
+  {
+    "name": "date-and-amount",
+    "args": [],
+    "files": {
+      "bank.csv": "ref,date,amount\nx,2024-02-01,10\n",
+      "book.csv": "ref,date,amount\nx,2024-02-02,11\n"
+    },
+    "stdout": "AMOUNT x 10 11\nDATE x 2024-02-01 2024-02-02\nmatched=0\ndifference=-1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "repeated-refs",
+    "args": [],
+    "files": {
+      "bank.csv": "ref,date,amount\np,2024-01-01,5\np,2024-01-02,6\np,2024-01-03,7\nq,2024-01-01,1\n",
+      "book.csv": "ref,date,amount\np,2024-01-01,5\np,2024-01-03,6\nq,2024-01-01,1\nq,2024-01-09,2\nq,2024-01-10,3\n"
+    },
+    "stdout": "DATE p 2024-01-02 2024-01-03\nBANK_ONLY p 2024-01-03 7\nBOOK_ONLY q 2024-01-09 2\nBOOK_ONLY q 2024-01-10 3\nmatched=2\ndifference=2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "leading-zeros",
+    "args": [],
+    "files": {
+      "bank.csv": "ref,date,amount\na,2024-01-01,007\nb,2024-01-01,-0\nc,2024-01-01,-010\n",
+      "book.csv": "ref,date,amount\na,2024-01-01,7\nb,2024-01-01,0\nc,2024-01-01,-11\nd,2024-01-01,-000\n"
+    },
+    "stdout": "AMOUNT c -10 -11\nBOOK_ONLY d 2024-01-01 0\nmatched=2\ndifference=1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "ref-ordering",
+    "args": [],
+    "files": {
+      "bank.csv": "ref,date,amount\nb,2024-01-01,1\nB,2024-01-01,1\na10,2024-01-01,1\na9,2024-01-01,1\n",
+      "book.csv": "ref,date,amount\na2,2024-01-01,1\n"
+    },
+    "stdout": "BANK_ONLY B 2024-01-01 1\nBANK_ONLY a10 2024-01-01 1\nBOOK_ONLY a2 2024-01-01 1\nBANK_ONLY a9 2024-01-01 1\nBANK_ONLY b 2024-01-01 1\nmatched=0\ndifference=3\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-bank",
+    "args": [],
+    "files": {
+      "bank.csv": "ref,date,amount\n",
+      "book.csv": "ref,date,amount\nz,2023-12-31,123456789012\ny,2023-12-30,-1\n"
+    },
+    "stdout": "BOOK_ONLY y 2023-12-30 -1\nBOOK_ONLY z 2023-12-31 123456789012\nmatched=0\ndifference=-123456789011\n",
+    "exit_code": 0
+  },
+  {
+    "name": "both-empty",
+    "args": [],
+    "files": {
+      "bank.csv": "ref,date,amount\n",
+      "book.csv": "ref,date,amount\n"
+    },
+    "stdout": "matched=0\ndifference=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "all-matched",
+    "args": [],
+    "files": {
+      "bank.csv": "ref,date,amount\nm1,2024-03-01,100\nm2,2024-03-02,200\n",
+      "book.csv": "ref,date,amount\nm2,2024-03-02,200\nm1,2024-03-01,100\n"
+    },
+    "stdout": "matched=2\ndifference=0\n",
+    "exit_code": 0
+  }
+]

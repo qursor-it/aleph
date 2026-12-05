@@ -1,0 +1,15 @@
+{
+  "id": "a-text-rle",
+  "category": "text",
+  "statement": "The program receives one argument, either encode or decode. It reads in.txt from the current directory, transforms every line, writes the results to out.txt and prints one summary line. Lines of in.txt are separated by LF; a final LF does not create an extra line, so an empty file has zero lines. Each line is transformed independently and written to out.txt followed by LF (out.txt is empty when there are no lines).\n\nEncoding of a line: split it into maximal runs of the same character; a run of character c with length n is written as:\n- if c is a digit 0-9 or a backslash: the decimal n, a backslash, then c (for example 11 becomes 2\\1 and a single backslash becomes 1\\\\);\n- otherwise, if n >= 3: the decimal n followed by c (aaaa becomes 4a);\n- otherwise: c repeated n times (a stays a, bb stays bb).\n\nDecoding of a line reads it left to right:\n- a digit starts a count: the maximal run of digits; it must not start with 0, and it must be followed by a character spec, which is either a backslash plus any one character (that character), or any one character other than a backslash (that character). The count and spec produce the character repeated count times.\n- any other character except a backslash is copied once.\n- a backslash not part of a character spec, a count with a leading 0, or a count at the end of the line (or a backslash at the end of the line after a count) is an error.\nDecoding accepts non-canonical input (for example 2a decodes to aa). Counts in test inputs are at most 10000.\n\nOn success the program prints LINES IN OUT followed by LF, where LINES is the number of lines, IN the total number of characters of the input lines and OUT the total number of characters of the output lines (line separators not counted), and exits with code 0. If any line fails to decode, it prints nothing on stdout and exits with code 1; the content of out.txt is then not checked.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "in.txt"
+    ],
+    "write": [
+      "out.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

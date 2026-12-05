@@ -1,0 +1,13 @@
+{
+  "id": "b-data-top-per-category",
+  "category": "data",
+  "statement": "The program receives one argument N, a positive integer. It reads sales.tsv from the current directory: the header line `category<TAB>item<TAB>units` followed by zero or more lines with TAB-separated fields (LF line endings). A line is ignored if it does not have exactly 3 fields, if category or item is empty, or if units is not a non-empty string of digits 0-9. Units of lines with the same (category, item) are added together. Items whose total is 0 are dropped. Within each category, items are ranked by total units descending with competition ranking: an item's rank is 1 plus the number of items in the same category with a strictly larger total (so ties share a rank, e.g. 1,2,2,4). The program prints, for each category that still has at least one item, in ascending byte order of category name: a line `== CATEGORY ==`, then every item whose rank is at most N, sorted by total descending and then item name ascending (byte order), each as `RANK. ITEM TOTAL SHARE%` (for example `2. tea 40 27%`), where SHARE is 100*TOTAL divided by the sum of the totals of all items of the category, rounded to the nearest integer with exact halves rounded up. Because of ties more than N items can be printed. After the categories it prints `ignored=I`, where I is the number of ignored lines. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "sales.tsv"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

@@ -1,0 +1,15 @@
+{
+  "id": "b-json-org-budget",
+  "category": "json",
+  "statement": "The program receives one argument MIN, a non-negative integer. It reads org.json from the current directory, one JSON value describing an organisation tree (numbers are integers, strings contain no escape sequences). A node is an object with a non-empty string `name`, an integer `budget` of at least 0, and optionally `children`, an array of nodes; other keys are ignored. If the root or any node does not have this form (true and false are not integers), the program prints nothing, writes no file and exits with code 1 (stderr is not checked). The total of a node is its budget plus the totals of its children. The program writes report.txt. The root is printed as `NAME own=BUDGET total=TOTAL`. After a printed node come its children, sorted by total descending and then name ascending (byte order): each child whose total is at least MIN is printed the same way, followed recursively by its own children, indented by two more spaces than its parent (the root has no indentation); then, if some children have a total below MIN, one line at the children's indentation `... K more, total=SUM` summarizing those K children (SUM being the sum of their totals). Every line ends with LF. The program prints to stdout `nodes=N max_depth=D` followed by LF, where N is the number of nodes in the whole tree and D the largest depth of any node (the root has depth 0).",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "org.json"
+    ],
+    "write": [
+      "report.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

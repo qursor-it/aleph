@@ -80,7 +80,7 @@ OpenCode Go is flat-fee. Sizes: C0 156 sessions; C1 936 sessions per model; C2 9
 
 - `--feedback bare` in `humaneval_ab.py` — built (offline test `test_bare_feedback_withholds_the_check_output`).
 - `experiments/devprobe/llms-none.txt` — empty card for C0.
-- Harder suite runner: `humaneval_ab.py` reads HumanEval only. The suite needs a `--bench suite` path using `experiments/tools/suite/` (tasks with files and declared capabilities). Build after the owner decides who writes the tasks.
+- Harder suite runner: `harness.py run-suite` with the `opencode:` backend — built (see `experiments/tools/harness/README.md`, "Whole suite").
 
 ## Threats to validity
 
@@ -103,4 +103,8 @@ OpenCode Go is flat-fee. Sizes: C0 156 sessions; C1 936 sessions per model; C2 9
   - **Harder suite (C3)**: not decided here; C0-C2 run first.
   - **Task ids**: T-116 was taken by a harness fix, so the EXP-005 tasks are T-117..T-120.
   - **Note from T-108** (full P2 rep 1, 156 problems): tokens/solved -1.5% against base, reasoning -23%. H5.5 is therefore not confirmed on tokens/solved at rep 1; reps 2-3 decide.
+- **2026-12-05, orchestrator, under the same delegation.** C3 decided and prepared:
+  - **Who wrote the tasks**: two agent sessions (Claude Opus 5.5) that read only the suite format and the 5 EXP-002 samples, never the harness, `llms.txt`, the spec or any Aleph code. Each task has a Python reference that produced its expected outputs; no Aleph reference (so nothing was tuned on Aleph). Suite: `experiments/tasks/EXP-005-hard/`, 50 tasks (`a-*` text/files/algorithm, `b-*` data/json). Scope limits given to the writers: arguments and files only (no stdin), integers only, ASCII, exact JSON layout.
+  - **Runner**: `harness.py run-suite`. Its feedback includes the failing tests (EXP-002 original design), unlike the HumanEval runner: H5.6 compares Aleph and Python under the same feedback, so the comparison is fair; absolute final-pass numbers are not comparable with HumanEval's.
+  - **Conditions**: `python` and `aleph-llms`, DeepSeek v4.1 flash and Qwen 3.8 Max, 3 reps.
 

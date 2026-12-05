@@ -1,0 +1,16 @@
+{
+  "id": "b-json-patch-apply",
+  "category": "json",
+  "statement": "The program takes no arguments. It reads doc.json (any JSON value) and patch.json (a JSON array of operations) from the current directory; numbers are integers and strings contain no escape sequences. Paths are strings: `` (empty) denotes the whole document; otherwise a path is `/` followed by `/`-separated tokens, each token naming an object key or, in an array, a decimal index without leading zeros (`0`, `1`, ...). Keys never contain `/` or `~`. Every operation is an object with a string `op` and a string `path`. Operations are applied in order: `add` with `value`: if the path's parent is an object, set the key to value (adding or replacing); if the parent is an array, the token must be an index from 0 to the array length inclusive, or `-` meaning the length, and value is inserted there; the empty path replaces the whole document. `remove`: the target must exist; it is deleted from its parent object or array (later elements shift down); the empty path is not allowed. `replace` with `value`: the target must exist and is replaced (the empty path replaces the whole document). `move` with a string `from`: the value at from must exist, `from` must not be the empty path, path must not equal from nor start with from followed by `/`; it is removed from from and then added at path as by `add`. `copy` with `from`: the value at from must exist; a copy is added at path as by `add`. `test` with `value`: the target must exist and be equal to value (same JSON type and value, recursively; true is not equal to 1; key order does not matter). The parent of a non-empty path must exist and be an object or array, and an array token other than `-` must be a valid index as described. An operation fails if any of these conditions is not met, if `op` is unknown, or if a required member is missing or of the wrong type. On the first failure the program stops, prints `failed at I` where I is the 0-based position of the failing operation, and writes no file. If all operations succeed it writes result.json with the final document in compact form (no whitespace at all, `,` and `:` as separators, object keys in ascending byte order at every level) followed by a single LF, and prints `applied=N` with the number of operations. Output lines end with LF and the exit code is 0 in all cases.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "doc.json",
+      "patch.json"
+    ],
+    "write": [
+      "result.json"
+    ]
+  },
+  "time_limit_s": 10
+}

@@ -1,0 +1,117 @@
+[
+  {
+    "name": "add-remove-replace",
+    "args": [],
+    "files": {
+      "doc.json": "{\"name\": \"kit\", \"tags\": [\"a\", \"b\", \"c\"], \"meta\": {\"v\": 1, \"owner\": {\"id\": 7}}, \"flag\": true}\n",
+      "patch.json": "[{\"op\": \"add\", \"path\": \"/tags/1\", \"value\": \"x\"}, {\"op\": \"add\", \"path\": \"/tags/-\", \"value\": {\"z\": 1, \"a\": 2}}, {\"op\": \"remove\", \"path\": \"/meta/v\"}, {\"op\": \"replace\", \"path\": \"/flag\", \"value\": false}, {\"op\": \"add\", \"path\": \"/meta/new\", \"value\": [1, [2]]}]"
+    },
+    "stdout": "applied=5\n",
+    "exit_code": 0,
+    "expect_files": {
+      "result.json": "{\"flag\":false,\"meta\":{\"new\":[1,[2]],\"owner\":{\"id\":7}},\"name\":\"kit\",\"tags\":[\"a\",\"x\",\"b\",\"c\",{\"a\":2,\"z\":1}]}\n"
+    }
+  },
+  {
+    "name": "move-and-copy",
+    "args": [],
+    "files": {
+      "doc.json": "{\"name\": \"kit\", \"tags\": [\"a\", \"b\", \"c\"], \"meta\": {\"v\": 1, \"owner\": {\"id\": 7}}, \"flag\": true}\n",
+      "patch.json": "[{\"op\": \"copy\", \"from\": \"/meta/owner\", \"path\": \"/owner\"}, {\"op\": \"move\", \"from\": \"/tags/0\", \"path\": \"/tags/2\"}, {\"op\": \"move\", \"from\": \"/name\", \"path\": \"/meta/name\"}, {\"op\": \"replace\", \"path\": \"/owner/id\", \"value\": 8}]"
+    },
+    "stdout": "applied=4\n",
+    "exit_code": 0,
+    "expect_files": {
+      "result.json": "{\"flag\":true,\"meta\":{\"name\":\"kit\",\"owner\":{\"id\":7},\"v\":1},\"owner\":{\"id\":8},\"tags\":[\"b\",\"c\",\"a\"]}\n"
+    }
+  },
+  {
+    "name": "test-passes",
+    "args": [],
+    "files": {
+      "doc.json": "{\"name\": \"kit\", \"tags\": [\"a\", \"b\", \"c\"], \"meta\": {\"v\": 1, \"owner\": {\"id\": 7}}, \"flag\": true}\n",
+      "patch.json": "[{\"op\": \"test\", \"path\": \"/meta\", \"value\": {\"owner\": {\"id\": 7}, \"v\": 1}}, {\"op\": \"test\", \"path\": \"/tags/2\", \"value\": \"c\"}, {\"op\": \"remove\", \"path\": \"/tags/0\"}]"
+    },
+    "stdout": "applied=3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "result.json": "{\"flag\":true,\"meta\":{\"owner\":{\"id\":7},\"v\":1},\"name\":\"kit\",\"tags\":[\"b\",\"c\"]}\n"
+    }
+  },
+  {
+    "name": "test-type-mismatch",
+    "args": [],
+    "files": {
+      "doc.json": "{\"name\": \"kit\", \"tags\": [\"a\", \"b\", \"c\"], \"meta\": {\"v\": 1, \"owner\": {\"id\": 7}}, \"flag\": true}\n",
+      "patch.json": "[{\"op\": \"test\", \"path\": \"/meta/v\", \"value\": true}]"
+    },
+    "stdout": "failed at 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "bad-index-forms",
+    "args": [],
+    "files": {
+      "doc.json": "{\"name\": \"kit\", \"tags\": [\"a\", \"b\", \"c\"], \"meta\": {\"v\": 1, \"owner\": {\"id\": 7}}, \"flag\": true}\n",
+      "patch.json": "[{\"op\": \"add\", \"path\": \"/tags/3\", \"value\": 1}, {\"op\": \"add\", \"path\": \"/tags/01\", \"value\": 1}]"
+    },
+    "stdout": "failed at 1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "move-into-itself",
+    "args": [],
+    "files": {
+      "doc.json": "{\"name\": \"kit\", \"tags\": [\"a\", \"b\", \"c\"], \"meta\": {\"v\": 1, \"owner\": {\"id\": 7}}, \"flag\": true}\n",
+      "patch.json": "[{\"op\": \"move\", \"from\": \"/meta\", \"path\": \"/meta/owner/x\"}]"
+    },
+    "stdout": "failed at 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "root-operations",
+    "args": [],
+    "files": {
+      "doc.json": "{\"name\": \"kit\", \"tags\": [\"a\", \"b\", \"c\"], \"meta\": {\"v\": 1, \"owner\": {\"id\": 7}}, \"flag\": true}\n",
+      "patch.json": "[{\"op\": \"replace\", \"path\": \"\", \"value\": [1]}, {\"op\": \"add\", \"path\": \"/0\", \"value\": 0}, {\"op\": \"copy\", \"from\": \"\", \"path\": \"/-\"}, {\"op\": \"test\", \"path\": \"\", \"value\": [0, 1, [0, 1]]}]"
+    },
+    "stdout": "applied=4\n",
+    "exit_code": 0,
+    "expect_files": {
+      "result.json": "[0,1,[0,1]]\n"
+    }
+  },
+  {
+    "name": "unknown-op",
+    "args": [],
+    "files": {
+      "doc.json": "{\"name\": \"kit\", \"tags\": [\"a\", \"b\", \"c\"], \"meta\": {\"v\": 1, \"owner\": {\"id\": 7}}, \"flag\": true}\n",
+      "patch.json": "[{\"op\": \"test\", \"path\": \"/name\", \"value\": \"kit\"}, {\"op\": \"test\", \"path\": \"/name\", \"value\": \"kit\"}, {\"op\": \"Add\", \"path\": \"/k\", \"value\": 1}]"
+    },
+    "stdout": "failed at 2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "missing-value",
+    "args": [],
+    "files": {
+      "doc.json": "{\"name\": \"kit\", \"tags\": [\"a\", \"b\", \"c\"], \"meta\": {\"v\": 1, \"owner\": {\"id\": 7}}, \"flag\": true}\n",
+      "patch.json": "[{\"op\": \"add\", \"path\": \"/k\", \"value\": null}, {\"op\": \"replace\", \"path\": \"/k\"}]"
+    },
+    "stdout": "failed at 1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-patch",
+    "args": [],
+    "files": {
+      "doc.json": " 5 ",
+      "patch.json": "[]"
+    },
+    "stdout": "applied=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "result.json": "5\n"
+    }
+  }
+]

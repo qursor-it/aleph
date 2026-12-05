@@ -1,0 +1,114 @@
+[
+  {
+    "name": "unlimited",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "input.json": "{\"name\": \"kit\", \"size\": {\"w\": 10, \"h\": -2}, \"tags\": [\"x\", \"y\"], \"parts\": [{\"id\": 1, \"sub\": {\"z\": null, \"a\": true}}, {\"id\": 2, \"sub\": {}}], \"empty\": [], \"none\": {}}\n"
+    },
+    "stdout": "entries=12\n",
+    "exit_code": 0,
+    "expect_files": {
+      "flat.json": "{\"empty\":[],\"name\":\"kit\",\"none\":{},\"parts.0.id\":1,\"parts.0.sub.a\":true,\"parts.0.sub.z\":null,\"parts.1.id\":2,\"parts.1.sub\":{},\"size.h\":-2,\"size.w\":10,\"tags.0\":\"x\",\"tags.1\":\"y\"}\n"
+    }
+  },
+  {
+    "name": "depth-1",
+    "args": [
+      "1"
+    ],
+    "files": {
+      "input.json": "{\"name\": \"kit\", \"size\": {\"w\": 10, \"h\": -2}, \"tags\": [\"x\", \"y\"], \"parts\": [{\"id\": 1, \"sub\": {\"z\": null, \"a\": true}}, {\"id\": 2, \"sub\": {}}], \"empty\": [], \"none\": {}}\n"
+    },
+    "stdout": "entries=6\n",
+    "exit_code": 0,
+    "expect_files": {
+      "flat.json": "{\"empty\":[],\"name\":\"kit\",\"none\":{},\"parts\":[{\"id\":1,\"sub\":{\"a\":true,\"z\":null}},{\"id\":2,\"sub\":{}}],\"size\":{\"h\":-2,\"w\":10},\"tags\":[\"x\",\"y\"]}\n"
+    }
+  },
+  {
+    "name": "depth-2",
+    "args": [
+      "2"
+    ],
+    "files": {
+      "input.json": "{\"name\": \"kit\", \"size\": {\"w\": 10, \"h\": -2}, \"tags\": [\"x\", \"y\"], \"parts\": [{\"id\": 1, \"sub\": {\"z\": null, \"a\": true}}, {\"id\": 2, \"sub\": {}}], \"empty\": [], \"none\": {}}\n"
+    },
+    "stdout": "entries=9\n",
+    "exit_code": 0,
+    "expect_files": {
+      "flat.json": "{\"empty\":[],\"name\":\"kit\",\"none\":{},\"parts.0\":{\"id\":1,\"sub\":{\"a\":true,\"z\":null}},\"parts.1\":{\"id\":2,\"sub\":{}},\"size.h\":-2,\"size.w\":10,\"tags.0\":\"x\",\"tags.1\":\"y\"}\n"
+    }
+  },
+  {
+    "name": "depth-large",
+    "args": [
+      "50"
+    ],
+    "files": {
+      "input.json": "{\"name\": \"kit\", \"size\": {\"w\": 10, \"h\": -2}, \"tags\": [\"x\", \"y\"], \"parts\": [{\"id\": 1, \"sub\": {\"z\": null, \"a\": true}}, {\"id\": 2, \"sub\": {}}], \"empty\": [], \"none\": {}}\n"
+    },
+    "stdout": "entries=12\n",
+    "exit_code": 0,
+    "expect_files": {
+      "flat.json": "{\"empty\":[],\"name\":\"kit\",\"none\":{},\"parts.0.id\":1,\"parts.0.sub.a\":true,\"parts.0.sub.z\":null,\"parts.1.id\":2,\"parts.1.sub\":{},\"size.h\":-2,\"size.w\":10,\"tags.0\":\"x\",\"tags.1\":\"y\"}\n"
+    }
+  },
+  {
+    "name": "scalar-root",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "input.json": "  42\n"
+    },
+    "stdout": "entries=1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "flat.json": "{\"\":42}\n"
+    }
+  },
+  {
+    "name": "array-root-ordering",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "input.json": "[0,1,2,3,4,5,6,7,8,9,10,[11,[12]]]"
+    },
+    "stdout": "entries=13\n",
+    "exit_code": 0,
+    "expect_files": {
+      "flat.json": "{\"0\":0,\"1\":1,\"10\":10,\"11.0\":11,\"11.1.0\":12,\"2\":2,\"3\":3,\"4\":4,\"5\":5,\"6\":6,\"7\":7,\"8\":8,\"9\":9}\n"
+    }
+  },
+  {
+    "name": "empty-root",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "input.json": "{}"
+    },
+    "stdout": "entries=1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "flat.json": "{\"\":{}}\n"
+    }
+  },
+  {
+    "name": "key-order",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "input.json": "{\"b\": {\"B\": 1, \"a\": 2, \"_\": 3}, \"a1\": \"s t\", \"a\": [{\"Z\": false}], \"A\": null}"
+    },
+    "stdout": "entries=6\n",
+    "exit_code": 0,
+    "expect_files": {
+      "flat.json": "{\"A\":null,\"a.0.Z\":false,\"a1\":\"s t\",\"b.B\":1,\"b._\":3,\"b.a\":2}\n"
+    }
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "name": "gap-60",
+    "args": [
+      "60"
+    ],
+    "files": {
+      "events.json": "[\n {\n  \"user\": \"bob\",\n  \"t\": 100,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 50,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"bob\",\n  \"t\": 130,\n  \"page\": \"cart\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 400,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"bob\",\n  \"t\": 160,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 60,\n  \"page\": \"about\"\n },\n {\n  \"user\": \"bob\",\n  \"t\": 1000,\n  \"page\": \"pay\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 55,\n  \"page\": \"home\"\n }\n]"
+    },
+    "stdout": "sessions=4\nlongest=bob 100 60\nskipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "sessions.json": "{\"ann\":[{\"start\":50,\"end\":60,\"count\":3,\"pages\":[\"home\",\"about\"]},{\"start\":400,\"end\":400,\"count\":1,\"pages\":[\"home\"]}],\"bob\":[{\"start\":100,\"end\":160,\"count\":3,\"pages\":[\"home\",\"cart\"]},{\"start\":1000,\"end\":1000,\"count\":1,\"pages\":[\"pay\"]}]}\n"
+    }
+  },
+  {
+    "name": "gap-0",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "events.json": "[\n {\n  \"user\": \"bob\",\n  \"t\": 100,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 50,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"bob\",\n  \"t\": 130,\n  \"page\": \"cart\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 400,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"bob\",\n  \"t\": 160,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 60,\n  \"page\": \"about\"\n },\n {\n  \"user\": \"bob\",\n  \"t\": 1000,\n  \"page\": \"pay\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 55,\n  \"page\": \"home\"\n }\n]"
+    },
+    "stdout": "sessions=8\nlongest=ann 50 0\nskipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "sessions.json": "{\"ann\":[{\"start\":50,\"end\":50,\"count\":1,\"pages\":[\"home\"]},{\"start\":55,\"end\":55,\"count\":1,\"pages\":[\"home\"]},{\"start\":60,\"end\":60,\"count\":1,\"pages\":[\"about\"]},{\"start\":400,\"end\":400,\"count\":1,\"pages\":[\"home\"]}],\"bob\":[{\"start\":100,\"end\":100,\"count\":1,\"pages\":[\"home\"]},{\"start\":130,\"end\":130,\"count\":1,\"pages\":[\"cart\"]},{\"start\":160,\"end\":160,\"count\":1,\"pages\":[\"home\"]},{\"start\":1000,\"end\":1000,\"count\":1,\"pages\":[\"pay\"]}]}\n"
+    }
+  },
+  {
+    "name": "gap-huge",
+    "args": [
+      "100000"
+    ],
+    "files": {
+      "events.json": "[\n {\n  \"user\": \"bob\",\n  \"t\": 100,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 50,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"bob\",\n  \"t\": 130,\n  \"page\": \"cart\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 400,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"bob\",\n  \"t\": 160,\n  \"page\": \"home\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 60,\n  \"page\": \"about\"\n },\n {\n  \"user\": \"bob\",\n  \"t\": 1000,\n  \"page\": \"pay\"\n },\n {\n  \"user\": \"ann\",\n  \"t\": 55,\n  \"page\": \"home\"\n }\n]"
+    },
+    "stdout": "sessions=2\nlongest=bob 100 900\nskipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "sessions.json": "{\"ann\":[{\"start\":50,\"end\":400,\"count\":4,\"pages\":[\"home\",\"about\"]}],\"bob\":[{\"start\":100,\"end\":1000,\"count\":4,\"pages\":[\"home\",\"cart\",\"pay\"]}]}\n"
+    }
+  },
+  {
+    "name": "equal-timestamps-order",
+    "args": [
+      "5"
+    ],
+    "files": {
+      "events.json": "[{\"user\": \"u\", \"t\": 10, \"page\": \"b\"}, {\"user\": \"u\", \"t\": 10, \"page\": \"a\"}, {\"user\": \"u\", \"t\": 10, \"page\": \"b\"}, {\"user\": \"u\", \"t\": 3, \"page\": \"z\"}, {\"user\": \"u\", \"t\": 15, \"page\": \"c\"}]"
+    },
+    "stdout": "sessions=2\nlongest=u 10 5\nskipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "sessions.json": "{\"u\":[{\"start\":3,\"end\":3,\"count\":1,\"pages\":[\"z\"]},{\"start\":10,\"end\":15,\"count\":4,\"pages\":[\"b\",\"a\",\"c\"]}]}\n"
+    }
+  },
+  {
+    "name": "skipped",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "events.json": "[{\"user\": \"u\", \"t\": 1, \"page\": \"p\"}, {\"user\": \"\", \"t\": 1, \"page\": \"p\"}, {\"user\": \"u\", \"t\": \"1\", \"page\": \"p\"}, {\"user\": \"u\", \"t\": 1, \"page\": \"\"}, {\"user\": \"u\", \"t\": true, \"page\": \"p\"}, {\"user\": \"u\", \"t\": 2}, 5, null, [{\"user\": \"u\", \"t\": 1, \"page\": \"p\"}], {\"user\": \"v\", \"t\": -20, \"page\": \"q\", \"extra\": 1}]"
+    },
+    "stdout": "sessions=2\nlongest=u 1 0\nskipped=8\n",
+    "exit_code": 0,
+    "expect_files": {
+      "sessions.json": "{\"u\":[{\"start\":1,\"end\":1,\"count\":1,\"pages\":[\"p\"]}],\"v\":[{\"start\":-20,\"end\":-20,\"count\":1,\"pages\":[\"q\"]}]}\n"
+    }
+  },
+  {
+    "name": "longest-ties",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "events.json": "[{\"user\": \"b\", \"t\": 0, \"page\": \"x\"}, {\"user\": \"b\", \"t\": 10, \"page\": \"x\"}, {\"user\": \"a\", \"t\": 50, \"page\": \"x\"}, {\"user\": \"a\", \"t\": 60, \"page\": \"y\"}, {\"user\": \"a\", \"t\": 0, \"page\": \"x\"}, {\"user\": \"a\", \"t\": 10, \"page\": \"x\"}, {\"user\": \"C\", \"t\": 0, \"page\": \"x\"}]"
+    },
+    "stdout": "sessions=4\nlongest=a 0 10\nskipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "sessions.json": "{\"C\":[{\"start\":0,\"end\":0,\"count\":1,\"pages\":[\"x\"]}],\"a\":[{\"start\":0,\"end\":10,\"count\":2,\"pages\":[\"x\"]},{\"start\":50,\"end\":60,\"count\":2,\"pages\":[\"x\",\"y\"]}],\"b\":[{\"start\":0,\"end\":10,\"count\":2,\"pages\":[\"x\"]}]}\n"
+    }
+  },
+  {
+    "name": "empty",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "events.json": "[]"
+    },
+    "stdout": "sessions=0\nlongest=none\nskipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "sessions.json": "{}\n"
+    }
+  },
+  {
+    "name": "all-skipped",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "events.json": "[1, {}]"
+    },
+    "stdout": "sessions=0\nlongest=none\nskipped=2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "sessions.json": "{}\n"
+    }
+  }
+]

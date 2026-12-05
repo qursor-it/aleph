@@ -1,0 +1,15 @@
+{
+  "id": "b-json-order-groups",
+  "category": "json",
+  "statement": "The program receives one argument F, a field name. It reads orders.json from the current directory: a JSON array (numbers are integers, strings contain no escape sequences). An element is a valid order if it is an object whose `id` is an integer and whose `items` is an array in which every element is an object with a string `sku`, an integer `qty` of at least 1 and an integer `price` of at least 0 (other keys anywhere are allowed and ignored; true and false are not integers). Other elements are skipped and counted. Each valid order belongs to the group named by its value of field F if that value is a string, otherwise (missing or not a string) to the group `(none)`. For each group: `orders` is the number of its orders, `units` the sum of qty over all their items, `revenue` the sum of qty*price, `top_sku` the sku with the largest total qty within the group (ties go to the sku smallest in byte order) or null if the group has no items, and `ids` the order ids sorted ascending numerically (duplicates kept). The program writes summary.json containing `{\"groups\":[...],\"skipped\":N}` where each group is an object with exactly these keys in exactly this order: `key`, `orders`, `units`, `revenue`, `top_sku`, `ids`. Groups are sorted by revenue descending, then key ascending (byte order). The file is in compact form: no whitespace at all, `,` and `:` as separators, followed by a single LF. The program prints the number of groups followed by LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "orders.json"
+    ],
+    "write": [
+      "summary.json"
+    ]
+  },
+  "time_limit_s": 10
+}

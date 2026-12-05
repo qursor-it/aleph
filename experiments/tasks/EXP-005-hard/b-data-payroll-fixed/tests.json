@@ -1,0 +1,74 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "timesheet.txt": "E1    Ann Lee             ENG00500002400\nE2    Bob Ray             OPS00200001200\nE3    Cy                  ENG00400002460\n"
+    },
+    "stdout": "DEPT ENG\n  E1     Ann Lee                   2000.00\n  E3     Cy                        1660.00\n  subtotal                         3660.00\nDEPT OPS\n  E2     Bob Ray                    400.00\n  subtotal                          400.00\nTOTAL                              4060.00\nskipped=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "overtime-rounding",
+    "args": [],
+    "files": {
+      "timesheet.txt": "A     One                 AAA00000102401\nB     Two                 AAA00000100001\nC     Three               AAA00000300001\nD     Four                AAA00000100030\nE     Five                AAA99999999999\n"
+    },
+    "stdout": "DEPT AAA\n  E      Five                  24799725.20\n  A      One                          0.40\n  D      Four                         0.01\n  B      Two                          0.00\n  C      Three                        0.00\n  subtotal                     24799725.61\nTOTAL                          24799725.61\nskipped=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "skipped-lines",
+    "args": [],
+    "files": {
+      "timesheet.txt": "E1    Ann                 ENG00010000060\nE1    Dup                 ENG00010000060\nE 2   Sp                  ENG00010000060\n      NoId                ENG00010000060\nE3                        ENG00010000060\nE4    Low                 eng00010000060\nE5    Bad rate            ENG00a10000060\nE6    Short           ENG001000006\nE7    Long                ENG00010000060 \nE8    Ok                  OPS00010000060\nE9    Minus               ENG-0010000060\n"
+    },
+    "stdout": "DEPT ENG\n  E1     Ann                          1.00\n  subtotal                            1.00\nDEPT OPS\n  E8     Ok                           1.00\n  subtotal                            1.00\nTOTAL                                 2.00\nskipped=9\n",
+    "exit_code": 0
+  },
+  {
+    "name": "ties-by-id",
+    "args": [],
+    "files": {
+      "timesheet.txt": "b2    Bee                 QAZ00000000000\nx     X                   QAZ00060000060\na1    Ay                  QAZ00060000060\nA1    Cap                 QAZ00060000060\nz     Zero                QAZ00000000500\n"
+    },
+    "stdout": "DEPT QAZ\n  A1     Cap                          6.00\n  a1     Ay                           6.00\n  x      X                            6.00\n  b2     Bee                          0.00\n  z      Zero                         0.00\n  subtotal                           18.00\nTOTAL                                18.00\nskipped=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty",
+    "args": [],
+    "files": {
+      "timesheet.txt": ""
+    },
+    "stdout": "TOTAL                                 0.00\nskipped=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "all-skipped",
+    "args": [],
+    "files": {
+      "timesheet.txt": "hello\nID    Name                AB100000100001\n"
+    },
+    "stdout": "TOTAL                                 0.00\nskipped=2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "many-depts",
+    "args": [],
+    "files": {
+      "timesheet.txt": "e0    Worker 0            ZED00100002300\ne1    Worker 1            ABC00103702313\ne2    Worker 2            MID00107402326\ne3    Worker 3            ABC00111102339\ne4    Worker 4            ZED00114802352\ne5    Worker 5            MID00118502365\ne6    Worker 6            ABC00122202378\n"
+    },
+    "stdout": "DEPT ABC\n  e6     Worker 6                   484.32\n  e3     Worker 3                   433.10\n  e1     Worker 1                   399.76\n  subtotal                         1317.18\nDEPT MID\n  e5     Worker 5                   467.09\n  e2     Worker 2                   416.35\n  subtotal                          883.44\nDEPT ZED\n  e4     Worker 4                   450.02\n  e0     Worker 0                   383.33\n  subtotal                          833.35\nTOTAL                              3033.97\nskipped=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "long-name",
+    "args": [],
+    "files": {
+      "timesheet.txt": "LONGIDTwenty Chars ExactlyXYZ12345612345\n"
+    },
+    "stdout": "DEPT XYZ\n  LONGID Twenty Chars Exactly    356324.88\n  subtotal                       356324.88\nTOTAL                            356324.88\nskipped=0\n",
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "vars.txt": "# settings\nname=Ada\ngreeting=Hello\ngreeting=Hi\nexpr=a=b\nempty=\n",
+      "template.txt": "{{greeting}}, {{name}}!\nExpr: {{expr}} [{{empty}}]\n"
+    },
+    "stdout": "Hi, Ada!\nExpr: a=b []\n",
+    "exit_code": 0
+  },
+  {
+    "name": "defaults",
+    "args": [],
+    "files": {
+      "vars.txt": "# settings\nname=Ada\ngreeting=Hello\ngreeting=Hi\nexpr=a=b\nempty=\n",
+      "template.txt": "{{title|Dr.}} {{name|nobody}} {{missing|}}|{{x|a|b}}\n"
+    },
+    "stdout": "Dr. Ada |a|b\n",
+    "exit_code": 0
+  },
+  {
+    "name": "escape-and-braces",
+    "args": [],
+    "files": {
+      "vars.txt": "# settings\nname=Ada\ngreeting=Hello\ngreeting=Hi\nexpr=a=b\nempty=\n",
+      "template.txt": "literal \\{{name}} and \\x and }} alone and {name} and { {{name}} }"
+    },
+    "stdout": "literal {{name}} and \\x and }} alone and {name} and { Ada }",
+    "exit_code": 0
+  },
+  {
+    "name": "undefined",
+    "args": [],
+    "files": {
+      "vars.txt": "# settings\nname=Ada\ngreeting=Hello\ngreeting=Hi\nexpr=a=b\nempty=\n",
+      "template.txt": "Hi {{who}}\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "unclosed",
+    "args": [],
+    "files": {
+      "vars.txt": "# settings\nname=Ada\ngreeting=Hello\ngreeting=Hi\nexpr=a=b\nempty=\n",
+      "template.txt": "Hi {{name\n}}\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "bad-name",
+    "args": [],
+    "files": {
+      "vars.txt": "# settings\nname=Ada\ngreeting=Hello\ngreeting=Hi\nexpr=a=b\nempty=\n",
+      "template.txt": "Hi {{ name }}\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "triple-brace",
+    "args": [],
+    "files": {
+      "vars.txt": "# settings\nname=Ada\ngreeting=Hello\ngreeting=Hi\nexpr=a=b\nempty=\n",
+      "template.txt": "{{{name}}}\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "bad-vars-line",
+    "args": [],
+    "files": {
+      "vars.txt": "name=Ada\noops\n",
+      "template.txt": "plain\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "empty-template",
+    "args": [],
+    "files": {
+      "vars.txt": "",
+      "template.txt": ""
+    },
+    "stdout": "",
+    "exit_code": 0
+  },
+  {
+    "name": "no-substitution-rescan",
+    "args": [],
+    "files": {
+      "vars.txt": "a={{b}}\nb=B\n_x9=ok\n",
+      "template.txt": "{{a}} {{b}} {{_x9}}\n\n"
+    },
+    "stdout": "{{b}} B ok\n\n",
+    "exit_code": 0
+  }
+]

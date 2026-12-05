@@ -1,0 +1,16 @@
+{
+  "id": "a-files-dedupe-contacts",
+  "category": "files",
+  "statement": "The program reads contacts.csv from the current directory, merges duplicate contacts, writes unique.csv and invalid.txt, and prints a summary on stdout.\n\ncontacts.csv: lines separated by LF, numbered from 1. Line 1 is a header and is ignored (the file always has it, though it may be the only line). Empty lines after the header are skipped entirely. Every other line is a data row: split it on commas (there is no quoting) and remove leading and trailing spaces from each field. A row with a number of fields other than 3 is invalid with reason fields. Otherwise the fields are NAME, EMAIL, PHONE.\n\nEmail normalization: convert ASCII uppercase letters to lowercase. The email is invalid (reason email) if it does not contain exactly one @ or contains a space. Split it at the @ into LOCAL and DOMAIN; remove from LOCAL the first + and everything after it. If LOCAL or DOMAIN is then empty, the email is invalid (reason email). The normalized email is LOCAL@DOMAIN. Phone normalization: keep only the ASCII digits of PHONE (the result may be empty).\n\nValid rows with the same normalized email are duplicates of one contact. The contact's record is built from its rows in file order: its NAME is the first non-empty NAME among them (empty if all are empty) and its PHONE the first non-empty normalized phone (empty if none).\n\nunique.csv: the line name,email,phone, then one line NAME,EMAIL,PHONE per contact with the normalized email and phone, contacts ordered by the position of their first valid row. invalid.txt: one line 'LINE REASON' per invalid row in file order, LINE being its line number (empty file if none). Every line ends with LF.\n\nstdout: one line 'rows R unique U duplicates D invalid I' followed by LF, where R is the number of data rows (non-empty lines after the header), U the number of contacts, I the number of invalid rows and D = R - I - U.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "contacts.csv"
+    ],
+    "write": [
+      "unique.csv",
+      "invalid.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

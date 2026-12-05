@@ -1,0 +1,13 @@
+{
+  "id": "a-algo-life-rules",
+  "category": "algorithm",
+  "statement": "The program receives two arguments, RULE and N, and reads grid.txt from the current directory. It runs a bounded cellular automaton and prints the final grid.\n\nRULE has the form B<digits>/S<digits>, where each digit list contains zero or more digits 0-8 (in any order, repeats allowed): for example B3/S23 (Conway's rule), B36/S23 or B/S. A dead cell becomes alive when its number of live neighbours is in the B list; a live cell stays alive when its number of live neighbours is in the S list; every other cell is dead in the next generation. If RULE does not have this form exactly (uppercase B and S, one slash, nothing else), the program prints nothing and exits with code 1. N is a decimal integer with 0 <= N <= 1000.\n\ngrid.txt: one or more rows, separated by LF (a final LF does not add a row), all with the same non-zero length, made only of '#' (alive) and '.' (dead). A cell's neighbours are the up to 8 cells around it (including diagonals); cells outside the grid are always dead (the grid does not wrap around). All cells are updated at the same time.\n\nGeneration 0 is the input grid. Compute generations 1, 2, ..., N in order. If for some g >= 1 generation g is identical to generation g-1, stop at the first such g. Output: the rows of the last grid computed (generation g-1 if stopped early, otherwise generation N), one per line; then a status line, 'stable from generation G' with G = g-1 if stopped early, otherwise 'generation N'; then 'population P' with the number of live cells in that grid. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "grid.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

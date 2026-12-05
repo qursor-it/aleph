@@ -1,0 +1,119 @@
+[
+  {
+    "name": "full-app",
+    "args": [
+      "app"
+    ],
+    "files": {
+      "packages.json": "{\n  \"app\": {\n    \"size\": 10,\n    \"deps\": [\n      \"web\",\n      \"db\",\n      \"log\"\n    ]\n  },\n  \"web\": {\n    \"size\": 5,\n    \"deps\": [\n      \"http\",\n      \"log\"\n    ]\n  },\n  \"db\": {\n    \"size\": 7,\n    \"deps\": [\n      \"log\",\n      \"log\"\n    ]\n  },\n  \"http\": {\n    \"size\": 3,\n    \"deps\": []\n  },\n  \"log\": {\n    \"size\": 1,\n    \"deps\": []\n  },\n  \"cli\": {\n    \"size\": 2,\n    \"deps\": [\n      \"log\"\n    ]\n  },\n  \"zip\": {\n    \"size\": 4,\n    \"deps\": []\n  }\n}\n"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "plan.json": "{\"order\":[\"http\",\"log\",\"db\",\"web\",\"app\"],\"total_size\":26}\n"
+    }
+  },
+  {
+    "name": "two-targets",
+    "args": [
+      "zip",
+      "cli"
+    ],
+    "files": {
+      "packages.json": "{\n  \"app\": {\n    \"size\": 10,\n    \"deps\": [\n      \"web\",\n      \"db\",\n      \"log\"\n    ]\n  },\n  \"web\": {\n    \"size\": 5,\n    \"deps\": [\n      \"http\",\n      \"log\"\n    ]\n  },\n  \"db\": {\n    \"size\": 7,\n    \"deps\": [\n      \"log\",\n      \"log\"\n    ]\n  },\n  \"http\": {\n    \"size\": 3,\n    \"deps\": []\n  },\n  \"log\": {\n    \"size\": 1,\n    \"deps\": []\n  },\n  \"cli\": {\n    \"size\": 2,\n    \"deps\": [\n      \"log\"\n    ]\n  },\n  \"zip\": {\n    \"size\": 4,\n    \"deps\": []\n  }\n}\n"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "plan.json": "{\"order\":[\"log\",\"cli\",\"zip\"],\"total_size\":7}\n"
+    }
+  },
+  {
+    "name": "leaf-only",
+    "args": [
+      "log"
+    ],
+    "files": {
+      "packages.json": "{\n  \"app\": {\n    \"size\": 10,\n    \"deps\": [\n      \"web\",\n      \"db\",\n      \"log\"\n    ]\n  },\n  \"web\": {\n    \"size\": 5,\n    \"deps\": [\n      \"http\",\n      \"log\"\n    ]\n  },\n  \"db\": {\n    \"size\": 7,\n    \"deps\": [\n      \"log\",\n      \"log\"\n    ]\n  },\n  \"http\": {\n    \"size\": 3,\n    \"deps\": []\n  },\n  \"log\": {\n    \"size\": 1,\n    \"deps\": []\n  },\n  \"cli\": {\n    \"size\": 2,\n    \"deps\": [\n      \"log\"\n    ]\n  },\n  \"zip\": {\n    \"size\": 4,\n    \"deps\": []\n  }\n}\n"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "plan.json": "{\"order\":[\"log\"],\"total_size\":1}\n"
+    }
+  },
+  {
+    "name": "repeated-targets",
+    "args": [
+      "web",
+      "http",
+      "web"
+    ],
+    "files": {
+      "packages.json": "{\n  \"app\": {\n    \"size\": 10,\n    \"deps\": [\n      \"web\",\n      \"db\",\n      \"log\"\n    ]\n  },\n  \"web\": {\n    \"size\": 5,\n    \"deps\": [\n      \"http\",\n      \"log\"\n    ]\n  },\n  \"db\": {\n    \"size\": 7,\n    \"deps\": [\n      \"log\",\n      \"log\"\n    ]\n  },\n  \"http\": {\n    \"size\": 3,\n    \"deps\": []\n  },\n  \"log\": {\n    \"size\": 1,\n    \"deps\": []\n  },\n  \"cli\": {\n    \"size\": 2,\n    \"deps\": [\n      \"log\"\n    ]\n  },\n  \"zip\": {\n    \"size\": 4,\n    \"deps\": []\n  }\n}\n"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "plan.json": "{\"order\":[\"http\",\"log\",\"web\"],\"total_size\":9}\n"
+    }
+  },
+  {
+    "name": "missing",
+    "args": [
+      "app",
+      "ghost"
+    ],
+    "files": {
+      "packages.json": "{\"app\": {\"size\": 1, \"deps\": [\"x\", \"lib\"]}, \"lib\": {\"size\": 1, \"deps\": [\"y\", \"x\", \"B\"]}}"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "plan.json": "{\"error\":\"missing\",\"names\":[\"B\",\"ghost\",\"x\",\"y\"]}\n"
+    }
+  },
+  {
+    "name": "cycle",
+    "args": [
+      "a"
+    ],
+    "files": {
+      "packages.json": "{\"a\": {\"size\": 1, \"deps\": [\"b\"]}, \"b\": {\"size\": 1, \"deps\": [\"c\"]}, \"c\": {\"size\": 1, \"deps\": [\"b\", \"d\"]}, \"d\": {\"size\": 1, \"deps\": []}, \"e\": {\"size\": 1, \"deps\": [\"e\"]}}"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "plan.json": "{\"error\":\"cycle\",\"names\":[\"a\",\"b\",\"c\"]}\n"
+    }
+  },
+  {
+    "name": "self-cycle",
+    "args": [
+      "e",
+      "d"
+    ],
+    "files": {
+      "packages.json": "{\"d\": {\"size\": 1, \"deps\": []}, \"e\": {\"size\": 1, \"deps\": [\"e\"]}}"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "plan.json": "{\"error\":\"cycle\",\"names\":[\"e\"]}\n"
+    }
+  },
+  {
+    "name": "byte-order",
+    "args": [
+      "top"
+    ],
+    "files": {
+      "packages.json": "{\"top\": {\"size\": 0, \"deps\": [\"b\", \"B\", \"a10\", \"a9\", \"_x\"]}, \"b\": {\"size\": 1, \"deps\": []}, \"B\": {\"size\": 2, \"deps\": []}, \"a10\": {\"size\": 3, \"deps\": []}, \"a9\": {\"size\": 4, \"deps\": [\"b\"]}, \"_x\": {\"size\": 5, \"deps\": []}}"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "plan.json": "{\"order\":[\"B\",\"_x\",\"a10\",\"b\",\"a9\",\"top\"],\"total_size\":15}\n"
+    }
+  }
+]

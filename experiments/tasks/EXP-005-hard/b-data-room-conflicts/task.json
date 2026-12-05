@@ -1,0 +1,13 @@
+{
+  "id": "b-data-room-conflicts",
+  "category": "data",
+  "statement": "The program takes no arguments. It reads bookings.csv from the current directory: the header line `id,room,start,end` followed by zero or more lines (no quoting, LF line endings). A line is invalid if it does not have exactly 4 fields, if id or room is empty, if start or end is not of the form `HH:MM` (exactly two digits each, HH 00-23, MM 00-59), if end is not later than start, or if its id already appeared on an earlier valid line. Invalid lines are ignored. A valid booking occupies the half-open interval [start, end), so a booking ending at 10:00 does not overlap one starting at 10:00. Two bookings of the same room conflict when their intervals overlap. For each room with at least one valid booking, in ascending byte order of room name, the program prints `ROOM: N bookings, M minutes` where N is the number of valid bookings and M the number of minutes covered by at least one of them (overlapping time counted once), then one line per conflicting pair, ` ID1 ID2 HH:MM-HH:MM` (two leading spaces), giving the overlapping interval. In a pair, ID1 is the booking with the earlier start, or for equal starts the id that is smaller in byte order. Pair lines are sorted by overlap start, then ID1, then ID2 (byte order). Finally it prints `invalid=K`. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "bookings.csv"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

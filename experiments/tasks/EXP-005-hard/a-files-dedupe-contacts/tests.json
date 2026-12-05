@@ -1,0 +1,80 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "contacts.csv": "name,email,phone\nAnn Lee, Ann@Example.com , +1 (555) 010-2000\n,ann+work@example.com,555-0199\nBob,bob@x.org,\nBob B,BOB@X.ORG,12 34\n\nCid,cid@@x.org,1\nDee,dee@x.org\nEve,+tag@x.org,9\nFay,f ay@x.org,9\n,bob+a+b@x.org,777\n"
+    },
+    "stdout": "rows 9 unique 2 duplicates 3 invalid 4\n",
+    "exit_code": 0,
+    "expect_files": {
+      "unique.csv": "name,email,phone\nAnn Lee,ann@example.com,15550102000\nBob,bob@x.org,1234\n",
+      "invalid.txt": "7 email\n8 fields\n9 email\n10 email\n"
+    }
+  },
+  {
+    "name": "header-only",
+    "args": [],
+    "files": {
+      "contacts.csv": "name,email,phone\n"
+    },
+    "stdout": "rows 0 unique 0 duplicates 0 invalid 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "unique.csv": "name,email,phone\n",
+      "invalid.txt": ""
+    }
+  },
+  {
+    "name": "all-empty-names",
+    "args": [],
+    "files": {
+      "contacts.csv": "name,email,phone\n,a@b,\n,A@B,5\n,a+1@b,6\n"
+    },
+    "stdout": "rows 3 unique 1 duplicates 2 invalid 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "unique.csv": "name,email,phone\n,a@b,5\n",
+      "invalid.txt": ""
+    }
+  },
+  {
+    "name": "too-many-fields",
+    "args": [],
+    "files": {
+      "contacts.csv": "h\nA,a@b.c,1,2\nB,b@c.d,3\n\n\n"
+    },
+    "stdout": "rows 2 unique 1 duplicates 0 invalid 1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "unique.csv": "name,email,phone\nB,b@c.d,3\n",
+      "invalid.txt": "2 fields\n"
+    }
+  },
+  {
+    "name": "no-trailing-newline",
+    "args": [],
+    "files": {
+      "contacts.csv": "name,email,phone\nX,x@y.z,1-2-3\nY,@y.z,4\nZ,z@,5\nW,w@w,"
+    },
+    "stdout": "rows 4 unique 2 duplicates 0 invalid 2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "unique.csv": "name,email,phone\nX,x@y.z,123\nW,w@w,\n",
+      "invalid.txt": "3 email\n4 email\n"
+    }
+  },
+  {
+    "name": "order-by-first",
+    "args": [],
+    "files": {
+      "contacts.csv": "n,e,p\nP,p@q,\nQ,q@q,1\n,p@q,2\nR,r@q,\nQ2,Q@Q,3\n"
+    },
+    "stdout": "rows 5 unique 3 duplicates 2 invalid 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "unique.csv": "name,email,phone\nP,p@q,2\nQ,q@q,1\nR,r@q,\n",
+      "invalid.txt": ""
+    }
+  }
+]

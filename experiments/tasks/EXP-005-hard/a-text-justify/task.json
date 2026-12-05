@@ -1,0 +1,13 @@
+{
+  "id": "a-text-justify",
+  "category": "text",
+  "statement": "The program receives one argument W, a decimal integer with W >= 1 (the line width). It reads text.txt from the current directory and prints the text re-flowed and fully justified to width W on stdout. It writes no files.\n\nWords are maximal runs of characters other than space, tab and LF. A line is blank when it contains no word. Paragraphs are maximal groups of consecutive non-blank lines; blank lines only separate paragraphs (several blank lines count as one separator, and blank lines at the start or end of the file produce nothing). The words of a paragraph, in order, are its lines' words.\n\nEach paragraph is broken into output lines greedily: an output line takes words while the words joined by single spaces have length at most W; the next word that would make it longer starts a new output line. A word longer than W is never split: it is placed alone on its own output line (if the current line is non-empty, it first starts a new line), and the following word starts a new line too.\n\nEvery output line of a paragraph except its last is justified: if it has two or more words, spaces are added between words so that its length is exactly W. Let S be W minus the total length of the words and G the number of gaps (words minus one); each gap gets S div G spaces, and the leftmost S mod G gaps get one extra space. A line with a single word is not padded. The last line of each paragraph has its words separated by single spaces and is not padded. No output line has trailing spaces. Every output line ends with LF, and consecutive paragraphs are separated by exactly one empty line. If the file has no words, the program prints nothing.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "text.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

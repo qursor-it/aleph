@@ -1,0 +1,14 @@
+{
+  "id": "b-data-reconcile",
+  "category": "data",
+  "statement": "The program takes no arguments. It reads bank.csv and book.csv from the current directory. Both have the header line `ref,date,amount` followed by zero or more well-formed lines with three comma-separated fields (no quoting, LF line endings): a non-empty reference, a date `YYYY-MM-DD` and an amount in cents, an integer with an optional leading `-` (amounts are compared as integer values, so `007` equals `7`). A reference may occur several times in a file: the k-th occurrence of a reference in bank.csv (counting from the top of the file) is paired with the k-th occurrence of the same reference in book.csv. An occurrence without a partner is unpaired. The program goes through all occurrences sorted by reference (byte order) and then by occurrence number k, and prints for each: for a pair whose amounts differ, `AMOUNT REF BANKAMOUNT BOOKAMOUNT`; then, for a pair whose dates differ, `DATE REF BANKDATE BOOKDATE`; for an unpaired bank occurrence, `BANK_ONLY REF DATE AMOUNT`; for an unpaired book occurrence, `BOOK_ONLY REF DATE AMOUNT`. A pair with equal amounts and equal dates prints nothing. Amounts are printed as integers in plain decimal (no leading zeros, `-` for negative values, `0` for zero). Finally it prints `matched=M` (the number of pairs with equal amounts and equal dates) and `difference=D` where D is the sum of all bank amounts minus the sum of all book amounts. Fields on a line are separated by single spaces and every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "bank.csv",
+      "book.csv"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

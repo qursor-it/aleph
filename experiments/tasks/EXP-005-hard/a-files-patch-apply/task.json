@@ -1,0 +1,16 @@
+{
+  "id": "a-files-patch-apply",
+  "category": "files",
+  "statement": "The program reads doc.txt and edits.txt from the current directory, applies the edits to the document, writes the result to out.txt and prints a summary.\n\nBoth files have lines separated by LF; a final LF does not create an extra line. The lines of doc.txt are numbered from 1 to N (N may be 0). Empty lines of edits.txt are ignored. Every other line of edits.txt must be exactly one of these forms, where K is a non-empty string of ASCII digits read as a decimal number and the separators are single spaces:\n  d K        delete line K\n  r K TEXT   replace line K by TEXT\n  a K TEXT   add the line TEXT after line K (K = 0 means before line 1)\nTEXT is everything after the space that follows K, up to the end of the line; it may be empty (the edit line then ends with that space) and may contain spaces. A d line has nothing after K; an r or a line must have the space after K (so 'r 3' is invalid while 'r 3 ' replaces line 3 by an empty line).\n\nAll line numbers K refer to the original document, not to the result of earlier edits, so the order of the edit lines only matters for several 'a' edits with the same K. The output is built by going through the original lines in order: first all lines added with K = 0, then for each original line K: the line itself if not deleted or replaced, its replacement if replaced, nothing if deleted, followed by all lines added after K in the order of their edit lines. Adding after a deleted or replaced line is allowed.\n\nErrors: an edit line that does not match a form; d or r with K < 1 or K > N; a with K > N; two d/r edits (in any combination) on the same K. On any error the program prints nothing to stdout and exits with code 1; out.txt is then not checked.\n\nOn success it writes out.txt with every result line followed by LF (empty file if there are none) and prints two lines: 'deleted D replaced R added A' (the number of d, r and a edits) and 'lines L' (the number of lines in out.txt), each ending with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "doc.txt",
+      "edits.txt"
+    ],
+    "write": [
+      "out.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

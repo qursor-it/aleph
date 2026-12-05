@@ -1,0 +1,86 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "records.json": "[\n  {\"id\": 1, \"name\": \"Ann\", \"address\": {\"city\": \"Rome\", \"geo\": {\"lat\": 41, \"lon\": 12}}, \"tags\": [\"a\", \"b\"], \"active\": true},\n  {\"id\": 2, \"name\": \"Lee, Bob\", \"address\": {}, \"tags\": [], \"active\": false, \"manager\": null},\n  {\"name\": \"Cy\", \"tags\": [1, null, true, \"x,y\"], \"address\": {\"zip\": \"00100\"}}\n]\n"
+    },
+    "stdout": "rows=3 columns=9 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.csv": "active,address.city,address.geo.lat,address.geo.lon,address.zip,id,manager,name,tags\ntrue,Rome,41,12,,1,,Ann,a;b\nfalse,,,,,2,,\"Lee, Bob\",\n,,,,00100,,,Cy,\"1;;true;x,y\"\n"
+    }
+  },
+  {
+    "name": "skipped-elements",
+    "args": [],
+    "files": {
+      "records.json": "[1, \"x\", null, [{\"a\": 1}], {\"a\": 1}, true]"
+    },
+    "stdout": "rows=1 columns=1 skipped=5\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.csv": "a\n1\n"
+    }
+  },
+  {
+    "name": "no-objects",
+    "args": [],
+    "files": {
+      "records.json": "[1, 2]"
+    },
+    "stdout": "rows=0 columns=0 skipped=2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.csv": ""
+    }
+  },
+  {
+    "name": "empty-array",
+    "args": [],
+    "files": {
+      "records.json": "[]"
+    },
+    "stdout": "rows=0 columns=0 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.csv": ""
+    }
+  },
+  {
+    "name": "column-order",
+    "args": [],
+    "files": {
+      "records.json": "[{\"b\": 1, \"B\": 2, \"a_b\": 3, \"a\": {\"b\": 4, \"B\": {\"c\": 5}}, \"A1\": 6}]"
+    },
+    "stdout": "rows=1 columns=6 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.csv": "A1,B,a.B.c,a.b,a_b,b\n6,2,5,4,3,1\n"
+    }
+  },
+  {
+    "name": "empty-objects-only",
+    "args": [],
+    "files": {
+      "records.json": "[{}, {\"x\": {}}, {\"y\": {\"z\": {}}}]"
+    },
+    "stdout": "rows=3 columns=0 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.csv": "\n\n\n\n"
+    }
+  },
+  {
+    "name": "negative-and-zero",
+    "args": [],
+    "files": {
+      "records.json": "[{\"n\": -15, \"z\": 0, \"list\": [-1, 0, false]}, {\"n\": 7}]"
+    },
+    "stdout": "rows=2 columns=3 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.csv": "list,n,z\n-1;0;false,-15,0\n,7,\n"
+    }
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "valid",
+    "args": [],
+    "files": {
+      "schema.json": "{\n \"type\": \"object\",\n \"required\": [\n  \"id\",\n  \"name\",\n  \"users\"\n ],\n \"closed\": true,\n \"properties\": {\n  \"id\": {\n   \"type\": \"integer\",\n   \"min\": 1\n  },\n  \"name\": {\n   \"type\": \"string\",\n   \"min\": 2,\n   \"max\": 10\n  },\n  \"mode\": {\n   \"type\": \"string\",\n   \"enum\": [\n    \"fast\",\n    \"safe\"\n   ]\n  },\n  \"flags\": {\n   \"type\": \"array\",\n   \"max\": 3,\n   \"items\": {\n    \"type\": \"boolean\"\n   }\n  },\n  \"users\": {\n   \"type\": \"array\",\n   \"min\": 1,\n   \"items\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"login\",\n     \"age\"\n    ],\n    \"properties\": {\n     \"login\": {\n      \"type\": \"string\",\n      \"min\": 1\n     },\n     \"age\": {\n      \"type\": \"integer\",\n      \"min\": 0,\n      \"max\": 150\n     },\n     \"meta\": {\n      \"type\": \"null\"\n     }\n    }\n   }\n  }\n }\n}\n",
+      "data.json": "{\"id\": 3, \"name\": \"demo\", \"mode\": \"fast\", \"users\": [{\"login\": \"ann\", \"age\": 30}]}\n"
+    },
+    "stdout": "errors=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "many-errors",
+    "args": [],
+    "files": {
+      "schema.json": "{\n \"type\": \"object\",\n \"required\": [\n  \"id\",\n  \"name\",\n  \"users\"\n ],\n \"closed\": true,\n \"properties\": {\n  \"id\": {\n   \"type\": \"integer\",\n   \"min\": 1\n  },\n  \"name\": {\n   \"type\": \"string\",\n   \"min\": 2,\n   \"max\": 10\n  },\n  \"mode\": {\n   \"type\": \"string\",\n   \"enum\": [\n    \"fast\",\n    \"safe\"\n   ]\n  },\n  \"flags\": {\n   \"type\": \"array\",\n   \"max\": 3,\n   \"items\": {\n    \"type\": \"boolean\"\n   }\n  },\n  \"users\": {\n   \"type\": \"array\",\n   \"min\": 1,\n   \"items\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"login\",\n     \"age\"\n    ],\n    \"properties\": {\n     \"login\": {\n      \"type\": \"string\",\n      \"min\": 1\n     },\n     \"age\": {\n      \"type\": \"integer\",\n      \"min\": 0,\n      \"max\": 150\n     },\n     \"meta\": {\n      \"type\": \"null\"\n     }\n    }\n   }\n  }\n }\n}\n",
+      "data.json": "{\"id\": 0, \"name\": \"x\", \"mode\": \"slow\", \"zz\": 1, \"aa\": 2, \"flags\": [true, 1, null, false], \"users\": [{\"login\": \"\", \"age\": 151, \"meta\": 0}, {\"age\": true}, 7]}"
+    },
+    "stdout": "$: unexpected aa\n$: unexpected zz\n$.flags: above max 3\n$.flags[1]: expected boolean\n$.flags[2]: expected boolean\n$.id: below min 1\n$.mode: not in enum\n$.name: below min 2\n$.users[0].age: above max 150\n$.users[0].login: below min 1\n$.users[0].meta: expected null\n$.users[1]: missing login\n$.users[1].age: expected integer\n$.users[2]: expected object\nerrors=14\n",
+    "exit_code": 0
+  },
+  {
+    "name": "root-type",
+    "args": [],
+    "files": {
+      "schema.json": "{\n \"type\": \"object\",\n \"required\": [\n  \"id\",\n  \"name\",\n  \"users\"\n ],\n \"closed\": true,\n \"properties\": {\n  \"id\": {\n   \"type\": \"integer\",\n   \"min\": 1\n  },\n  \"name\": {\n   \"type\": \"string\",\n   \"min\": 2,\n   \"max\": 10\n  },\n  \"mode\": {\n   \"type\": \"string\",\n   \"enum\": [\n    \"fast\",\n    \"safe\"\n   ]\n  },\n  \"flags\": {\n   \"type\": \"array\",\n   \"max\": 3,\n   \"items\": {\n    \"type\": \"boolean\"\n   }\n  },\n  \"users\": {\n   \"type\": \"array\",\n   \"min\": 1,\n   \"items\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"login\",\n     \"age\"\n    ],\n    \"properties\": {\n     \"login\": {\n      \"type\": \"string\",\n      \"min\": 1\n     },\n     \"age\": {\n      \"type\": \"integer\",\n      \"min\": 0,\n      \"max\": 150\n     },\n     \"meta\": {\n      \"type\": \"null\"\n     }\n    }\n   }\n  }\n }\n}\n",
+      "data.json": "[1, 2]"
+    },
+    "stdout": "$: expected object\nerrors=1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "missing-required-order",
+    "args": [],
+    "files": {
+      "schema.json": "{\n \"type\": \"object\",\n \"required\": [\n  \"id\",\n  \"name\",\n  \"users\"\n ],\n \"closed\": true,\n \"properties\": {\n  \"id\": {\n   \"type\": \"integer\",\n   \"min\": 1\n  },\n  \"name\": {\n   \"type\": \"string\",\n   \"min\": 2,\n   \"max\": 10\n  },\n  \"mode\": {\n   \"type\": \"string\",\n   \"enum\": [\n    \"fast\",\n    \"safe\"\n   ]\n  },\n  \"flags\": {\n   \"type\": \"array\",\n   \"max\": 3,\n   \"items\": {\n    \"type\": \"boolean\"\n   }\n  },\n  \"users\": {\n   \"type\": \"array\",\n   \"min\": 1,\n   \"items\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"login\",\n     \"age\"\n    ],\n    \"properties\": {\n     \"login\": {\n      \"type\": \"string\",\n      \"min\": 1\n     },\n     \"age\": {\n      \"type\": \"integer\",\n      \"min\": 0,\n      \"max\": 150\n     },\n     \"meta\": {\n      \"type\": \"null\"\n     }\n    }\n   }\n  }\n }\n}\n",
+      "data.json": "{\"mode\": 5}"
+    },
+    "stdout": "$: missing id\n$: missing name\n$: missing users\n$.mode: expected string\nerrors=4\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-users",
+    "args": [],
+    "files": {
+      "schema.json": "{\n \"type\": \"object\",\n \"required\": [\n  \"id\",\n  \"name\",\n  \"users\"\n ],\n \"closed\": true,\n \"properties\": {\n  \"id\": {\n   \"type\": \"integer\",\n   \"min\": 1\n  },\n  \"name\": {\n   \"type\": \"string\",\n   \"min\": 2,\n   \"max\": 10\n  },\n  \"mode\": {\n   \"type\": \"string\",\n   \"enum\": [\n    \"fast\",\n    \"safe\"\n   ]\n  },\n  \"flags\": {\n   \"type\": \"array\",\n   \"max\": 3,\n   \"items\": {\n    \"type\": \"boolean\"\n   }\n  },\n  \"users\": {\n   \"type\": \"array\",\n   \"min\": 1,\n   \"items\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"login\",\n     \"age\"\n    ],\n    \"properties\": {\n     \"login\": {\n      \"type\": \"string\",\n      \"min\": 1\n     },\n     \"age\": {\n      \"type\": \"integer\",\n      \"min\": 0,\n      \"max\": 150\n     },\n     \"meta\": {\n      \"type\": \"null\"\n     }\n    }\n   }\n  }\n }\n}\n",
+      "data.json": "{\"id\": 1, \"name\": \"abcdefghijk\", \"users\": []}"
+    },
+    "stdout": "$.name: above max 10\n$.users: below min 1\nerrors=2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "scalar-schema",
+    "args": [],
+    "files": {
+      "schema.json": "{\"type\": \"integer\", \"min\": -5, \"max\": -1}",
+      "data.json": "0"
+    },
+    "stdout": "$: above max -1\nerrors=1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "nested-arrays",
+    "args": [],
+    "files": {
+      "schema.json": "{\"type\":\"array\",\"items\":{\"type\":\"array\",\"min\":1,\"items\":{\"type\":\"string\",\"enum\":[\"x\",\"y\"],\"max\":1}}}",
+      "data.json": "[[\"x\",\"yy\"],[],[\"z\",null]]"
+    },
+    "stdout": "$[0][1]: above max 1\n$[0][1]: not in enum\n$[1]: below min 1\n$[2][0]: not in enum\n$[2][1]: expected string\nerrors=5\n",
+    "exit_code": 0
+  },
+  {
+    "name": "open-object-ignores-extra",
+    "args": [],
+    "files": {
+      "schema.json": "{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"boolean\"}}}",
+      "data.json": "{\"b\": 1, \"a\": 0, \"c\": {\"d\": []}}"
+    },
+    "stdout": "$.a: expected boolean\nerrors=1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "null-and-boolean",
+    "args": [],
+    "files": {
+      "schema.json": "{\"type\":\"object\",\"required\":[\"n\",\"b\"],\"properties\":{\"n\":{\"type\":\"null\"},\"b\":{\"type\":\"boolean\"}}}",
+      "data.json": "{\"n\": false, \"b\": 1}"
+    },
+    "stdout": "$.b: expected boolean\n$.n: expected null\nerrors=2\n",
+    "exit_code": 0
+  }
+]

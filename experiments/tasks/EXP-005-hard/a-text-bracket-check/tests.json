@@ -1,0 +1,92 @@
+[
+  {
+    "name": "balanced",
+    "args": [],
+    "files": {
+      "code.txt": "f(a[1], {b: \"(]\"})\n# comment with ) here\ng()\n"
+    },
+    "stdout": "ok 4\n",
+    "exit_code": 0
+  },
+  {
+    "name": "unexpected",
+    "args": [],
+    "files": {
+      "code.txt": "x = 1\n  y)\n"
+    },
+    "stdout": "unexpected ) at 2:4\n",
+    "exit_code": 0
+  },
+  {
+    "name": "mismatched",
+    "args": [],
+    "files": {
+      "code.txt": "call(\n\t[1, 2)\n"
+    },
+    "stdout": "mismatched ) at 2:7, opened [ at 2:2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "unclosed",
+    "args": [],
+    "files": {
+      "code.txt": "{ (a) [b]\n{ c\n}"
+    },
+    "stdout": "unclosed { at 1:1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "unterminated-string",
+    "args": [],
+    "files": {
+      "code.txt": "ok()\nprint(\"abc)\nmore\"\n"
+    },
+    "stdout": "unterminated string at 2:7\n",
+    "exit_code": 0
+  },
+  {
+    "name": "escaped-quote",
+    "args": [],
+    "files": {
+      "code.txt": "s = \"he said \\\"(\\\" \\\\\" + (x)\n"
+    },
+    "stdout": "ok 1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "backslash-at-eol",
+    "args": [],
+    "files": {
+      "code.txt": "a(\"x\\\n\")\n"
+    },
+    "stdout": "unterminated string at 1:3\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-file",
+    "args": [],
+    "files": {
+      "code.txt": ""
+    },
+    "stdout": "ok 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "comment-hides-quote",
+    "args": [],
+    "files": {
+      "code.txt": "# \"not a string\n[ ] # ]]]\n(\"#\")"
+    },
+    "stdout": "ok 2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "string-eof",
+    "args": [],
+    "files": {
+      "code.txt": "(\""
+    },
+    "stdout": "unterminated string at 1:2\n",
+    "exit_code": 0
+  }
+]

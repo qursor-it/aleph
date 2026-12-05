@@ -1,0 +1,13 @@
+{
+  "id": "b-json-path-query",
+  "category": "json",
+  "statement": "The program receives one argument, a query, and reads data.json from the current directory (one JSON value; numbers are integers, strings contain no escape sequences). A query is one or more steps separated by `.`. A step is an optional name followed by zero or more selectors, and must not be empty. A name is either `*` or one or more characters from letters, digits and `_`. A selector is `[` followed by `*` or an integer (an optional `-` and one or more digits 0-9) and then `]`. Examples: `store.books[*].title`, `[0].tags[-1]`, `*.id`, `a[*][1]`. If the query does not match this grammar, the program prints nothing and exits with code 1 (stderr is not checked). Evaluation keeps an ordered list of current values, starting with the whole document. Each step applies its name and then its selectors in order, each to every current value, the results replacing the list (in order). A name K yields the member K of an object that has it, and nothing otherwise. The name `*` yields all members of an object in ascending byte order of their keys, all elements of an array in order, and nothing for other values. A selector `[*]` yields all elements of an array and nothing for other values. A selector `[N]` yields element N of an array, counting from 0; a negative N counts from the end (-1 is the last element); out-of-range indices and non-arrays yield nothing. The program prints every final value on its own line as compact JSON (no whitespace at all, `,` and `:` as separators, object keys in ascending byte order at every level), then `matches=M`, and then, if M is at least 1 and every final value is an integer (true and false are not integers), `sum=S`. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "data.json"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

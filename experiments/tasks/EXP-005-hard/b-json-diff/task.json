@@ -1,0 +1,14 @@
+{
+  "id": "b-json-diff",
+  "category": "json",
+  "statement": "The program takes no arguments. It reads old.json and new.json from the current directory, each holding one JSON value (numbers are integers, strings contain no escape sequences, object keys are non-empty and contain only letters, digits and `_`). It prints the differences between them. Paths are written as `$` for the root, then `.KEY` for an object member and `[I]` for an array element. Two values are compared as follows: if both are objects, every key of either object is visited in ascending byte order: a key only in old prints `- PATH OLD`, a key only in new prints `+ PATH NEW`, and a key in both is compared recursively. If both are arrays, indices are visited in increasing order: indices present in both are compared recursively, extra indices in old print `- PATH OLD`, extra indices in new print `+ PATH NEW`. Otherwise, if the two values are not equal, it prints `~ PATH OLD -> NEW`. Values of different JSON types are never equal (1 and true differ, an object and an array differ), and scalars are equal when they have the same type and value. OLD and NEW are the values written as compact JSON: no whitespace at all, `,` and `:` as separators, object keys in ascending byte order at every level. After the differences it prints `changes=N`, N being the number of difference lines. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "old.json",
+      "new.json"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

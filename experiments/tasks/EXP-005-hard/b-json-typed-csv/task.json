@@ -1,0 +1,15 @@
+{
+  "id": "b-json-typed-csv",
+  "category": "json",
+  "statement": "The program takes no arguments. It reads table.csv from the current directory: comma-separated lines without quoting, LF line endings. The first line is a header of columns written `NAME:TYPE` where NAME is a non-empty string of letters, digits and `_`, and TYPE is one of `str`, `int`, `bool`, `list`. If the file is empty, a header column does not have this form, or two columns have the same NAME, the program prints nothing, writes no file and exits with code 1 (stderr is not checked). Each following line is a row; lines are numbered from 1 with the header as line 1. A row whose number of fields differs from the number of columns gets one error with column `*`. Otherwise each field is converted by its column type: `str` keeps the text; `int` accepts an optional `-` followed by one or more digits 0-9 and gives that integer (so `007` gives 7), and an empty field gives null; `bool` accepts `true`, `yes`, `1` as true and `false`, `no`, `0` as false, compared ignoring letter case, and an empty field gives null; `list` splits the text on `|` into a list of strings, and an empty field gives an empty list. A field that `int` or `bool` does not accept gives an error with that column's NAME; all such errors of a row are reported, in column order. A row with any error is left out of the records; any other row becomes an object mapping each NAME to its converted value. The program writes out.json containing `{\"errors\":[...],\"records\":[...]}`, where each error is `{\"column\":NAME,\"line\":N}` (errors in line order), and records are in line order. The file is in compact form: no whitespace at all, `,` and `:` as separators, object keys in ascending byte order at every level, followed by a single LF. The program prints `records=R errors=E` to stdout followed by LF, where E is the number of error objects.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "table.csv"
+    ],
+    "write": [
+      "out.json"
+    ]
+  },
+  "time_limit_s": 10
+}

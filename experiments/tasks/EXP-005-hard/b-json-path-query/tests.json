@@ -1,0 +1,112 @@
+[
+  {
+    "name": "prices-sum",
+    "args": [
+      "store.books[*].price"
+    ],
+    "files": {
+      "data.json": "{\n  \"store\": {\n    \"books\": [\n      {\n        \"title\": \"A\",\n        \"price\": 12,\n        \"tags\": [\n          \"x\",\n          \"y\"\n        ]\n      },\n      {\n        \"title\": \"B\",\n        \"price\": 30,\n        \"tags\": []\n      },\n      {\n        \"title\": \"C\",\n        \"price\": -2,\n        \"tags\": [\n          \"z\"\n        ],\n        \"extra\": {\n          \"b\": 1,\n          \"a\": 2\n        }\n      }\n    ],\n    \"open\": true,\n    \"zip\": 1\n  },\n  \"users\": [\n    {\n      \"id\": 3,\n      \"name\": \"ann\"\n    },\n    {\n      \"id\": 4\n    },\n    {\n      \"name\": \"cy\",\n      \"id\": true\n    }\n  ]\n}\n"
+    },
+    "stdout": "12\n30\n-2\nmatches=3\nsum=40\n",
+    "exit_code": 0
+  },
+  {
+    "name": "last-tag",
+    "args": [
+      "store.books[*].tags[-1]"
+    ],
+    "files": {
+      "data.json": "{\n  \"store\": {\n    \"books\": [\n      {\n        \"title\": \"A\",\n        \"price\": 12,\n        \"tags\": [\n          \"x\",\n          \"y\"\n        ]\n      },\n      {\n        \"title\": \"B\",\n        \"price\": 30,\n        \"tags\": []\n      },\n      {\n        \"title\": \"C\",\n        \"price\": -2,\n        \"tags\": [\n          \"z\"\n        ],\n        \"extra\": {\n          \"b\": 1,\n          \"a\": 2\n        }\n      }\n    ],\n    \"open\": true,\n    \"zip\": 1\n  },\n  \"users\": [\n    {\n      \"id\": 3,\n      \"name\": \"ann\"\n    },\n    {\n      \"id\": 4\n    },\n    {\n      \"name\": \"cy\",\n      \"id\": true\n    }\n  ]\n}\n"
+    },
+    "stdout": "\"y\"\n\"z\"\nmatches=2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "star-on-object",
+    "args": [
+      "store.*"
+    ],
+    "files": {
+      "data.json": "{\n  \"store\": {\n    \"books\": [\n      {\n        \"title\": \"A\",\n        \"price\": 12,\n        \"tags\": [\n          \"x\",\n          \"y\"\n        ]\n      },\n      {\n        \"title\": \"B\",\n        \"price\": 30,\n        \"tags\": []\n      },\n      {\n        \"title\": \"C\",\n        \"price\": -2,\n        \"tags\": [\n          \"z\"\n        ],\n        \"extra\": {\n          \"b\": 1,\n          \"a\": 2\n        }\n      }\n    ],\n    \"open\": true,\n    \"zip\": 1\n  },\n  \"users\": [\n    {\n      \"id\": 3,\n      \"name\": \"ann\"\n    },\n    {\n      \"id\": 4\n    },\n    {\n      \"name\": \"cy\",\n      \"id\": true\n    }\n  ]\n}\n"
+    },
+    "stdout": "[{\"price\":12,\"tags\":[\"x\",\"y\"],\"title\":\"A\"},{\"price\":30,\"tags\":[],\"title\":\"B\"},{\"extra\":{\"a\":2,\"b\":1},\"price\":-2,\"tags\":[\"z\"],\"title\":\"C\"}]\ntrue\n1\nmatches=3\n",
+    "exit_code": 0
+  },
+  {
+    "name": "ids-with-bool",
+    "args": [
+      "users[*].id"
+    ],
+    "files": {
+      "data.json": "{\n  \"store\": {\n    \"books\": [\n      {\n        \"title\": \"A\",\n        \"price\": 12,\n        \"tags\": [\n          \"x\",\n          \"y\"\n        ]\n      },\n      {\n        \"title\": \"B\",\n        \"price\": 30,\n        \"tags\": []\n      },\n      {\n        \"title\": \"C\",\n        \"price\": -2,\n        \"tags\": [\n          \"z\"\n        ],\n        \"extra\": {\n          \"b\": 1,\n          \"a\": 2\n        }\n      }\n    ],\n    \"open\": true,\n    \"zip\": 1\n  },\n  \"users\": [\n    {\n      \"id\": 3,\n      \"name\": \"ann\"\n    },\n    {\n      \"id\": 4\n    },\n    {\n      \"name\": \"cy\",\n      \"id\": true\n    }\n  ]\n}\n"
+    },
+    "stdout": "3\n4\ntrue\nmatches=3\n",
+    "exit_code": 0
+  },
+  {
+    "name": "nested-index",
+    "args": [
+      "store.books[2].extra"
+    ],
+    "files": {
+      "data.json": "{\n  \"store\": {\n    \"books\": [\n      {\n        \"title\": \"A\",\n        \"price\": 12,\n        \"tags\": [\n          \"x\",\n          \"y\"\n        ]\n      },\n      {\n        \"title\": \"B\",\n        \"price\": 30,\n        \"tags\": []\n      },\n      {\n        \"title\": \"C\",\n        \"price\": -2,\n        \"tags\": [\n          \"z\"\n        ],\n        \"extra\": {\n          \"b\": 1,\n          \"a\": 2\n        }\n      }\n    ],\n    \"open\": true,\n    \"zip\": 1\n  },\n  \"users\": [\n    {\n      \"id\": 3,\n      \"name\": \"ann\"\n    },\n    {\n      \"id\": 4\n    },\n    {\n      \"name\": \"cy\",\n      \"id\": true\n    }\n  ]\n}\n"
+    },
+    "stdout": "{\"a\":2,\"b\":1}\nmatches=1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "no-match",
+    "args": [
+      "store.books[5].title"
+    ],
+    "files": {
+      "data.json": "{\n  \"store\": {\n    \"books\": [\n      {\n        \"title\": \"A\",\n        \"price\": 12,\n        \"tags\": [\n          \"x\",\n          \"y\"\n        ]\n      },\n      {\n        \"title\": \"B\",\n        \"price\": 30,\n        \"tags\": []\n      },\n      {\n        \"title\": \"C\",\n        \"price\": -2,\n        \"tags\": [\n          \"z\"\n        ],\n        \"extra\": {\n          \"b\": 1,\n          \"a\": 2\n        }\n      }\n    ],\n    \"open\": true,\n    \"zip\": 1\n  },\n  \"users\": [\n    {\n      \"id\": 3,\n      \"name\": \"ann\"\n    },\n    {\n      \"id\": 4\n    },\n    {\n      \"name\": \"cy\",\n      \"id\": true\n    }\n  ]\n}\n"
+    },
+    "stdout": "matches=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "root-array-selectors",
+    "args": [
+      "[1][*]"
+    ],
+    "files": {
+      "data.json": "[[1], [2, [3]], 4]"
+    },
+    "stdout": "2\n[3]\nmatches=2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "star-star",
+    "args": [
+      "*.*"
+    ],
+    "files": {
+      "data.json": "{\"b\": [1, 2], \"a\": {\"y\": 3, \"x\": \"s\"}, \"c\": 5}"
+    },
+    "stdout": "\"s\"\n3\n1\n2\nmatches=4\n",
+    "exit_code": 0
+  },
+  {
+    "name": "bad-query",
+    "args": [
+      "store..books"
+    ],
+    "files": {
+      "data.json": "{\n  \"store\": {\n    \"books\": [\n      {\n        \"title\": \"A\",\n        \"price\": 12,\n        \"tags\": [\n          \"x\",\n          \"y\"\n        ]\n      },\n      {\n        \"title\": \"B\",\n        \"price\": 30,\n        \"tags\": []\n      },\n      {\n        \"title\": \"C\",\n        \"price\": -2,\n        \"tags\": [\n          \"z\"\n        ],\n        \"extra\": {\n          \"b\": 1,\n          \"a\": 2\n        }\n      }\n    ],\n    \"open\": true,\n    \"zip\": 1\n  },\n  \"users\": [\n    {\n      \"id\": 3,\n      \"name\": \"ann\"\n    },\n    {\n      \"id\": 4\n    },\n    {\n      \"name\": \"cy\",\n      \"id\": true\n    }\n  ]\n}\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "bad-selector",
+    "args": [
+      "users[x]"
+    ],
+    "files": {
+      "data.json": "{\n  \"store\": {\n    \"books\": [\n      {\n        \"title\": \"A\",\n        \"price\": 12,\n        \"tags\": [\n          \"x\",\n          \"y\"\n        ]\n      },\n      {\n        \"title\": \"B\",\n        \"price\": 30,\n        \"tags\": []\n      },\n      {\n        \"title\": \"C\",\n        \"price\": -2,\n        \"tags\": [\n          \"z\"\n        ],\n        \"extra\": {\n          \"b\": 1,\n          \"a\": 2\n        }\n      }\n    ],\n    \"open\": true,\n    \"zip\": 1\n  },\n  \"users\": [\n    {\n      \"id\": 3,\n      \"name\": \"ann\"\n    },\n    {\n      \"id\": 4\n    },\n    {\n      \"name\": \"cy\",\n      \"id\": true\n    }\n  ]\n}\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  }
+]

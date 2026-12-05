@@ -1,0 +1,14 @@
+{
+  "id": "b-json-schema-check",
+  "category": "json",
+  "statement": "The program takes no arguments. It reads schema.json and data.json from the current directory, each holding one JSON value; numbers are integers and strings contain no escape sequences. The schema is always valid. A schema is an object with a required `type` key, one of `object`, `array`, `string`, `integer`, `boolean`, `null`, and these optional keys: `properties` (object mapping key names to schemas, for type object), `required` (array of key names, type object), `closed` (boolean, type object), `items` (a schema, type array), `min` and `max` (integers; for an integer they bound the value, for a string its length, for an array its number of elements), and `enum` (array of strings, type string). The program validates the data against the schema and reports every error. Paths are written as `$` for the root, then `.KEY` for an object member and `[I]` for an array element (for example `$.users[2].name`). A value is checked as follows, producing errors in this order. (1) If its JSON type differs from `type` (true and false are booleans, not integers), report `PATH: expected TYPE` and check nothing else for this value. (2) For an object: for each name in `required`, in the listed order, that is not a key of the value, report `PATH: missing KEY`; then, if `closed` is true, for each key of the value not in `properties`, in ascending byte order, report `PATH: unexpected KEY`; then for each key of the value that is in `properties`, in ascending byte order, check the member against its schema. (3) For an integer, string or array, if `min` is present and the value (or length) is less than min, report `PATH: below min MIN`; if `max` is present and it is greater than max, report `PATH: above max MAX`. (4) For a string with `enum`, if it is not in the list, report `PATH: not in enum`. (5) For an array with `items`, check each element in index order. The program prints each error on its own line, then `errors=N`. Every line ends with LF. The exit code is 0 in all cases.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "schema.json",
+      "data.json"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

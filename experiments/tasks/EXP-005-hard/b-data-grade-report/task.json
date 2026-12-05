@@ -1,0 +1,16 @@
+{
+  "id": "b-data-grade-report",
+  "category": "data",
+  "statement": "The program takes no arguments. It reads two comma-separated files from the current directory (no quoting, LF line endings). weights.csv has the header `component,weight` followed by one line per component; it is well formed, component names are unique and every weight is a positive integer. scores.csv has the header `student,component,score` followed by zero or more lines. A scores line is ignored (and counted) if it does not have exactly 3 fields, if the student is empty, if the component is not listed in weights.csv, or if score is not a string of digits 0-9 whose value is between 0 and 100 inclusive. If a student has several valid lines for the same component, only the highest score counts. Every student with at least one valid line is reported; a component with no valid line for that student counts as score 0. A student's average is the sum of weight*score over all components divided by the sum of all weights, rounded to the nearest integer with exact halves rounded up. The grade is `A` for an average of at least 90, `B` for at least 80, `C` for at least 70, `D` for at least 60, otherwise `F`. The program writes report.csv: the header line `rank,student,average,grade` and then one line per student, sorted by average descending and then student name ascending (byte order). rank is the competition rank by average: 1 plus the number of students with a strictly higher average (so equal averages share a rank, e.g. 1,2,2,4). The program prints to stdout `students=S ignored=I` where S is the number of reported students and I the number of ignored lines. Every output line ends with LF; with no students, report.csv contains only the header line.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "weights.csv",
+      "scores.csv"
+    ],
+    "write": [
+      "report.csv"
+    ]
+  },
+  "time_limit_s": 10
+}

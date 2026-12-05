@@ -1,0 +1,113 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "base.json": "{\n  \"name\": \"app\",\n  \"port\": 80,\n  \"debug\": false,\n  \"db\": {\"host\": \"localhost\", \"pool\": {\"min\": 1, \"max\": 5}},\n  \"tags\": [\"a\", \"b\"],\n  \"zeta\": null\n}\n",
+      "override.json": "{\"port\": 8080, \"db\": {\"pool\": {\"max\": 20}}, \"debug\": true}\n"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "merged.json": "{\"db\":{\"host\":\"localhost\",\"pool\":{\"max\":20,\"min\":1}},\"debug\":true,\"name\":\"app\",\"port\":8080,\"tags\":[\"a\",\"b\"],\"zeta\":null}\n"
+    }
+  },
+  {
+    "name": "remove-with-null",
+    "args": [],
+    "files": {
+      "base.json": "{\n  \"name\": \"app\",\n  \"port\": 80,\n  \"debug\": false,\n  \"db\": {\"host\": \"localhost\", \"pool\": {\"min\": 1, \"max\": 5}},\n  \"tags\": [\"a\", \"b\"],\n  \"zeta\": null\n}\n",
+      "override.json": "{\"debug\": null, \"db\": {\"host\": null}, \"missing\": null}"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "merged.json": "{\"db\":{\"pool\":{\"max\":5,\"min\":1}},\"name\":\"app\",\"port\":80,\"tags\":[\"a\",\"b\"],\"zeta\":null}\n"
+    }
+  },
+  {
+    "name": "append-arrays",
+    "args": [],
+    "files": {
+      "base.json": "{\n  \"name\": \"app\",\n  \"port\": 80,\n  \"debug\": false,\n  \"db\": {\"host\": \"localhost\", \"pool\": {\"min\": 1, \"max\": 5}},\n  \"tags\": [\"a\", \"b\"],\n  \"zeta\": null\n}\n",
+      "override.json": "{\"+tags\": [\"c\", {\"k\": 1}], \"+fresh\": [1, 2], \"+db\": 5}"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "merged.json": "{\"+db\":5,\"db\":{\"host\":\"localhost\",\"pool\":{\"max\":5,\"min\":1}},\"debug\":false,\"fresh\":[1,2],\"name\":\"app\",\"port\":80,\"tags\":[\"a\",\"b\",\"c\",{\"k\":1}],\"zeta\":null}\n"
+    }
+  },
+  {
+    "name": "append-then-replace-order",
+    "args": [],
+    "files": {
+      "base.json": "{\n  \"name\": \"app\",\n  \"port\": 80,\n  \"debug\": false,\n  \"db\": {\"host\": \"localhost\", \"pool\": {\"min\": 1, \"max\": 5}},\n  \"tags\": [\"a\", \"b\"],\n  \"zeta\": null\n}\n",
+      "override.json": "{\"tags\": [\"x\"], \"+tags\": [\"y\"]}"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "merged.json": "{\"db\":{\"host\":\"localhost\",\"pool\":{\"max\":5,\"min\":1}},\"debug\":false,\"name\":\"app\",\"port\":80,\"tags\":[\"x\"],\"zeta\":null}\n"
+    }
+  },
+  {
+    "name": "object-replaces-scalar",
+    "args": [],
+    "files": {
+      "base.json": "{\n  \"name\": \"app\",\n  \"port\": 80,\n  \"debug\": false,\n  \"db\": {\"host\": \"localhost\", \"pool\": {\"min\": 1, \"max\": 5}},\n  \"tags\": [\"a\", \"b\"],\n  \"zeta\": null\n}\n",
+      "override.json": "{\"port\": {\"http\": 80, \"off\": null, \"+list\": [1], \"deep\": {\"x\": null}}, \"name\": [1, {\"a\": null}]}"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "merged.json": "{\"db\":{\"host\":\"localhost\",\"pool\":{\"max\":5,\"min\":1}},\"debug\":false,\"name\":[1,{\"a\":null}],\"port\":{\"deep\":{},\"http\":80,\"list\":[1]},\"tags\":[\"a\",\"b\"],\"zeta\":null}\n"
+    }
+  },
+  {
+    "name": "append-to-non-array-fails",
+    "args": [],
+    "files": {
+      "base.json": "{\n  \"name\": \"app\",\n  \"port\": 80,\n  \"debug\": false,\n  \"db\": {\"host\": \"localhost\", \"pool\": {\"min\": 1, \"max\": 5}},\n  \"tags\": [\"a\", \"b\"],\n  \"zeta\": null\n}\n",
+      "override.json": "{\"port\": 1, \"+name\": [\"x\"]}"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "top-level-array-fails",
+    "args": [],
+    "files": {
+      "base.json": "[1,2]",
+      "override.json": "{}"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "nested-append",
+    "args": [],
+    "files": {
+      "base.json": "{\"a\":{\"b\":{\"c\":[1]}},\"Z\":0,\"_\":1}",
+      "override.json": "{\"a\":{\"b\":{\"+c\":[2,3],\"+d\":[]}}, \"B\": {}}"
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "merged.json": "{\"B\":{},\"Z\":0,\"_\":1,\"a\":{\"b\":{\"c\":[1,2,3],\"d\":[]}}}\n"
+    }
+  },
+  {
+    "name": "empty-objects",
+    "args": [],
+    "files": {
+      "base.json": "{}",
+      "override.json": " { } "
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "merged.json": "{}\n"
+    }
+  }
+]

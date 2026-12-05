@@ -1,0 +1,15 @@
+{
+  "id": "b-data-dedupe-contacts",
+  "category": "data",
+  "statement": "The program takes no arguments. It reads contacts.csv from the current directory: the header line `id,name,email,phone,updated` followed by zero or more data lines, each with exactly 5 comma-separated fields (no quoting, LF line endings). id is non-empty; name, email and phone may be empty; updated is a date `YYYY-MM-DD`. The normalized email is the email converted to lowercase, with the part of the local part (the text before the `@`) starting at the first `+` removed: `Ann.Lee+news@Mail.com` becomes `ann.lee@mail.com`. Every email contains at most one `@`; an email without `@` is all local part; a `+` after the `@` is kept. Lines whose normalized email is non-empty and equal are duplicates of each other and form one group; a line with an empty email forms a group on its own. In each group the winner is the line with the most non-empty fields among name and phone; ties go to the latest updated date, then to the line that appears first. The merged record takes the winner's id, the winner's name and phone, the normalized email, and the latest updated date in the group. If the winner's name is empty, the merged name is the first non-empty name among the other lines of the group taken in the same precedence order (most non-empty of name and phone, then latest date, then earliest line); the phone is filled in the same way independently. The program writes clean.csv: the same header line, then one merged record per group, in the order in which each group's first line appears in the input. It prints `kept=K removed=R` to stdout, where K is the number of groups and R the number of input data lines minus K. Every output line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "contacts.csv"
+    ],
+    "write": [
+      "clean.csv"
+    ]
+  },
+  "time_limit_s": 10
+}

@@ -1,0 +1,15 @@
+{
+  "id": "b-json-install-order",
+  "category": "json",
+  "statement": "The program receives one or more arguments, the names of the packages to install. It reads packages.json from the current directory: a JSON object (numbers are integers, strings contain no escape sequences) mapping each package name to an object with an integer `size` and an array `deps` of package names (always well formed; a name may be listed more than once in deps, which counts once). The needed set is the requested packages plus, recursively, every dependency of a needed package. If some needed names (requested or dependencies) are not keys of packages.json, the program writes plan.json containing `{\"error\":\"missing\",\"names\":[...]}` with those names sorted in ascending byte order and no duplicates. Otherwise it computes an install order of the needed set in which every package comes after all of its dependencies: repeatedly, among the not yet installed needed packages whose dependencies are all installed, the one smallest in byte order is installed next. If at some point no package can be installed but some remain (a dependency cycle), plan.json contains `{\"error\":\"cycle\",\"names\":[...]}` listing all remaining packages in ascending byte order. Otherwise plan.json contains `{\"order\":[...],\"total_size\":S}` with the install order and the sum of the sizes of the needed packages. A package that depends on itself is a cycle. In all cases the keys appear in exactly the order shown, the file is in compact form (no whitespace at all, `,` and `:` as separators) and ends with a single LF. The program prints nothing.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "packages.json"
+    ],
+    "write": [
+      "plan.json"
+    ]
+  },
+  "time_limit_s": 10
+}

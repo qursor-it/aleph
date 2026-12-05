@@ -1,0 +1,117 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "doc.txt": "one\ntwo\nthree\nfour\n",
+      "edits.txt": "r 2 TWO\nd 3\na 0 zero\na 3 after-three\na 4 end\na 0 zero-b\n"
+    },
+    "stdout": "deleted 1 replaced 1 added 4\nlines 7\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.txt": "zero\nzero-b\none\nTWO\nafter-three\nfour\nend\n"
+    }
+  },
+  {
+    "name": "order-independent",
+    "args": [],
+    "files": {
+      "doc.txt": "one\ntwo\nthree\nfour\n",
+      "edits.txt": "a 4 x\n\nd 1\nd 4\na 1 y\nr 2  spaced  \n"
+    },
+    "stdout": "deleted 2 replaced 1 added 2\nlines 4\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.txt": "y\n spaced  \nthree\nx\n"
+    }
+  },
+  {
+    "name": "empty-edits",
+    "args": [],
+    "files": {
+      "doc.txt": "one\ntwo\nthree\nfour\n",
+      "edits.txt": ""
+    },
+    "stdout": "deleted 0 replaced 0 added 0\nlines 4\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.txt": "one\ntwo\nthree\nfour\n"
+    }
+  },
+  {
+    "name": "empty-doc",
+    "args": [],
+    "files": {
+      "doc.txt": "",
+      "edits.txt": "a 0 first\na 0 second\na 0 \n"
+    },
+    "stdout": "deleted 0 replaced 0 added 3\nlines 3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.txt": "first\nsecond\n\n"
+    }
+  },
+  {
+    "name": "conflict",
+    "args": [],
+    "files": {
+      "doc.txt": "one\ntwo\nthree\nfour\n",
+      "edits.txt": "d 2\nr 2 again\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "out-of-range",
+    "args": [],
+    "files": {
+      "doc.txt": "one\ntwo\nthree\nfour\n",
+      "edits.txt": "a 5 x\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "delete-zero",
+    "args": [],
+    "files": {
+      "doc.txt": "one\ntwo\nthree\nfour\n",
+      "edits.txt": "d 0\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "bad-syntax",
+    "args": [],
+    "files": {
+      "doc.txt": "one\ntwo\nthree\nfour\n",
+      "edits.txt": "r 3\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "bad-syntax-extra",
+    "args": [],
+    "files": {
+      "doc.txt": "one\ntwo\nthree\nfour\n",
+      "edits.txt": "d 3 x\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "leading-zero-and-empty-replace",
+    "args": [],
+    "files": {
+      "doc.txt": "a\nb",
+      "edits.txt": "r 02 \nd 001\n"
+    },
+    "stdout": "deleted 1 replaced 1 added 0\nlines 1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.txt": "\n"
+    }
+  }
+]

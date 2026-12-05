@@ -1,0 +1,13 @@
+{
+  "id": "a-text-expr-eval",
+  "category": "text",
+  "statement": "The program reads exprs.txt from the current directory. Lines are separated by LF. Lines that are empty or contain only spaces are skipped and produce no output. Every other line holds one integer expression, and the program prints one line for it on stdout, ending with LF. It writes no files.\n\nTokens: a number is a maximal run of ASCII digits (a non-negative decimal integer); the operators are + - * / % and the parentheses ( ). Spaces separate tokens and are otherwise ignored. Grammar, from lowest to highest precedence:\n  expr  = term { ('+' | '-') term }\n  term  = unary { ('*' | '/' | '%') unary }\n  unary = '-' unary | primary\n  primary = number | '(' expr ')'\nBinary operators are left-associative. Unary minus binds tighter than every binary operator (so -7/2 means (-7)/2). There is no unary plus. Division / truncates toward zero; % gives the remainder a - (a / b) * b, which has the sign of the left operand (or is 0). All values in the tests fit in signed 64-bit integers.\n\nIf the expression is valid, print its value in decimal (with a leading - if negative). Otherwise print 'error at C: MESSAGE', where C is a 1-based column in the line, using the first rule that applies:\n1. If the line contains a character other than digits, spaces and the operators/parentheses above, MESSAGE is 'unexpected character' and C is the column of the first such character.\n2. If the token sequence does not match the grammar, parse left to right and report the first token where the parse cannot continue: MESSAGE is 'unexpected token' with C the column of that token's first character, or, if the parse needs another token but the line has ended, MESSAGE is 'unexpected end' with C equal to the line length plus 1 (trailing spaces count in the length). Tokens left over after a complete expression are 'unexpected token'.\n3. Otherwise the expression is evaluated, the left operand of each binary operator fully before its right operand, and each operator applied after both its operands. The first division or remainder by zero met in this order gives MESSAGE 'division by zero' with C the column of that / or % operator.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "exprs.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

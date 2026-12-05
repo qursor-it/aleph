@@ -1,0 +1,101 @@
+[
+  {
+    "name": "top-1",
+    "args": [
+      "1"
+    ],
+    "files": {
+      "sales.tsv": "category\titem\tunits\ndrink\ttea\t40\ndrink\tcoffee\t55\ndrink\tjuice\t40\ndrink\twater\t10\nfood\tbread\t7\nfood\trice\t9\ndrink\tmilk\t40\n"
+    },
+    "stdout": "== drink ==\n1. coffee 55 30%\n== food ==\n1. rice 9 56%\nignored=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "top-2-ties-expand",
+    "args": [
+      "2"
+    ],
+    "files": {
+      "sales.tsv": "category\titem\tunits\ndrink\ttea\t40\ndrink\tcoffee\t55\ndrink\tjuice\t40\ndrink\twater\t10\nfood\tbread\t7\nfood\trice\t9\ndrink\tmilk\t40\n"
+    },
+    "stdout": "== drink ==\n1. coffee 55 30%\n2. juice 40 22%\n2. milk 40 22%\n2. tea 40 22%\n== food ==\n1. rice 9 56%\n2. bread 7 44%\nignored=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "top-4-skips-rank",
+    "args": [
+      "4"
+    ],
+    "files": {
+      "sales.tsv": "category\titem\tunits\ndrink\ttea\t40\ndrink\tcoffee\t55\ndrink\tjuice\t40\ndrink\twater\t10\nfood\tbread\t7\nfood\trice\t9\ndrink\tmilk\t40\n"
+    },
+    "stdout": "== drink ==\n1. coffee 55 30%\n2. juice 40 22%\n2. milk 40 22%\n2. tea 40 22%\n== food ==\n1. rice 9 56%\n2. bread 7 44%\nignored=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "summed-duplicates",
+    "args": [
+      "2"
+    ],
+    "files": {
+      "sales.tsv": "category\titem\tunits\na\tx\t5\na\ty\t3\na\ty\t3\na\tz\t6\na\tx\t0\n"
+    },
+    "stdout": "== a ==\n1. y 6 35%\n1. z 6 35%\nignored=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "zero-and-empty-category",
+    "args": [
+      "3"
+    ],
+    "files": {
+      "sales.tsv": "category\titem\tunits\nz\tonly\t0\ny\tk\t0\ny\tk\t1\nB\tq\t2\n"
+    },
+    "stdout": "== B ==\n1. q 2 100%\n== y ==\n1. k 1 100%\nignored=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "ignored-lines",
+    "args": [
+      "5"
+    ],
+    "files": {
+      "sales.tsv": "category\titem\tunits\nc\ti\t1\nc\t\t1\n\ti\t1\nc\ti\t-1\nc\ti\t1.0\nc\ti\nc\ti\t1\tx\nc\tj\t\n"
+    },
+    "stdout": "== c ==\n1. i 1 100%\nignored=7\n",
+    "exit_code": 0
+  },
+  {
+    "name": "share-rounding",
+    "args": [
+      "9"
+    ],
+    "files": {
+      "sales.tsv": "category\titem\tunits\nr\ta\t1\nr\tb\t1\nr\tc\t1\nr\td\t5\ns\tx\t1\ns\ty\t7\n"
+    },
+    "stdout": "== r ==\n1. d 5 63%\n2. a 1 13%\n2. b 1 13%\n2. c 1 13%\n== s ==\n1. y 7 88%\n2. x 1 13%\nignored=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "header-only",
+    "args": [
+      "3"
+    ],
+    "files": {
+      "sales.tsv": "category\titem\tunits\n"
+    },
+    "stdout": "ignored=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "large-n",
+    "args": [
+      "100"
+    ],
+    "files": {
+      "sales.tsv": "category\titem\tunits\nm\tb\t2\nm\ta\t2\nm\tC\t2\nm\td\t1\n"
+    },
+    "stdout": "== m ==\n1. C 2 29%\n1. a 2 29%\n1. b 2 29%\n4. d 1 14%\nignored=0\n",
+    "exit_code": 0
+  }
+]

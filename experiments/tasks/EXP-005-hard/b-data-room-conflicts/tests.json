@@ -1,0 +1,74 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "bookings.csv": "id,room,start,end\nb1,red,09:00,10:00\nb2,red,09:30,11:00\nb3,blue,09:00,09:30\nb4,red,10:00,10:30\n"
+    },
+    "stdout": "blue: 1 bookings, 30 minutes\nred: 3 bookings, 120 minutes\n  b1 b2 09:30-10:00\n  b2 b4 10:00-10:30\ninvalid=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "touching-no-conflict",
+    "args": [],
+    "files": {
+      "bookings.csv": "id,room,start,end\na,r,08:00,09:00\nb,r,09:00,10:00\nc,r,10:00,10:01\n"
+    },
+    "stdout": "r: 3 bookings, 121 minutes\ninvalid=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "nested-and-equal-start",
+    "args": [],
+    "files": {
+      "bookings.csv": "id,room,start,end\nz,hall,08:00,12:00\ny,hall,08:00,09:00\nx,hall,10:00,11:00\nw,hall,10:30,13:00\nv,hall,14:00,15:00\n"
+    },
+    "stdout": "hall: 5 bookings, 360 minutes\n  y z 08:00-09:00\n  z x 10:00-11:00\n  x w 10:30-11:00\n  z w 10:30-12:00\ninvalid=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "invalid-lines",
+    "args": [],
+    "files": {
+      "bookings.csv": "id,room,start,end\na,r,08:00,09:00\na,r,10:00,11:00\nb,r,09:00,09:00\nc,r,10:00,09:00\nd,r,24:00,24:30\ne,r,8:00,09:00\nf,,08:00,09:00\n,r,08:00,09:00\ng,r,08:00\nh,r,08:60,09:00\ni,r,07:00,08:30\n"
+    },
+    "stdout": "r: 2 bookings, 120 minutes\n  i a 08:00-08:30\ninvalid=9\n",
+    "exit_code": 0
+  },
+  {
+    "name": "duplicate-id-after-invalid",
+    "args": [],
+    "files": {
+      "bookings.csv": "id,room,start,end\nq,r,10:00,09:00\nq,r,10:00,11:00\nq,s,10:00,11:00\n"
+    },
+    "stdout": "r: 1 bookings, 60 minutes\ninvalid=2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "many-rooms-order",
+    "args": [],
+    "files": {
+      "bookings.csv": "id,room,start,end\n1,b,00:00,23:59\n2,B,12:00,13:00\n3,a,01:00,02:00\n4,b,23:00,23:59\n10,b,05:00,06:00\n"
+    },
+    "stdout": "B: 1 bookings, 60 minutes\na: 1 bookings, 60 minutes\nb: 3 bookings, 1439 minutes\n  1 10 05:00-06:00\n  1 4 23:00-23:59\ninvalid=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "header-only",
+    "args": [],
+    "files": {
+      "bookings.csv": "id,room,start,end\n"
+    },
+    "stdout": "invalid=0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "chain",
+    "args": [],
+    "files": {
+      "bookings.csv": "id,room,start,end\np1,x,09:00,10:30\np2,x,10:00,11:30\np3,x,11:00,12:00\np4,x,09:15,09:45\n"
+    },
+    "stdout": "x: 4 bookings, 180 minutes\n  p1 p4 09:15-09:45\n  p1 p2 10:00-10:30\n  p2 p3 11:00-11:30\ninvalid=0\n",
+    "exit_code": 0
+  }
+]

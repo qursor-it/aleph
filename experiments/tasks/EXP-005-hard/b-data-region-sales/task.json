@@ -1,0 +1,14 @@
+{
+  "id": "b-data-region-sales",
+  "category": "data",
+  "statement": "The program takes no arguments. It reads two comma-separated files from the current directory; fields are never quoted and each line ends with LF. customers.csv has the header line `id,name,region` followed by one line per customer; it is always well formed, customer ids are unique, and regions are non-empty lowercase words. orders.csv has the header line `order_id,customer_id,amount_cents,status` followed by zero or more data lines. A data line is malformed if it does not have exactly 4 fields, if order_id or customer_id is empty, if amount_cents is not a non-empty string of digits 0-9, or if status is not one of `paid`, `refunded`, `cancelled`. Malformed lines are skipped and counted. Among the remaining lines, an order_id that already appeared on an earlier non-malformed line is a duplicate: the line is skipped and counted as a duplicate. Each other line is joined with customers.csv on customer_id; when no customer matches, its region is `UNKNOWN`. A `paid` order adds amount_cents to its region's net, a `refunded` order subtracts it, and both add 1 to the region's order count; a `cancelled` order changes nothing (but still counts as an occurrence of its order_id). The program prints one line per region that has an order count of at least 1, formatted `REGION,COUNT,NET` where NET is the net in currency units with exactly two decimals: a `-` sign if negative, the integer part of the absolute value divided by 100 without leading zeros (0 if less than 100 cents), a `.`, and the remainder as two digits (for example -5 cents is `-0.05`, 123456 cents is `1234.56`, 0 is `0.00`). Lines are sorted by net descending, ties by region name ascending (byte order). After the region lines it prints `malformed=M` and then `duplicates=D`. Every printed line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "customers.csv",
+      "orders.csv"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

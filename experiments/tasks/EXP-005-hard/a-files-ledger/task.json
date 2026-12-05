@@ -1,0 +1,17 @@
+{
+  "id": "a-files-ledger",
+  "category": "files",
+  "statement": "The program reads accounts.txt and transactions.txt from the current directory, applies the transactions, writes balances.txt and rejected.txt, and prints a summary on stdout.\n\nAmounts are written as D.CC: one or more ASCII digits, a dot, and exactly two digits (cents), with no sign; for example 0.05, 12.30, 007.00. Internally use integer cents. All sums fit in signed 64-bit integers.\n\naccounts.txt: lines separated by LF (a final LF does not create an extra line); empty lines are ignored; every other line is ID AMOUNT separated by one space, where ID is a non-empty token without spaces and AMOUNT is the opening balance in the format above. IDs are unique and the file is always well-formed.\n\ntransactions.txt: lines separated by LF (a final LF does not create an extra line), numbered from 1 (empty lines count in the numbering). Each line is split on single spaces (so consecutive spaces produce empty fields). The commands are:\n  deposit ID AMOUNT\n  withdraw ID AMOUNT\n  transfer FROM TO AMOUNT\nTransactions are processed in order. A transaction is rejected with the first reason that applies:\n1. malformed: the first field is not one of the three commands, the number of fields is wrong for the command, the amount is not in the format above, or the amount is zero (empty lines are malformed too);\n2. unknown-account: an ID (any of them) is not in accounts.txt;\n3. same-account: a transfer whose FROM and TO are equal;\n4. insufficient-funds: a withdraw or transfer whose amount is greater than the current balance of the paying account.\nOtherwise it is applied: deposit adds the amount, withdraw subtracts it, transfer moves it from FROM to TO. Balances never go negative.\n\nbalances.txt: one line 'ID AMOUNT' per account, in ascending ASCII order of ID, with the final balance formatted as the integer part without leading zeros (0 if less than one unit), a dot and exactly two digits (for example 0.05, 1200.00). rejected.txt: one line 'LINE REASON' per rejected transaction in order, where LINE is its line number and REASON one of the four words above (empty if none). Every line ends with LF.\n\nstdout: 'applied A rejected R' and then 'total T', where T is the sum of all final balances in the same amount format; each line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "accounts.txt",
+      "transactions.txt"
+    ],
+    "write": [
+      "balances.txt",
+      "rejected.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

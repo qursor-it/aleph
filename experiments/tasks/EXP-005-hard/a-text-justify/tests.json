@@ -1,0 +1,101 @@
+[
+  {
+    "name": "basic",
+    "args": [
+      "20"
+    ],
+    "files": {
+      "text.txt": "The quick brown fox jumps over the lazy dog and keeps running far away.\n\n\nSecond   paragraph\twith  odd    spacing\nacross lines.\n"
+    },
+    "stdout": "The  quick brown fox\njumps  over the lazy\ndog     and    keeps\nrunning far away.\n\nSecond     paragraph\nwith   odd   spacing\nacross lines.\n",
+    "exit_code": 0
+  },
+  {
+    "name": "narrow-long-words",
+    "args": [
+      "6"
+    ],
+    "files": {
+      "text.txt": "a internationalization b cc dd\nsupercalifragilistic\n"
+    },
+    "stdout": "a\ninternationalization\nb   cc\ndd\nsupercalifragilistic\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-file",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "text.txt": ""
+    },
+    "stdout": "",
+    "exit_code": 0
+  },
+  {
+    "name": "blank-lines-only",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "text.txt": "\n  \n\t\n"
+    },
+    "stdout": "",
+    "exit_code": 0
+  },
+  {
+    "name": "single-word",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "text.txt": "\n\nhello\n\n"
+    },
+    "stdout": "hello\n",
+    "exit_code": 0
+  },
+  {
+    "name": "exact-fit",
+    "args": [
+      "11"
+    ],
+    "files": {
+      "text.txt": "hello world hello world x\n"
+    },
+    "stdout": "hello world\nhello world\nx\n",
+    "exit_code": 0
+  },
+  {
+    "name": "extra-spaces-left",
+    "args": [
+      "16"
+    ],
+    "files": {
+      "text.txt": "aa bb cc dd ee ff gg hh ii jj kk ll mm\nnn\n\nend of text\n"
+    },
+    "stdout": "aa  bb  cc dd ee\nff  gg  hh ii jj\nkk ll mm nn\n\nend of text\n",
+    "exit_code": 0
+  },
+  {
+    "name": "width-one",
+    "args": [
+      "1"
+    ],
+    "files": {
+      "text.txt": "a b cd e"
+    },
+    "stdout": "a\nb\ncd\ne\n",
+    "exit_code": 0
+  },
+  {
+    "name": "many-paragraphs",
+    "args": [
+      "30"
+    ],
+    "files": {
+      "text.txt": "One two three four five six seven eight nine ten eleven twelve thirteen.\n\nShort.\n\n\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\n"
+    },
+    "stdout": "One  two  three  four five six\nseven  eight  nine  ten eleven\ntwelve thirteen.\n\nShort.\n\nLorem  ipsum  dolor  sit amet,\nconsectetur  adipiscing  elit,\nsed    do    eiusmod    tempor\nincididunt ut labore et dolore\nmagna aliqua.\n",
+    "exit_code": 0
+  }
+]
