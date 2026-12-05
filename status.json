@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T01:12:27+00:00",
+ "at": "2026-12-05T01:17:31+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 76,
+  "done": 80,
   "total": 30,
-  "first_pass": 74,
-  "final_pass": 76,
+  "first_pass": 78,
+  "final_pass": 80,
   "last": {
-   "problem": "HumanEval_86_anti_shuffle",
+   "problem": "HumanEval_101_words_string",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 772,
-   "reasoning_tail": "ction application left associative: `sort split w \"\"` okay. `join sort split w \"\" \"\"` parse join (sort (split w \"\")) \"\". Good.\n\nMain antishuffle: join map @sortword split s \" \" \" \". map function then list then sep. `join map @sortword split s \" \" \" \"` parse join (map @sortword (split s \" \")) \" \". Good.\n\nBut map @sortword: @fnref usable. Yes.\n\nNeed keep header doc/ex lines. Answer code block. Ensure doc string escapes. Copy exactly.\n\nPotential issue T005: helper name can't reuse. Fine.\n\nSort list str supported (T primitive includes str). Unicode chars sort by unicode/ascii? ASCII strings. Fine.\n\nNeed ensure `split w \"\"` yields chars and `sort` stable etc.\n\nOne corner: spaces \"keep blank spaces\" multiple spaces, split/join. Good.\n\nCould simplify no helper: join map lam x join sort split x \"\" \"\" split s \" \" \" \" but helper required each helper at least ex. Use helper.\n\nNeed answer only code.",
-   "code": "fn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n ex sortword \"World!!!\" = \"!!!Wdlor\"\n join sort split w \"\" \"\"\nfn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join map @sortword split s \" \" \" \"\n"
+   "reasoning_tokens": 1396,
+   "reasoning_tail": "e interpreted as `cat acc (fields x)` because cat takes 2. Yes.\n\nPotential parser issue with `fold lam acc chunk cat acc fields chunk empty str split s \",\"` all inline. Example in spec `fold lam a x + a x 0 [1 2 3 4]` works. So analogous.\n\nNeed include helper? No.\n\nBut check T005 binder names: `acc`, `chunk` not reused with s. Fine. Lambda binder cannot reuse fn/builtin names: chunk, acc not builtin. s param distinct.\n\nNeed doc line maybe escaped newline. Keep exactly as prompt maybe splits across lines? In Aleph one space = fn body line. The doc string contains `\\n` escape. We can put:\n` doc \"You will be given ... Your task is\\nto split ...\\n\\nFor example:\"`\nThat's one line in block. Good.\n\nWould tests (`ex`) for wordsstring use exact output. Yes.\n\nNeed maybe add at least one ex line for helper if any; none.\n\nNeed answer in one ```aleph block and nothing else. Use final with code block.",
+   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n fold lam acc chunk cat acc fields chunk empty str split s \",\"\n"
   }
  },
  "queue": [
