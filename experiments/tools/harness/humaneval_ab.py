@@ -72,6 +72,21 @@ FIRST = {
         "Answer with the complete code in one ```python block and nothing else.\n\n{prompt}"
     ),
 }
+# Later problems of a multi-problem session (--batch): the language card is not sent again.
+NEXT = {
+    "aleph": ("Next problem, same language and rules as before.\n"
+              "Complete the function below. Keep its header, doc and ex lines; add the body and any "
+              "helper functions (each with at least one ex line).\n"
+              "Answer with the complete code in one ```aleph block and nothing else.\n\n{prompt}"),
+    "surface": ("Next problem, same surface syntax and rules as before.\n"
+                "Complete the function below. Keep its header, doc and ex lines; add the body and any "
+                "helper functions (each with at least one ex line).\n"
+                "Answer with the complete code in one ```aleph block and nothing else.\n\n{prompt}"),
+    "python": ("Next problem.\nComplete the Python function below. Keep its signature and docstring; add the body "
+               "and any imports or helper functions.\nAnswer with the complete code in one ```python block "
+               "and nothing else.\n\n{prompt}"),
+}
+
 FEEDBACK = ("Your code does not pass the checks:\n{output}\n"
             "Fix it. Answer with the complete corrected code in one ```{lang} block and nothing else.")
 # EXP-005 ablation: the model learns that the visible check failed, not why.
@@ -247,7 +262,7 @@ class FakeBackend:
         self.messages = []
 
     def start(self):
-        pass
+        self.starts = getattr(self, "starts", 0) + 1
 
     def send(self, message):
         self.messages.append(message)
@@ -355,13 +370,16 @@ def send_with_empty_retry(backend, message):
         time.sleep(wait)
 
 
-def session(backend, lang, prob, rounds, llms_path=None, feedback="full"):
+def session(backend, lang, prob, rounds, llms_path=None, feedback="full", continue_session=False):
     if llms_path is None:
         llms_path = SURFACE_LLMS if lang == "surface" else LLMS
     llms = pathlib.Path(llms_path).read_text(encoding="utf-8")
     prompt = surface_prompt(prob) if lang == "surface" else prob[lang]["prompt"]
-    message = FIRST[lang].format(llms=llms, prompt=prompt)
-    backend.start()
+    if continue_session:
+        message = NEXT[lang].format(prompt=prompt)  # same conversation: the card was given with the first problem
+    else:
+        message = FIRST[lang].format(llms=llms, prompt=prompt)
+        backend.start()
     log = []
     for n in range(1, rounds + 1):
         t0 = time.time()
@@ -439,15 +457,25 @@ def cmd_run(a):
             "overhead": overhead}
     if feedback != "full":
         meta["feedback"] = feedback  # absent in older logs means full
-    for prob in probs:
+    batch = getattr(a, "batch", 1) or 1
+    if batch > 1:
+        meta["batch"] = batch  # absent in older logs means one problem per session
+    position, chunk = 0, -1
+    for i, prob in enumerate(probs):
         if (prob["name"], a.lang, a.rep) in done:
             continue
-        rounds = session(backend, a.lang, prob, a.rounds, llms_path=llms_path, feedback=feedback)
+        if batch > 1 and i // batch != chunk:
+            chunk, position = i // batch, 0  # a new conversation every `batch` problems
+        rounds = session(backend, a.lang, prob, a.rounds, llms_path=llms_path, feedback=feedback,
+                         continue_session=batch > 1 and position > 0)
         rec = {"exp": "EXP-002", "bench": "humaneval", "name": prob["name"], "task_id": prob["task_id"],
                "lang": a.lang, "model": a.model, "rep": a.rep, **meta, "rounds": rounds,
                "first": rounds[0]["hidden"], "final": rounds[-1]["hidden"]}
         if rounds[-1].get("error"):
             rec["error"] = rounds[-1]["error"]
+        if batch > 1:
+            rec["chunk"], rec["position"] = chunk, position
+            position += 1
         with out.open("a") as f:
             f.write(json.dumps(rec) + "\n")
         print(f"{prob['name']:28} {a.lang:6} rounds {len(rounds)} first {rec['first']:10} final {rec['final']}",
@@ -580,6 +608,8 @@ def main(argv=None):
     r.add_argument("--limit", type=int)
     r.add_argument("--llms", help="spec file sent to the model (default: llms.txt)")
     r.add_argument("--overhead", type=int, help="skip calibration and use this per-call overhead")
+    r.add_argument("--batch", type=int, default=1,
+                   help="problems per conversation: the card is sent with the first only (E6)")
     r.add_argument("--feedback", choices=["full", "bare"], default="full",
                    help="bare: say only that the visible check failed (EXP-005 ablation)")
     b = sub.add_parser("build-python")

@@ -372,5 +372,27 @@ class HumanEvalABTest(unittest.TestCase):
         self.assertEqual(m[("median net input tokens per session", "aleph")]["value"], 500)
 
 
+    def test_batch_sends_the_card_once_per_conversation(self):
+        import argparse
+        probs = h.problems()[:3]
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = pathlib.Path(tmp, "a.json")
+            answers.write_text(json.dumps(["no code"] * 3))
+            backend = h.FakeBackend(str(answers))
+            make, h.make_backend = h.make_backend, lambda spec, wd: backend
+            try:
+                h.cmd_run(argparse.Namespace(model="fake:x", lang="aleph", out=str(pathlib.Path(tmp, "log.jsonl")),
+                                             rep=1, rounds=1, only=",".join(p["name"] for p in probs), limit=None,
+                                             llms=None, overhead=0, feedback="full", batch=2))
+            finally:
+                h.make_backend = make
+            recs = [json.loads(l) for l in pathlib.Path(tmp, "log.jsonl").read_text().splitlines()]
+        self.assertEqual(backend.starts, 2)
+        self.assertIn("complete reference", backend.messages[0])
+        self.assertTrue(backend.messages[1].startswith("Next problem"))
+        self.assertNotIn("complete reference", backend.messages[1])
+        self.assertIn("complete reference", backend.messages[2])
+        self.assertEqual([(r["chunk"], r["position"], r["batch"]) for r in recs], [(0, 0, 2), (0, 1, 2), (1, 0, 2)])
+
 if __name__ == "__main__":
     unittest.main()
