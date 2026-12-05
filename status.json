@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:02:29+00:00",
+ "at": "2026-12-05T00:07:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 35,
+  "done": 40,
   "total": 30,
-  "first_pass": 34,
-  "final_pass": 35,
+  "first_pass": 39,
+  "final_pass": 40,
   "last": {
-   "problem": "HumanEval_29_filter_by_prefix",
+   "problem": "HumanEval_56_correct_bracketing",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 648,
-   "reasoning_tail": " `starts s prefix` is full application, then `strings` is next arg to filter. Good. However application syntax no parentheses; the lambda body extends how far? Lambda `lam s starts s prefix` body would be `starts s prefix`, then filter applied to lambda and strings. Yes probably.\n\nBut could body be parsed as `starts s prefix strings` all inside lambda, then filter only gets lambda? Need grammar ambiguous. Standard grammar likely lambda body is expression E and function application has arity known. Need know parse of `filter lam x > x 0 [-1 0 2]` from examples. There: `filter lam x > x 0 [-1 0 2]`. If lambda body extended maximally, it would parse `> x 0 [-1...]`? But `>` takes 2 args, so can't take third. So lambda body is one expression, then remaining apply to filter. Good. Our expression `starts s prefix` is complete, remaining strings applies to filter. Good.\n\nAnswer code block only.",
-   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
+   "reasoning_tokens": 7124,
+   "reasoning_tail": "omplete and it takes exactly 2; then next expression is arg2 of if. So fine.\n\nPotential issue: The parser might treat all operators right-associative? But with fixed arity prefix, no infix; no precedence. The examples show `+ n 1` etc. So fine.\n\nCould perhaps improve readability by using `let` to bind? Not needed.\n\nLet's maybe consider using `at` instead of `nth` to avoid potential runtime R006 if i out-of-bounds due to bug. But we guard. Fine.\n\nOne more thought: The function `bal` has parameter names `d`, `i`, `cs`, but `i` might conflict with the `i64` type? Type names are global names? T005 says params/lets/binders may not reuse a param/local/fn/ctor/builtin name. It doesn't mention type names. `i` not type. fine. `d` fine.\n\nPotential issue: In main, parameter `brackets` name is plural; no builtin. fine.\n\nNow, perhaps Aleph doesn't allow leading zero? no.\n\nLet's final with code block.",
+   "code": "fn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"<\\\" and \\\">\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"<\" = false\n ex correctbracketing \"<>\" = true\n ex correctbracketing \"<<><>>\" = true\n ex correctbracketing \"><<>\" = false\n bal 0 0 split brackets \"\"\n\nfn bal d:i64 i:i64 cs:list str -> bool\n ex bal 0 0 [\"<\" \">\"] = true\n ex bal 0 0 [\">\" \"<\"] = false\n ex bal 0 1 [\"<\" \">\"] = false\n ex bal 1 1 [\"<\" \">\"] = true\n if == i len cs == d 0 if == nth cs i \"<\" bal + d 1 + i 1 cs if == nth cs i \">\" if == d 0 false bal - d 1 + i 1 cs bal d + i 1 cs\n"
   }
  },
  "queue": [
