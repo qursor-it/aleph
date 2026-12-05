@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:51:58+00:00",
+ "at": "2026-12-05T04:57:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 31,
+  "done": 35,
   "total": 30,
-  "first_pass": 27,
-  "final_pass": 30,
+  "first_pass": 30,
+  "final_pass": 34,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_29_filter_by_prefix",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2314,
-   "reasoning_tail": "sion and map. More complex.\n\nCould have:\n```\nfn closeat xs:list f64 i:i64 t:f64 -> bool\n ex closeat([1.0, 2.0], 0, 0.5) = false\n ex closeat([1.0, 1.2], 0, 0.3) = true\n if(i + 1 >= len(xs), false, if(abs(nth(xs, i + 1) - nth(xs, i)) < t, true, closeat(xs, i + 1, t)))\n```\nFor first [1,2] t .5 diff 1 false, recursion base false. Good.\n\nWould checker complain about doc string line? Keep exact.\n\nLet's think if `sort` on list f64 with -? okay.\n\nCould there be an issue with `<` vs threshold if threshold negative? returns false always due abs >=0 and t negative. Good.\n\nNeed \"numbers closer to each other than given threshold\" perhaps \"at most threshold\"? Examples 0.3 and 0.2 true. If exactly threshold maybe not. \"closer\" means strict <, likely. Good.\n\nNeed maybe \"any two numbers closer\" often codewars \"hasCloseElements\" checks absolute difference < threshold. Yes.\n\nLet's produce final only block.",
-   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements([1.0, 2.0, 3.0], 0.5) = false\n ex hascloseelements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3) = true\n closeat(sort(numbers), 0, threshold)\n\nfn closeat xs:list f64 i:i64 t:f64 -> bool\n ex closeat([1.0, 2.0], 0, 0.5) = false\n ex closeat([1.0, 1.2], 0, 0.3) = true\n if(i + 1 >= len(xs), false, if(abs(nth(xs, i + 1) - nth(xs, i)) < t, true, closeat(xs, i + 1, t)))\n"
+   "reasoning_tokens": 326,
+   "reasoning_tail": "(s, prefix), strings)`. Need ex lines okay. Empty str list = empty(str). Does `filter` work. Yes.\n\nNeed answer complete code in one aleph block only. But must think if any issue: function param `prefix:str`, lam binder `s` not conflicting. Good.\n\nNeed perhaps doc line indentation one space. Keep exact. Output only block.\n\nWait task says \"Complete the function below. Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" So only function. Use starts built-in.\n\nNeed maybe canonical order? Body doc, ex+, result. Fine.\n\nLet's craft:\n\nfn filterbyprefix strings:list str prefix:str -> list str\n doc \"...\"\n ex ...\n ex ...\n filter(lam(s) => starts(s, prefix), strings)\n\nCheck parser: In lam, `starts` builtin is callable. Yes.\n\nOne concern: `filter` expects A->bool and list A. Here A=str. lam inferred. Good.\n\nNeed answer code only one aleph block.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix(empty(str), \"a\") = empty(str)\n ex filterbyprefix([\"abc\", \"bcd\", \"cde\", \"array\"], \"a\") = [\"abc\", \"array\"]\n filter(lam(s) => starts(s, prefix), strings)\n"
   }
  },
  "queue": [
