@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T02:16:13+00:00",
+ "at": "2026-12-05T02:23:16+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1.jsonl",
-  "done": 3,
+  "done": 4,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_2_truncate_number",
+   "problem": "HumanEval_3_below_zero",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 5,
-   "reasoning_tokens": 43231,
-   "reasoning_tail": "e combined attempt is efficient.\n\nLet's guess `sub number (floor number)`. If the language uses `sub` and `floor`, we win. If `sub` unknown, next try `minus number (floor number)` or `subtract`. If `floor` unknown but sub known, error found floor → try `trunc`/`int`.\n\nCould the standard library name subtraction **`-`**? We might later try `- number (floor number)` if needed.\n\nLet's answer `sub number (floor number)`. Need parentheses? Application is juxtaposition left-assoc: `sub number (floor number)` = `sub(number, floor(number))`. Yes.\n\nWatch out: if `floor` unknown, the resolver might report the innermost unknown first? It might resolve `sub` first (outer callee) or traverse args. P003 line/col for `mod` was col2 (callee). For `sub number (floor number)`, if `sub` unknown, error at col2 found sub. If sub known but floor unknown, error at col17 found floor. Good diagnostic.\n\nLet's go.",
-   "code": "fn truncatenumber number:f64 -> f64\n doc \"Given a positive floating point number, it can be decomposed into\\nand integer part (largest integer smaller than given number) and decimals\\n(leftover part always smaller than 1).\\n\\nReturn the decimal part of the number.\"\n ex truncatenumber 3.5 = 0.5\n sub number (floor number)\n"
+   "reasoning_tokens": 38292,
+   "reasoning_tail": "e error* that could halt checking of later functions? Possibly. But we'll learn.\n\nActually, if `head` exists and returns `i64`, pHead fine. If `head` exists but takes a list and returns `option i64`, type error \"expected i64 found option\". That tells us it exists. Good.\n\nLet's maybe reduce to most likely: len, length, size, count, head, first, tail, rest, get, at, nth, isEmpty, empty, bracket. 14. Add listLen maybe. Fine.\n\nNow, the helper names don't have underscores. But candidate builtin `isEmpty` no underscore. `is_empty` can't be written due to underscore, so if the language's builtin is `is_empty`, it's inaccessible? That would be a language design flaw; likely camelCase or no underscore. So skip.\n\nLet's write.\n\nOne more thing: The ex lines `ex pLen [] = 0` use `[]`; fine. The helper body `len xs`; if `len` unknown, P003.\n\nLet's ensure indentation one space.\n\nLet's produce the code.",
+   "code": "fn belowzero operations:list i64 -> bool\n doc \"You're given a list of deposit and withdrawal operations on a bank account that starts with\\nzero balance. Your task is to detect if at any point the balance of account fallls below zero, and\\nat that point function should return True. Otherwise it should return False.\"\n ex belowzero [1 2 3] = false\n ex belowzero [1 2 -4 5] = true\n false\n\nfn pLen xs:list i64 -> i64\n doc \"Probe len.\"\n ex pLen [] = 0\n len xs\n\nfn pLength xs:list i64 -> i64\n doc \"Probe length.\"\n ex pLength [] = 0\n length xs\n\nfn pSize xs:list i64 -> i64\n doc \"Probe size.\"\n ex pSize [] = 0\n size xs\n\nfn pCount xs:list i64 -> i64\n doc \"Probe count.\"\n ex pCount [] = 0\n count xs\n\nfn pHead xs:list i64 -> i64\n doc \"Probe head.\"\n ex pHead [1] = 1\n head xs\n\nfn pFirst xs:list i64 -> i64\n doc \"Probe first.\"\n ex pFirst [1] = 1\n first xs\n\nfn pTail xs:list i64 -> list i64\n doc \"Probe tail.\"\n ex pTail [1] = []\n tail xs\n\nfn pRest xs:list i64 -> list i64\n doc \"Probe rest.\"\n ex pRest [1] = []\n rest xs\n\nfn pGet xs:list i64 -> i64\n doc \"Probe get.\"\n ex pGet [1] = 1\n get xs 0\n\nfn pAt xs:list i64 -> i64\n doc \"Probe at.\"\n ex pAt [1] = 1\n at xs 0\n\nfn pNth xs:list i64 -> i64\n doc \"Probe nth.\"\n ex p"
   }
  },
  "queue": [
