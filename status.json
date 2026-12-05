@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:00:20+00:00",
+ "at": "2026-12-05T04:05:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -11,22 +11,22 @@
  },
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "surface",
-  "spec": "experiments/devprobe/llms-surface.txt",
+  "lang": "aleph",
+  "spec": "llms.txt",
   "rep": "1",
-  "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 27,
+  "out": "experiments/results/EXP-002-e2-base.jsonl",
+  "done": 5,
   "total": 30,
-  "first_pass": 23,
-  "final_pass": 26,
+  "first_pass": 4,
+  "final_pass": 5,
   "last": {
-   "problem": "HumanEval_151_double_the_difference",
-   "first": "no-compile",
+   "problem": "HumanEval_29_filter_by_prefix",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 9324,
-   "reasoning_tail": "iltin name. It says `vals` is a builtin. The error line 16 col6 (after \"let \") name vals. So rename local `vals` to e.g. `items` (not builtin). Also check `s`, `p` not builtins? `s` no, `p` no. `acc` maybe no. `oddint` no. `msg` no. `n`, `v` no. `lst` no. `x` no. But \"items\" maybe no builtin. Use `nums`? no builtin. `converted` maybe. Use `parts`? no. Let's rename to `found` or `ns`. `ns` safe. But `vals` is builtin, yes.\n\nNeed answer complete corrected code. Maybe also `some` etc. Use `let found = map(@oddint, lst)`, then `sum(map(lam(v) => ..., found))`. Ensure no other builtin names as local: `s` no, `p` no, `msg` no. `found` not builtin. `v` no. `n` no. `lst` no. `x` no.\nPotential `p` maybe not. `s` not. Good.\n\nBut wait T005 line 16 col 6 could refer to `let vals` exactly. Rename. Also maybe binder `v` not issue. Need output only code block.\n\nLet's craft complete code same but found.",
-   "code": "fn oddint x:f64 -> opt i64\n ex oddint(3.0) = some(3)\n ex oddint(2.0) = none(i64)\n ex oddint(-3.0) = none(i64)\n ex oddint(1.5) = none(i64)\n let s = show(x)\n let p = split(s, \".\")\n if(else(at(p, 1), \"\") == \"0\", match(int(else(at(p, 0), \"\")), ok n => if(n > 0 and n % 2 == 1, some(n), none(i64)), err msg => none(i64)), none(i64))\n\nfn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference([1.0, 3.0, 2.0, 0.0]) = 10\n ex doublethedifference([-1.0, -2.0, 0.0]) = 0\n ex doublethedifference([9.0, -2.0]) = 81\n ex doublethedifference([0.0]) = 0\n let found = map(@oddint, lst)\n sum(map(lam(v) => else(v, 0) * else(v, 0), found))\n"
+   "rounds": 1,
+   "reasoning_tokens": 523,
+   "reasoning_tail": "ented one space. Doc line one space. ex lines one space. Body expression one space as well. So use ` filter lam s starts s prefix strings`.\n\nNeed answer complete code in one aleph block nothing else. No explanation. Ensure code only. Could use `filter lam s starts s prefix strings`. Does `lam` allow body with multiple tokens and no parentheses? Yes. Precedence: `filter` takes 2 args: fn value and list. `lam s starts s prefix` parse until? Lambda body probably one expression consuming rest? Need grammar nuances. Since `filter lam ... strings` the `strings` must be recognized as second argument to filter, but lambda body typically extends to...? In examples `filter lam x > x 0 [-1 0 2]` means lambda body `> x 0` then list arg. Arity from ops determines. Here `starts s prefix` is fully applied builtin, then next token strings is filter arg. Should parse.\n\nCould helper maybe no. Let's final.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
   }
  },
  "queue": [
@@ -106,10 +106,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T03:36:24+00:00",
-   "thinking": "Surface path verified. Now launching the T-115 run. I'll seed the smoke record into the surface log and run rep 1 alternating arms. Using `--overhead 8076` consistently (as T-105/T-113).",
-   "last_tool": "bash: cd <percorso> && cp .agent-tmp/t115-smoke.jsonl experiments/results/EXP-002-e2-surface.jsonl && wc -l experiments/results/EXP-002-e2-surface.jsonl && export PATH=\"$HOME/.cargo/bin:",
-   "files_changed": 1
+   "updated": "2026-12-05T04:01:18+00:00",
+   "thinking": "Surface rep 1 done (29/30 pass final). Now base (aleph) rep 1.",
+   "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && ONLY=$(paste -sd, experiments/devprobe/sample30.txt) && timeout 3000 python3 experiments/tools/harness/humaneval_ab.py run ",
+   "files_changed": 2
   }
  ]
 }
