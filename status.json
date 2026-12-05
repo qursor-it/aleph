@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T06:32:06+00:00",
+ "at": "2026-12-05T06:37:09+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 63,
+  "done": 65,
   "total": 30,
-  "first_pass": 56,
-  "final_pass": 62,
+  "first_pass": 57,
+  "final_pass": 64,
   "last": {
-   "problem": "HumanEval_4_mean_absolute_deviation",
-   "first": "pass",
+   "problem": "HumanEval_29_filter_by_prefix",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 1136,
-   "reasoning_tail": "t? Spec doesn't mention; division by zero R002 if empty. Fine.\n\nCould combine helper `mean` after main function. Need make sure functions can call later-defined functions? likely yes; top-level order free. Put helper before for clarity.\n\nNeed maybe doc in main says \"For a given list ...\" and ex only. Fine.\n\nAnswer code only.\n\nCheck `doc` string escaping newline: given doc line includes \\n escapes. Keep exactly. The code block.\n\nLet's think if parser allows helper function with ex and only one expression. Yes.\n\nPotential issue T005: helper `mean`'s ex line uses literal [1.0 2.0]. Fine.\n\nLet's produce.\n\nWait maybe need use `fold` over `map` to average abs. Another approach:\n```\n / fold lam a x + a abs - x m 0.0 numbers tof len numbers\n```\nCould parse `tof len numbers` as `tof (len numbers)`, yes.\n\nNeed consider arithmetic `- x m` when `m` f64. Fine.\n\nNo parentheses. Good.\n\nFinal only code.",
-   "code": "fn mean numbers:list f64 -> f64\n ex mean [1.0 2.0] = 1.5\n / fold lam a x + a x 0.0 numbers tof len numbers\n\nfn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m mean numbers\n / fold lam a x + a abs - x m 0.0 numbers tof len numbers\n"
+   "rounds": 2,
+   "reasoning_tokens": 859,
+   "reasoning_tail": "space col1? Col 0? It says line 5 col 2. Maybe at `s`? P002 wrong number args expected 2 found 1. Could be `starts` seen as user fn? No builtin starts 2 args. Hmm.\n\nWait arity parsing: no parens, arity from signatures/builtins. `filter` expects 2 args: function and list. We gave `filter` then `lam s starts s prefix`. But how know where lambda ends? The lambda expression `lam s starts s prefix` consumes `s` binder then body `starts s prefix`. This should be one argument. Then missing strings argument? Actually `filter lam s starts s prefix` only one arg to filter (the lambda), no list! We forgot `strings` argument. Right! The body needs `filter lam s starts s prefix strings`. Error found 1 for filter expected 2. Fix.\n\nNeed check lambda body might greedily consume `strings`? Arity of starts 2, so `starts s prefix` is complete, then `strings` is next arg to filter. Good.\n\nAnswer only block.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
   }
  },
  "queue": [
