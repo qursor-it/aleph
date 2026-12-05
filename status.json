@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:30:25+00:00",
+ "at": "2026-12-05T05:34:28+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 36,
+  "done": 39,
   "total": 30,
-  "first_pass": 32,
-  "final_pass": 35,
+  "first_pass": 35,
+  "final_pass": 38,
   "last": {
-   "problem": "HumanEval_39_prime_fib",
-   "first": "wrong",
-   "final": "wrong",
+   "problem": "HumanEval_45_triangle_area",
+   "first": "pass",
+   "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 8597,
-   "reasoning_tail": "e any order? §3 says \"Top-level items and canonical order\" maybe order canonical? It says \"Body: ... Items: use; type; ...\". Maybe canonical order places helpers before? Alphabetical? Hmm not important maybe. They likely compile/run. Could use few tokens, but no constraints.\n\nPotential bug: `hasdiv` could erroneously return true for n=3? We tested false because d*d > n. Good.\n\nLet's maybe test manually with n=2 primefib: seek n=2. At k=2 b=1 not prime. Advance to k=3 b=2 prime c=1 not target, recurse k=4 a=2 b=3 c=1. At k=4 b=3 prime c+1=2 target -> return 3. Good.\n\nn=3: continue k=5 a=3 b=5 c=2 -> c+1=3 target ->5. n=4: k=6 a=5 b=8 c=3 not prime, k=7 a=8 b=13 c=3 -> c+1=4 ->13. n=5: k=8 a=13 b=21 c=4 no; k9 a21 b34 no; k10 55 no; k11 89 c4 -> c+1=5 ->89. Good.\n\nEverything fine.\n\nBut wait, is 89 the 5th? Non-prime Fibonacci: F6=8, F8=21, F9=34, F10=55, yes. Good.\n\nLet's final code block.",
-   "code": "fn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 9 3 = true\n ex hasdiv 7 3 = false\n if > * d d n false if == % n d 0 true hasdiv n + d 1\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n if < n 2 false if == n 2 true if == % n 2 0 false not hasdiv n 3\nfn seek target:i64 k:i64 a:i64 b:i64 c:i64 -> i64\n ex seek 1 2 1 1 0 = 2\n ex seek 2 2 1 1 0 = 3\n if isprime b if == + c 1 target b seek target + k 1 b + a b + c 1 seek target + k 1 b + a b c\nfn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n seek n 2 1 1 0\n"
+   "reasoning_tokens": 627,
+   "reasoning_tail": "s tof takes 1 arg, then applies * to those two. Yes.\n\nReturn type f64. Good.\n\nShould helper be needed? No.\n\nNeed answer code only. Must include complete code in one ```aleph block, nothing else.\n\nCheck canonical spacing and line length. Use:\n\nfn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n\nNo more. But spec says body: doc, ex+, then one result. Fine.\n\nPotential precedence ambiguity in Aleph: The grammar likely expression is prefix function application and operators are just binary primitives applied to next two expressions. `/ * tof a tof h 2.0`: outer `/` needs arg1 = `* tof a tof h` (binary * requires arg1 `tof a`, arg2 `tof h`), arg2 = 2.0. Fine.\n\nAny concern division by literal 2.0 is f64. okay.\n\nCould also use `float`? no.\n\nEnsure ex only uses globals and no effects. Fine.\n\nAnswer.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
   }
  },
  "queue": [
