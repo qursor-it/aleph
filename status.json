@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T21:14:08+00:00",
+ "at": "2026-12-05T21:19:11+00:00",
  "loop": {
   "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -20,6 +20,10 @@
    "text": "E2 run: the 30 sampled problems x 3 reps with `--lang surface` (card `experiments/devprobe/llms-surface.txt`, answers converted by `experime"
   },
   {
+   "id": "T-123",
+   "text": "E6 run (card `experiments/explore/E6-one-card-many-problems.md`), after T-115 completes: the 30 sampled problems with `--batch 10` and with "
+  },
+  {
    "id": "T-109",
    "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 2: all 156 problems (no `--only`"
   },
@@ -38,13 +42,29 @@
   {
    "id": "T-118",
    "text": "C2 bare feedback, Aleph: 156 x aleph x reps 1-3, `--feedback bare`, plain `llms.txt`, DeepSeek, logs `experiments/results/EXP-005-bare-aleph"
-  },
-  {
-   "id": "T-119",
-   "text": "C2 bare feedback, Python: same as T-118 with `--lang python`, logs `EXP-005-bare-python-r{1,2,3}.jsonl`. Last task of C2: the difference-in-"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-05T22:15:42+01:00",
+   "author": "Claude",
+   "subject": "loop: renumber the E6 run task (T-118 was taken by EXP-005)"
+  },
+  {
+   "at": "2026-12-05T22:15:29+01:00",
+   "author": "Claude",
+   "subject": "Merge remote-tracking branch 'origin/agent/loop-parens' into agent/loop-parens"
+  },
+  {
+   "at": "2026-12-05T22:15:27+01:00",
+   "author": "Claude",
+   "subject": "bench: E6, several problems per conversation (--batch N)"
+  },
+  {
+   "at": "2026-12-05T19:28:43+01:00",
+   "author": "Claude",
+   "subject": "tasks: unblock T-117, C0 runs with --rounds 1"
+  },
   {
    "at": "2026-12-05T04:24:37+01:00",
    "author": "opencode",
@@ -54,26 +74,6 @@
    "at": "2026-12-05T04:11:39+01:00",
    "author": "opencode",
    "subject": "bench: C0 no-card control partial (8/156), 0/8 pass"
-  },
-  {
-   "at": "2026-12-05T02:40:26+01:00",
-   "author": "Claude",
-   "subject": "Merge origin/agent/loop-parens: EXP-005 harder suite from the parallel session"
-  },
-  {
-   "at": "2026-12-05T02:39:54+01:00",
-   "author": "Claude",
-   "subject": "loop: close E1 (lite card), abandon criterion fired"
-  },
-  {
-   "at": "2026-12-05T02:39:10+01:00",
-   "author": "opencode",
-   "subject": "bench: E1 lite card round 1, abandon criterion fires"
-  },
-  {
-   "at": "2026-12-05T00:25:51+00:00",
-   "author": "Claude",
-   "subject": "bench: EXP-005 harder suite (50 tasks) and run-suite runner"
   }
  ],
  "last_report": {
