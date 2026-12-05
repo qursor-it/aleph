@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests for the EXP-002 harness. A fake model only; no network."""
+import contextlib
+import io
 import json
 import os
 import pathlib
@@ -75,6 +77,41 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(summary["rounds_to_pass"], 1)
         self.assertEqual(summary["total_tokens"]["new_input"], 900)
         self.assertAlmostEqual(summary["total_cost_eur"], 0.00107, places=9)
+
+    def test_run_suite_covers_tasks_times_reps_and_resumes(self):
+        names = ["algorithm-primes", "data-csv-column-sum"]
+        refs = [(SAMPLES / n / "ref" / "solution.py").read_text(encoding="utf-8") for n in names]
+        answers = self.answers("answers.json", [block(r, "python") for r in refs * 2])
+        argv = ["run-suite", "--suite", str(SAMPLES), "--condition", "python",
+                "--model", f"fake:{answers}", "--cap-eur", "1.0", "--prices", str(self.prices),
+                "--out", str(self.log), "--reps", "2", "--limit", "2"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(harness.main(argv), 0)
+            self.assertEqual(harness.main(argv), 0)  # resumed: nothing left, no extra fake answer used
+        done = [(r["task"], r["seed"], r["passed"]) for r in events(self.log, "summary")]
+        self.assertEqual(done, [(names[0], 1, True), (names[1], 1, True),
+                                (names[0], 2, True), (names[1], 2, True)])
+
+    def test_opencode_chat_sends_system_first_then_only_new_turns(self):
+        sent = []
+
+        class Chat:
+            def start(self):
+                sent.append("START")
+
+            def send(self, message):
+                sent.append(message)
+                return "ok", {"input": 10, "cache_read": 5, "cache_write": 1, "output": 3, "reasoning": 2}
+
+        backend = harness.OpencodeChatBackend.__new__(harness.OpencodeChatBackend)
+        import humaneval_ab
+        backend.ab, backend.chat = humaneval_ab, Chat()
+        answer = backend.complete([{"role": "system", "content": "SYS"}, {"role": "user", "content": "U1"}])
+        backend.complete([{"role": "system", "content": "SYS"}, {"role": "user", "content": "U1"},
+                          {"role": "assistant", "content": "ok"}, {"role": "user", "content": "FB"}])
+        self.assertEqual(sent, ["START", "SYS\n\nU1", "FB"])
+        self.assertEqual(harness.normalize_usage(answer["usage"]),
+                         {"new_input": 11, "cached_input": 5, "output": 3, "reasoning": 2})
 
     def test_fails_then_passes_with_feedback(self):
         task = SAMPLES / "algorithm-primes"

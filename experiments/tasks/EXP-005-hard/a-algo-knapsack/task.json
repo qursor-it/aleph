@@ -1,0 +1,13 @@
+{
+  "id": "a-algo-knapsack",
+  "category": "algorithm",
+  "statement": "The program receives one argument C, a decimal integer with 0 <= C <= 10000 (the capacity), and reads items.txt from the current directory. Lines are separated by LF; lines that are empty or contain only spaces are ignored; every other line is an item with three fields separated by single spaces: NAME WEIGHT VALUE, where NAME has no spaces, WEIGHT is an integer with 1 <= WEIGHT <= 10000 and VALUE is an integer with 0 <= VALUE <= 1000000000. There are at most 100 items. Items are numbered 1, 2, ... in file order; names need not be unique.\n\nThe program chooses a subset of the items (each item at most once) whose total weight is at most C, such that:\n1. the total value is as large as possible;\n2. among those, the total weight is as small as possible;\n3. among those, the list of chosen item numbers in ascending order is smallest in lexicographic order (compare the lists element by element; the first difference decides).\n\nOutput: the line 'value V weight W' with the total value and total weight of the chosen subset, then the NAME of each chosen item, one per line, in item-number order. Every line ends with LF. The empty subset is chosen when nothing better exists (output 'value 0 weight 0' only).",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "items.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

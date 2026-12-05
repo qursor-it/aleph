@@ -1,0 +1,122 @@
+[
+  {
+    "name": "basic",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "budget.csv": "dept,category,amount\nops,travel,1000\nops,office,500\nrnd,lab,20000\n",
+      "actual.csv": "dept,category,amount\nops,travel,1200\nops,office,300\nrnd,lab,15000\nrnd,lab,5100\n"
+    },
+    "stdout": "over=1 new=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "variance.txt": "DEPT   CATEGORY  BUDGET  ACTUAL  VARIANCE   PCT  FLAG\nops    office       500     300      -200  -40%\nops    travel      1000    1200       200   20%  OVER\nrnd    lab        20000   20100       100    1%\nTOTAL             21500   21600       100    0%\n"
+    }
+  },
+  {
+    "name": "new-and-missing",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "budget.csv": "dept,category,amount\na,x,100\nb,y,0\n",
+      "actual.csv": "dept,category,amount\na,z,5\nb,y,0\nc,w,-7\n"
+    },
+    "stdout": "over=0 new=2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "variance.txt": "DEPT   CATEGORY  BUDGET  ACTUAL  VARIANCE    PCT  FLAG\na      x            100       0      -100  -100%\na      z              0       5         5    n/a  NEW\nb      y              0       0         0    n/a\nc      w              0      -7        -7    n/a  NEW\nTOTAL               100      -2      -102  -102%\n"
+    }
+  },
+  {
+    "name": "half-rounding",
+    "args": [
+      "50"
+    ],
+    "files": {
+      "budget.csv": "dept,category,amount\nd,p,40\nd,q,40\nd,r,-40\nd,s,8\n",
+      "actual.csv": "dept,category,amount\nd,p,41\nd,q,39\nd,r,-41\nd,s,9\n"
+    },
+    "stdout": "over=0 new=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "variance.txt": "DEPT   CATEGORY  BUDGET  ACTUAL  VARIANCE  PCT  FLAG\nd      p             40      41         1   3%\nd      q             40      39        -1  -3%\nd      r            -40     -41        -1   3%\nd      s              8       9         1  13%\nTOTAL                48      48         0   0%\n"
+    }
+  },
+  {
+    "name": "negative-budget",
+    "args": [
+      "5"
+    ],
+    "files": {
+      "budget.csv": "dept,category,amount\nfin,refund,-200\nfin,fee,-3\n",
+      "actual.csv": "dept,category,amount\nfin,refund,-100\nfin,fee,-5\n"
+    },
+    "stdout": "over=1 new=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "variance.txt": "DEPT   CATEGORY  BUDGET  ACTUAL  VARIANCE   PCT  FLAG\nfin    fee           -3      -5        -2   67%  OVER\nfin    refund      -200    -100       100  -50%\nTOTAL              -203    -105        98  -48%\n"
+    }
+  },
+  {
+    "name": "zero-total",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "budget.csv": "dept,category,amount\na,b,10\nc,d,-10\n",
+      "actual.csv": "dept,category,amount\na,b,10\nc,d,-10\n"
+    },
+    "stdout": "over=0 new=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "variance.txt": "DEPT   CATEGORY  BUDGET  ACTUAL  VARIANCE  PCT  FLAG\na      b             10      10         0   0%\nc      d            -10     -10         0   0%\nTOTAL                 0       0         0  n/a\n"
+    }
+  },
+  {
+    "name": "empty",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "budget.csv": "dept,category,amount\n",
+      "actual.csv": "dept,category,amount\n"
+    },
+    "stdout": "over=0 new=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "variance.txt": "DEPT   CATEGORY  BUDGET  ACTUAL  VARIANCE  PCT  FLAG\nTOTAL                 0       0         0  n/a\n"
+    }
+  },
+  {
+    "name": "wide-names",
+    "args": [
+      "100"
+    ],
+    "files": {
+      "budget.csv": "dept,category,amount\nengineering,cloud-hosting,123456789\nhr,x,1\n",
+      "actual.csv": "dept,category,amount\nengineering,cloud-hosting,987654321\nhr,x,3\nhr,x,-1\n"
+    },
+    "stdout": "over=1 new=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "variance.txt": "DEPT         CATEGORY          BUDGET     ACTUAL   VARIANCE   PCT  FLAG\nengineering  cloud-hosting  123456789  987654321  864197532  700%  OVER\nhr           x                      1          2          1  100%\nTOTAL                       123456790  987654323  864197533  700%  OVER\n"
+    }
+  },
+  {
+    "name": "summed-lines",
+    "args": [
+      "20"
+    ],
+    "files": {
+      "budget.csv": "dept,category,amount\ns,t,50\ns,t,50\n",
+      "actual.csv": "dept,category,amount\ns,t,30\ns,t,30\ns,t,61\n"
+    },
+    "stdout": "over=1 new=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "variance.txt": "DEPT   CATEGORY  BUDGET  ACTUAL  VARIANCE  PCT  FLAG\ns      t            100     121        21  21%  OVER\nTOTAL               100     121        21  21%  OVER\n"
+    }
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "name": "basic",
+    "args": [
+      "200"
+    ],
+    "files": {
+      "items.txt": "map 9 150\ncompass 13 35\nwater 153 200\nsandwich 50 160\nglucose 15 60\ntin 68 45\nbanana 27 60\napple 39 40\ncheese 23 30\nbeer 52 10\nsuntan 11 70\ncamera 32 30\n"
+    },
+    "stdout": "value 605 weight 187\nmap\ncompass\nsandwich\nglucose\nbanana\napple\ncheese\nsuntan\n",
+    "exit_code": 0
+  },
+  {
+    "name": "zero-capacity",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "items.txt": "map 9 150\ncompass 13 35\nwater 153 200\nsandwich 50 160\nglucose 15 60\ntin 68 45\nbanana 27 60\napple 39 40\ncheese 23 30\nbeer 52 10\nsuntan 11 70\ncamera 32 30\n"
+    },
+    "stdout": "value 0 weight 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-file",
+    "args": [
+      "50"
+    ],
+    "files": {
+      "items.txt": "\n"
+    },
+    "stdout": "value 0 weight 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "min-weight-tie",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "items.txt": "a 6 10\nb 4 10\nc 5 10\n"
+    },
+    "stdout": "value 20 weight 9\nb\nc\n",
+    "exit_code": 0
+  },
+  {
+    "name": "lexicographic-tie",
+    "args": [
+      "6"
+    ],
+    "files": {
+      "items.txt": "p 3 5\nq 2 3\nr 1 2\ns 3 5\nt 3 5\n"
+    },
+    "stdout": "value 10 weight 6\np\nq\nr\n",
+    "exit_code": 0
+  },
+  {
+    "name": "zero-values",
+    "args": [
+      "5"
+    ],
+    "files": {
+      "items.txt": "z1 1 0\nz2 2 0\n"
+    },
+    "stdout": "value 0 weight 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "dup-names",
+    "args": [
+      "4"
+    ],
+    "files": {
+      "items.txt": "x 2 3\nx 2 3\ny 2 3\n"
+    },
+    "stdout": "value 6 weight 4\nx\nx\n",
+    "exit_code": 0
+  },
+  {
+    "name": "all-fit",
+    "args": [
+      "10000"
+    ],
+    "files": {
+      "items.txt": "a 10 1\nb 20 2\nc 30 3\n"
+    },
+    "stdout": "value 6 weight 60\na\nb\nc\n",
+    "exit_code": 0
+  },
+  {
+    "name": "large",
+    "args": [
+      "9999"
+    ],
+    "files": {
+      "items.txt": "it0 1 0\nit1 38 7919\nit2 75 15838\nit3 112 23757\nit4 149 31676\nit5 186 39595\nit6 223 47514\nit7 260 55433\nit8 297 63352\nit9 334 71271\nit10 371 79190\nit11 408 87109\nit12 445 95028\nit13 482 102947\nit14 519 110866\nit15 556 118785\nit16 593 126704\nit17 630 134623\nit18 667 142542\nit19 704 150461\nit20 741 158380\nit21 778 166299\nit22 815 174218\nit23 852 182137\nit24 889 190056\nit25 926 197975\nit26 963 205894\nit27 3 213813\nit28 40 221732\nit29 77 229651\nit30 114 237570\nit31 151 245489\nit32 188 253408\nit33 225 261327\nit34 262 269246\nit35 299 277165\nit36 336 285084\nit37 373 293003\nit38 410 300922\nit39 447 308841\nit40 484 316760\nit41 521 324679\nit42 558 332598\nit43 595 340517\nit44 632 348436\nit45 669 356355\nit46 706 364274\nit47 743 372193\nit48 780 380112\nit49 817 388031\nit50 854 395950\nit51 891 403869\nit52 928 411788\nit53 965 419707\nit54 5 427626\nit55 42 435545\nit56 79 443464\nit57 116 451383\nit58 153 459302\nit59 190 467221\nit60 227 475140\nit61 264 483059\nit62 301 490978\nit63 338 498897\nit64 375 506816\nit65 412 514735\nit66 449 522654\nit67 486 530573\nit68 523 538492\nit69 560 546411\nit70 597 554330\nit71 634 562249\nit72 671 570168\nit73 708 578087\nit74 745 586006\nit75 782 593925\nit76 819 601844\nit77 856 609763\nit78 893 617682\nit79 930 625601\nit80 967 633520\nit81 7 641439\nit82 44 649358\nit83 81 657277\nit84 118 665196\nit85 155 673115\nit86 192 681034\nit87 229 688953\nit88 266 696872\nit89 303 704791\nit90 340 712710\nit91 377 720629\nit92 414 728548\nit93 451 736467\nit94 488 744386\nit95 525 752305\nit96 562 760224\nit97 599 768143\nit98 636 776062\nit99 673 783981\n"
+    },
+    "stdout": "value 21119973 weight 9984\nit27\nit28\nit29\nit30\nit31\nit32\nit54\nit55\nit56\nit57\nit58\nit59\nit60\nit61\nit62\nit63\nit64\nit65\nit66\nit81\nit82\nit83\nit84\nit85\nit86\nit87\nit88\nit89\nit90\nit91\nit92\nit93\nit94\nit95\nit96\nit97\nit98\nit99\n",
+    "exit_code": 0
+  }
+]

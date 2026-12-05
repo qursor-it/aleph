@@ -1,0 +1,13 @@
+{
+  "id": "a-text-bracket-check",
+  "category": "text",
+  "statement": "The program reads code.txt from the current directory and checks that its brackets are balanced. It prints exactly one line on stdout, ending with LF, and writes no files. The exit code is always 0.\n\nPositions are LINE:COL, both starting at 1; every character (including a tab) is one column, and an LF ends a line (the LF itself is at the column after the line's last character). The file is scanned from left to right in one of three states:\n\n- Normal text. The brackets are ( [ { (openers) and ) ] } (closers); every other character is ignored except \" and #.\n- A # in normal text starts a comment that runs up to (not including) the next LF or the end of the file. Brackets and quotes inside a comment are ignored.\n- A \" in normal text starts a string, which ends at the next unescaped \". Inside a string, a backslash escapes the next character (so \\\" and \\\\ do not end the string), and brackets and # are ignored. If an LF or the end of the file is reached inside a string, including right after a backslash, the string is unterminated.\n\nThe program stops at the first error in scan order and prints its message:\n- a closer when no opener is pending: 'unexpected C at L:K';\n- a closer that does not match the most recent pending opener O (opened at L2:K2): 'mismatched C at L:K, opened O at L2:K2';\n- an unterminated string: 'unterminated string at L:K', where L:K is the position of the opening quote;\n- after the whole file, if openers are still pending: 'unclosed O at L:K' for the most recently opened one still pending.\nHere C is the closer character, O the opener character, and L:K positions. If there is no error it prints 'ok N', where N is the number of matched bracket pairs.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "code.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

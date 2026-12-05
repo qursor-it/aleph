@@ -1,0 +1,13 @@
+{
+  "id": "a-algo-islands",
+  "category": "algorithm",
+  "statement": "The program reads map.txt from the current directory: a grid of '#' (land) and '.' (water) characters, one row per line (lines separated by LF; a final LF does not create an extra row). The file contains no other characters. Rows may have different lengths; shorter rows are padded on the right with water up to the length of the longest row. Rows and columns are numbered from 1.\n\nTwo cells are adjacent when they share a side (up, down, left, right; no diagonals). An island is a maximal set of land cells connected through adjacent land cells. Its size is its number of cells; its anchor is its first cell in reading order (smallest row, then smallest column); its perimeter is the number of sides of its cells that touch a water cell or the outside of the grid.\n\nA lake is a maximal set of water cells connected through adjacent water cells that contains no cell on the border of the (padded) grid, i.e. no cell in the first or last row or the first or last column.\n\nOutput on stdout: first 'islands N'; then one line per island 'ROW COL SIZE PERIMETER' where ROW COL is its anchor, islands ordered by SIZE descending, then ROW ascending, then COL ascending; then 'lakes K' with the number of lakes. Every line ends with LF. An empty file prints 'islands 0' and 'lakes 0'. Grids in the tests are at most 100 by 100.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "map.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

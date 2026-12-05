@@ -1,0 +1,16 @@
+{
+  "id": "b-json-config-merge",
+  "category": "json",
+  "statement": "The program takes no arguments. It reads base.json and override.json from the current directory. Each contains one JSON value (whitespace may appear anywhere JSON allows it); numbers are integers, and strings contain no escape sequences. If either top-level value is not an object, the program writes no file, prints nothing and exits with code 1 (stderr is not checked). Otherwise it merges override into base and writes the result to merged.json. Merging an override object O into a base object B produces a copy of B changed by each key K of O, processed in ascending byte order of K: if K starts with `+` (append key) and its value is an array, let N be K without the leading `+`: if B has no key N, N is set to that array; if B's value for N is an array, the elements of O's array are appended to it; if B's value for N is not an array, the whole merge fails and the program behaves as for a non-object top level (exit code 1, no output, no file). If K is not an append key (or its value is not an array): a `null` value removes K from the result (if present); an object value is merged recursively into B's value for K if that is an object, or else into an empty object (so nested `null` values and append keys are processed there too); any other value replaces B's value for K. Merge rules apply only to keys of override objects; base values are copied unchanged. merged.json must contain the result in compact form: no whitespace at all, `,` and `:` as separators, object keys in ascending byte order at every level, followed by a single LF. The program prints nothing.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "base.json",
+      "override.json"
+    ],
+    "write": [
+      "merged.json"
+    ]
+  },
+  "time_limit_s": 10
+}

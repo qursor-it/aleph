@@ -1,0 +1,15 @@
+{
+  "id": "b-data-quoted-csv-select",
+  "category": "data",
+  "statement": "The program receives one argument: a comma-separated list of column names, for example `name,city`. It reads input.csv from the current directory, a CSV file with quoting. Records are separated by LF; the last record may or may not end with LF, and an empty file has no records. Fields are separated by commas. A field that starts with a double quote `\"` is quoted: it ends at the next `\"` that is not followed by another `\"`, a pair `\"\"` inside it stands for one `\"`, and it may contain commas and LF characters, which then belong to the value. After the closing quote of a quoted field comes a comma, the record-ending LF, or the end of the file (inputs never violate this, and never end inside an open quote). An unquoted field never contains a `\"`. An empty line is a record with one empty field. The first record is the header with the column names. If the file has no header record, or any requested column name does not occur in the header, the program prints nothing to stdout, writes no file and exits with code 1 (stderr is not checked). If a name occurs several times in the header, its first occurrence is used; a requested name may be repeated. Every data record whose number of fields differs from the header's is skipped. For each other record the program writes one line to out.tsv: the values of the requested columns in the requested order, separated by TAB, ending with LF. In each value, a backslash is written as two backslashes, a TAB as backslash followed by `t`, and an LF as backslash followed by `n`. The header is not written; out.tsv is empty if no record is kept. The program prints `kept=K skipped=S` to stdout followed by LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "input.csv"
+    ],
+    "write": [
+      "out.tsv"
+    ]
+  },
+  "time_limit_s": 10
+}

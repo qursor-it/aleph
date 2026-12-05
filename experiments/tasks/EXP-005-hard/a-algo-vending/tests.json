@@ -1,0 +1,79 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "products.txt": "A1 cola 125 2\nA2 chips 90 0\nB1 gum 30 5\n",
+      "coins.txt": "5 2\n10 2\n25 1\n100 0\n",
+      "events.txt": "select A1\ninsert 100\ninsert 50\ninsert 25\nselect A2\nselect A1\ninsert 100\nselect B1\ninsert 25\ninsert 5\nselect Z9\ncancel\ncancel\ndance\ninsert 100 now\n"
+    },
+    "stdout": "need 125\ncredit 100\nrejected 50\ncredit 125\nsold out A2\nvend cola change none\ncredit 100\nvend gum change 25 25 10 10\ncredit 25\ncredit 30\nunknown Z9\nreturn 25 5\nnothing\nerror line 14\nerror line 15\nstock 5:2 10:0 25:0 100:2\ncredit 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "greedy-fails",
+    "args": [],
+    "files": {
+      "products.txt": "X candy 60 3\n",
+      "coins.txt": "10 0\n25 0\n30 2\n",
+      "events.txt": "insert 25\ninsert 25\ninsert 30\nselect X\ninsert 10\nselect X\ncancel\n"
+    },
+    "stdout": "credit 25\ncredit 50\ncredit 80\nno change\ncredit 90\nvend candy change 30\nnothing\nstock 10:1 25:2 30:2\ncredit 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "no-events",
+    "args": [],
+    "files": {
+      "products.txt": "A1 cola 125 2\nA2 chips 90 0\nB1 gum 30 5\n",
+      "coins.txt": "5 2\n10 2\n25 1\n100 0\n",
+      "events.txt": ""
+    },
+    "stdout": "stock 5:2 10:2 25:1 100:0\ncredit 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "sell-out",
+    "args": [],
+    "files": {
+      "products.txt": "S1 tea 10 1\n",
+      "coins.txt": "10 0\n",
+      "events.txt": "insert 10\nselect S1\ninsert 10\nselect S1\ncancel\ncancel\n"
+    },
+    "stdout": "credit 10\nvend tea change none\ncredit 10\nsold out S1\nreturn 10\nnothing\nstock 10:1\ncredit 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "change-short",
+    "args": [],
+    "files": {
+      "products.txt": "P1 pen 75 1\n",
+      "coins.txt": "25 0\n100 0\n",
+      "events.txt": "insert 25\ninsert 100\nselect P1\n"
+    },
+    "stdout": "credit 25\ncredit 125\nno change\nstock 25:1 100:1\ncredit 125\n",
+    "exit_code": 0
+  },
+  {
+    "name": "cancel-no-change",
+    "args": [],
+    "files": {
+      "products.txt": "P1 pen 75 1\n",
+      "coins.txt": "1 0\n3 0\n4 1\n",
+      "events.txt": "insert 3\ninsert 3\nselect P1\ncancel\ninsert 1\ncancel\n"
+    },
+    "stdout": "credit 3\ncredit 6\nneed 69\nno change\ncredit 7\nreturn 4 3\nstock 1:1 3:1 4:0\ncredit 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "malformed",
+    "args": [],
+    "files": {
+      "products.txt": "A1 cola 125 2\nA2 chips 90 0\nB1 gum 30 5\n",
+      "coins.txt": "5 2\n10 2\n25 1\n100 0\n",
+      "events.txt": "\ninsert\ninsert -5\ninsert 05\nselect\nselect  A1\nCANCEL\ncancel \n"
+    },
+    "stdout": "error line 1\nerror line 2\nerror line 3\ncredit 5\nerror line 5\nerror line 6\nerror line 7\nerror line 8\nstock 5:3 10:2 25:1 100:0\ncredit 5\n",
+    "exit_code": 0
+  }
+]

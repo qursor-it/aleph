@@ -1,0 +1,15 @@
+{
+  "id": "a-files-room-bookings",
+  "category": "files",
+  "statement": "The program reads bookings.txt from the current directory, writes the merged busy times of every room to schedule.txt, and prints conflicts on stdout.\n\nLines of bookings.txt are separated by LF; a final LF does not create an extra line. Each line is split on runs of spaces and tabs (leading and trailing whitespace ignored). A valid line has exactly four fields ROOM START END NAME. START and END are times HH:MM with exactly two digits each; START must have HH from 00 to 23 and MM from 00 to 59; END must satisfy the same rule or be exactly 24:00. A booking covers the half-open interval [START, END) and START must be strictly before END. Every other line (including empty lines) is invalid and is ignored apart from being counted.\n\nConflicts: two valid bookings of the same room conflict when their intervals overlap by at least one minute (a booking ending at 10:00 and one starting at 10:00 do not conflict). For each room in ascending ASCII order, and inside a room for each pair of its bookings (first, second) with first appearing earlier in the file than second, ordered by the file position of first and then of second, print 'conflict ROOM NAME1 NAME2' on stdout. After all conflicts print 'invalid N' with the number of invalid lines. Every line ends with LF.\n\nschedule.txt: one line per room that has at least one valid booking, rooms in ascending ASCII order. The line is ROOM followed, for each busy block, by a space and START-END (both as HH:MM, so 24:00 can appear). Busy blocks are obtained by merging the room's booking intervals: intervals that overlap or touch (one ends exactly when the next starts) are merged into one block; blocks are listed by start time ascending. Every line ends with LF; the file is empty when there are no valid bookings.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "bookings.txt"
+    ],
+    "write": [
+      "schedule.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

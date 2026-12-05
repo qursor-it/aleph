@@ -1,0 +1,15 @@
+{
+  "id": "a-text-ini-normalize",
+  "category": "text",
+  "statement": "The program reads config.ini from the current directory, writes a normalized copy to out.ini and prints a report on stdout.\n\nLines of config.ini are separated by LF (a final LF does not create an extra line) and are numbered from 1. Each line is first trimmed of leading and trailing spaces and tabs. A valid name is a non-empty string of ASCII letters, digits, '_', '.' and '-'. Then:\n- An empty line, or one starting with ; or #, is ignored.\n- A line starting with [ is a section header. It is valid if it ends with ] and the text between the brackets, trimmed of spaces and tabs, is a valid name; the section name is that text converted to lowercase, and it becomes the current section. Otherwise the line is an error 'bad section' and the current section does not change.\n- Otherwise, a line containing = is an entry: the key is the text before the first =, trimmed; the value is the text after it, trimmed of leading and trailing spaces and tabs (it may be empty and may contain = or ; characters). If the key is a valid name, the entry KEY=VALUE is stored in the current section with KEY converted to lowercase; a later entry with the same lowercase key in the same section replaces the earlier value. If the key is not a valid name, the line is an error 'bad key'.\n- Any other line is an error 'bad line'.\nBefore the first valid section header the current section is global. Section headers that repeat (after lowercasing) continue the same section.\n\nout.ini: every section that has at least one entry, in ascending ASCII order of section name; each is written as the line [NAME] followed by one line KEY=VALUE per entry in ascending ASCII order of key; consecutive sections are separated by one empty line. Every line ends with LF. If no section has entries, out.ini is empty.\n\nstdout: one line 'line N: MESSAGE' per error in file order, then a last line 'sections S keys K', where S is the number of sections written to out.ini and K the total number of entries written. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "config.ini"
+    ],
+    "write": [
+      "out.ini"
+    ]
+  },
+  "time_limit_s": 10
+}

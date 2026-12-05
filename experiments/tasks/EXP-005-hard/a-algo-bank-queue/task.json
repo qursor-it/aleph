@@ -1,0 +1,13 @@
+{
+  "id": "a-algo-bank-queue",
+  "category": "algorithm",
+  "statement": "The program receives one argument K, a decimal integer with K >= 1 (the number of tellers, numbered 1 to K), and reads customers.txt from the current directory. It simulates a bank with one first-come-first-served queue and prints the result on stdout.\n\ncustomers.txt: lines separated by LF; lines that are empty or contain only spaces are ignored; every other line has four fields separated by single spaces: NAME ARRIVAL SERVICE PATIENCE, where NAME has no spaces, ARRIVAL and PATIENCE are integers >= 0 and SERVICE is an integer >= 1 (all times in minutes; all values fit in signed 64-bit integers). The file has no other kind of line.\n\nCustomers are handled in order of ARRIVAL ascending; customers with equal ARRIVAL keep their file order. Each teller has a time from which it is free, initially 0. For each customer in turn: let START be the larger of ARRIVAL and the earliest free time over all tellers, and WAIT = START - ARRIVAL. If WAIT > PATIENCE, the customer leaves without being served and no teller changes; print 'NAME left at T' with T = ARRIVAL + PATIENCE. Otherwise the customer is served by the lowest-numbered teller whose free time is <= START; that teller becomes free at END = START + SERVICE; print 'NAME teller N start START end END wait WAIT'.\n\nAfter all customers print 'served S left L maxwait X avgwait Y', where S and L count served and departed customers, X is the largest WAIT among served customers and Y is the sum of their WAITs divided by S, rounded down (both X and Y are 0 if nobody was served). Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "customers.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

@@ -1,0 +1,15 @@
+{
+  "id": "a-algo-vending",
+  "category": "algorithm",
+  "statement": "The program reads products.txt, coins.txt and events.txt from the current directory, simulates a vending machine and prints one line per event, then the final state, on stdout.\n\nAll three files have lines separated by LF (a final LF does not create an extra line). products.txt and coins.txt are well-formed; their empty lines are ignored. products.txt: lines SLOT NAME PRICE QTY separated by single spaces (SLOT unique, PRICE >= 1 in cents, QTY >= 0). coins.txt: lines DENOM COUNT separated by single spaces: the accepted coin denominations (distinct integers >= 1, in cents) and how many of each the machine initially holds (COUNT >= 0).\n\nThe machine has a CREDIT, initially 0. Change for an amount A is always computed with this exact greedy method: go through the denominations from largest to smallest, and take from each as many coins as possible without exceeding the remaining amount and without exceeding the number of coins of that denomination the machine currently holds. If the remaining amount is then 0, the change is the list of coins taken (largest first); otherwise change cannot be given (even if another combination of coins would have worked), and no coins are taken.\n\nevents.txt lines are numbered from 1 and split on single spaces. The events are:\n- 'insert D' where D is a non-empty string of ASCII digits: if its decimal value (leading zeros allowed) is an accepted denomination, the coin is added to the machine's coins, CREDIT increases by that value and the line 'credit CREDIT' is printed; otherwise print 'rejected D' (D exactly as written).\n- 'select SLOT': if SLOT is not a product slot print 'unknown SLOT'; else if its QTY is 0 print 'sold out SLOT'; else if CREDIT < PRICE print 'need X' with X = PRICE - CREDIT; else compute change for CREDIT - PRICE: if it cannot be given print 'no change' (nothing changes); otherwise the coins are paid out, QTY decreases by 1, CREDIT becomes 0, and the line 'vend NAME change C1 C2 ...' is printed with the coins paid out (largest first), or 'vend NAME change none' if no change was due.\n- 'cancel': if CREDIT is 0 print 'nothing'; else compute change for CREDIT: if it cannot be given print 'no change'; otherwise pay it out, set CREDIT to 0 and print 'return C1 C2 ...'.\n- any other line (including empty lines and extra fields) prints 'error line N' with its line number.\n\nAfter the last event print 'stock D1:N1 D2:N2 ...' with every accepted denomination in ascending order and the number of coins of it the machine holds, then 'credit CREDIT'. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "products.txt",
+      "coins.txt",
+      "events.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

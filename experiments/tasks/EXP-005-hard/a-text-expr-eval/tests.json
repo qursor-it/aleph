@@ -1,0 +1,74 @@
+[
+  {
+    "name": "mixed",
+    "args": [],
+    "files": {
+      "exprs.txt": "1 + 2 * 3\n(1 + 2) * 3\n-7 / 2\n-7 % 3\n7 % -3\n2 - -2\n  ---4\n100 / 7 / 2\n\n1 +\n1 2\n(1 + 2\n1 + 2)\n3 $ 4\n* 5\n() + 1\n"
+    },
+    "stdout": "7\n9\n-3\n-1\n1\n4\n-4\n7\nerror at 4: unexpected end\nerror at 3: unexpected token\nerror at 7: unexpected end\nerror at 6: unexpected token\nerror at 3: unexpected character\nerror at 1: unexpected token\nerror at 2: unexpected token\n",
+    "exit_code": 0
+  },
+  {
+    "name": "division-by-zero-order",
+    "args": [],
+    "files": {
+      "exprs.txt": "(1/0) + (2/0)\n5 % (3 - 3)\n1 / (2 % 0)\n4/2/0\n"
+    },
+    "stdout": "error at 3: division by zero\nerror at 3: division by zero\nerror at 8: division by zero\nerror at 4: division by zero\n",
+    "exit_code": 0
+  },
+  {
+    "name": "syntax-before-eval",
+    "args": [],
+    "files": {
+      "exprs.txt": "1/0 )\n1/0 + x\n"
+    },
+    "stdout": "error at 5: unexpected token\nerror at 7: unexpected character\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-file",
+    "args": [],
+    "files": {
+      "exprs.txt": ""
+    },
+    "stdout": "",
+    "exit_code": 0
+  },
+  {
+    "name": "blank-lines",
+    "args": [],
+    "files": {
+      "exprs.txt": "\n   \n42\n"
+    },
+    "stdout": "42\n",
+    "exit_code": 0
+  },
+  {
+    "name": "unexpected-end-trailing-spaces",
+    "args": [],
+    "files": {
+      "exprs.txt": "(3 *   \n-\n"
+    },
+    "stdout": "error at 8: unexpected end\nerror at 2: unexpected end\n",
+    "exit_code": 0
+  },
+  {
+    "name": "large-values",
+    "args": [],
+    "files": {
+      "exprs.txt": "9223372036854775807\n-9223372036854775807 - 1\n3037000499 * 3037000499\n-9223372036854775807 / 10 % 1000\n"
+    },
+    "stdout": "9223372036854775807\n-9223372036854775808\n9223372030926249001\n-580\n",
+    "exit_code": 0
+  },
+  {
+    "name": "number-then-paren",
+    "args": [],
+    "files": {
+      "exprs.txt": "2(3)\n(2)(3)\n((((((1))))))\n0012 + 1\n"
+    },
+    "stdout": "error at 2: unexpected token\nerror at 4: unexpected token\n1\n13\n",
+    "exit_code": 0
+  }
+]

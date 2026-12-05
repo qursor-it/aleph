@@ -1,0 +1,13 @@
+{
+  "id": "a-algo-toposort",
+  "category": "algorithm",
+  "statement": "The program reads deps.txt from the current directory and prints an execution order for the tasks it describes.\n\nLines are separated by LF. Lines that are empty or contain only spaces are ignored. Every other line must contain a colon; the text before the first colon, with leading and trailing spaces removed, is a task NAME, and the text after it is split on runs of spaces and tabs into zero or more dependency names. Every name must be a non-empty string of ASCII letters, digits, '_' and '-'. 'a: b c' means task a can only run after b and c. A task may appear on several lines (its dependencies are combined), a dependency may be listed several times, and every name appearing anywhere is a task. If any non-ignored line has no colon or contains an invalid name, the program prints nothing and exits with code 1.\n\nOrder: repeatedly pick, among the tasks not yet printed whose dependencies have all been printed, the one with the smallest name in ASCII byte order, and print it on its own line. When no task can be picked any more, stop. If some tasks were never printed (because of a dependency cycle, including a task depending on itself, or because they depend on such tasks), print one more line 'cycle: ' followed by the names of all unprinted tasks in ascending ASCII order separated by single spaces. Every line ends with LF; an input with no tasks prints nothing. Exit code 0 except for the error above.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "deps.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

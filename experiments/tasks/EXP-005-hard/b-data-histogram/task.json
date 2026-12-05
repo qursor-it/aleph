@@ -1,0 +1,13 @@
+{
+  "id": "b-data-histogram",
+  "category": "data",
+  "statement": "The program receives three integer arguments LO, HI and WIDTH, with LO <= HI and WIDTH >= 1 (LO and HI may be negative). It reads values.txt from the current directory, one item per LF-terminated line. Empty lines are ignored. A line that is an integer (an optional leading `-` followed by one or more digits 0-9, nothing else) is a value; any other non-empty line is invalid. The range LO..HI is split into K buckets, K being (HI-LO+1)/WIDTH rounded up; bucket i (from 0) covers the values from LO+i*WIDTH to the smaller of LO+(i+1)*WIDTH-1 and HI, inclusive. Values below LO or above HI are counted separately. The bar length of a bucket is 0 if its count is 0, otherwise 30*count/MAX rounded to the nearest integer with exact halves rounded up, but at least 1, where MAX is the largest bucket count. The program prints one line per bucket in order: the label `A..B` (the bucket's first and last value in plain decimal, for example `-5..4`) padded with spaces on the left to the length of the longest label, then ` |`, then, if the count is not 0, a space and the bar as that many `#` characters, then a space and the count. For example ` 0..9 | ### 3` or `10..19 | 0`. The last line is `below=B above=A invalid=I`. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "values.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

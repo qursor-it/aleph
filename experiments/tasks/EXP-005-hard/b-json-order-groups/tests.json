@@ -1,0 +1,100 @@
+[
+  {
+    "name": "by-customer",
+    "args": [
+      "customer"
+    ],
+    "files": {
+      "orders.json": "[\n  {\n    \"id\": 3,\n    \"customer\": \"ann\",\n    \"status\": \"paid\",\n    \"items\": [\n      {\n        \"sku\": \"pen\",\n        \"qty\": 2,\n        \"price\": 150\n      },\n      {\n        \"sku\": \"ink\",\n        \"qty\": 1,\n        \"price\": 400\n      }\n    ]\n  },\n  {\n    \"id\": 1,\n    \"customer\": \"bob\",\n    \"status\": \"open\",\n    \"items\": [\n      {\n        \"sku\": \"pad\",\n        \"qty\": 5,\n        \"price\": 100\n      }\n    ]\n  },\n  {\n    \"id\": 2,\n    \"customer\": \"ann\",\n    \"status\": \"open\",\n    \"items\": [\n      {\n        \"sku\": \"ink\",\n        \"qty\": 3,\n        \"price\": 400\n      }\n    ],\n    \"note\": \"rush\"\n  },\n  {\n    \"id\": 7,\n    \"customer\": \"cy\",\n    \"status\": \"paid\",\n    \"items\": []\n  },\n  {\n    \"id\": -4,\n    \"status\": \"paid\",\n    \"items\": [\n      {\n        \"sku\": \"pen\",\n        \"qty\": 1,\n        \"price\": 150\n      }\n    ]\n  }\n]\n"
+    },
+    "stdout": "4\n",
+    "exit_code": 0,
+    "expect_files": {
+      "summary.json": "{\"groups\":[{\"key\":\"ann\",\"orders\":2,\"units\":6,\"revenue\":1900,\"top_sku\":\"ink\",\"ids\":[2,3]},{\"key\":\"bob\",\"orders\":1,\"units\":5,\"revenue\":500,\"top_sku\":\"pad\",\"ids\":[1]},{\"key\":\"(none)\",\"orders\":1,\"units\":1,\"revenue\":150,\"top_sku\":\"pen\",\"ids\":[-4]},{\"key\":\"cy\",\"orders\":1,\"units\":0,\"revenue\":0,\"top_sku\":null,\"ids\":[7]}],\"skipped\":0}\n"
+    }
+  },
+  {
+    "name": "by-status",
+    "args": [
+      "status"
+    ],
+    "files": {
+      "orders.json": "[\n  {\n    \"id\": 3,\n    \"customer\": \"ann\",\n    \"status\": \"paid\",\n    \"items\": [\n      {\n        \"sku\": \"pen\",\n        \"qty\": 2,\n        \"price\": 150\n      },\n      {\n        \"sku\": \"ink\",\n        \"qty\": 1,\n        \"price\": 400\n      }\n    ]\n  },\n  {\n    \"id\": 1,\n    \"customer\": \"bob\",\n    \"status\": \"open\",\n    \"items\": [\n      {\n        \"sku\": \"pad\",\n        \"qty\": 5,\n        \"price\": 100\n      }\n    ]\n  },\n  {\n    \"id\": 2,\n    \"customer\": \"ann\",\n    \"status\": \"open\",\n    \"items\": [\n      {\n        \"sku\": \"ink\",\n        \"qty\": 3,\n        \"price\": 400\n      }\n    ],\n    \"note\": \"rush\"\n  },\n  {\n    \"id\": 7,\n    \"customer\": \"cy\",\n    \"status\": \"paid\",\n    \"items\": []\n  },\n  {\n    \"id\": -4,\n    \"status\": \"paid\",\n    \"items\": [\n      {\n        \"sku\": \"pen\",\n        \"qty\": 1,\n        \"price\": 150\n      }\n    ]\n  }\n]\n"
+    },
+    "stdout": "2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "summary.json": "{\"groups\":[{\"key\":\"open\",\"orders\":2,\"units\":8,\"revenue\":1700,\"top_sku\":\"pad\",\"ids\":[1,2]},{\"key\":\"paid\",\"orders\":3,\"units\":4,\"revenue\":850,\"top_sku\":\"pen\",\"ids\":[-4,3,7]}],\"skipped\":0}\n"
+    }
+  },
+  {
+    "name": "missing-field",
+    "args": [
+      "region"
+    ],
+    "files": {
+      "orders.json": "[\n  {\n    \"id\": 3,\n    \"customer\": \"ann\",\n    \"status\": \"paid\",\n    \"items\": [\n      {\n        \"sku\": \"pen\",\n        \"qty\": 2,\n        \"price\": 150\n      },\n      {\n        \"sku\": \"ink\",\n        \"qty\": 1,\n        \"price\": 400\n      }\n    ]\n  },\n  {\n    \"id\": 1,\n    \"customer\": \"bob\",\n    \"status\": \"open\",\n    \"items\": [\n      {\n        \"sku\": \"pad\",\n        \"qty\": 5,\n        \"price\": 100\n      }\n    ]\n  },\n  {\n    \"id\": 2,\n    \"customer\": \"ann\",\n    \"status\": \"open\",\n    \"items\": [\n      {\n        \"sku\": \"ink\",\n        \"qty\": 3,\n        \"price\": 400\n      }\n    ],\n    \"note\": \"rush\"\n  },\n  {\n    \"id\": 7,\n    \"customer\": \"cy\",\n    \"status\": \"paid\",\n    \"items\": []\n  },\n  {\n    \"id\": -4,\n    \"status\": \"paid\",\n    \"items\": [\n      {\n        \"sku\": \"pen\",\n        \"qty\": 1,\n        \"price\": 150\n      }\n    ]\n  }\n]\n"
+    },
+    "stdout": "1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "summary.json": "{\"groups\":[{\"key\":\"(none)\",\"orders\":5,\"units\":12,\"revenue\":2550,\"top_sku\":\"pad\",\"ids\":[-4,1,2,3,7]}],\"skipped\":0}\n"
+    }
+  },
+  {
+    "name": "invalid-orders",
+    "args": [
+      "customer"
+    ],
+    "files": {
+      "orders.json": "[{\"id\": 1, \"customer\": \"a\", \"items\": [{\"sku\": \"x\", \"qty\": 1, \"price\": 1}]}, {\"id\": \"2\", \"customer\": \"a\", \"items\": []}, {\"id\": 3, \"customer\": \"a\"}, {\"id\": 4, \"customer\": \"a\", \"items\": [{\"sku\": \"x\", \"qty\": 0, \"price\": 1}]}, {\"id\": 5, \"customer\": \"a\", \"items\": [{\"sku\": \"x\", \"qty\": 1, \"price\": -1}]}, {\"id\": 6, \"customer\": \"a\", \"items\": [{\"sku\": 1, \"qty\": 1, \"price\": 1}]}, {\"id\": 7, \"customer\": \"a\", \"items\": [{\"sku\": \"x\", \"qty\": true, \"price\": 1}]}, [1, 2], \"str\", null, 8, {\"id\": true, \"customer\": \"a\", \"items\": []}, {\"id\": 9, \"customer\": 5, \"items\": [{\"sku\": \"y\", \"qty\": 2, \"price\": 0}]}, {\"id\": 9, \"customer\": null, \"items\": [{\"sku\": \"x\", \"qty\": 2, \"price\": 0}, {\"sku\": \"z\", \"qty\": 1, \"price\": 0, \"extra\": [1]}]}]"
+    },
+    "stdout": "2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "summary.json": "{\"groups\":[{\"key\":\"a\",\"orders\":1,\"units\":1,\"revenue\":1,\"top_sku\":\"x\",\"ids\":[1]},{\"key\":\"(none)\",\"orders\":2,\"units\":5,\"revenue\":0,\"top_sku\":\"x\",\"ids\":[9,9]}],\"skipped\":11}\n"
+    }
+  },
+  {
+    "name": "empty-array",
+    "args": [
+      "customer"
+    ],
+    "files": {
+      "orders.json": "[]"
+    },
+    "stdout": "0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "summary.json": "{\"groups\":[],\"skipped\":0}\n"
+    }
+  },
+  {
+    "name": "revenue-ties",
+    "args": [
+      "c"
+    ],
+    "files": {
+      "orders.json": "[{\"id\": 10, \"c\": \"b\", \"items\": [{\"sku\": \"a\", \"qty\": 1, \"price\": 5}]}, {\"id\": 2, \"c\": \"a\", \"items\": [{\"sku\": \"b\", \"qty\": 5, \"price\": 1}]}, {\"id\": 1, \"c\": \"B\", \"items\": [{\"sku\": \"q\", \"qty\": 1, \"price\": 5}, {\"sku\": \"p\", \"qty\": 1, \"price\": 0}]}, {\"id\": 5, \"c\": \"b\", \"items\": []}]"
+    },
+    "stdout": "3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "summary.json": "{\"groups\":[{\"key\":\"B\",\"orders\":1,\"units\":2,\"revenue\":5,\"top_sku\":\"p\",\"ids\":[1]},{\"key\":\"a\",\"orders\":1,\"units\":5,\"revenue\":5,\"top_sku\":\"b\",\"ids\":[2]},{\"key\":\"b\",\"orders\":2,\"units\":1,\"revenue\":5,\"top_sku\":\"a\",\"ids\":[5,10]}],\"skipped\":0}\n"
+    }
+  },
+  {
+    "name": "top-sku-tie",
+    "args": [
+      "c"
+    ],
+    "files": {
+      "orders.json": "[{\"id\": 1, \"c\": \"g\", \"items\": [{\"sku\": \"zz\", \"qty\": 2, \"price\": 1}, {\"sku\": \"aa\", \"qty\": 1, \"price\": 9}]}, {\"id\": 1, \"c\": \"g\", \"items\": [{\"sku\": \"aa\", \"qty\": 1, \"price\": 9}, {\"sku\": \"mm\", \"qty\": 2, \"price\": 2}]}]"
+    },
+    "stdout": "1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "summary.json": "{\"groups\":[{\"key\":\"g\",\"orders\":2,\"units\":6,\"revenue\":24,\"top_sku\":\"aa\",\"ids\":[1,1]}],\"skipped\":0}\n"
+    }
+  }
+]

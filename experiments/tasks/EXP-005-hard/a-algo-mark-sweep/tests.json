@@ -1,0 +1,65 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "heap.txt": "new a\nnew b\nnew c\nnew d\nroot a\nref a b\nref b c\nref c b\nref d a\ngc\nunref a b\ngc\nnew b\nref d b\nunroot a\nunroot a\ngc\n"
+    },
+    "stdout": "gc freed d\ngc freed b c\nerror line 14\nerror line 16\ngc freed a b\nlive none\nroots none\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty",
+    "args": [],
+    "files": {
+      "heap.txt": ""
+    },
+    "stdout": "live none\nroots none\n",
+    "exit_code": 0
+  },
+  {
+    "name": "errors",
+    "args": [],
+    "files": {
+      "heap.txt": "new x\nnew x\nref x y\nunref x x\nroot y\nunroot x\nfree x\n\ngc now\nnew\nref x\n"
+    },
+    "stdout": "error line 2\nerror line 3\nerror line 4\nerror line 5\nerror line 6\nerror line 7\nerror line 8\nerror line 9\nerror line 10\nerror line 11\nlive x\nroots none\n",
+    "exit_code": 0
+  },
+  {
+    "name": "self-cycle-root",
+    "args": [],
+    "files": {
+      "heap.txt": "new s\nref s s\nroot s\ngc\nunroot s\ngc\ngc\n"
+    },
+    "stdout": "gc freed none\ngc freed s\ngc freed none\nlive none\nroots none\n",
+    "exit_code": 0
+  },
+  {
+    "name": "deep-chain",
+    "args": [],
+    "files": {
+      "heap.txt": "new n000\nnew n001\nnew n002\nnew n003\nnew n004\nnew n005\nnew n006\nnew n007\nnew n008\nnew n009\nnew n010\nnew n011\nnew n012\nnew n013\nnew n014\nnew n015\nnew n016\nnew n017\nnew n018\nnew n019\nnew n020\nnew n021\nnew n022\nnew n023\nnew n024\nnew n025\nnew n026\nnew n027\nnew n028\nnew n029\nnew n030\nnew n031\nnew n032\nnew n033\nnew n034\nnew n035\nnew n036\nnew n037\nnew n038\nnew n039\nnew n040\nnew n041\nnew n042\nnew n043\nnew n044\nnew n045\nnew n046\nnew n047\nnew n048\nnew n049\nnew n050\nnew n051\nnew n052\nnew n053\nnew n054\nnew n055\nnew n056\nnew n057\nnew n058\nnew n059\nnew n060\nnew n061\nnew n062\nnew n063\nnew n064\nnew n065\nnew n066\nnew n067\nnew n068\nnew n069\nnew n070\nnew n071\nnew n072\nnew n073\nnew n074\nnew n075\nnew n076\nnew n077\nnew n078\nnew n079\nnew n080\nnew n081\nnew n082\nnew n083\nnew n084\nnew n085\nnew n086\nnew n087\nnew n088\nnew n089\nnew n090\nnew n091\nnew n092\nnew n093\nnew n094\nnew n095\nnew n096\nnew n097\nnew n098\nnew n099\nnew n100\nnew n101\nnew n102\nnew n103\nnew n104\nnew n105\nnew n106\nnew n107\nnew n108\nnew n109\nnew n110\nnew n111\nnew n112\nnew n113\nnew n114\nnew n115\nnew n116\nnew n117\nnew n118\nnew n119\nnew n120\nnew n121\nnew n122\nnew n123\nnew n124\nnew n125\nnew n126\nnew n127\nnew n128\nnew n129\nnew n130\nnew n131\nnew n132\nnew n133\nnew n134\nnew n135\nnew n136\nnew n137\nnew n138\nnew n139\nnew n140\nnew n141\nnew n142\nnew n143\nnew n144\nnew n145\nnew n146\nnew n147\nnew n148\nnew n149\nnew n150\nnew n151\nnew n152\nnew n153\nnew n154\nnew n155\nnew n156\nnew n157\nnew n158\nnew n159\nnew n160\nnew n161\nnew n162\nnew n163\nnew n164\nnew n165\nnew n166\nnew n167\nnew n168\nnew n169\nnew n170\nnew n171\nnew n172\nnew n173\nnew n174\nnew n175\nnew n176\nnew n177\nnew n178\nnew n179\nnew n180\nnew n181\nnew n182\nnew n183\nnew n184\nnew n185\nnew n186\nnew n187\nnew n188\nnew n189\nnew n190\nnew n191\nnew n192\nnew n193\nnew n194\nnew n195\nnew n196\nnew n197\nnew n198\nnew n199\nnew n200\nnew n201\nnew n202\nnew n203\nnew n204\nnew n205\nnew n206\nnew n207\nnew n208\nnew n209\nnew n210\nnew n211\nnew n212\nnew n213\nnew n214\nnew n215\nnew n216\nnew n217\nnew n218\nnew n219\nnew n220\nnew n221\nnew n222\nnew n223\nnew n224\nnew n225\nnew n226\nnew n227\nnew n228\nnew n229\nnew n230\nnew n231\nnew n232\nnew n233\nnew n234\nnew n235\nnew n236\nnew n237\nnew n238\nnew n239\nnew n240\nnew n241\nnew n242\nnew n243\nnew n244\nnew n245\nnew n246\nnew n247\nnew n248\nnew n249\nnew n250\nnew n251\nnew n252\nnew n253\nnew n254\nnew n255\nnew n256\nnew n257\nnew n258\nnew n259\nnew n260\nnew n261\nnew n262\nnew n263\nnew n264\nnew n265\nnew n266\nnew n267\nnew n268\nnew n269\nnew n270\nnew n271\nnew n272\nnew n273\nnew n274\nnew n275\nnew n276\nnew n277\nnew n278\nnew n279\nnew n280\nnew n281\nnew n282\nnew n283\nnew n284\nnew n285\nnew n286\nnew n287\nnew n288\nnew n289\nnew n290\nnew n291\nnew n292\nnew n293\nnew n294\nnew n295\nnew n296\nnew n297\nnew n298\nnew n299\nref n000 n001\nref n001 n002\nref n002 n003\nref n003 n004\nref n004 n005\nref n005 n006\nref n006 n007\nref n007 n008\nref n008 n009\nref n009 n010\nref n010 n011\nref n011 n012\nref n012 n013\nref n013 n014\nref n014 n015\nref n015 n016\nref n016 n017\nref n017 n018\nref n018 n019\nref n019 n020\nref n020 n021\nref n021 n022\nref n022 n023\nref n023 n024\nref n024 n025\nref n025 n026\nref n026 n027\nref n027 n028\nref n028 n029\nref n029 n030\nref n030 n031\nref n031 n032\nref n032 n033\nref n033 n034\nref n034 n035\nref n035 n036\nref n036 n037\nref n037 n038\nref n038 n039\nref n039 n040\nref n040 n041\nref n041 n042\nref n042 n043\nref n043 n044\nref n044 n045\nref n045 n046\nref n046 n047\nref n047 n048\nref n048 n049\nref n049 n050\nref n050 n051\nref n051 n052\nref n052 n053\nref n053 n054\nref n054 n055\nref n055 n056\nref n056 n057\nref n057 n058\nref n058 n059\nref n059 n060\nref n060 n061\nref n061 n062\nref n062 n063\nref n063 n064\nref n064 n065\nref n065 n066\nref n066 n067\nref n067 n068\nref n068 n069\nref n069 n070\nref n070 n071\nref n071 n072\nref n072 n073\nref n073 n074\nref n074 n075\nref n075 n076\nref n076 n077\nref n077 n078\nref n078 n079\nref n079 n080\nref n080 n081\nref n081 n082\nref n082 n083\nref n083 n084\nref n084 n085\nref n085 n086\nref n086 n087\nref n087 n088\nref n088 n089\nref n089 n090\nref n090 n091\nref n091 n092\nref n092 n093\nref n093 n094\nref n094 n095\nref n095 n096\nref n096 n097\nref n097 n098\nref n098 n099\nref n099 n100\nref n100 n101\nref n101 n102\nref n102 n103\nref n103 n104\nref n104 n105\nref n105 n106\nref n106 n107\nref n107 n108\nref n108 n109\nref n109 n110\nref n110 n111\nref n111 n112\nref n112 n113\nref n113 n114\nref n114 n115\nref n115 n116\nref n116 n117\nref n117 n118\nref n118 n119\nref n119 n120\nref n120 n121\nref n121 n122\nref n122 n123\nref n123 n124\nref n124 n125\nref n125 n126\nref n126 n127\nref n127 n128\nref n128 n129\nref n129 n130\nref n130 n131\nref n131 n132\nref n132 n133\nref n133 n134\nref n134 n135\nref n135 n136\nref n136 n137\nref n137 n138\nref n138 n139\nref n139 n140\nref n140 n141\nref n141 n142\nref n142 n143\nref n143 n144\nref n144 n145\nref n145 n146\nref n146 n147\nref n147 n148\nref n148 n149\nref n149 n150\nref n150 n151\nref n151 n152\nref n152 n153\nref n153 n154\nref n154 n155\nref n155 n156\nref n156 n157\nref n157 n158\nref n158 n159\nref n159 n160\nref n160 n161\nref n161 n162\nref n162 n163\nref n163 n164\nref n164 n165\nref n165 n166\nref n166 n167\nref n167 n168\nref n168 n169\nref n169 n170\nref n170 n171\nref n171 n172\nref n172 n173\nref n173 n174\nref n174 n175\nref n175 n176\nref n176 n177\nref n177 n178\nref n178 n179\nref n179 n180\nref n180 n181\nref n181 n182\nref n182 n183\nref n183 n184\nref n184 n185\nref n185 n186\nref n186 n187\nref n187 n188\nref n188 n189\nref n189 n190\nref n190 n191\nref n191 n192\nref n192 n193\nref n193 n194\nref n194 n195\nref n195 n196\nref n196 n197\nref n197 n198\nref n198 n199\nref n199 n200\nref n200 n201\nref n201 n202\nref n202 n203\nref n203 n204\nref n204 n205\nref n205 n206\nref n206 n207\nref n207 n208\nref n208 n209\nref n209 n210\nref n210 n211\nref n211 n212\nref n212 n213\nref n213 n214\nref n214 n215\nref n215 n216\nref n216 n217\nref n217 n218\nref n218 n219\nref n219 n220\nref n220 n221\nref n221 n222\nref n222 n223\nref n223 n224\nref n224 n225\nref n225 n226\nref n226 n227\nref n227 n228\nref n228 n229\nref n229 n230\nref n230 n231\nref n231 n232\nref n232 n233\nref n233 n234\nref n234 n235\nref n235 n236\nref n236 n237\nref n237 n238\nref n238 n239\nref n239 n240\nref n240 n241\nref n241 n242\nref n242 n243\nref n243 n244\nref n244 n245\nref n245 n246\nref n246 n247\nref n247 n248\nref n248 n249\nref n249 n250\nref n250 n251\nref n251 n252\nref n252 n253\nref n253 n254\nref n254 n255\nref n255 n256\nref n256 n257\nref n257 n258\nref n258 n259\nref n259 n260\nref n260 n261\nref n261 n262\nref n262 n263\nref n263 n264\nref n264 n265\nref n265 n266\nref n266 n267\nref n267 n268\nref n268 n269\nref n269 n270\nref n270 n271\nref n271 n272\nref n272 n273\nref n273 n274\nref n274 n275\nref n275 n276\nref n276 n277\nref n277 n278\nref n278 n279\nref n279 n280\nref n280 n281\nref n281 n282\nref n282 n283\nref n283 n284\nref n284 n285\nref n285 n286\nref n286 n287\nref n287 n288\nref n288 n289\nref n289 n290\nref n290 n291\nref n291 n292\nref n292 n293\nref n293 n294\nref n294 n295\nref n295 n296\nref n296 n297\nref n297 n298\nref n298 n299\nroot n000\ngc\nunref n149 n150\ngc\n"
+    },
+    "stdout": "gc freed none\ngc freed n150 n151 n152 n153 n154 n155 n156 n157 n158 n159 n160 n161 n162 n163 n164 n165 n166 n167 n168 n169 n170 n171 n172 n173 n174 n175 n176 n177 n178 n179 n180 n181 n182 n183 n184 n185 n186 n187 n188 n189 n190 n191 n192 n193 n194 n195 n196 n197 n198 n199 n200 n201 n202 n203 n204 n205 n206 n207 n208 n209 n210 n211 n212 n213 n214 n215 n216 n217 n218 n219 n220 n221 n222 n223 n224 n225 n226 n227 n228 n229 n230 n231 n232 n233 n234 n235 n236 n237 n238 n239 n240 n241 n242 n243 n244 n245 n246 n247 n248 n249 n250 n251 n252 n253 n254 n255 n256 n257 n258 n259 n260 n261 n262 n263 n264 n265 n266 n267 n268 n269 n270 n271 n272 n273 n274 n275 n276 n277 n278 n279 n280 n281 n282 n283 n284 n285 n286 n287 n288 n289 n290 n291 n292 n293 n294 n295 n296 n297 n298 n299\nlive n000 n001 n002 n003 n004 n005 n006 n007 n008 n009 n010 n011 n012 n013 n014 n015 n016 n017 n018 n019 n020 n021 n022 n023 n024 n025 n026 n027 n028 n029 n030 n031 n032 n033 n034 n035 n036 n037 n038 n039 n040 n041 n042 n043 n044 n045 n046 n047 n048 n049 n050 n051 n052 n053 n054 n055 n056 n057 n058 n059 n060 n061 n062 n063 n064 n065 n066 n067 n068 n069 n070 n071 n072 n073 n074 n075 n076 n077 n078 n079 n080 n081 n082 n083 n084 n085 n086 n087 n088 n089 n090 n091 n092 n093 n094 n095 n096 n097 n098 n099 n100 n101 n102 n103 n104 n105 n106 n107 n108 n109 n110 n111 n112 n113 n114 n115 n116 n117 n118 n119 n120 n121 n122 n123 n124 n125 n126 n127 n128 n129 n130 n131 n132 n133 n134 n135 n136 n137 n138 n139 n140 n141 n142 n143 n144 n145 n146 n147 n148 n149\nroots n000\n",
+    "exit_code": 0
+  },
+  {
+    "name": "duplicate-ref-then-unref",
+    "args": [],
+    "files": {
+      "heap.txt": "new p\nnew q\nroot p\nref p q\nref p q\nunref p q\ngc\nunref p q\n"
+    },
+    "stdout": "gc freed q\nerror line 8\nlive p\nroots p\n",
+    "exit_code": 0
+  },
+  {
+    "name": "reuse-name",
+    "args": [],
+    "files": {
+      "heap.txt": "new a\nroot a\nnew b\nref a b\ngc\nunroot a\ngc\nnew a\nnew b\nroot b\n  ref\tb  a  \ngc\n"
+    },
+    "stdout": "gc freed none\ngc freed a b\ngc freed none\nlive a b\nroots b\n",
+    "exit_code": 0
+  }
+]

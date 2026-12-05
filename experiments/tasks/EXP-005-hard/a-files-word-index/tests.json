@@ -1,0 +1,93 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "book.txt": "The cat sat on the mat.\nThe cat's hat -- a HAT!\nCats and dogs; dogs and cats.\nx-ray ray ray\n\nHat trick: the hat, the cat.\nhat\n",
+      "stop.txt": "the\n  AND \n\n"
+    },
+    "stdout": "distinct 8\nmost hat 5\n",
+    "exit_code": 0,
+    "expect_files": {
+      "index.txt": "cat: 1-2, 6\ncats: 3\ndogs: 3\nhat: 2, 6-7\nmat: 1\nray: 4\nsat: 1\ntrick: 6\n"
+    }
+  },
+  {
+    "name": "no-stop-words",
+    "args": [],
+    "files": {
+      "book.txt": "abc abc\nabc\nxyz\nabc\n",
+      "stop.txt": ""
+    },
+    "stdout": "distinct 2\nmost abc 4\n",
+    "exit_code": 0,
+    "expect_files": {
+      "index.txt": "abc: 1-2, 4\nxyz: 3\n"
+    }
+  },
+  {
+    "name": "empty-book",
+    "args": [],
+    "files": {
+      "book.txt": "",
+      "stop.txt": "a\n"
+    },
+    "stdout": "distinct 0\nmost - 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "index.txt": ""
+    }
+  },
+  {
+    "name": "all-stopped",
+    "args": [],
+    "files": {
+      "book.txt": "one two\nan it\n",
+      "stop.txt": "one\nTWO\n"
+    },
+    "stdout": "distinct 0\nmost - 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "index.txt": ""
+    }
+  },
+  {
+    "name": "ties-alphabetical",
+    "args": [],
+    "files": {
+      "book.txt": "zed yak\nyak zed\n",
+      "stop.txt": "\n"
+    },
+    "stdout": "distinct 2\nmost yak 2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "index.txt": "yak: 1-2\nzed: 1-2\n"
+    }
+  },
+  {
+    "name": "long-runs",
+    "args": [],
+    "files": {
+      "book.txt": "echo\necho\necho\n\necho\necho\necho\n\necho\necho\necho\n\necho\necho\necho\n\necho\necho\necho\n\necho\necho\necho\n\necho\necho\necho\n\necho\necho\nend",
+      "stop.txt": "z\n"
+    },
+    "stdout": "distinct 2\nmost echo 23\n",
+    "exit_code": 0,
+    "expect_files": {
+      "index.txt": "echo: 1-3, 5-7, 9-11, 13-15, 17-19, 21-23, 25-27, 29-30\nend: 31\n"
+    }
+  },
+  {
+    "name": "digits-split",
+    "args": [],
+    "files": {
+      "book.txt": "abc123def ghi_jkl\n4ever GOOD good GoOd\n",
+      "stop.txt": "\tdef\t\n"
+    },
+    "stdout": "distinct 5\nmost good 3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "index.txt": "abc: 1\never: 2\nghi: 1\ngood: 2\njkl: 1\n"
+    }
+  }
+]

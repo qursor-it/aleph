@@ -1,0 +1,18 @@
+{
+  "id": "a-files-log-router",
+  "category": "files",
+  "statement": "The program reads rules.txt and app.log from the current directory, routes every log line to an output file, writes error.log, warn.log and info.log, and prints counts on stdout.\n\nBoth input files consist of lines separated by LF; a final LF does not create an extra line.\n\nrules.txt: empty lines and lines starting with # are ignored. Every other line must have the form PATTERN -> TARGET: it is split at the first occurrence of the four characters space, '-', '>', space; PATTERN is the text before it and must be non-empty, and TARGET is the text after it and must be exactly one of error, warn, info, drop (no extra spaces). Lines that do not have this form are bad rules and are skipped. The remaining rules keep their file order.\n\nA PATTERN matches a log line when it matches the whole line, where * matches any sequence of characters (including none), ? matches exactly one character, and every other character matches itself (case-sensitive).\n\napp.log: empty lines are ignored. Each other line goes to the TARGET of the first rule (in file order) whose PATTERN matches it, or to info if no rule matches. Lines routed to drop are discarded.\n\nOutput files: error.log, warn.log and info.log are always written; each contains the lines routed to that target in their app.log order, each followed by LF (a file with no lines is empty). stdout has exactly five lines: 'error N', 'warn N', 'info N', 'drop N' with the number of log lines routed to each target, then 'badrules N' with the number of bad rules; each line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "rules.txt",
+      "app.log"
+    ],
+    "write": [
+      "error.log",
+      "warn.log",
+      "info.log"
+    ]
+  },
+  "time_limit_s": 10
+}

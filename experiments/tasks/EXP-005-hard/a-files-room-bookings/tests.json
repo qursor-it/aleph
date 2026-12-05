@@ -1,0 +1,86 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "bookings.txt": "r1 09:00 10:00 ann\nr1 09:30 11:00 bob\nr1 11:00 12:00 cid\nr2 08:00 08:30 dee\nr1 13:00 24:00 eve\nr1 12:30 13:30 fay\nr2 07:00 07:59 gus\nbad line\nr3 10:00 10:00 zero\nr3 23:59 24:00 late\nr3 24:00 24:00 x\nr3 9:00 10:00 short\nr3 10:60 11:00 min\n"
+    },
+    "stdout": "conflict r1 ann bob\nconflict r1 eve fay\ninvalid 5\n",
+    "exit_code": 0,
+    "expect_files": {
+      "schedule.txt": "r1 09:00-12:00 12:30-24:00\nr2 07:00-07:59 08:00-08:30\nr3 23:59-24:00\n"
+    }
+  },
+  {
+    "name": "empty",
+    "args": [],
+    "files": {
+      "bookings.txt": ""
+    },
+    "stdout": "invalid 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "schedule.txt": ""
+    }
+  },
+  {
+    "name": "all-invalid",
+    "args": [],
+    "files": {
+      "bookings.txt": "\nA 10:00 09:00 x\nA 25:00 26:00 y\nA 10:00 11:00\nA 10:00 11:00 n extra\n"
+    },
+    "stdout": "invalid 5\n",
+    "exit_code": 0,
+    "expect_files": {
+      "schedule.txt": ""
+    }
+  },
+  {
+    "name": "nested-and-duplicates",
+    "args": [],
+    "files": {
+      "bookings.txt": "big 08:00 18:00 all\nbig 09:00 10:00 a\nbig 09:00 10:00 b\nbig 17:59 18:00 c\nbig 18:00 19:00 d\n"
+    },
+    "stdout": "conflict big all a\nconflict big all b\nconflict big all c\nconflict big a b\ninvalid 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "schedule.txt": "big 08:00-19:00\n"
+    }
+  },
+  {
+    "name": "room-order-ascii",
+    "args": [],
+    "files": {
+      "bookings.txt": "b 01:00 02:00 x\nB 01:00 02:00 y\na10 00:00 24:00 z\na9 00:00 00:01 w\n"
+    },
+    "stdout": "invalid 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "schedule.txt": "B 01:00-02:00\na10 00:00-24:00\na9 00:00-00:01\nb 01:00-02:00\n"
+    }
+  },
+  {
+    "name": "whitespace-fields",
+    "args": [],
+    "files": {
+      "bookings.txt": "  q\t10:00   10:30 one  \nq 10:15 10:20 two\nq 10:30 10:45 three\n"
+    },
+    "stdout": "conflict q one two\ninvalid 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "schedule.txt": "q 10:00-10:45\n"
+    }
+  },
+  {
+    "name": "single",
+    "args": [],
+    "files": {
+      "bookings.txt": "solo 00:00 00:01 me"
+    },
+    "stdout": "invalid 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "schedule.txt": "solo 00:00-00:01\n"
+    }
+  }
+]

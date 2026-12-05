@@ -1,0 +1,110 @@
+[
+  {
+    "name": "basic",
+    "args": [
+      "A",
+      "E"
+    ],
+    "files": {
+      "roads.txt": "A B 4\nA C 2\nC B 1\nB D 5\nC D 8\nD E 3\nB E 9\nX Y 1\n"
+    },
+    "stdout": "11\nA -> C -> B -> D -> E\n",
+    "exit_code": 0
+  },
+  {
+    "name": "reverse",
+    "args": [
+      "E",
+      "A"
+    ],
+    "files": {
+      "roads.txt": "A B 4\nA C 2\nC B 1\nB D 5\nC D 8\nD E 3\nB E 9\nX Y 1\n"
+    },
+    "stdout": "11\nE -> D -> B -> C -> A\n",
+    "exit_code": 0
+  },
+  {
+    "name": "unreachable",
+    "args": [
+      "A",
+      "X"
+    ],
+    "files": {
+      "roads.txt": "A B 4\nA C 2\nC B 1\nB D 5\nC D 8\nD E 3\nB E 9\nX Y 1\n"
+    },
+    "stdout": "unreachable\n",
+    "exit_code": 0
+  },
+  {
+    "name": "unknown-node",
+    "args": [
+      "Q",
+      "A"
+    ],
+    "files": {
+      "roads.txt": "A B 4\nA C 2\nC B 1\nB D 5\nC D 8\nD E 3\nB E 9\nX Y 1\n"
+    },
+    "stdout": "unreachable\n",
+    "exit_code": 0
+  },
+  {
+    "name": "same-node",
+    "args": [
+      "Z",
+      "Z"
+    ],
+    "files": {
+      "roads.txt": "A B 4\nA C 2\nC B 1\nB D 5\nC D 8\nD E 3\nB E 9\nX Y 1\n"
+    },
+    "stdout": "0\nZ\n",
+    "exit_code": 0
+  },
+  {
+    "name": "lexicographic-tie",
+    "args": [
+      "s",
+      "t"
+    ],
+    "files": {
+      "roads.txt": "s b 1\ns a 2\na t 1\nb t 2\nb c 1\nc t 1\n\n"
+    },
+    "stdout": "3\ns -> a -> t\n",
+    "exit_code": 0
+  },
+  {
+    "name": "tie-later-in-route",
+    "args": [
+      "s",
+      "t"
+    ],
+    "files": {
+      "roads.txt": "s m 1\nm z 1\nm y 1\nz t 1\ny t 1\ns k 3\nk t 1\n"
+    },
+    "stdout": "3\ns -> m -> y -> t\n",
+    "exit_code": 0
+  },
+  {
+    "name": "parallel-and-self-roads",
+    "args": [
+      "p",
+      "q"
+    ],
+    "files": {
+      "roads.txt": "p q 10\nq p 3\np p 1\np r 1\nr q 2\n"
+    },
+    "stdout": "3\np -> q\n",
+    "exit_code": 0
+  },
+  {
+    "name": "large-weights",
+    "args": [
+      "n0",
+      "n9"
+    ],
+    "files": {
+      "roads.txt": "n0 n1 1000000000000000000\nn1 n2 1000000000000000000\nn2 n3 1000000000000000000\nn3 n4 1000000000000000000\nn4 n5 1000000000000000000\nn5 n6 1000000000000000000\nn6 n7 1000000000000000000\nn7 n8 1000000000000000000\nn8 n9 1000000000000000000\nn0 n9 9000000000000000001\n"
+    },
+    "stdout": "9000000000000000000\nn0 -> n1 -> n2 -> n3 -> n4 -> n5 -> n6 -> n7 -> n8 -> n9\n",
+    "exit_code": 0
+  }
+]

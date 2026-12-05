@@ -1,0 +1,101 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "table.csv": "name:str,age:int,active:bool,tags:list\nAnn,34,true,a|b\nBob,-7,No,\nCy,,,x\n"
+    },
+    "stdout": "records=3 errors=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.json": "{\"errors\":[],\"records\":[{\"active\":true,\"age\":34,\"name\":\"Ann\",\"tags\":[\"a\",\"b\"]},{\"active\":false,\"age\":-7,\"name\":\"Bob\",\"tags\":[]},{\"active\":null,\"age\":null,\"name\":\"Cy\",\"tags\":[\"x\"]}]}\n"
+    }
+  },
+  {
+    "name": "bool-variants",
+    "args": [],
+    "files": {
+      "table.csv": "f:bool\nTRUE\nyEs\n1\nFalse\nNO\n0\n\n"
+    },
+    "stdout": "records=7 errors=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.json": "{\"errors\":[],\"records\":[{\"f\":true},{\"f\":true},{\"f\":true},{\"f\":false},{\"f\":false},{\"f\":false},{\"f\":null}]}\n"
+    }
+  },
+  {
+    "name": "errors",
+    "args": [],
+    "files": {
+      "table.csv": "name:str,age:int,active:bool,tags:list\nAnn,3x,maybe,a\nBob,4,true\nCy,+5,true,\nDee,007,1,||\nEd,1,2,a,b\n"
+    },
+    "stdout": "records=1 errors=5\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.json": "{\"errors\":[{\"column\":\"age\",\"line\":2},{\"column\":\"active\",\"line\":2},{\"column\":\"*\",\"line\":3},{\"column\":\"age\",\"line\":4},{\"column\":\"*\",\"line\":6}],\"records\":[{\"active\":true,\"age\":7,\"name\":\"Dee\",\"tags\":[\"\",\"\",\"\"]}]}\n"
+    }
+  },
+  {
+    "name": "empty-strings-and-lists",
+    "args": [],
+    "files": {
+      "table.csv": "s:str,l:list\n,\n |,| \n"
+    },
+    "stdout": "records=2 errors=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.json": "{\"errors\":[],\"records\":[{\"l\":[],\"s\":\"\"},{\"l\":[\"\",\" \"],\"s\":\" |\"}]}\n"
+    }
+  },
+  {
+    "name": "header-only",
+    "args": [],
+    "files": {
+      "table.csv": "a:int\n"
+    },
+    "stdout": "records=0 errors=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.json": "{\"errors\":[],\"records\":[]}\n"
+    }
+  },
+  {
+    "name": "bad-type",
+    "args": [],
+    "files": {
+      "table.csv": "a:int,b:float\n1,2\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "duplicate-name",
+    "args": [],
+    "files": {
+      "table.csv": "a:int,a:str\n1,x\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "empty-file",
+    "args": [],
+    "files": {
+      "table.csv": ""
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "key-order",
+    "args": [],
+    "files": {
+      "table.csv": "z:int,B:str,a_1:list,A:bool\n-0,x,p|q,0\n"
+    },
+    "stdout": "records=1 errors=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.json": "{\"errors\":[],\"records\":[{\"A\":false,\"B\":\"x\",\"a_1\":[\"p\",\"q\"],\"z\":0}]}\n"
+    }
+  }
+]

@@ -1,0 +1,130 @@
+[
+  {
+    "name": "min-zero",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "org.json": "{\n  \"name\": \"acme\",\n  \"budget\": 100,\n  \"children_extra\": null,\n  \"children\": [\n    {\n      \"name\": \"eng\",\n      \"budget\": 50,\n      \"children\": [\n        {\n          \"name\": \"web\",\n          \"budget\": 30\n        },\n        {\n          \"name\": \"infra\",\n          \"budget\": 70,\n          \"children\": [\n            {\n              \"name\": \"db\",\n              \"budget\": 5\n            }\n          ]\n        },\n        {\n          \"name\": \"qa\",\n          \"budget\": 2\n        },\n        {\n          \"name\": \"docs\",\n          \"budget\": 1\n        }\n      ]\n    },\n    {\n      \"name\": \"sales\",\n      \"budget\": 120,\n      \"children\": [\n        {\n          \"name\": \"emea\",\n          \"budget\": 0\n        },\n        {\n          \"name\": \"apac\",\n          \"budget\": 0,\n          \"children\": []\n        }\n      ]\n    },\n    {\n      \"name\": \"hr\",\n      \"budget\": 10,\n      \"note\": \"x\"\n    }\n  ]\n}\n"
+    },
+    "stdout": "nodes=11 max_depth=3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.txt": "acme own=100 total=388\n  eng own=50 total=158\n    infra own=70 total=75\n      db own=5 total=5\n    web own=30 total=30\n    qa own=2 total=2\n    docs own=1 total=1\n  sales own=120 total=120\n    apac own=0 total=0\n    emea own=0 total=0\n  hr own=10 total=10\n"
+    }
+  },
+  {
+    "name": "min-ten",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "org.json": "{\n  \"name\": \"acme\",\n  \"budget\": 100,\n  \"children_extra\": null,\n  \"children\": [\n    {\n      \"name\": \"eng\",\n      \"budget\": 50,\n      \"children\": [\n        {\n          \"name\": \"web\",\n          \"budget\": 30\n        },\n        {\n          \"name\": \"infra\",\n          \"budget\": 70,\n          \"children\": [\n            {\n              \"name\": \"db\",\n              \"budget\": 5\n            }\n          ]\n        },\n        {\n          \"name\": \"qa\",\n          \"budget\": 2\n        },\n        {\n          \"name\": \"docs\",\n          \"budget\": 1\n        }\n      ]\n    },\n    {\n      \"name\": \"sales\",\n      \"budget\": 120,\n      \"children\": [\n        {\n          \"name\": \"emea\",\n          \"budget\": 0\n        },\n        {\n          \"name\": \"apac\",\n          \"budget\": 0,\n          \"children\": []\n        }\n      ]\n    },\n    {\n      \"name\": \"hr\",\n      \"budget\": 10,\n      \"note\": \"x\"\n    }\n  ]\n}\n"
+    },
+    "stdout": "nodes=11 max_depth=3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.txt": "acme own=100 total=388\n  eng own=50 total=158\n    infra own=70 total=75\n      ... 1 more, total=5\n    web own=30 total=30\n    ... 2 more, total=3\n  sales own=120 total=120\n    ... 2 more, total=0\n  hr own=10 total=10\n"
+    }
+  },
+  {
+    "name": "min-huge",
+    "args": [
+      "100000"
+    ],
+    "files": {
+      "org.json": "{\n  \"name\": \"acme\",\n  \"budget\": 100,\n  \"children_extra\": null,\n  \"children\": [\n    {\n      \"name\": \"eng\",\n      \"budget\": 50,\n      \"children\": [\n        {\n          \"name\": \"web\",\n          \"budget\": 30\n        },\n        {\n          \"name\": \"infra\",\n          \"budget\": 70,\n          \"children\": [\n            {\n              \"name\": \"db\",\n              \"budget\": 5\n            }\n          ]\n        },\n        {\n          \"name\": \"qa\",\n          \"budget\": 2\n        },\n        {\n          \"name\": \"docs\",\n          \"budget\": 1\n        }\n      ]\n    },\n    {\n      \"name\": \"sales\",\n      \"budget\": 120,\n      \"children\": [\n        {\n          \"name\": \"emea\",\n          \"budget\": 0\n        },\n        {\n          \"name\": \"apac\",\n          \"budget\": 0,\n          \"children\": []\n        }\n      ]\n    },\n    {\n      \"name\": \"hr\",\n      \"budget\": 10,\n      \"note\": \"x\"\n    }\n  ]\n}\n"
+    },
+    "stdout": "nodes=11 max_depth=3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.txt": "acme own=100 total=388\n  ... 3 more, total=288\n"
+    }
+  },
+  {
+    "name": "single-node",
+    "args": [
+      "5"
+    ],
+    "files": {
+      "org.json": "{\"name\": \"solo\", \"budget\": 0}"
+    },
+    "stdout": "nodes=1 max_depth=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.txt": "solo own=0 total=0\n"
+    }
+  },
+  {
+    "name": "ties-by-name",
+    "args": [
+      "1"
+    ],
+    "files": {
+      "org.json": "{\"name\": \"r\", \"budget\": 0, \"children\": [{\"name\": \"b\", \"budget\": 5}, {\"name\": \"a\", \"budget\": 5}, {\"name\": \"B\", \"budget\": 5}, {\"name\": \"c\", \"budget\": 0}, {\"name\": \"d\", \"budget\": 0, \"children\": [{\"name\": \"e\", \"budget\": 0}]}]}"
+    },
+    "stdout": "nodes=7 max_depth=2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.txt": "r own=0 total=15\n  B own=5 total=5\n  a own=5 total=5\n  b own=5 total=5\n  ... 2 more, total=0\n"
+    }
+  },
+  {
+    "name": "deep-chain",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "org.json": "{\"name\": \"l0\", \"budget\": 1, \"children\": [{\"name\": \"l1\", \"budget\": 2, \"children\": [{\"name\": \"l2\", \"budget\": 3, \"children\": [{\"name\": \"l3\", \"budget\": 4}]}]}]}"
+    },
+    "stdout": "nodes=4 max_depth=3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.txt": "l0 own=1 total=10\n  l1 own=2 total=9\n    l2 own=3 total=7\n      l3 own=4 total=4\n"
+    }
+  },
+  {
+    "name": "invalid-budget",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "org.json": "{\"name\": \"r\", \"budget\": 1, \"children\": [{\"name\": \"x\", \"budget\": -1}]}"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "invalid-bool-budget",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "org.json": "{\"name\": \"r\", \"budget\": 1, \"children\": [{\"name\": \"x\", \"budget\": true}]}"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "invalid-name",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "org.json": "{\"name\": \"r\", \"budget\": 1, \"children\": [{\"name\": \"\", \"budget\": 2}]}"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "invalid-children",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "org.json": "{\"name\": \"r\", \"budget\": 1, \"children\": {\"name\": \"x\", \"budget\": 1}}"
+    },
+    "stdout": "",
+    "exit_code": 1
+  }
+]

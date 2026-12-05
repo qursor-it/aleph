@@ -1,0 +1,16 @@
+{
+  "id": "a-files-word-index",
+  "category": "files",
+  "statement": "The program reads book.txt and stop.txt from the current directory, writes a word index to index.txt and prints two summary lines.\n\nstop.txt lists stop words, one per line (lines separated by LF); each line is trimmed of spaces and tabs and compared case-insensitively; empty lines mean nothing.\n\nbook.txt: lines are separated by LF and numbered from 1 (a final LF does not add a line that matters, since it would contain no words). A word is a maximal run of ASCII letters A-Z and a-z; every other character (digits, apostrophes, hyphens, ...) separates words, so don't is the two words don and t. Words are converted to lowercase. A word is indexed unless it is shorter than 3 letters or is a stop word.\n\nindex.txt: one line per distinct indexed word, in ascending ASCII order: 'WORD: LIST' where LIST is the ascending list of line numbers on which the word occurs (each line number once), written as comma-plus-space separated items; every maximal run of two or more consecutive line numbers A, A+1, ..., B is written as the single item A-B. Example: lines 1, 3, 4, 5, 7, 8 give '1, 3-5, 7-8'. Every line ends with LF; the file is empty if no word is indexed.\n\nstdout: 'distinct N' with the number of distinct indexed words, then 'most WORD COUNT' with the indexed word that has the most occurrences in total (counting repeats on the same line), ties broken by ascending ASCII order of the word; if no word is indexed, the second line is 'most - 0'. Each line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "book.txt",
+      "stop.txt"
+    ],
+    "write": [
+      "index.txt"
+    ]
+  },
+  "time_limit_s": 10
+}

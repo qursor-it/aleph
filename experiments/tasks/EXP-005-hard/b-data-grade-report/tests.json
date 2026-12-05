@@ -1,0 +1,106 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "weights.csv": "component,weight\nhw,20\nmidterm,30\nfinal,50\n",
+      "scores.csv": "student,component,score\nann,hw,100\nann,midterm,90\nann,final,80\nbob,hw,50\nbob,midterm,60\nbob,final,70\n"
+    },
+    "stdout": "students=2 ignored=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.csv": "rank,student,average,grade\n1,ann,87,B\n2,bob,63,D\n"
+    }
+  },
+  {
+    "name": "missing-components",
+    "args": [],
+    "files": {
+      "weights.csv": "component,weight\nhw,20\nmidterm,30\nfinal,50\n",
+      "scores.csv": "student,component,score\ncid,final,100\ndee,hw,100\ndee,midterm,100\n"
+    },
+    "stdout": "students=2 ignored=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.csv": "rank,student,average,grade\n1,cid,50,F\n1,dee,50,F\n"
+    }
+  },
+  {
+    "name": "rounding-halves",
+    "args": [],
+    "files": {
+      "weights.csv": "component,weight\na,1\nb,1\n",
+      "scores.csv": "student,component,score\nx,a,90\nx,b,89\ny,a,0\ny,b,1\nz,a,59\nz,b,60\n"
+    },
+    "stdout": "students=3 ignored=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.csv": "rank,student,average,grade\n1,x,90,A\n2,z,60,D\n3,y,1,F\n"
+    }
+  },
+  {
+    "name": "ties-rank",
+    "args": [],
+    "files": {
+      "weights.csv": "component,weight\nhw,20\nmidterm,30\nfinal,50\n",
+      "scores.csv": "student,component,score\nzed,hw,80\nzed,midterm,80\nzed,final,80\namy,hw,80\namy,midterm,80\namy,final,80\nkim,final,100\nkim,hw,100\nkim,midterm,100\nlee,final,10\n"
+    },
+    "stdout": "students=4 ignored=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.csv": "rank,student,average,grade\n1,kim,100,A\n2,amy,80,B\n2,zed,80,B\n4,lee,5,F\n"
+    }
+  },
+  {
+    "name": "ignored-and-best",
+    "args": [],
+    "files": {
+      "weights.csv": "component,weight\nhw,20\nmidterm,30\nfinal,50\n",
+      "scores.csv": "student,component,score\nann,hw,40\nann,hw,95\nann,hw,60\nann,lab,100\nann,final,101\nann,final,-1\n,final,90\nann,final\nann,final,88,1\nann,final,7.5\nann,midterm,070\n"
+    },
+    "stdout": "students=1 ignored=7\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.csv": "rank,student,average,grade\n1,ann,40,F\n"
+    }
+  },
+  {
+    "name": "no-students",
+    "args": [],
+    "files": {
+      "weights.csv": "component,weight\nhw,20\nmidterm,30\nfinal,50\n",
+      "scores.csv": "student,component,score\nbob,quiz,10\n"
+    },
+    "stdout": "students=0 ignored=1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.csv": "rank,student,average,grade\n"
+    }
+  },
+  {
+    "name": "header-only",
+    "args": [],
+    "files": {
+      "weights.csv": "component,weight\nhw,20\nmidterm,30\nfinal,50\n",
+      "scores.csv": "student,component,score\n"
+    },
+    "stdout": "students=0 ignored=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.csv": "rank,student,average,grade\n"
+    }
+  },
+  {
+    "name": "odd-weights",
+    "args": [],
+    "files": {
+      "weights.csv": "component,weight\np,3\nq,7\nr,1\n",
+      "scores.csv": "student,component,score\nB,p,77\nB,q,81\nB,r,100\na,p,100\na,q,55\nb,r,13\nb,q,79\n"
+    },
+    "stdout": "students=3 ignored=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "report.csv": "rank,student,average,grade\n1,B,82,B\n2,a,62,D\n3,b,51,F\n"
+    }
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "id": "a-algo-shortest-route",
+  "category": "algorithm",
+  "statement": "The program receives two arguments SOURCE and TARGET (place names) and reads roads.txt from the current directory. Each line of roads.txt describes a two-way road as three fields A B W separated by spaces: place names A and B (non-empty, no spaces) and a positive integer length W. The file has no other lines except possibly empty ones, which are ignored. A road from a place to itself is ignored. If several roads join the same two places, only the shortest one matters. Total lengths fit in signed 64-bit integers.\n\nThe program finds a shortest route (minimum total length) from SOURCE to TARGET. Among all shortest routes it chooses the one whose sequence of place names is smallest in lexicographic order, comparing names one by one in ASCII byte order (the first place where two routes differ decides).\n\nOutput on stdout: the total length on the first line and the route on the second line, as the place names joined by ' -> ' (starting with SOURCE and ending with TARGET). If SOURCE equals TARGET, print 0 and then the single name (even if it does not appear in the file). If TARGET cannot be reached from SOURCE (including when either does not appear in the file), print the single line 'unreachable'. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "roads.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

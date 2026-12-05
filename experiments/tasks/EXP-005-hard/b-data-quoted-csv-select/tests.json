@@ -1,0 +1,136 @@
+[
+  {
+    "name": "basic",
+    "args": [
+      "name,city"
+    ],
+    "files": {
+      "input.csv": "id,name,city,note\n1,Ann,Rome,plain\n2,\"Lee, Bob\",\"New\nYork\",\"said \"\"hi\"\"\"\n3,\"\",Oslo,\"a\\b\tc\"\n"
+    },
+    "stdout": "kept=3 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.tsv": "Ann\tRome\nLee, Bob\tNew\\nYork\n\tOslo\n"
+    }
+  },
+  {
+    "name": "reorder-repeat",
+    "args": [
+      "note,id,note"
+    ],
+    "files": {
+      "input.csv": "id,name,city,note\n1,Ann,Rome,plain\n2,\"Lee, Bob\",\"New\nYork\",\"said \"\"hi\"\"\"\n3,\"\",Oslo,\"a\\b\tc\"\n"
+    },
+    "stdout": "kept=3 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.tsv": "plain\t1\tplain\nsaid \"hi\"\t2\tsaid \"hi\"\na\\\\b\\tc\t3\ta\\\\b\\tc\n"
+    }
+  },
+  {
+    "name": "no-final-newline",
+    "args": [
+      "b"
+    ],
+    "files": {
+      "input.csv": "a,b\n1,\"x\n\ny\"\n2,last"
+    },
+    "stdout": "kept=2 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.tsv": "x\\n\\ny\nlast\n"
+    }
+  },
+  {
+    "name": "final-quoted-no-newline",
+    "args": [
+      "a,b"
+    ],
+    "files": {
+      "input.csv": "a,b\n1,\"\"\"\""
+    },
+    "stdout": "kept=1 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.tsv": "1\t\"\n"
+    }
+  },
+  {
+    "name": "skipped-records",
+    "args": [
+      "a"
+    ],
+    "files": {
+      "input.csv": "a,b\n1,2\n\n3\n4,5,6\n\"7,8\"\n9,\"\"\n,\n"
+    },
+    "stdout": "kept=3 skipped=4\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.tsv": "1\n9\n\n"
+    }
+  },
+  {
+    "name": "duplicate-header-name",
+    "args": [
+      "x,y"
+    ],
+    "files": {
+      "input.csv": "x,y,x\n1,2,3\n\"\",,\"\"\n"
+    },
+    "stdout": "kept=2 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.tsv": "1\t2\n\t\n"
+    }
+  },
+  {
+    "name": "single-column-empty-lines",
+    "args": [
+      "v"
+    ],
+    "files": {
+      "input.csv": "v\n\na\n\n\"\n\"\n"
+    },
+    "stdout": "kept=4 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.tsv": "\na\n\n\\n\n"
+    }
+  },
+  {
+    "name": "unknown-column",
+    "args": [
+      "name,zip"
+    ],
+    "files": {
+      "input.csv": "id,name,city,note\n1,Ann,Rome,plain\n2,\"Lee, Bob\",\"New\nYork\",\"said \"\"hi\"\"\"\n3,\"\",Oslo,\"a\\b\tc\"\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "empty-file",
+    "args": [
+      "a"
+    ],
+    "files": {
+      "input.csv": ""
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "header-only",
+    "args": [
+      "a"
+    ],
+    "files": {
+      "input.csv": "a,b"
+    },
+    "stdout": "kept=0 skipped=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.tsv": ""
+    }
+  }
+]

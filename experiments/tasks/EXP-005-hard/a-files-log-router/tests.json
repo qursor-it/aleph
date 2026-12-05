@@ -1,0 +1,107 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "rules.txt": "# routing rules\n*ERROR* -> error\n*WARN* -> warn\n*health?check* -> drop\nDEBUG * -> drop\n[*] * -> warn\noops ->  error\n-> info\n* -> loud\n",
+      "app.log": "2024 INFO started\n2024 ERROR disk full\n2024 WARN slow\n2024 WARN ERROR both\n\nGET /health-check 200\nGET /healthcheck 200\nDEBUG x=1\nDEBUG\n[db] reconnect\n"
+    },
+    "stdout": "error 2\nwarn 2\ninfo 3\ndrop 2\nbadrules 3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "error.log": "2024 ERROR disk full\n2024 WARN ERROR both\n",
+      "warn.log": "2024 WARN slow\n[db] reconnect\n",
+      "info.log": "2024 INFO started\nGET /healthcheck 200\nDEBUG\n"
+    }
+  },
+  {
+    "name": "no-rules",
+    "args": [],
+    "files": {
+      "rules.txt": "",
+      "app.log": "a\nb\n\n"
+    },
+    "stdout": "error 0\nwarn 0\ninfo 2\ndrop 0\nbadrules 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "error.log": "",
+      "warn.log": "",
+      "info.log": "a\nb\n"
+    }
+  },
+  {
+    "name": "empty-log",
+    "args": [],
+    "files": {
+      "rules.txt": "# routing rules\n*ERROR* -> error\n*WARN* -> warn\n*health?check* -> drop\nDEBUG * -> drop\n[*] * -> warn\noops ->  error\n-> info\n* -> loud\n",
+      "app.log": ""
+    },
+    "stdout": "error 0\nwarn 0\ninfo 0\ndrop 0\nbadrules 3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "error.log": "",
+      "warn.log": "",
+      "info.log": ""
+    }
+  },
+  {
+    "name": "star-only",
+    "args": [],
+    "files": {
+      "rules.txt": "* -> drop\n",
+      "app.log": "x\ny\n"
+    },
+    "stdout": "error 0\nwarn 0\ninfo 0\ndrop 2\nbadrules 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "error.log": "",
+      "warn.log": "",
+      "info.log": ""
+    }
+  },
+  {
+    "name": "question-marks",
+    "args": [],
+    "files": {
+      "rules.txt": "??? -> error\n???* -> warn\n",
+      "app.log": "ab\nabc\nabcd\na\n"
+    },
+    "stdout": "error 1\nwarn 1\ninfo 2\ndrop 0\nbadrules 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "error.log": "abc\n",
+      "warn.log": "abcd\n",
+      "info.log": "ab\na\n"
+    }
+  },
+  {
+    "name": "multi-stars",
+    "args": [],
+    "files": {
+      "rules.txt": "a*b*c -> error\n*a*a*a* -> warn\n",
+      "app.log": "abc\naXbYc\nacb\nbanana\naab\nabcc\n"
+    },
+    "stdout": "error 3\nwarn 1\ninfo 2\ndrop 0\nbadrules 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "error.log": "abc\naXbYc\nabcc\n",
+      "warn.log": "banana\n",
+      "info.log": "acb\naab\n"
+    }
+  },
+  {
+    "name": "separator-inside",
+    "args": [],
+    "files": {
+      "rules.txt": "x -> y -> error\nx -> warn\nx->error\n",
+      "app.log": "x\nx -> y\n"
+    },
+    "stdout": "error 0\nwarn 1\ninfo 1\ndrop 0\nbadrules 2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "error.log": "",
+      "warn.log": "x\n",
+      "info.log": "x -> y\n"
+    }
+  }
+]

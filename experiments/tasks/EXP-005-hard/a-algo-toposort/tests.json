@@ -1,0 +1,92 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "deps.txt": "app: lib util\nlib: core\nutil: core\ntest: app\n"
+    },
+    "stdout": "core\nlib\nutil\napp\ntest\n",
+    "exit_code": 0
+  },
+  {
+    "name": "smallest-first",
+    "args": [],
+    "files": {
+      "deps.txt": "z:\ny:\nb: z\na: y\n"
+    },
+    "stdout": "y\na\nz\nb\n",
+    "exit_code": 0
+  },
+  {
+    "name": "cycle",
+    "args": [],
+    "files": {
+      "deps.txt": "a: b\nb: c\nc: a\nd: a\ne:\nf: e\n"
+    },
+    "stdout": "e\nf\ncycle: a b c d\n",
+    "exit_code": 0
+  },
+  {
+    "name": "self-loop",
+    "args": [],
+    "files": {
+      "deps.txt": "x: x\ny:\n"
+    },
+    "stdout": "y\ncycle: x\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty",
+    "args": [],
+    "files": {
+      "deps.txt": "\n   \n"
+    },
+    "stdout": "",
+    "exit_code": 0
+  },
+  {
+    "name": "merged-lines-ascii",
+    "args": [],
+    "files": {
+      "deps.txt": "  B : a\nB: c c\n\na:\nc :\t_x\n-y: B\n"
+    },
+    "stdout": "_x\na\nc\nB\n-y\n",
+    "exit_code": 0
+  },
+  {
+    "name": "missing-colon",
+    "args": [],
+    "files": {
+      "deps.txt": "a: b\nb c\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "bad-name",
+    "args": [],
+    "files": {
+      "deps.txt": "a: b.c\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "empty-task-name",
+    "args": [],
+    "files": {
+      "deps.txt": ": b\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "chain",
+    "args": [],
+    "files": {
+      "deps.txt": "t000: t001\nt001: t002\nt002: t003\nt003: t004\nt004: t005\nt005: t006\nt006: t007\nt007: t008\nt008: t009\nt009: t010\nt010: t011\nt011: t012\nt012: t013\nt013: t014\nt014: t015\nt015: t016\nt016: t017\nt017: t018\nt018: t019\nt019: t020\nt020: t021\nt021: t022\nt022: t023\nt023: t024\nt024: t025\nt025: t026\nt026: t027\nt027: t028\nt028: t029\nt029: t030\nt030: t031\nt031: t032\nt032: t033\nt033: t034\nt034: t035\nt035: t036\nt036: t037\nt037: t038\nt038: t039\nt039: t040\nt040: t041\nt041: t042\nt042: t043\nt043: t044\nt044: t045\nt045: t046\nt046: t047\nt047: t048\nt048: t049\nt049: t050\nt050: t051\nt051: t052\nt052: t053\nt053: t054\nt054: t055\nt055: t056\nt056: t057\nt057: t058\nt058: t059\nt059: t060\nt060: t061\nt061: t062\nt062: t063\nt063: t064\nt064: t065\nt065: t066\nt066: t067\nt067: t068\nt068: t069\nt069: t070\nt070: t071\nt071: t072\nt072: t073\nt073: t074\nt074: t075\nt075: t076\nt076: t077\nt077: t078\nt078: t079\nt079: t080\nt080: t081\nt081: t082\nt082: t083\nt083: t084\nt084: t085\nt085: t086\nt086: t087\nt087: t088\nt088: t089\nt089: t090\nt090: t091\nt091: t092\nt092: t093\nt093: t094\nt094: t095\nt095: t096\nt096: t097\nt097: t098\nt098: t099\nt099: t100\nt100: t101\nt101: t102\nt102: t103\nt103: t104\nt104: t105\nt105: t106\nt106: t107\nt107: t108\nt108: t109\nt109: t110\nt110: t111\nt111: t112\nt112: t113\nt113: t114\nt114: t115\nt115: t116\nt116: t117\nt117: t118\nt118: t119\nt119: t120\nt120: t121\nt121: t122\nt122: t123\nt123: t124\nt124: t125\nt125: t126\nt126: t127\nt127: t128\nt128: t129\nt129: t130\nt130: t131\nt131: t132\nt132: t133\nt133: t134\nt134: t135\nt135: t136\nt136: t137\nt137: t138\nt138: t139\nt139: t140\nt140: t141\nt141: t142\nt142: t143\nt143: t144\nt144: t145\nt145: t146\nt146: t147\nt147: t148\nt148: t149\nt149: t150\n"
+    },
+    "stdout": "t150\nt149\nt148\nt147\nt146\nt145\nt144\nt143\nt142\nt141\nt140\nt139\nt138\nt137\nt136\nt135\nt134\nt133\nt132\nt131\nt130\nt129\nt128\nt127\nt126\nt125\nt124\nt123\nt122\nt121\nt120\nt119\nt118\nt117\nt116\nt115\nt114\nt113\nt112\nt111\nt110\nt109\nt108\nt107\nt106\nt105\nt104\nt103\nt102\nt101\nt100\nt099\nt098\nt097\nt096\nt095\nt094\nt093\nt092\nt091\nt090\nt089\nt088\nt087\nt086\nt085\nt084\nt083\nt082\nt081\nt080\nt079\nt078\nt077\nt076\nt075\nt074\nt073\nt072\nt071\nt070\nt069\nt068\nt067\nt066\nt065\nt064\nt063\nt062\nt061\nt060\nt059\nt058\nt057\nt056\nt055\nt054\nt053\nt052\nt051\nt050\nt049\nt048\nt047\nt046\nt045\nt044\nt043\nt042\nt041\nt040\nt039\nt038\nt037\nt036\nt035\nt034\nt033\nt032\nt031\nt030\nt029\nt028\nt027\nt026\nt025\nt024\nt023\nt022\nt021\nt020\nt019\nt018\nt017\nt016\nt015\nt014\nt013\nt012\nt011\nt010\nt009\nt008\nt007\nt006\nt005\nt004\nt003\nt002\nt001\nt000\n",
+    "exit_code": 0
+  }
+]

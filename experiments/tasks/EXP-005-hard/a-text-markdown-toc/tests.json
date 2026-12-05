@@ -1,0 +1,65 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "doc.md": "# Intro\n\nSome text.\n\n## Getting Started!\n### Install & Run\n```\n# not a heading\n```\n## Getting started\n#NoSpace\n####### seven\n## Getting Started-1\n## Getting started\n#  Spaced   Out  #\n"
+    },
+    "stdout": "- [Intro](#intro)\n  - [Getting Started!](#getting-started)\n    - [Install & Run](#install--run)\n  - [Getting started](#getting-started-1)\n  - [Getting Started-1](#getting-started-1-1)\n  - [Getting started](#getting-started-2)\n- [Spaced   Out  #](#spaced---out--)\n",
+    "exit_code": 0
+  },
+  {
+    "name": "min-level-not-one",
+    "args": [],
+    "files": {
+      "doc.md": "### Deep\n#### Deeper\n## Up\n"
+    },
+    "stdout": "  - [Deep](#deep)\n    - [Deeper](#deeper)\n- [Up](#up)\n",
+    "exit_code": 0
+  },
+  {
+    "name": "no-headings",
+    "args": [],
+    "files": {
+      "doc.md": "plain\n #indented\n##\n#   \n"
+    },
+    "stdout": "",
+    "exit_code": 0
+  },
+  {
+    "name": "empty",
+    "args": [],
+    "files": {
+      "doc.md": ""
+    },
+    "stdout": "",
+    "exit_code": 0
+  },
+  {
+    "name": "unclosed-fence",
+    "args": [],
+    "files": {
+      "doc.md": "# A\n```python\n# B\n## C\n"
+    },
+    "stdout": "- [A](#a)\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-slug",
+    "args": [],
+    "files": {
+      "doc.md": "# !!!\n# ???\n# section\n###### Level 6\n"
+    },
+    "stdout": "- [!!!](#section)\n- [???](#section-1)\n- [section](#section-2)\n          - [Level 6](#level-6)\n",
+    "exit_code": 0
+  },
+  {
+    "name": "dup-chain",
+    "args": [],
+    "files": {
+      "doc.md": "# a-1\n# a\n# A\n# a\n# a_b\n# A_B\n# x--y\n"
+    },
+    "stdout": "- [a-1](#a-1)\n- [a](#a)\n- [A](#a-2)\n- [a](#a-3)\n- [a_b](#a_b)\n- [A_B](#a_b-1)\n- [x--y](#x--y)\n",
+    "exit_code": 0
+  }
+]

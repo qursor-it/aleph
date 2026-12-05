@@ -1,0 +1,98 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "contacts.csv": "id,name,email,phone,updated\n1,Ann,ann@x.com,555,2024-01-01\n2,Bob,bob@x.com,,2024-02-01\n3,,ANN@X.COM,,2024-03-01\n"
+    },
+    "stdout": "kept=2 removed=1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "clean.csv": "id,name,email,phone,updated\n1,Ann,ann@x.com,555,2024-03-01\n2,Bob,bob@x.com,,2024-02-01\n"
+    }
+  },
+  {
+    "name": "plus-tags",
+    "args": [],
+    "files": {
+      "contacts.csv": "id,name,email,phone,updated\n1,Ann,Ann.Lee+news@Mail.com,,2023-05-05\n2,,ann.lee@mail.com,111,2023-06-06\n3,A Lee,ann.lee+x+y@MAIL.com,222,2022-01-01\n4,Zed,a+b@c+d.com,,2020-01-01\n5,Zee,A@C+D.COM,,2021-01-01\n"
+    },
+    "stdout": "kept=2 removed=3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "clean.csv": "id,name,email,phone,updated\n3,A Lee,ann.lee@mail.com,222,2023-06-06\n5,Zee,a@c+d.com,,2021-01-01\n"
+    }
+  },
+  {
+    "name": "winner-by-date",
+    "args": [],
+    "files": {
+      "contacts.csv": "id,name,email,phone,updated\na1,Old,k@k.org,1,2019-12-31\na2,New,K@k.org,2,2020-01-01\na3,Mid,k@K.org,3,2020-01-01\n"
+    },
+    "stdout": "kept=1 removed=2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "clean.csv": "id,name,email,phone,updated\na2,New,k@k.org,2,2020-01-01\n"
+    }
+  },
+  {
+    "name": "fill-from-others",
+    "args": [],
+    "files": {
+      "contacts.csv": "id,name,email,phone,updated\np,,m@m.io,,2024-01-05\nq,Quinn,m@m.io,,2023-01-01\nr,,m+1@m.io,999,2022-01-01\ns,Sam,m@m.io,,2024-01-01\n"
+    },
+    "stdout": "kept=1 removed=3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "clean.csv": "id,name,email,phone,updated\ns,Sam,m@m.io,999,2024-01-05\n"
+    }
+  },
+  {
+    "name": "empty-emails",
+    "args": [],
+    "files": {
+      "contacts.csv": "id,name,email,phone,updated\n1,Ann,,1,2020-01-01\n2,Ann,,1,2020-01-01\n3,Ann,ann@a,,2020-01-01\n4,,+x@a,,2020-01-02\n5,Nat,NoAt+Tag,,2020-01-03\n6,,noat,7,2020-01-01\n"
+    },
+    "stdout": "kept=5 removed=1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "clean.csv": "id,name,email,phone,updated\n1,Ann,,1,2020-01-01\n2,Ann,,1,2020-01-01\n3,Ann,ann@a,,2020-01-01\n4,,@a,,2020-01-02\n5,Nat,noat,7,2020-01-03\n"
+    }
+  },
+  {
+    "name": "group-order",
+    "args": [],
+    "files": {
+      "contacts.csv": "id,name,email,phone,updated\n1,,b@b,,2020-01-01\n2,,a@a,,2020-01-01\n3,Full,a@a,9,2020-01-01\n4,Full,b@b,8,2019-01-01\n5,,c@c,,2018-01-01\n"
+    },
+    "stdout": "kept=3 removed=2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "clean.csv": "id,name,email,phone,updated\n4,Full,b@b,8,2020-01-01\n3,Full,a@a,9,2020-01-01\n5,,c@c,,2018-01-01\n"
+    }
+  },
+  {
+    "name": "header-only",
+    "args": [],
+    "files": {
+      "contacts.csv": "id,name,email,phone,updated\n"
+    },
+    "stdout": "kept=0 removed=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "clean.csv": "id,name,email,phone,updated\n"
+    }
+  },
+  {
+    "name": "all-same",
+    "args": [],
+    "files": {
+      "contacts.csv": "id,name,email,phone,updated\nx1,,s@s,,2021-03-01\nx2,,S@S,,2021-03-01\nx3,,s+q@s,,2021-02-28\n"
+    },
+    "stdout": "kept=1 removed=2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "clean.csv": "id,name,email,phone,updated\nx1,,s@s,,2021-03-01\n"
+    }
+  }
+]

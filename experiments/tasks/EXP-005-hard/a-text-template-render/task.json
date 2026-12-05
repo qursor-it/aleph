@@ -1,0 +1,14 @@
+{
+  "id": "a-text-template-render",
+  "category": "text",
+  "statement": "The program reads vars.txt and template.txt from the current directory and prints the rendered template on stdout. It writes no files.\n\nvars.txt holds variable definitions, one per line (lines are separated by LF; a final LF does not create an extra line). An empty line or a line whose first character is # is ignored. Every other line must have the form NAME=VALUE: NAME is everything before the first =, and must be a non-empty string of ASCII letters, digits and underscores (no spaces allowed); VALUE is everything after the first = (it may be empty and may contain = characters; it is used verbatim, spaces included). When a NAME is defined more than once, the last definition wins.\n\ntemplate.txt is copied to stdout character by character, except:\n- The three characters \\{{ produce the two characters {{ and are not a placeholder; copying continues after them. Any other backslash is copied as is.\n- Otherwise, {{ starts a placeholder, which ends at the first }} after it. The text between them must not contain an LF. That text is either NAME or NAME|DEFAULT, split at the first |; NAME must be a valid name as above, and DEFAULT may be any text (even empty). The placeholder is replaced by the value of NAME if it is defined, else by DEFAULT if present. Replacement text is not scanned again.\n\nEverything else, including the template's line endings and whether it ends with LF, is reproduced exactly.\n\nErrors: a line of vars.txt that is neither ignored nor a valid definition; a {{ with no }} later on the same line; an invalid NAME inside a placeholder; an undefined NAME without a default. On any error the program prints nothing to stdout and exits with code 1 (stderr is not checked). Otherwise it exits with code 0.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "vars.txt",
+      "template.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

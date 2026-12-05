@@ -1,0 +1,13 @@
+{
+  "id": "a-text-log-sessions",
+  "category": "text",
+  "statement": "The program receives one argument G, a decimal integer with G >= 0 (a gap in seconds). It reads events.log from the current directory. Each line is split on runs of spaces and tabs (leading and trailing whitespace ignored). A line is valid when it has exactly three fields TIME USER ACTION, where TIME is a non-empty string of ASCII digits 0-9 (a non-negative integer that fits in 64 bits), USER is any field, and ACTION is exactly one of login, view, logout. Every other line, including empty or blank lines, is malformed and is skipped. A final LF at the end of the file does not create an extra empty line, but any other empty line counts as malformed.\n\nThe lines are not necessarily in time order. For each user, take that user's valid events and sort them by TIME ascending; events with equal TIME keep their order in the file. Split them into sessions, walking the sorted events: the first event starts a session; each next event joins the current session unless the previous event was a logout or its TIME minus the previous event's TIME is greater than G, in which case it starts a new session. The duration of a session is the TIME of its last event minus the TIME of its first event (0 for a single event).\n\nOutput: one line per user who has at least one valid event, users ordered by ASCII byte order ascending, in the format USER SESSIONS TOTAL LONGEST, where SESSIONS is the number of sessions, TOTAL is the sum of their durations and LONGEST is the largest duration, separated by single spaces. Then a last line 'malformed N' with the number of malformed lines. Every line ends with LF. The program writes no files.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "events.log"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

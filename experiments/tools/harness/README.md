@@ -185,3 +185,17 @@ python3 experiments/tools/harness/humaneval_ab.py summary LOG.jsonl
 ```
 
 The `opencode:` backend runs `opencode run --pure` with a tool-less `plain` agent in `.agent-tmp/exp002-oc`; its fixed system prompt is subtracted per call in the summary. `run` calibrates the overhead once (the token count of a minimal call) and stores it in every record, so `summary`/`metrics` subtract that log's own overhead; `--overhead N` overrides it on either command. A backend failure stops the run without logging the problem. Tests: `cd experiments/tools/harness && python3 -m unittest test_humaneval_ab` (offline, fake model).
+
+## Whole suite (EXP-005 C3)
+
+`run-suite` runs every task of a suite folder for `--reps` repetitions (the rep is stored as `seed`) and skips the (task, rep) pairs that already have a summary record in `--out`, so an interrupted run is resumed by running the same command again. Backend `opencode:<provider/model>` uses `opencode run` exactly as `humaneval_ab.py` does (tool-less agent, `--thinking`, retries, empty-answer retry); only the newest user message is sent each round, since opencode keeps the session. OpenCode Go is flat-fee: use `prices-flat.json` (all prices 0) with any `--cap-eur`.
+
+```sh
+python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard \
+  --condition aleph-llms --model opencode:opencode-go/deepseek-v4.1-flash \
+  --cap-eur 1 --prices experiments/tools/harness/prices-flat.json --reps 3 \
+  --out experiments/results/EXP-005-hard-aleph.jsonl
+python3 experiments/tools/harness/harness.py summary experiments/results/EXP-005-hard-aleph.jsonl
+```
+
+Unlike `humaneval_ab.py`, this loop feeds back the failing tests themselves (EXP-002 protocol, "Round loop and feedback"): pass@1 is unaffected, final pass is "with test feedback".

@@ -1,0 +1,119 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "old.txt": "a\nb\nc\nd\n",
+      "new.txt": "a\nc\nd\ne\n"
+    },
+    "stdout": "added 1 removed 1 unchanged 3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "diff.txt": " a\n-b\n c\n d\n+e\n"
+    }
+  },
+  {
+    "name": "replace-ties",
+    "args": [],
+    "files": {
+      "old.txt": "x\ny\n",
+      "new.txt": "y\nx\n"
+    },
+    "stdout": "added 1 removed 1 unchanged 1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "diff.txt": "-x\n y\n+x\n"
+    }
+  },
+  {
+    "name": "both-empty",
+    "args": [],
+    "files": {
+      "old.txt": "",
+      "new.txt": ""
+    },
+    "stdout": "added 0 removed 0 unchanged 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "diff.txt": ""
+    }
+  },
+  {
+    "name": "old-empty",
+    "args": [],
+    "files": {
+      "old.txt": "",
+      "new.txt": "one\ntwo"
+    },
+    "stdout": "added 2 removed 0 unchanged 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "diff.txt": "+one\n+two\n"
+    }
+  },
+  {
+    "name": "new-empty",
+    "args": [],
+    "files": {
+      "old.txt": "one\n\ntwo\n",
+      "new.txt": ""
+    },
+    "stdout": "added 0 removed 3 unchanged 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "diff.txt": "-one\n-\n-two\n"
+    }
+  },
+  {
+    "name": "identical",
+    "args": [],
+    "files": {
+      "old.txt": "same\nlines\n",
+      "new.txt": "same\nlines"
+    },
+    "stdout": "added 0 removed 0 unchanged 2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "diff.txt": " same\n lines\n"
+    }
+  },
+  {
+    "name": "empty-lines-and-spaces",
+    "args": [],
+    "files": {
+      "old.txt": "\n\n a\n",
+      "new.txt": "\n a \n\n"
+    },
+    "stdout": "added 1 removed 1 unchanged 2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "diff.txt": " \n+ a \n \n- a\n"
+    }
+  },
+  {
+    "name": "all-different",
+    "args": [],
+    "files": {
+      "old.txt": "p\nq\nr\n",
+      "new.txt": "s\nt\n"
+    },
+    "stdout": "added 2 removed 3 unchanged 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "diff.txt": "-p\n-q\n-r\n+s\n+t\n"
+    }
+  },
+  {
+    "name": "larger",
+    "args": [],
+    "files": {
+      "old.txt": "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 0\nline 1\nline 2\nline 3\nline 4\n",
+      "new.txt": "line 0\nline 1\nline 2\nline 3\nline 4\nline 0\nline 1\nline 2\nline 3\nline 4\nline 0\nline 1\nline 2\nline 3\nline 4\nline 0\nline 1\nline 2\nline 3\nline 4\nline 0\nline 1\nline 2\nline 3\nline 4\nline 0\nline 1\nline 2\nline 3\nline 4\nline 0\nline 1\nline 2\nline 3\nline 4\n"
+    },
+    "stdout": "added 5 removed 10 unchanged 30\n",
+    "exit_code": 0,
+    "expect_files": {
+      "diff.txt": " line 0\n line 1\n line 2\n line 3\n line 4\n-line 5\n-line 6\n line 0\n line 1\n line 2\n line 3\n line 4\n-line 5\n-line 6\n line 0\n line 1\n line 2\n line 3\n line 4\n-line 5\n-line 6\n line 0\n line 1\n line 2\n line 3\n line 4\n-line 5\n-line 6\n line 0\n line 1\n line 2\n line 3\n line 4\n-line 5\n-line 6\n line 0\n line 1\n line 2\n line 3\n line 4\n+line 0\n+line 1\n+line 2\n+line 3\n+line 4\n"
+    }
+  }
+]

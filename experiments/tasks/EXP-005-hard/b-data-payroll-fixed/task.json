@@ -1,0 +1,13 @@
+{
+  "id": "b-data-payroll-fixed",
+  "category": "data",
+  "statement": "The program takes no arguments. It reads timesheet.txt from the current directory, a fixed-width file with one record per LF-terminated line. A well-formed line is exactly 40 characters long: columns 1-6 hold the employee id (left-aligned, padded with spaces), columns 7-26 the name (left-aligned, padded with spaces), columns 27-29 the department code, columns 30-35 the hourly rate in cents (6 digits, zero-padded) and columns 36-40 the minutes worked (5 digits, zero-padded). The id and name are the field text with trailing spaces removed. A line is skipped if it is not exactly 40 characters long, if the trimmed id is empty or contains a space, if the trimmed name is empty, if the department code contains a character other than an uppercase letter A-Z, or if the rate or minutes field contains a character other than a digit 0-9. A line whose id already appeared on an earlier well-formed line is also skipped. Pay is computed per line: the first 2400 minutes are paid at the rate, minutes beyond 2400 at one and a half times the rate, so the exact pay in cents is (regular*rate*2 + overtime*rate*3) / 120, rounded to the nearest cent with exact halves rounded up. The program prints a report. For each department in ascending order it prints a line `DEPT` + space + code, then one line per employee of that department sorted by pay descending and then id ascending (byte order), then a subtotal line. An employee line is two spaces, the id padded with spaces on the right to 6 characters, a space, the name padded on the right to 20 characters, a space and the pay right-aligned in 12 characters. A subtotal line is two spaces, `subtotal` padded on the right to 27 characters, a space and the department total right-aligned in 12 characters. After all departments it prints `TOTAL` padded on the right to 29 characters, a space and the grand total right-aligned in 12 characters, and finally `skipped=N`. Money is written as the cents divided by 100, a `.` and the two-digit remainder (for example `1234.05`, `0.00`). Every line ends with LF. With no well-formed lines the output is only the TOTAL line (with `0.00`) and the skipped line.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "timesheet.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

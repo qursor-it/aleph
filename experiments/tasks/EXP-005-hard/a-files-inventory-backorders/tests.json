@@ -1,0 +1,114 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "stock.txt": "apple 5\nbolt 100\n",
+      "events.txt": "order o1 apple 3\norder o2 apple 3\norder o3 apple 1\nrestock apple 1\nrestock apple 2\norder o4 bolt 100\norder o5 bolt 1\norder o1 bolt 1\ncancel o5\ncancel o5\norder o6 gear 2\nrestock gear 1\norder o7 gear 1\ncancel o6\nfly away\norder o8 apple 0\nrestock apple x\n"
+    },
+    "stdout": "fulfilled o1\nbackordered o2\nbackordered o3\nrestocked apple 3\nfulfilled o2\nrestocked apple 2\nfulfilled o3\nfulfilled o4\nbackordered o5\nline 8: duplicate o1\ncancelled o5\ncancel-failed o5\nbackordered o6\nrestocked gear 1\nbackordered o7\ncancelled o6\nfulfilled o7\nline 15: malformed\nline 16: malformed\nline 17: malformed\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock_out.txt": "apple 1\nbolt 0\ngear 0\n",
+      "pending.txt": ""
+    }
+  },
+  {
+    "name": "empty-events",
+    "args": [],
+    "files": {
+      "stock.txt": "apple 5\nbolt 100\n",
+      "events.txt": ""
+    },
+    "stdout": "",
+    "exit_code": 0,
+    "expect_files": {
+      "stock_out.txt": "apple 5\nbolt 100\n",
+      "pending.txt": ""
+    }
+  },
+  {
+    "name": "cancel-unblocks",
+    "args": [],
+    "files": {
+      "stock.txt": "w 4\n",
+      "events.txt": "order a w 5\norder b w 2\norder c w 2\norder d w 9\ncancel a\nrestock w 9\n"
+    },
+    "stdout": "backordered a\nbackordered b\nbackordered c\nbackordered d\ncancelled a\nfulfilled b\nfulfilled c\nrestocked w 9\nfulfilled d\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock_out.txt": "w 0\n",
+      "pending.txt": ""
+    }
+  },
+  {
+    "name": "head-blocks-small",
+    "args": [],
+    "files": {
+      "stock.txt": "",
+      "events.txt": "order big x 10\norder small x 1\nrestock x 9\nrestock x 1\nrestock x 1\n"
+    },
+    "stdout": "backordered big\nbackordered small\nrestocked x 9\nrestocked x 10\nfulfilled big\nrestocked x 1\nfulfilled small\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock_out.txt": "x 0\n",
+      "pending.txt": ""
+    }
+  },
+  {
+    "name": "malformed-variants",
+    "args": [],
+    "files": {
+      "stock.txt": "k 1\n",
+      "events.txt": "\norder a k\norder a k 1 2\norder a k -1\nrestock k 0\ncancel\nCANCEL a\n  order   a\tk  1  \n"
+    },
+    "stdout": "line 1: malformed\nline 2: malformed\nline 3: malformed\nline 4: malformed\nline 5: malformed\nline 6: malformed\nline 7: malformed\nfulfilled a\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock_out.txt": "k 0\n",
+      "pending.txt": ""
+    }
+  },
+  {
+    "name": "cancelled-id-reuse",
+    "args": [],
+    "files": {
+      "stock.txt": "z 0\n",
+      "events.txt": "order q z 1\ncancel q\norder q z 1\ncancel q\nrestock z 1\n"
+    },
+    "stdout": "backordered q\ncancelled q\nline 3: duplicate q\ncancel-failed q\nrestocked z 1\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock_out.txt": "z 1\n",
+      "pending.txt": ""
+    }
+  },
+  {
+    "name": "pending-left",
+    "args": [],
+    "files": {
+      "stock.txt": "b 1\na 0\n",
+      "events.txt": "order x2 b 2\norder x1 a 1\norder x3 b 1\norder y a 5\nrestock c 3\n"
+    },
+    "stdout": "backordered x2\nbackordered x1\nbackordered x3\nbackordered y\nrestocked c 3\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock_out.txt": "a 0\nb 1\nc 3\n",
+      "pending.txt": "x1 a 1\ny a 5\nx2 b 2\nx3 b 1\n"
+    }
+  },
+  {
+    "name": "large-qty",
+    "args": [],
+    "files": {
+      "stock.txt": "m 9223372036854775000\n",
+      "events.txt": "order a m 9223372036854775001\nrestock m 807\norder b m 1\n"
+    },
+    "stdout": "backordered a\nrestocked m 9223372036854775807\nfulfilled a\nfulfilled b\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock_out.txt": "m 805\n",
+      "pending.txt": ""
+    }
+  }
+]

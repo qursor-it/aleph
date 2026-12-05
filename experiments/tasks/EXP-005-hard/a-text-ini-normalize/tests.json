@@ -1,0 +1,86 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "config.ini": "; top comment\nname = demo\n[Server]\nPort = 80\nhost=example.org\nport = 8080\n  [ server ]\nTimeOut= 30 ; seconds\n[database]\nurl = db://x?a=b\n[empty]\n[bad section\n[]\njust words\ntwo words = 1\n=nokey\n[Alpha]\n# comment\nZ=\na=1\n"
+    },
+    "stdout": "line 12: bad section\nline 13: bad section\nline 14: bad line\nline 15: bad key\nline 16: bad key\nsections 4 keys 7\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.ini": "[alpha]\na=1\nz=\n\n[database]\nurl=db://x?a=b\n\n[global]\nname=demo\n\n[server]\nhost=example.org\nport=8080\ntimeout=30 ; seconds\n"
+    }
+  },
+  {
+    "name": "empty-file",
+    "args": [],
+    "files": {
+      "config.ini": ""
+    },
+    "stdout": "sections 0 keys 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.ini": ""
+    }
+  },
+  {
+    "name": "only-errors",
+    "args": [],
+    "files": {
+      "config.ini": "[a b]\nfoo\n[x]y\nk k=v\n"
+    },
+    "stdout": "line 1: bad section\nline 2: bad line\nline 3: bad section\nline 4: bad key\nsections 0 keys 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.ini": ""
+    }
+  },
+  {
+    "name": "global-merge",
+    "args": [],
+    "files": {
+      "config.ini": "b=2\n[GLOBAL]\na=1\n[global]\nB=3\n"
+    },
+    "stdout": "sections 1 keys 2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.ini": "[global]\na=1\nb=3\n"
+    }
+  },
+  {
+    "name": "tabs-and-comments",
+    "args": [],
+    "files": {
+      "config.ini": "\t# c\n\t;c\n[s]\n\tk\t=\t v \t\nk.2-x_y = = =\n"
+    },
+    "stdout": "sections 1 keys 2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.ini": "[s]\nk=v\nk.2-x_y== =\n"
+    }
+  },
+  {
+    "name": "sections-without-keys",
+    "args": [],
+    "files": {
+      "config.ini": "[a]\n[b]\n; nothing\n"
+    },
+    "stdout": "sections 0 keys 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.ini": ""
+    }
+  },
+  {
+    "name": "bracket-only",
+    "args": [],
+    "files": {
+      "config.ini": "[\n]\n[s\n"
+    },
+    "stdout": "line 1: bad section\nline 2: bad line\nline 3: bad section\nsections 0 keys 0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "out.ini": ""
+    }
+  }
+]

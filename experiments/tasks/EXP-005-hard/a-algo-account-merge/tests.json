@@ -1,0 +1,65 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "accounts.txt": "John john@x.com j@work.com\nMary mary@x.com\nJohnny J@WORK.com jj@home.org\nBob\nJon jj@home.org john@x.com\nMary mary2@x.com\n"
+    },
+    "stdout": "John j@work.com jj@home.org john@x.com (also: Johnny Jon)\nMary mary@x.com\nBob\nMary mary2@x.com\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty",
+    "args": [],
+    "files": {
+      "accounts.txt": "\n \t\n"
+    },
+    "stdout": "",
+    "exit_code": 0
+  },
+  {
+    "name": "transitive-chain",
+    "args": [],
+    "files": {
+      "accounts.txt": "a e1\nb e3\nc e2 e3\nd e1 e2\n"
+    },
+    "stdout": "a e1 e2 e3 (also: b c d)\n",
+    "exit_code": 0
+  },
+  {
+    "name": "late-bridge",
+    "args": [],
+    "files": {
+      "accounts.txt": "x p@q\ny r@s\nz t@u\nw t@u p@q r@s\n"
+    },
+    "stdout": "x p@q r@s t@u (also: w y z)\n",
+    "exit_code": 0
+  },
+  {
+    "name": "no-emails",
+    "args": [],
+    "files": {
+      "accounts.txt": "solo\nsolo\n"
+    },
+    "stdout": "solo\nsolo\n",
+    "exit_code": 0
+  },
+  {
+    "name": "case-names",
+    "args": [],
+    "files": {
+      "accounts.txt": "ann A@b.c\nAnn a@B.C\nANN a@b.c\nann a@b.c A@B.C\n"
+    },
+    "stdout": "ann a@b.c (also: ANN Ann)\n",
+    "exit_code": 0
+  },
+  {
+    "name": "whitespace",
+    "args": [],
+    "files": {
+      "accounts.txt": "  k\t k1@z   k2@z  \nm  k2@z\n"
+    },
+    "stdout": "k k1@z k2@z (also: m)\n",
+    "exit_code": 0
+  }
+]

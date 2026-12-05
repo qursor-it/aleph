@@ -1,0 +1,122 @@
+[
+  {
+    "name": "glider",
+    "args": [
+      "B3/S23",
+      "4"
+    ],
+    "files": {
+      "grid.txt": ".#....\n..#...\n###...\n......\n......\n......\n"
+    },
+    "stdout": "......\n..#...\n...#..\n.###..\n......\n......\ngeneration 4\npopulation 5\n",
+    "exit_code": 0
+  },
+  {
+    "name": "glider-hits-wall",
+    "args": [
+      "B3/S23",
+      "40"
+    ],
+    "files": {
+      "grid.txt": ".#....\n..#...\n###...\n......\n......\n......\n"
+    },
+    "stdout": "......\n......\n......\n......\n....##\n....##\nstable from generation 15\npopulation 4\n",
+    "exit_code": 0
+  },
+  {
+    "name": "blinker-zero",
+    "args": [
+      "B3/S23",
+      "0"
+    ],
+    "files": {
+      "grid.txt": ".....\n..#..\n..#..\n..#..\n.....\n"
+    },
+    "stdout": ".....\n..#..\n..#..\n..#..\n.....\ngeneration 0\npopulation 3\n",
+    "exit_code": 0
+  },
+  {
+    "name": "blinker-odd",
+    "args": [
+      "B3/S23",
+      "7"
+    ],
+    "files": {
+      "grid.txt": ".....\n..#..\n..#..\n..#..\n....."
+    },
+    "stdout": ".....\n.....\n.###.\n.....\n.....\ngeneration 7\npopulation 3\n",
+    "exit_code": 0
+  },
+  {
+    "name": "block-stable",
+    "args": [
+      "B3/S23",
+      "1000"
+    ],
+    "files": {
+      "grid.txt": "....\n.##.\n.##.\n....\n"
+    },
+    "stdout": "....\n.##.\n.##.\n....\nstable from generation 0\npopulation 4\n",
+    "exit_code": 0
+  },
+  {
+    "name": "highlife",
+    "args": [
+      "B63/S32",
+      "3"
+    ],
+    "files": {
+      "grid.txt": "......\n.###..\n.#....\n......\n......\n"
+    },
+    "stdout": ".##...\n#..#..\n.##...\n......\n......\ngeneration 3\npopulation 6\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-rules",
+    "args": [
+      "B/S",
+      "3"
+    ],
+    "files": {
+      "grid.txt": "##\n##\n"
+    },
+    "stdout": "..\n..\nstable from generation 1\npopulation 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "b0-rule",
+    "args": [
+      "B0/S",
+      "2"
+    ],
+    "files": {
+      "grid.txt": "#..\n...\n"
+    },
+    "stdout": "#..\n#..\ngeneration 2\npopulation 2\n",
+    "exit_code": 0
+  },
+  {
+    "name": "bad-rule",
+    "args": [
+      "b3/s23",
+      "1"
+    ],
+    "files": {
+      "grid.txt": "#\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  },
+  {
+    "name": "bad-digit",
+    "args": [
+      "B39/S23",
+      "1"
+    ],
+    "files": {
+      "grid.txt": "#\n"
+    },
+    "stdout": "",
+    "exit_code": 1
+  }
+]

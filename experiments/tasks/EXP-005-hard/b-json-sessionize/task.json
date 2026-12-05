@@ -1,0 +1,15 @@
+{
+  "id": "b-json-sessionize",
+  "category": "json",
+  "statement": "The program receives one argument GAP, a non-negative integer number of seconds. It reads events.json from the current directory: a JSON array (numbers are integers, strings contain no escape sequences). A valid event is an object with a non-empty string `user`, an integer `t` (a timestamp in seconds; true and false are not integers) and a non-empty string `page`; other keys are ignored. Other elements are skipped and counted. The valid events of each user are ordered by t ascending; events with equal t keep their order from the input. A user's events are split into sessions: a new session starts at the first event and at every event whose t is more than GAP greater than the t of the previous event of that user. Each session is described by an object with exactly these keys in this order: `start` (first t), `end` (last t), `count` (number of events) and `pages` (the distinct pages of the session in order of their first visit within it). The program writes sessions.json containing one object that maps each user, in ascending byte order, to the array of its sessions in time order. The file is in compact form: no whitespace at all, `,` and `:` as separators, followed by a single LF. The program prints three lines to stdout: `sessions=N` (total number of sessions), `longest=USER START DURATION` for the session with the largest end-start (ties go to the user smallest in byte order, then to the earliest start), or `longest=none` when there is no session, and `skipped=K`. Every line ends with LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "events.json"
+    ],
+    "write": [
+      "sessions.json"
+    ]
+  },
+  "time_limit_s": 10
+}

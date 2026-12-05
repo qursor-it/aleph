@@ -1,0 +1,13 @@
+{
+  "id": "b-data-time-buckets",
+  "category": "data",
+  "statement": "The program receives one argument, a bucket size in minutes: a positive integer between 1 and 1440. It reads events.csv from the current directory: the header line `time,source,bytes` followed by zero or more lines (no quoting, LF line endings), in no particular order. A line is valid if it has exactly 3 fields, time has the form `HH:MM:SS` (exactly two digits each, HH from 00 to 23, MM and SS from 00 to 59), source is non-empty and bytes is a non-empty string of digits 0-9; other lines are invalid and ignored. A valid event at second-of-day t = HH*3600+MM*60+SS falls in the bucket that starts at the largest multiple of (size*60) seconds that is not greater than t. The program prints one line for every bucket from the earliest non-empty bucket to the latest non-empty bucket inclusive, in time order, including empty buckets in between. Each line is `HH:MM COUNT BYTES TOP`: the bucket start time as two-digit hours and minutes, the number of events, the sum of their bytes, and the source with the largest total bytes in that bucket (ties go to the source name that is smallest in byte order), or `-` for an empty bucket. Fields are separated by single spaces. After the bucket lines it prints `invalid=N`. Every line ends with LF. With no valid event only the invalid line is printed.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "events.csv"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}

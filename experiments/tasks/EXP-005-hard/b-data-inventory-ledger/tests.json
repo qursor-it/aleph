@@ -1,0 +1,98 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "ledger.tsv": "IN\tA\tapple\t10\nIN\tB\tapple\t5\nOUT\tA\tapple\t3\nIN\tA\tpear\t2\n"
+    },
+    "stdout": "adjustment=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock.tsv": "A\tapple\t7\nA\tpear\t2\nB\tapple\t5\n"
+    }
+  },
+  {
+    "name": "rejections",
+    "args": [],
+    "files": {
+      "ledger.tsv": "IN\tA\tx\t5\nOUT\tA\tx\t6\nOUT\tB\tx\t1\nMOVE\tA\tB\tx\t5\nMOVE\tA\tB\tx\t1\nMOVE\tB\tB\tx\t2\nOUT\tB\tx\t5\n"
+    },
+    "stdout": "line 2: rejected\nline 3: rejected\nline 5: rejected\nline 6: rejected\nadjustment=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock.tsv": ""
+    }
+  },
+  {
+    "name": "malformed",
+    "args": [],
+    "files": {
+      "ledger.tsv": "# header comment\n\nIN\tA\tx\t0\nIN\tA\tx\nSELL\tA\tx\t1\nIN\t\tx\t3\nIN\tA\tx\t-2\nIN\tA\tx\t2a\nMOVE\tA\tx\t4\nIN\tA\tx\t4\nin\tA\tx\t1\nIN\tA\tx\t1\textra\n"
+    },
+    "stdout": "line 3: malformed\nline 4: malformed\nline 5: malformed\nline 6: malformed\nline 7: malformed\nline 8: malformed\nline 9: malformed\nline 11: malformed\nline 12: malformed\nadjustment=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock.tsv": "A\tx\t4\n"
+    }
+  },
+  {
+    "name": "counts",
+    "args": [],
+    "files": {
+      "ledger.tsv": "IN\tW1\tbolt\t100\nCOUNT\tW1\tbolt\t97\nCOUNT\tW2\tnut\t4\nCOUNT\tW1\tbolt\t0\nCOUNT\tW3\tnut\t0\nIN\tW3\tnut\t1\n"
+    },
+    "stdout": "adjustment=-96\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock.tsv": "W2\tnut\t4\nW3\tnut\t1\n"
+    }
+  },
+  {
+    "name": "empty-file",
+    "args": [],
+    "files": {
+      "ledger.tsv": ""
+    },
+    "stdout": "adjustment=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock.tsv": ""
+    }
+  },
+  {
+    "name": "only-comments",
+    "args": [],
+    "files": {
+      "ledger.tsv": "#a\n\n#IN\tA\tx\t1\n"
+    },
+    "stdout": "adjustment=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock.tsv": ""
+    }
+  },
+  {
+    "name": "move-chain",
+    "args": [],
+    "files": {
+      "ledger.tsv": "IN\ta\ts\t7\nMOVE\ta\tb\ts\t7\nMOVE\tb\tc\ts\t3\nMOVE\tc\ta\ts\t3\nOUT\tb\ts\t4\nCOUNT\tb\ts\t2\nIN\tb\ts\t00010\n"
+    },
+    "stdout": "adjustment=2\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock.tsv": "a\ts\t3\nb\ts\t12\n"
+    }
+  },
+  {
+    "name": "sorting",
+    "args": [],
+    "files": {
+      "ledger.tsv": "IN\tb\tz\t1\nIN\ta\tz\t1\nIN\tB\ta\t1\nIN\ta\tZ\t1\nIN\ta\ta10\t1\nIN\ta\ta9\t1\n"
+    },
+    "stdout": "adjustment=0\n",
+    "exit_code": 0,
+    "expect_files": {
+      "stock.tsv": "B\ta\t1\na\tZ\t1\na\ta10\t1\na\ta9\t1\na\tz\t1\nb\tz\t1\n"
+    }
+  }
+]

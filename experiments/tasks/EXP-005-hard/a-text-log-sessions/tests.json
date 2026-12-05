@@ -1,0 +1,90 @@
+[
+  {
+    "name": "basic",
+    "args": [
+      "1800"
+    ],
+    "files": {
+      "events.log": "100 alice login\n130 alice view\n4000 alice view\n4010 alice logout\n4020 alice view\n50 bob login\nbad line here\n2000 bob view\n"
+    },
+    "stdout": "alice 3 40 30\nbob 2 0 0\nmalformed 1\n",
+    "exit_code": 0
+  },
+  {
+    "name": "zero-gap",
+    "args": [
+      "0"
+    ],
+    "files": {
+      "events.log": "5 u login\n5 u view\n6 u view\n6 u logout\n6 u login\n"
+    },
+    "stdout": "u 3 0 0\nmalformed 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "unsorted-input",
+    "args": [
+      "10"
+    ],
+    "files": {
+      "events.log": "30 z view\n10 z login\n20 z view\n45 z view\n12 a logout\n11 a login\n"
+    },
+    "stdout": "a 1 1 1\nz 2 20 20\nmalformed 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "malformed-only",
+    "args": [
+      "5"
+    ],
+    "files": {
+      "events.log": "\nx y z\n12 bob jump\n-3 bob view\n1.5 bob view\n12 bob view extra\n   \n"
+    },
+    "stdout": "malformed 7\n",
+    "exit_code": 0
+  },
+  {
+    "name": "empty-file",
+    "args": [
+      "100"
+    ],
+    "files": {
+      "events.log": ""
+    },
+    "stdout": "malformed 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "logout-splits-even-close",
+    "args": [
+      "1000"
+    ],
+    "files": {
+      "events.log": "1 k login\n2 k logout\n3 k view\n4 k logout\n4 k logout\n"
+    },
+    "stdout": "k 3 2 1\nmalformed 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "whitespace-and-ties",
+    "args": [
+      "60"
+    ],
+    "files": {
+      "events.log": "  10\tq   view  \n70 q view\n131 q view\n131 Q login\n9223372036854775000 big view\n9223372036854775807 big view\n"
+    },
+    "stdout": "Q 1 0 0\nbig 2 0 0\nq 2 60 60\nmalformed 0\n",
+    "exit_code": 0
+  },
+  {
+    "name": "gap-boundary",
+    "args": [
+      "60"
+    ],
+    "files": {
+      "events.log": "0 m view\n60 m view\n121 m view\n181 m view\n"
+    },
+    "stdout": "m 2 120 60\nmalformed 0\n",
+    "exit_code": 0
+  }
+]

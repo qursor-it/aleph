@@ -1,0 +1,100 @@
+[
+  {
+    "name": "basic",
+    "args": [],
+    "files": {
+      "accounts.txt": "alice 100.00\nbob 0.50\ncarol 007.05\n",
+      "transactions.txt": "deposit bob 10.00\nwithdraw alice 100.01\ntransfer alice bob 25.50\ntransfer bob bob 1.00\nwithdraw dave 1.00\ndeposit alice 1.5\ndeposit  alice 1.00\n\nrefund alice 1.00\nwithdraw carol 7.05\ntransfer bob carol 36.00\ndeposit alice 0.00\ntransfer alice zed 1.00\n"
+    },
+    "stdout": "applied 4 rejected 9\ntotal 110.50\n",
+    "exit_code": 0,
+    "expect_files": {
+      "balances.txt": "alice 74.50\nbob 0.00\ncarol 36.00\n",
+      "rejected.txt": "2 insufficient-funds\n4 same-account\n5 unknown-account\n6 malformed\n7 malformed\n8 malformed\n9 malformed\n12 malformed\n13 unknown-account\n"
+    }
+  },
+  {
+    "name": "no-transactions",
+    "args": [],
+    "files": {
+      "accounts.txt": "alice 100.00\nbob 0.50\ncarol 007.05\n",
+      "transactions.txt": ""
+    },
+    "stdout": "applied 0 rejected 0\ntotal 107.55\n",
+    "exit_code": 0,
+    "expect_files": {
+      "balances.txt": "alice 100.00\nbob 0.50\ncarol 7.05\n",
+      "rejected.txt": ""
+    }
+  },
+  {
+    "name": "exact-balance",
+    "args": [],
+    "files": {
+      "accounts.txt": "x 5.00\ny 0.00\n",
+      "transactions.txt": "withdraw x 5.00\nwithdraw x 0.01\ntransfer y x 0.01\ndeposit y 0.99\ntransfer y x 0.99\n"
+    },
+    "stdout": "applied 3 rejected 2\ntotal 0.99\n",
+    "exit_code": 0,
+    "expect_files": {
+      "balances.txt": "x 0.99\ny 0.00\n",
+      "rejected.txt": "2 insufficient-funds\n3 insufficient-funds\n"
+    }
+  },
+  {
+    "name": "precedence",
+    "args": [],
+    "files": {
+      "accounts.txt": "a 1.00\n",
+      "transactions.txt": "transfer q q 9.99\ntransfer a a 9.99\ntransfer a a 1.0\nwithdraw a\ndeposit a 1.00 extra\nwithdraw a -1.00\nwithdraw a .50\n"
+    },
+    "stdout": "applied 0 rejected 7\ntotal 1.00\n",
+    "exit_code": 0,
+    "expect_files": {
+      "balances.txt": "a 1.00\n",
+      "rejected.txt": "1 unknown-account\n2 same-account\n3 malformed\n4 malformed\n5 malformed\n6 malformed\n7 malformed\n"
+    }
+  },
+  {
+    "name": "large-amounts",
+    "args": [],
+    "files": {
+      "accounts.txt": "big 90000000000000000.00\nsmall 0.01\n",
+      "transactions.txt": "deposit big 2000000000000000.99\ntransfer big small 92000000000000000.98\n"
+    },
+    "stdout": "applied 2 rejected 0\ntotal 92000000000000001.00\n",
+    "exit_code": 0,
+    "expect_files": {
+      "balances.txt": "big 0.01\nsmall 92000000000000000.99\n",
+      "rejected.txt": ""
+    }
+  },
+  {
+    "name": "empty-accounts-lines",
+    "args": [],
+    "files": {
+      "accounts.txt": "\nm 1.10\n\n",
+      "transactions.txt": "deposit m 0.90\n\nwithdraw m 2.00\nwithdraw m 2.01\n"
+    },
+    "stdout": "applied 2 rejected 2\ntotal 0.00\n",
+    "exit_code": 0,
+    "expect_files": {
+      "balances.txt": "m 0.00\n",
+      "rejected.txt": "2 malformed\n4 insufficient-funds\n"
+    }
+  },
+  {
+    "name": "unknown-before-funds",
+    "args": [],
+    "files": {
+      "accounts.txt": "a 0.00\nb 0.00\n",
+      "transactions.txt": "transfer a c 5.00\ntransfer a b 5.00\ndeposit a 00.10\n"
+    },
+    "stdout": "applied 1 rejected 2\ntotal 0.10\n",
+    "exit_code": 0,
+    "expect_files": {
+      "balances.txt": "a 0.10\nb 0.00\n",
+      "rejected.txt": "1 unknown-account\n2 insufficient-funds\n"
+    }
+  }
+]

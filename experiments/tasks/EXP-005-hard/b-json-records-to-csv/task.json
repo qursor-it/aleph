@@ -1,0 +1,15 @@
+{
+  "id": "b-json-records-to-csv",
+  "category": "json",
+  "statement": "The program takes no arguments. It reads records.json from the current directory: a JSON array (numbers are integers, strings contain no escape sequences and no double quotes, object keys are non-empty and contain only letters, digits and `_`). Elements that are not objects are skipped and counted. Each object record is flattened into named cells: a member whose value is a non-empty object is replaced by its members, named `KEY.SUBKEY` (recursively, so deeper levels give `a.b.c`); a member whose value is an empty object produces no cell. Every other member gives one cell named by its path, with this text: a string as is; an integer in plain decimal; `true` or `false`; an empty text for null; for an array (whose elements are always strings, integers, booleans or null), the texts of its elements by the same rules joined with `;` (an empty array gives an empty text). The columns are all cell names that occur in any record, sorted in ascending byte order. The program writes out.csv: a header line with the column names joined by commas, then one line per object record in input order with the record's cell texts in column order, an empty field where the record has no such cell. A text that contains a comma is written enclosed in double quotes. Every line ends with LF. If there is no object record, out.csv is empty (no header line). The program prints `rows=R columns=C skipped=S` to stdout followed by LF.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "records.json"
+    ],
+    "write": [
+      "out.csv"
+    ]
+  },
+  "time_limit_s": 10
+}

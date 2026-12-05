@@ -1,0 +1,13 @@
+{
+  "id": "a-algo-account-merge",
+  "category": "algorithm",
+  "statement": "The program reads accounts.txt from the current directory and merges accounts that belong to the same person.\n\nLines are separated by LF. Lines that are empty or contain only spaces and tabs are ignored. Every other line is an account: fields separated by runs of spaces and tabs; the first field is a NAME and the remaining zero or more fields are email addresses. Emails are compared case-insensitively (ASCII letters converted to lowercase).\n\nTwo accounts belong to the same person when they share at least one email; this is transitive (if A shares an email with B and B with C, then A, B and C are one person even when A and C share none). An account without emails is a person on its own.\n\nOutput one line per person, persons ordered by the position of their first account in the file. The line is the NAME of that first account, then each distinct email of all the person's accounts, in lowercase, sorted in ascending ASCII order, separated by single spaces. If the person's accounts carry names other than that first NAME (compared exactly, case-sensitive), append ' (also: ' followed by those other distinct names in ascending ASCII order separated by single spaces, and ')'. Every line ends with LF. An input with no accounts prints nothing.",
+  "bash_natural": false,
+  "files": {
+    "read": [
+      "accounts.txt"
+    ],
+    "write": []
+  },
+  "time_limit_s": 10
+}
