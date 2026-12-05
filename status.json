@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T01:10:24+00:00",
+ "at": "2026-12-05T01:12:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 72,
+  "done": 76,
   "total": 30,
-  "first_pass": 70,
-  "final_pass": 72,
+  "first_pass": 74,
+  "final_pass": 76,
   "last": {
-   "problem": "HumanEval_63_fibfib",
+   "problem": "HumanEval_86_anti_shuffle",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7469,
-   "reasoning_tail": "kely. Let's put fibfib first, helper after, preserving source. No issue with forward reference if language allows order free. Spec says \"Layout/order free (`aleph fmt` canonicalizes).\" Great.\n\nBut if hidden tests only take the `fn fibfib` body and not helper? They must include helper due prompt. Fine.\n\nPotential issue T005 says `fn`/`type`/variant names unique, not builtin/type. Helper name `fibgo` not builtin. Good.\n\nCould doc line use `\\n` and then actual line? We'll keep as one line. It has `\\n` escapes. Good.\n\nLet's write final.\n\nWait: In Aleph, ex line grammar `ex E = E` possibly uses `=` as equality not `==`? Given examples use `ex fibfib 1 = 0`, preserve. Good.\n\nOne more thought: `fibgo` ex lines are evaluated in hermetic ex mode that sees globals only. It sees `fibgo` itself global. Fine.\n\nCould `ex fibgo 5 0 0 1 = 4` call recursion and return 4. Fine.\n\nLet's finalize code block.",
-   "code": "fn fibfib n:i64 -> i64\n doc \"The FibFib number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfibfib(0) == 0\\nfibfib(1) == 0\\nfibfib(2) == 1\\nfibfib(n) == fibfib(n-1) + fibfib(n-2) + fibfib(n-3).\\nPlease write a function to efficiently compute the n-th element of the fibfib number sequence.\"\n ex fibfib 1 = 0\n ex fibfib 5 = 4\n ex fibfib 8 = 24\n fibgo n 0 0 1\nfn fibgo n:i64 a:i64 b:i64 c:i64 -> i64\n ex fibgo 0 0 0 1 = 0\n ex fibgo 1 0 0 1 = 0\n ex fibgo 2 0 0 1 = 1\n ex fibgo 5 0 0 1 = 4\n if == n 0 a if == n 1 b if == n 2 c fibgo - n 1 b c + + a b c\n"
+   "reasoning_tokens": 772,
+   "reasoning_tail": "ction application left associative: `sort split w \"\"` okay. `join sort split w \"\" \"\"` parse join (sort (split w \"\")) \"\". Good.\n\nMain antishuffle: join map @sortword split s \" \" \" \". map function then list then sep. `join map @sortword split s \" \" \" \"` parse join (map @sortword (split s \" \")) \" \". Good.\n\nBut map @sortword: @fnref usable. Yes.\n\nNeed keep header doc/ex lines. Answer code block. Ensure doc string escapes. Copy exactly.\n\nPotential issue T005: helper name can't reuse. Fine.\n\nSort list str supported (T primitive includes str). Unicode chars sort by unicode/ascii? ASCII strings. Fine.\n\nNeed ensure `split w \"\"` yields chars and `sort` stable etc.\n\nOne corner: spaces \"keep blank spaces\" multiple spaces, split/join. Good.\n\nCould simplify no helper: join map lam x join sort split x \"\" \"\" split s \" \" \" \" but helper required each helper at least ex. Use helper.\n\nNeed answer only code.",
+   "code": "fn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n ex sortword \"World!!!\" = \"!!!Wdlor\"\n join sort split w \"\" \"\"\nfn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join map @sortword split s \" \" \" \"\n"
   }
  },
  "queue": [
