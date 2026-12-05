@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:16:30+00:00",
+ "at": "2026-12-05T04:20:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 6,
+  "done": 9,
   "total": 30,
-  "first_pass": 5,
-  "final_pass": 6,
+  "first_pass": 8,
+  "final_pass": 9,
   "last": {
-   "problem": "HumanEval_39_prime_fib",
+   "problem": "HumanEval_45_triangle_area",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 29570,
-   "reasoning_tail": "ex line).\" This implies the output should include the primefib header/doc/ex and then body, and helper functions. It doesn't require helpers before. Our primefib is last. Should be acceptable. But could a simplistic grader look for the primefib function first? Usually compiles whole file. Fine.\n\nMaybe to be extra safe, put primefib first with body calling helpers defined after? In some languages, forward references allowed? The spec doesn't explicitly say functions can call later-defined functions. It says top-level items order free, but name resolution likely global. To avoid uncertainty, helpers before primefib is safer. Good.\n\nNow, let's consider if function name `isprime` conflicts with builtin `int`? no.\n\nOne more thought: The spec says \"fn/type/variant names unique, not builtin/type (P001).\" Builtins list includes `prime`? No. `isprime` not. `addmod`, etc. Good.\n\nNow, final answer.",
-   "code": "fn addmod a:i64 b:i64 m:i64 -> i64\n ex addmod 3 4 5 = 2\n if < a - m b + a b\n - a - m b\nfn mulmod a:i64 b:i64 m:i64 -> i64\n ex mulmod 3 4 5 = 2\n if == b 0 0\n let h mulmod a / b 2 m\n let d addmod h h m\n if == 0 % b 2 d addmod d a m\nfn powmod b:i64 e:i64 m:i64 -> i64\n ex powmod 2 3 5 = 3\n if == e 0 1\n let h powmod b / e 2 m\n let sq mulmod h h m\n if == 0 % e 2 sq mulmod sq b m\nfn dpart x:i64 -> i64\n ex dpart 8 = 1\n if == 0 % x 2 dpart / x 2\n x\nfn spart x:i64 -> i64\n ex spart 8 = 3\n if == 0 % x 2 + 1 spart / x 2\n 0\nfn mrloop n:i64 k:i64 x:i64 -> bool\n ex mrloop 5 1 2 = true\n if == k 0 false\n let y mulmod x x n\n if == y - n 1 true\n mrloop n - k 1 y\nfn mrbase n:i64 d:i64 s:i64 a:i64 -> bool\n ex mrbase 5 1 2 2 = true\n ex mrbase 9 1 3 2 = false\n let r % a n\n if == r 0 true\n let x powmod r d n\n if or == x 1 == x - n 1 true\n mrloop n - s 1 x\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n if < n 2 false\n if == n 2 true\n if == 0 % n 2 false\n let d dpart - n 1\n let s spart - n 1\n fold lam acc a and acc mrbase n d s a true [2 3 5 7 11 13 17 19 23 29 31 37]\nfn findpf n:i64 a:i64 b:i64 found:i64 -> i64\n ex findpf 1 0 1 0 = 2\n ex findpf 2 0 1 0 = 3\n let c + a b\n let nextf if is"
+   "reasoning_tokens": 273,
+   "reasoning_tail": "We need answer code only. Need write Aleph function trianglearea a h -> f64. Area = a*h/2. Need convert i64 to f64 with tof, multiply and divide? Operators `* /` same numeric. `tof a` f64, `tof h` f64, product f64, divide by 2.0. Need float literal 2.0. Ex 5*3/2 = 7.5.\n\nKeep header doc ex. Add helpers each with ex? \"add the body and any helper functions (each with at least one ex line)\" We can just body no helper. Need complete code in one aleph block and nothing else. Ensure expression arity: `/ * tof a tof h 2.0` since no parens, prefix ops. Or `* / * tof a tof h 2.0`? Wait area formula a*h/2 = `* tof a tof h` then `/ result 2.0`, prefix: `/ * tof a tof h 2.0`. Let's check precedence irrelevant prefix. `tof` builtin i64->f64. `*` f64. `/` f64. Return f64.\n\nNeed perhaps main? No, just function. Answer exactly.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
   }
  },
  "queue": [
