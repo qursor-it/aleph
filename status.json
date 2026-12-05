@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T03:55:17+00:00",
+ "at": "2026-12-05T04:00:20+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 25,
+  "done": 27,
   "total": 30,
-  "first_pass": 22,
-  "final_pass": 24,
+  "first_pass": 23,
+  "final_pass": 26,
   "last": {
-   "problem": "HumanEval_127_intersection",
-   "first": "pass",
+   "problem": "HumanEval_151_double_the_difference",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 1949,
-   "reasoning_tail": "sect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n\nUse `\\\"YES\\\"`. That's valid escape `\\\"`.\n\nNeed answer only code block. Ensure no extra. Could maybe avoid helper collisions with builtin `max` no. Function names `hasdiv`, `isprime`.\n\nCheck `ex hasdiv(7,2)=false`: d=2, 2 > 7/2=3 false, 7%2=1, recurse d=3: 3 > 7/3=2 true -> false. Good.\n\nCould there be issue `d > n / d` for n=2 d=2: 2 > 1 true -> false. isprime true. Good.\n\nWhat about n=4: d=2, 2 > 2 false, 4%2=0 true -> hasdiv true -> not false. isprime false.\n\nWhat about n=3: d=2, 2 > 1 true -> false; not true. prime.\n\nNow maybe definition of \"length of intersection\" might be inclusive count? They explicitly example (1,3),(2,4) intersection (2,3) length 1, so difference not count. Our -> for [1,2]∩[2,3] = [2,2] length 0. NO. Good.\n\nShould we consider if intervals intersect at point but length 0 not prime. NO.\n\nLet's output complete code.",
-   "code": "type tup0 a:i64 b:i64\n\nfn hasdiv n:i64 d:i64 -> bool\n ex hasdiv(9, 2) = true\n ex hasdiv(7, 2) = false\n if(d > n / d, false, if(n % d == 0, true, hasdiv(n, d + 1)))\n\nfn isprime n:i64 -> bool\n ex isprime(2) = true\n ex isprime(4) = false\n if(n < 2, false, not(hasdiv(n, 2)))\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection(tup0(1, 2), tup0(2, 3)) = \"NO\"\n ex intersection(tup0(-1, 1), tup0(0, 4)) = \"NO\"\n ex intersection(tup0(-3, -1), tup0(-5, 5)) = \"YES\"\n let lo = "
+   "rounds": 2,
+   "reasoning_tokens": 9324,
+   "reasoning_tail": "iltin name. It says `vals` is a builtin. The error line 16 col6 (after \"let \") name vals. So rename local `vals` to e.g. `items` (not builtin). Also check `s`, `p` not builtins? `s` no, `p` no. `acc` maybe no. `oddint` no. `msg` no. `n`, `v` no. `lst` no. `x` no. But \"items\" maybe no builtin. Use `nums`? no builtin. `converted` maybe. Use `parts`? no. Let's rename to `found` or `ns`. `ns` safe. But `vals` is builtin, yes.\n\nNeed answer complete corrected code. Maybe also `some` etc. Use `let found = map(@oddint, lst)`, then `sum(map(lam(v) => ..., found))`. Ensure no other builtin names as local: `s` no, `p` no, `msg` no. `found` not builtin. `v` no. `n` no. `lst` no. `x` no.\nPotential `p` maybe not. `s` not. Good.\n\nBut wait T005 line 16 col 6 could refer to `let vals` exactly. Rename. Also maybe binder `v` not issue. Need output only code block.\n\nLet's craft complete code same but found.",
+   "code": "fn oddint x:f64 -> opt i64\n ex oddint(3.0) = some(3)\n ex oddint(2.0) = none(i64)\n ex oddint(-3.0) = none(i64)\n ex oddint(1.5) = none(i64)\n let s = show(x)\n let p = split(s, \".\")\n if(else(at(p, 1), \"\") == \"0\", match(int(else(at(p, 0), \"\")), ok n => if(n > 0 and n % 2 == 1, some(n), none(i64)), err msg => none(i64)), none(i64))\n\nfn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference([1.0, 3.0, 2.0, 0.0]) = 10\n ex doublethedifference([-1.0, -2.0, 0.0]) = 0\n ex doublethedifference([9.0, -2.0]) = 81\n ex doublethedifference([0.0]) = 0\n let found = map(@oddint, lst)\n sum(map(lam(v) => else(v, 0) * else(v, 0), found))\n"
   }
  },
  "queue": [
