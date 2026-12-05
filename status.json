@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:33:56+00:00",
+ "at": "2026-12-05T00:38:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 66,
+  "done": 72,
   "total": 30,
-  "first_pass": 51,
-  "final_pass": 66,
+  "first_pass": 56,
+  "final_pass": 72,
   "last": {
-   "problem": "HumanEval_39_prime_fib",
+   "problem": "HumanEval_63_fibfib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 9604,
-   "reasoning_tail": "s track: after a=55 b=89, recurse b=89, + a b = 144, found=4. Then a=89 prime, recurse b=144, +89 144=233, found=5. Then a=144 not prime, recurse b=233, +144 233=377, found=5. Then a=233 prime, found+1=6 -> return. Good.\n\nPotential issue: We skip 1, but 1 not prime. Fine.\n\nNow, could \"Fibonacci number\" sequence include 0 and 1 repeated, but prime condition excludes. Fine.\n\nMaybe expected sequence of prime Fibonacci numbers is 2,3,5,13,89,233,1597,... yes.\n\nNow final answer only code block.\n\nBut let's consider if helpers must be before primefib? Order doesn't matter. Good.\n\nCould there be a name collision with builtin `isprime`? No builtin. `hasdiv` no.\n\nNow, maybe the compiler requires `doc` before `ex`, yes done.\n\nNow final. Need not mention anything else. Use ```aleph. Ensure one space indentation. The code block content lines have leading spaces. In final, show exactly. Let's produce.",
-   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n if < n 1 0 nthprimefib 2 3 0 n\n\nfn nthprimefib a:i64 b:i64 found:i64 n:i64 -> i64\n ex nthprimefib 2 3 0 5 = 89\n if isprime a if == + found 1 n a nthprimefib b + a b + found 1 n nthprimefib b + a b found n\n\nfn isprime x:i64 -> bool\n ex isprime 2 = true\n ex isprime 89 = true\n ex isprime 4 = false\n if < x 2 false if == % x 2 0 == x 2 if == % x 3 0 == x 3 not hasdiv 5 x\n\nfn hasdiv d:i64 x:i64 -> bool\n ex hasdiv 5 25 = true\n ex hasdiv 5 29 = false\n if > * d d x false if == % x d 0 true if == % x + d 2 0 true hasdiv + d 6 x\n"
+   "reasoning_tokens": 6987,
+   "reasoning_tail": " one expression E. `step` unary consumes s. Then next token `[` starts fold's second arg. Since fold expects 3 args, parser parses lambda as first arg: it sees lam, two binders, then parses one expression. Yes.\n\nPotential concern: In Aleph, `lam` body may greedily consume entire rest? No, arity/known expression grammar.\n\nPotential issue with variable shadowing: helper parameter `s`, lambda binder `s` same name. That's okay? It may shadow but no conflict. Could rename lambda `acc` and `x`: `lam acc x step acc` maybe clearer. Use `acc`.\n\n`step` expects list i64. Good.\n\nMaybe \"each with at least one ex line\": step has one. fibfib has 3 original ex lines. Good.\n\nCould there be an issue with `ex step [0 0 1] = [0 1 1]` because ex inputs don't have type context for empty? No.\n\nOne more subtlety: \"The order of functions does not matter\" so helper after fibfib okay. We placed before.\n\nNow final.",
+   "code": "fn step s:list i64 -> list i64\n ex step [0 0 1] = [0 1 1]\n let a nth s 0\n let b nth s 1\n let c nth s 2\n let d + a + b c\n [b c d]\n\nfn fibfib n:i64 -> i64\n doc \"The FibFib number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfibfib(0) == 0\\nfibfib(1) == 0\\nfibfib(2) == 1\\nfibfib(n) == fibfib(n-1) + fibfib(n-2) + fibfib(n-3).\\nPlease write a function to efficiently compute the n-th element of the fibfib number sequence.\"\n ex fibfib 1 = 0\n ex fibfib 5 = 4\n ex fibfib 8 = 24\n let r if < n 2 0 if == n 2 1 nth fold lam acc x step acc [0 0 1] range 3 + n 1 2\n r\n"
   }
  },
  "queue": [
