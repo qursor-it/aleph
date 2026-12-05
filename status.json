@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T03:38:04+00:00",
+ "at": "2026-12-05T03:43:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 2,
+  "done": 10,
   "total": 30,
-  "first_pass": 2,
-  "final_pass": 2,
+  "first_pass": 9,
+  "final_pass": 9,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_45_triangle_area",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4411,
-   "reasoning_tail": "64. Good. Subtraction left-associative. `else(...) - else(...) < t` precedence: `-` tighter than `<`, so okay. `if(c, a, b)` outer. Body could perhaps violate \"one result E\" because if expression. Fine.\n\nCould there be issue with `if(len(xs) < 2, ...`? `len` list. Good.\n\nMaybe user expected algorithm using `sort` and `map2`, no helper? But helper is fine.\n\nOne subtlety: The surface syntax says operators are left-associative and precedence: `== != < <= > >=` then `not`. `if` etc. Our expression `else(at(xs, 1), 0.0) - else(at(xs, 0), 0.0) < t` becomes `(a - b) < t`. Good.\n\nCould define helper `adjacent` with `xs` parameter and recursion with `slice`. Fine.\n\nOne concern: T005 prohibits binders reusing a \"fn\" name. `adjacent` could perhaps collide with? no. `t` could be a type? types i64 f64 bool str unit list opt res dict json; t not. no.\n\nNo use of `let`, no `do`.\n\nLet's answer only code.",
-   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements([1.0, 2.0, 3.0], 0.5) = false\n ex hascloseelements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3) = true\n adjacent(sort(numbers), threshold)\n\nfn adjacent xs:list f64 t:f64 -> bool\n ex adjacent([1.0, 2.0, 3.0], 0.5) = false\n ex adjacent([1.0, 1.2, 3.0], 0.3) = true\n if(len(xs) < 2, false, if(else(at(xs, 1), 0.0) - else(at(xs, 0), 0.0) < t, true, adjacent(slice(xs, 1, len(xs)), t)))\n"
+   "reasoning_tokens": 121,
+   "reasoning_tail": "We need answer with code only, one aleph block. Need complete function trianglearea a:i64 h:i64 -> f64, area = a*h/2. Types i64 inputs, output f64. Need convert to f64 using tof. a*h could overflow? Products. Body `tof(a * h) / 2.0` likely. Need keep header, doc, ex. Any helper functions? Not needed. Need ensure valid syntax. `tof(i64)->f64`. Division by float literal 2.0. Should be fine.\n\nOutput only block.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea(5, 3) = 7.5\n tof(a * h) / 2.0\n"
   }
  },
  "queue": [
