@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:34:28+00:00",
+ "at": "2026-12-05T05:39:30+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 39,
+  "done": 44,
   "total": 30,
-  "first_pass": 35,
-  "final_pass": 38,
+  "first_pass": 40,
+  "final_pass": 43,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
+   "problem": "HumanEval_75_is_multiply_prime",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 627,
-   "reasoning_tail": "s tof takes 1 arg, then applies * to those two. Yes.\n\nReturn type f64. Good.\n\nShould helper be needed? No.\n\nNeed answer code only. Must include complete code in one ```aleph block, nothing else.\n\nCheck canonical spacing and line length. Use:\n\nfn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n\nNo more. But spec says body: doc, ex+, then one result. Fine.\n\nPotential precedence ambiguity in Aleph: The grammar likely expression is prefix function application and operators are just binary primitives applied to next two expressions. `/ * tof a tof h 2.0`: outer `/` needs arg1 = `* tof a tof h` (binary * requires arg1 `tof a`, arg2 `tof h`), arg2 = 2.0. Fine.\n\nAny concern division by literal 2.0 is f64. okay.\n\nCould also use `float`? no.\n\nEnsure ex only uses globals and no effects. Fine.\n\nAnswer.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
+   "reasoning_tokens": 11510,
+   "reasoning_tail": "astfactor n d` (2 args). Good.\n      - arg2: `leastfactor n d` (2 args).\n      - arg3: `+ c 1` (2 args).\nSo parse correct.\n\nWhat if `leastfactor n + d 1` in its body parse: `leastfactor` expects 2 args: arg1 n, arg2 `+ d 1`. Good.\n\nOne concern: Some languages parse `leastfactor n d` as `leastfactor` with args n,d; fine.\n\nNow, should helper `divides` be named `isdivisible`? No issue.\n\nLet's maybe add an ex for `ismultiplyprime` false? The prompt says keep ex lines; maybe adding ex could be okay but not necessary. It says \"Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" It might mean don't remove existing ex; adding extra ex is probably allowed but maybe evaluation expects exact? Better keep only existing ex line. Helpers have at least one.\n\nNow, output only code block. Ensure no leading/trailing prose. Use ```aleph.\n\nLet's final.",
+   "code": "fn divides n:i64 d:i64 -> bool\n ex divides 10 2 = true\n ex divides 10 3 = false\n == % n d 0\n\nfn leastfactor n:i64 d:i64 -> i64\n ex leastfactor 30 2 = 2\n ex leastfactor 35 2 = 5\n if > d n n if divides n d d leastfactor n + d 1\n\nfn primefactors n:i64 d:i64 c:i64 -> bool\n ex primefactors 30 2 0 = true\n ex primefactors 8 2 0 = true\n ex primefactors 10 2 0 = false\n if > c 3 false if == n 1 == c 3 if > d n false primefactors / n leastfactor n d leastfactor n d + c 1\n\nfn ismultiplyprime a:i64 -> bool\n doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"\n ex ismultiplyprime 30 = true\n primefactors a 2 0\n"
   }
  },
  "queue": [
