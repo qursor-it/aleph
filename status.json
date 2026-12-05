@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:57:26+00:00",
+ "at": "2026-12-05T00:02:29+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -12,21 +12,21 @@
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
   "lang": "aleph",
-  "spec": "experiments/devprobe/llms-lite2.txt",
+  "spec": "llms.txt",
   "rep": "2",
-  "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 57,
+  "out": "experiments/results/EXP-002-e1-base.jsonl",
+  "done": 35,
   "total": 30,
-  "first_pass": 43,
-  "final_pass": 57,
+  "first_pass": 34,
+  "final_pass": 35,
   "last": {
-   "problem": "HumanEval_151_double_the_difference",
-   "first": "no-compile",
+   "problem": "HumanEval_29_filter_by_prefix",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 16096,
-   "reasoning_tail": "quare ...\" `ex ` 3, odd 3 => underscore col7? Wait \"ex odd_square\" positions: 1 e,2 x,3 space,4 o,5 d,6 d,7 _,8 s. Error col8 maybe `s` after invalid underscore. Anyway remove underscores. Rename helper `oddsquare` or `oddsq`. Also `whole` fine. Need check any other invalid tokens: `doublethedifference` no underscore. `whole` fine. `lst` fine. `acc` fine. So just rename `odd_square` to `oddsquare`. Also line 7 invalid at col26 due underscore. Good.\n\nNeed maybe other semantic issues? Let's fix with helper `oddsquare`. Must keep header/doc/ex lines exactly. Now helper names no underscore.\n\nLet's output complete corrected code. Need maybe test parse further. Potential issue `let n whole x` after ex okay. The line 9 helper header. All identifiers valid.\n\nLet's ensure no uppercase? `i64` type builtin okay token. `f64`. Good.\n\nCould there be invalid token `-1`? No.\n\nNow answer only code block.",
-   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n fold lam acc x + acc oddsquare x 0 lst\n\nfn oddsquare x:f64 -> i64\n ex oddsquare 3.0 = 9\n ex oddsquare 2.0 = 0\n ex oddsquare -1.0 = 0\n ex oddsquare 1.5 = 0\n let n whole x\n if < x 0.0 0\n if == n -1 0\n if == % n 2 1 * n n 0\n\nfn whole x:f64 -> i64\n ex whole 3.0 = 3\n ex whole 2.0 = 2\n ex whole 1.5 = -1\n ex whole 0.0 = 0\n let parts split show x \".\"\n let frac else at parts 1 \"\"\n if == frac \"0\" else int nth parts 0 -1 -1\n"
+   "rounds": 1,
+   "reasoning_tokens": 648,
+   "reasoning_tail": " `starts s prefix` is full application, then `strings` is next arg to filter. Good. However application syntax no parentheses; the lambda body extends how far? Lambda `lam s starts s prefix` body would be `starts s prefix`, then filter applied to lambda and strings. Yes probably.\n\nBut could body be parsed as `starts s prefix strings` all inside lambda, then filter only gets lambda? Need grammar ambiguous. Standard grammar likely lambda body is expression E and function application has arity known. Need know parse of `filter lam x > x 0 [-1 0 2]` from examples. There: `filter lam x > x 0 [-1 0 2]`. If lambda body extended maximally, it would parse `> x 0 [-1...]`? But `>` takes 2 args, so can't take third. So lambda body is one expression, then remaining apply to filter. Good. Our expression `starts s prefix` is complete, remaining strings applies to filter. Good.\n\nAnswer code block only.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
   }
  },
  "queue": [
@@ -102,8 +102,8 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-04T23:30:33+00:00",
-   "thinking": "Base rep1: 29 first-pass, 1 first wrong, final 30/30. ~30 min.\n\nNow rep2 lite and base. Time 23:30. 2 more reps x 2 arms = ~2h, finishing ~01:30. Within budget.\n\nLet me continue. rep2 lite.",
+   "updated": "2026-12-04T23:59:17+00:00",
+   "thinking": "Lite rep2: 21 first-pass, final 30/30. Now base rep2.",
    "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; ONLY=$(python3 -c \"print(','.join(open('experiments/devprobe/sample30.txt').read().split()))\"); timeout 3400 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:op",
    "files_changed": 2
   }
