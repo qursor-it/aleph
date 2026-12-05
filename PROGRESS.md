@@ -1258,3 +1258,11 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - decisions: no ADR, no compiler/spec change. The open owner decision on optional parentheses (ADR-0055) is unchanged and unrelated.
 - tests: cargo fmt clean, clippy clean, cargo test 419 passed (330+2+1+54+1+5+1+8+8+6+3; no compiler change this run).
 - next: T-114 (E3 feasibility, <=3 model calls), then T-115 (E2 surface run); T-109..T-112 (parens reps 2-3) stay after the explorations per the 4 Dec note.
+
+## 2026-12-05T03:10 T-117 partial
+- EXP-005 C0 no-card control started and stopped at 8/156 sessions (run `humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --rep 1 --llms experiments/devprobe/llms-none.txt`, `timeout 13000`, 01:52-03:07 UTC, `commit=fc45734`, `llms_sha256=e3b0c442...` empty card, `overhead=8623`). Log `experiments/results/EXP-005-nocard-r1.jsonl` (8 sessions), runner log `.agent-tmp/t117.log`.
+- Numbers (n=8/156): pass@1 0/8 (0%), final 0/8 (0%), rounds 5.00, median wall 439 s/session, median reasoning 39,801/session, median output 2,881.5, median net input 1,093,523.5 (cache_read-dominated). First-round codes: P001 5, L002 3, P003 2, P002 1. tokens/solved undefined (0 solved). Every session used all 5 rounds and never compiled; 3/5 quoted first answers fail L002 because the model copies multi-line Python docstrings into `doc "..."`.
+- Anomaly: throughput ~8-10 min/session (no card -> all 5 rounds), so 156 x 5 rounds is ~20-25 h and cannot fit one iteration (one session alone ~25 min). Stopped by hand, not crashed; the log is resumable with the same command.
+- decisions: no ADR and no compiler/spec change (harness-only run). Proposed-by-agent note added to EXP-005 Amendments: run C0 with `--rounds 1` (exactly the H5.1 pass@1 point) or a 5-round sample, since the unchanged 5-round 156-session loop is ~20 h. Orchestrator decides; see inbox `inbox/2026-12-05T03-10-T-117.md`.
+- tests: cargo fmt clean, clippy clean, cargo test 419 passed (330+2+1+54+1+5+1+8+8+6+3); no compiler change this run.
+- next: finish T-117 after the sizing decision above (recommend `--rounds 1`, ~3-4 h); the 8-session log stays as raw data.
