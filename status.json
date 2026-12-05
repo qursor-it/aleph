@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:44:33+00:00",
+ "at": "2026-12-05T05:49:38+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 50,
+  "done": 51,
   "total": 30,
   "first_pass": 45,
-  "final_pass": 49,
+  "final_pass": 50,
   "last": {
-   "problem": "HumanEval_101_words_string",
-   "first": "pass",
+   "problem": "HumanEval_118_get_closest_vowel",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 826,
-   "reasoning_tail": "gument. Yes.\n\nNeed preserve doc and ex lines exactly. Complete code in one aleph block only. Maybe the `doc` text specified contains newline escapes, copy exactly. Need include function header. Body result expression. Maybe trailing newline. Let's ensure no helper.\n\nPotential issue: `fold` with `empty str` B. Does fold infer B list str from lambda and initial. Should. But maybe empty str syntax: `empty T` where T is type. `empty str` is expression. Good.\n\nAlternative avoid fold by recursion? No.\n\nCan we use `map` then flatten with fold cat? Current fine.\n\nOne subtlety: `fields` splits on whitespace; for a segment \"Hi\" works. `fields \"  hi  \"` maybe trims and split. Yes.\n\nDoes `fields` treat any whitespace? likely. Input only spaces/commas. Good.\n\nNeed maybe commas adjacent spaces produce empty segments. `fields \"\"` = [] per split semantics maybe. Fine.\n\nNow final answer only aleph block.",
-   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n fold lam acc part cat acc fields part empty str split s \",\"\n"
+   "rounds": 2,
+   "reasoning_tokens": 20705,
+   "reasoning_tail": "\" \"\"`, else `best`. Good.\n\nBut wait the `else` keyword in inner then is the default operator. So line after fix:\n` if == best \"\" if candidate xs i else at xs i \"\" \"\" best`\nTokens: outer if, cond, inner if (cond candidate xs i, then `else at xs i \"\"`, else `\"\"`), outer else `best`. Good. No extra else.\n\nNeed check target final line similarly? It has `if < len xs 3 \"\" fold...` no else keyword, fine. The helper candidate no if. isvowel no if. Target no extra else.\n\nNeed output complete corrected code only in aleph block. Ensure line 28 fixed. Let's maybe reconsider if any other `else` misuse. Only pick line. In candidate, `let l else at...` correct default operator. In target no else. Good.\n\nLet's produce final code. We can keep target first and helpers. Fix line. Need ensure no accidental extra `else`. Also maybe line 9 has `fold lam best i pick...` no issue.\n\nLet's answer only code block.",
+   "code": "fn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let xs split word \"\"\n let hi - len xs 1\n if < len xs 3 \"\" fold lam best i pick xs best i \"\" rev range 1 hi\n\nfn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"Z\" = false\n ex isvowel \"\" = false\n and == len c 1 contains \"aeiouAEIOU\" c\n\nfn candidate xs:list str i:i64 -> bool\n ex candidate [\"x\" \"a\" \"y\"] 1 = true\n ex candidate [\"a\" \"b\" \"c\"] 1 = false\n let c else at xs i \"\"\n let l else at xs - i 1 \"\"\n let r else at xs + i 1 \"\"\n and isvowel c and not isvowel l not isvowel r\n\nfn pick xs:list str best:str i:i64 -> str\n ex pick [\"x\" \"a\" \"y\"] \"\" 1 = \"a\"\n ex pick [\"x\" \"a\" \"y\"] \"u\" 1 = \"u\"\n if == best \"\" if candidate xs i else at xs i \"\" \"\" best\n"
   }
  },
  "queue": [
