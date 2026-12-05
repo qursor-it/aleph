@@ -1,11 +1,11 @@
 {
- "at": "2026-12-05T03:19:52+00:00",
+ "at": "2026-12-05T03:24:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-05T04:11:45+01:00",
-   "commit": "bench: C0 no-card control partial (8/156), 0/8 pass"
+   "at": "2026-12-05T04:24:41+01:00",
+   "commit": "loop: E3 feasibility, compiler tools work in opencode"
   },
   "current_task": "T-117"
  },
@@ -14,10 +14,6 @@
   {
    "id": "T-117",
    "text": "FIRST, before T-113 (owner, 5 Dec: the paper depends on it; 156 sessions only). C0 no-card control: 156 problems x aleph x `--rep 1`, `--llm"
-  },
-  {
-   "id": "T-114",
-   "text": "E3 feasibility, no model runs beyond 3 calls: can `opencode run` with a custom agent in `.agent-tmp/` expose a `check` and a `parse` tool ba"
   },
   {
    "id": "T-115",
@@ -42,9 +38,18 @@
   {
    "id": "T-118",
    "text": "C2 bare feedback, Aleph: 156 x aleph x reps 1-3, `--feedback bare`, plain `llms.txt`, DeepSeek, logs `experiments/results/EXP-005-bare-aleph"
+  },
+  {
+   "id": "T-119",
+   "text": "C2 bare feedback, Python: same as T-118 with `--lang python`, logs `EXP-005-bare-python-r{1,2,3}.jsonl`. Last task of C2: the difference-in-"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-05T04:24:37+01:00",
+   "author": "opencode",
+   "subject": "loop: E3 feasibility, compiler tools work in opencode"
+  },
   {
    "at": "2026-12-05T04:11:39+01:00",
    "author": "opencode",
@@ -69,16 +74,11 @@
    "at": "2026-12-05T00:25:51+00:00",
    "author": "Claude",
    "subject": "bench: EXP-005 harder suite (50 tasks) and run-suite runner"
-  },
-  {
-   "at": "2026-12-05T01:16:58+01:00",
-   "author": "Claude",
-   "subject": "Merge origin/agent/loop-parens: EXP-005 from a parallel session"
   }
  ],
  "last_report": {
-  "file": "2026-12-05T03-10-T-117.md",
-  "title": "T-117 C0 no-card control (EXP-005) — partial"
+  "file": "2026-12-05T03-20-T-114.md",
+  "title": "T-114 E3 feasibility (compiler as a tool) — done"
  },
  "workers": [
   {
@@ -87,9 +87,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T03:19:27+00:00",
-   "thinking": "We got: 2 step_start, 2 tool_use, 2 step_finish, 1 text. Let me inspect the JSON events to see tool names, inputs/outputs, and token accounting per step. Also check whether tool results are reported and whether tool-result tokens are counted. Let me dump a summarized view.",
-   "last_tool": "bash: cd .agent-tmp/e3probe && python3 -c '\nimport json\nfor line in open(\"call1.jsonl\"):\n    line=line.strip()\n    if not line: continue\n    o=json.loads(line)\n    t=o.get(\"type\")\n    p=o.get(\"part\",{})\n    if t==\"step_start\":",
+   "updated": "2026-12-05T03:24:41+00:00",
+   "thinking": "Task: T-114 — done.\nResult: E3 is buildable without a language change — `opencode run` with a custom agent in `.agent-tmp/` exposed the existing `aleph mcp` tools (`aleph_check`, `aleph_ast`) and `--format json` reported each `tool_use` plus per-step tokens; only gap is a dedicated bracketed `parse` tool (same mechanism, not built per task). T-117 marked BLOCKED pending the orchestrator's sizing decision. Checks green (fmt, clippy, 419 tests); one commit `d52e10a`.\nNext: T-115 (E2 surface run); unblock T-117 once the run-sizing decision is made.",
+   "last_tool": "bash: git status --short; echo \"clean-check done\"",
    "files_changed": 0
   }
  ]
