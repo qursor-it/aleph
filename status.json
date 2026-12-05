@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T01:17:31+00:00",
+ "at": "2026-12-05T01:22:34+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 80,
+  "done": 82,
   "total": 30,
-  "first_pass": 78,
-  "final_pass": 80,
+  "first_pass": 79,
+  "final_pass": 82,
   "last": {
-   "problem": "HumanEval_101_words_string",
-   "first": "pass",
+   "problem": "HumanEval_119_match_parens",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 1396,
-   "reasoning_tail": "e interpreted as `cat acc (fields x)` because cat takes 2. Yes.\n\nPotential parser issue with `fold lam acc chunk cat acc fields chunk empty str split s \",\"` all inline. Example in spec `fold lam a x + a x 0 [1 2 3 4]` works. So analogous.\n\nNeed include helper? No.\n\nBut check T005 binder names: `acc`, `chunk` not reused with s. Fine. Lambda binder cannot reuse fn/builtin names: chunk, acc not builtin. s param distinct.\n\nNeed doc line maybe escaped newline. Keep exactly as prompt maybe splits across lines? In Aleph one space = fn body line. The doc string contains `\\n` escape. We can put:\n` doc \"You will be given ... Your task is\\nto split ...\\n\\nFor example:\"`\nThat's one line in block. Good.\n\nWould tests (`ex`) for wordsstring use exact output. Yes.\n\nNeed maybe add at least one ex line for helper if any; none.\n\nNeed answer in one ```aleph block and nothing else. Use final with code block.",
-   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n fold lam acc chunk cat acc fields chunk empty str split s \",\"\n"
+   "rounds": 3,
+   "reasoning_tokens": 12584,
+   "reasoning_tail": "= scanres -1 -1\n if == len xs 0 scanres b lo\n let nb if == nth xs 0 \"(\" + b 1 - b 1\n scan slice xs 1 len xs nb min lo nb\n```\n\nCheck canonical string in F001 did not include blank lines. This should match maybe.\n\nWait there is possibility canonical form would reorder `scan` before `matchparens`? Given canonical shows matchparens then scan, so alphabetical. good.\n\nOne subtle issue: The canonical output in F001 is generated from the submitted code which had `scan` first. It reordered to goodorder, matchparens, scan. Yes.\n\nPotential issue: Type declarations maybe sorted before functions, no blank. Good.\n\nLet's double-check `ex goodorder scanres 1 0 scanres -1 -1 = true`: In canonical order, yes.\n\nNow is there any need to use `split` on `nth lst 0`: parse `split nth lst 0 \"\"`. Since `nth` expects list T, i64, result T=str; okay. But potential type inference for list literal? no.\n\nLet's final.",
+   "code": "type scanres bal:i64 low:i64\nfn goodorder p:scanres q:scanres -> bool\n ex goodorder scanres 1 0 scanres -1 -1 = true\n ex goodorder scanres -1 -1 scanres 1 0 = false\n let okstart if >= .low p 0 true false\n let okreach if >= + .bal p .low q 0 true false\n let okbal if == + .bal p .bal q 0 true false\n if not okstart false\n if not okreach false\n okbal\nfn matchparens lst:list str -> str\n doc \"You are given a list of two strings, both strings consist of open\\nparentheses '(' or close parentheses ')' only.\\nYour job is to check if it is possible to concatenate the two strings in\\nsome order, that the resulting string will be good.\\nA string S is considered to be good if and only if all parentheses in S\\nare balanced. For example: the string '(())()' is good, while the string\\n'())' is not.\\nReturn 'Yes' if there's a way to make a good string, and return 'No' otherwise.\\n\\nExamples:\"\n ex matchparens [\"()(\" \")\"] = \"Yes\"\n ex matchparens [\")\" \")\"] = \"No\"\n let one scan split nth lst 0 \"\" 0 0\n let two scan split nth lst 1 \"\" 0 0\n if or goodorder one two goodorder two one \"Yes\" \"No\"\nfn scan xs:list str b:i64 lo:i64 -> scanres\n ex scan [\"(\" \")\"] 0 0 = scanres 0 0\n ex scan [\")\"] 0 0 = scanres -1 -1"
   }
  },
  "queue": [
