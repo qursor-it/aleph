@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T02:28:21+00:00",
+ "at": "2026-12-05T02:33:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1.jsonl",
-  "done": 4,
+  "done": 5,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_3_below_zero",
+   "problem": "HumanEval_4_mean_absolute_deviation",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 5,
-   "reasoning_tokens": 38292,
-   "reasoning_tail": "e error* that could halt checking of later functions? Possibly. But we'll learn.\n\nActually, if `head` exists and returns `i64`, pHead fine. If `head` exists but takes a list and returns `option i64`, type error \"expected i64 found option\". That tells us it exists. Good.\n\nLet's maybe reduce to most likely: len, length, size, count, head, first, tail, rest, get, at, nth, isEmpty, empty, bracket. 14. Add listLen maybe. Fine.\n\nNow, the helper names don't have underscores. But candidate builtin `isEmpty` no underscore. `is_empty` can't be written due to underscore, so if the language's builtin is `is_empty`, it's inaccessible? That would be a language design flaw; likely camelCase or no underscore. So skip.\n\nLet's write.\n\nOne more thing: The ex lines `ex pLen [] = 0` use `[]`; fine. The helper body `len xs`; if `len` unknown, P003.\n\nLet's ensure indentation one space.\n\nLet's produce the code.",
-   "code": "fn belowzero operations:list i64 -> bool\n doc \"You're given a list of deposit and withdrawal operations on a bank account that starts with\\nzero balance. Your task is to detect if at any point the balance of account fallls below zero, and\\nat that point function should return True. Otherwise it should return False.\"\n ex belowzero [1 2 3] = false\n ex belowzero [1 2 -4 5] = true\n false\n\nfn pLen xs:list i64 -> i64\n doc \"Probe len.\"\n ex pLen [] = 0\n len xs\n\nfn pLength xs:list i64 -> i64\n doc \"Probe length.\"\n ex pLength [] = 0\n length xs\n\nfn pSize xs:list i64 -> i64\n doc \"Probe size.\"\n ex pSize [] = 0\n size xs\n\nfn pCount xs:list i64 -> i64\n doc \"Probe count.\"\n ex pCount [] = 0\n count xs\n\nfn pHead xs:list i64 -> i64\n doc \"Probe head.\"\n ex pHead [1] = 1\n head xs\n\nfn pFirst xs:list i64 -> i64\n doc \"Probe first.\"\n ex pFirst [1] = 1\n first xs\n\nfn pTail xs:list i64 -> list i64\n doc \"Probe tail.\"\n ex pTail [1] = []\n tail xs\n\nfn pRest xs:list i64 -> list i64\n doc \"Probe rest.\"\n ex pRest [1] = []\n rest xs\n\nfn pGet xs:list i64 -> i64\n doc \"Probe get.\"\n ex pGet [1] = 1\n get xs 0\n\nfn pAt xs:list i64 -> i64\n doc \"Probe at.\"\n ex pAt [1] = 1\n at xs 0\n\nfn pNth xs:list i64 -> i64\n doc \"Probe nth.\"\n ex p"
+   "reasoning_tokens": 41633,
+   "reasoning_tail": "\nfn pcalls numbers:list f64 -> f64\n doc \"probe\"\n ex pcalls [1.0] = 1.0\n padd 1.0 2.0\n```\nIf multi-arg juxtaposition works, no arity error. If not, error expected 2 found 1.\n\nAlso test `padd (1.0, 2.0)` with comma maybe later.\n\nLet's include pcalls.\n\nThis probe is huge; maybe trim to essentials: map, fold, arithmetic, conversion, list access, multi-arg. Skip mean/avg maybe include. Keep ~15 probes.\n\nLet's prioritize:\n1. padd2 `add 1.0 2.0`\n2. pplus `+ 1.0 2.0`\n3. pcalls `padd 1.0 2.0`\n4. pfold `fold padd 0.0 numbers`\n5. pmap `map abs numbers`\n6. psum `sum numbers`\n7. pcount `count numbers`\n8. phead `head numbers`\n9. ptail `tail numbers`\n10. pat `at numbers 0`\n11. ptofloat `tofloat 1`\n12. pf64 `f64 1`\n13. pmean `mean numbers`\n\nLet's do it.\n\nWait, the names `add`, `sub`, etc. might be unknown; errors tell us. If `+` is not infix, maybe arithmetic builtins are `add`. Let's see.\n\nI'll submit.",
+   "code": "fn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n 0.0\n\nfn padd a:f64 b:f64 -> f64\n doc \"Probe multi-argument call.\"\n ex padd 1.0 2.0 = 1.0\n a\n\nfn pcalls numbers:list f64 -> f64\n doc \"Probe multi-argument call.\"\n ex pcalls [1.0] = 1.0\n padd 1.0 2.0\n\nfn pfold numbers:list f64 -> f64\n doc \"Probe fold.\"\n ex pfold [1.0] = 1.0\n fold padd 0.0 numbers\n\nfn pmap numbers:list f64 -> list f64\n doc \"Probe map.\"\n ex pmap [1.0] = [1.0]\n map abs numbers\n\nfn psum numbers:list f64 -> f64\n doc \"Probe sum.\"\n ex psum [1.0] = 1.0\n sum numbers\n\nfn pcount numbers:list f64 -> i64\n doc \"Probe count.\"\n ex pcount [1.0] = 1\n count numbers\n\nfn pmean numbers:list f64 -> f64\n doc \"Probe mean.\"\n ex pmean [1.0] = 1.0\n mean numbers\n\nfn phead numbers:list f64 -> f64\n doc \"Probe head.\"\n ex phead [1.0] = 1.0\n head numbers\n\nfn ptail numbers:list f64 -> list f64\n doc \"Probe tail.\"\n ex ptail [1.0] = [1.0]\n tail numbe"
   }
  },
  "queue": [
