@@ -1,11 +1,11 @@
 {
- "at": "2026-12-05T07:22:26+00:00",
+ "at": "2026-12-05T07:27:29+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-05T04:24:41+01:00",
-   "commit": "loop: E3 feasibility, compiler tools work in opencode"
+   "at": "2026-12-05T08:25:42+01:00",
+   "commit": "stashed leftovers of an aborted iteration"
   },
   "current_task": "T-117"
  },
@@ -85,11 +85,11 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous task iteration",
+   "title": "New session - 2026-12-05T07:25:44.407Z",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T07:19:46+00:00",
-   "thinking": "Rep 2 done. Now rep 3 for both arms.",
-   "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && ONLY=$(paste -sd, experiments/devprobe/sample30.txt) && timeout 3000 python3 experiments/tools/harness/humaneval_ab.py run ",
+   "updated": "2026-12-05T07:25:46+00:00",
+   "thinking": "ne task per run. Small, verified steps beat big unverified ones.\n- The spec is the authority. If it is ambiguous, write a Proposed ADR, decide minimally, continue.\n- Never push, never rewrite git history, never use the network except cargo and the model calls of an experiment run a task asks for, never touch loop/, opencode.json or AGENTS.md.\n- If PROGRESS.md shows you already failed this task in the previous 2 runs, mark it BLOCKED with the reason, commit, and stop.\n- Do not ask questions: nobody is watching. Decide, record the decision, continue. Questions for a person go in the inbox report.\n- The machine is shared with production services: put `timeout` on every command, `timeout 1800` on cargo test, only one cargo test at a time, never `pgrep -f`/`pkill -f`, never docker or services.\n- Before step 4, build the compiler if `target/debug/aleph` is missing: experiment runners need it.\"",
+   "last_tool": "",
    "files_changed": 2
   }
  ]
