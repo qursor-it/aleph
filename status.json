@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:07:06+00:00",
+ "at": "2026-12-05T05:12:09+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 43,
+  "done": 48,
   "total": 30,
-  "first_pass": 37,
-  "final_pass": 42,
+  "first_pass": 42,
+  "final_pass": 47,
   "last": {
-   "problem": "HumanEval_72_will_it_fly",
+   "problem": "HumanEval_90_next_smallest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2094,
-   "reasoning_tail": "ist q length. Good.\n\nLet's produce code only. But maybe they expect helper for palindrome? No.\n\nOne concern: `and` is infix but also keyword, in lambda `acc and b` okay. Does `fold` require function value with @ or lam? spec: `@f`/`lam(x, ..) => E` (1 binder map/filter/mapr/sortby, 2 fold/map2; no try): fn value, only higher-order arg. fold takes 2-binder lambda yes.\n\nShould we use `@same` helper because `map2` can take `@same` with 2 binders? Could. But direct lambda is fine.\n\nLet's ensure the ex lines will pass? `willitfly([3], 5)` -> palindrome: rev([3]) [3], map2 [true], fold true and true = true, sum=3 <=5 true => true. `willitfly([3,2,3], 9)` -> map2 each equal true, true, sum8<=9 true => true. `[3,2,3],1` sum8<=1 false => false. `[1,2],5` map2 [1==1 true, 2==2? rev [2,1], 2==1 false => [true,false], fold false, sum3<=5 true but false and true = false. Good.\n\nOutput one code block.",
-   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly([1, 2], 5) = false\n ex willitfly([3, 2, 3], 1) = false\n ex willitfly([3, 2, 3], 9) = true\n ex willitfly([3], 5) = true\n fold(lam(acc, b) => acc and b, true, map2(lam(a, b) => a == b, q, rev(q))) and sum(q) <= w\n"
+   "reasoning_tokens": 547,
+   "reasoning_tail": " helper functions (each with at least one ex line)\" We can avoid helpers. Body can just `at(uniq(sort(lst)), 1)`. Need ensure parser: `at(uniq(sort(lst)), 1)`. Yes.\n\nBut is `sort` stable etc. fine. Need maybe T constraints: lst list i64, sort returns list i64, uniq returns list i64 (primitive), at list i64, i64 -> opt i64. Good.\n\nNeed answer complete code one aleph block and nothing else. Does doc line need actual newline escapes as given. Keep header doc and ex lines. So:\n\nfn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex ...\n ...\n at(uniq(sort(lst)), 1)\n\nNeed maybe no body indent? Body line one space. Yes.\n\nBut let's think: \"2nd smallest element\" often with duplicates? Example [1,1] none means distinct. Good.\n\nNeed answer only.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest([1, 2, 3, 4, 5]) = some(2)\n ex nextsmallest([5, 1, 4, 3, 2]) = some(2)\n ex nextsmallest(empty(i64)) = none(i64)\n ex nextsmallest([1, 1]) = none(i64)\n at(uniq(sort(lst)), 1)\n"
   }
  },
  "queue": [
