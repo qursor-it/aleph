@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T06:39:11+00:00",
+ "at": "2026-12-05T06:41:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 66,
+  "done": 67,
   "total": 30,
-  "first_pass": 58,
-  "final_pass": 65,
+  "first_pass": 59,
+  "final_pass": 66,
   "last": {
-   "problem": "HumanEval_39_prime_fib",
+   "problem": "HumanEval_40_triples_sum_to_zero",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 24280,
-   "reasoning_tail": "ursion and powmodacc recursion ~180, safe. Total calls not limited as fib 30 proves.\n\nNow, possible issue with multiplication in `mulmod` itself: We use addmod for a+a where a<m, good. But in recursion `mulmod addmod a a m / b 2 m`, `b` may be even. The new base is (2a mod m). good. For odd, `addmod a (mulmod a (b-1) m) m`, both <m. good.\n\nNow, `addmod` condition `>= a - m b`: if a+b == m, then a == m-b, condition true, return a-(m-b)=0. correct.\nIf a+b > m, return a+b-m. a+b not computed. `- a - m b` = a - (m-b). good.\nIf a+b < m, return a+b; safe because <m<=max. good.\n\nNow, `m` >0 for all. Good.\n\nNow, maybe `% a n` for n large and a small. fine.\n\nNow, let's consider using `9223372036854775807` literal in parser: ints fit i64? Lexer likely parses to i64; max fits. Good. If it parsed to u64? not. Fine.\n\nNow, final answer. Ensure code block language `aleph`. Nothing else.\n\nLet's produce.",
-   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n if < n 1 0\n pfiter n 3 1 2 0\n\nfn pfiter target:i64 k:i64 a:i64 b:i64 found:i64 -> i64\n ex pfiter 1 3 1 2 0 = 2\n if > a - 9223372036854775807 b 0\n if isprime b if == + found 1 target b pfiter target + k 1 b + a b + found 1\n pfiter target + k 1 b + a b found\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n ex isprime 89 = true\n if < n 2 false\n if == n 2 true\n if == n 3 true\n if == % n 2 0 false\n if not mrtest n 2 false\n if not mrtest n 3 false\n if not mrtest n 5 false\n if not mrtest n 7 false\n if not mrtest n 11 false\n if not mrtest n 13 false\n if not mrtest n 17 false\n if not mrtest n 19 false\n if not mrtest n 23 false\n if not mrtest n 29 false\n if not mrtest n 31 false\n if not mrtest n 37 false\n true\n\nfn mrtest n:i64 a:i64 -> bool\n ex mrtest 7 2 = true\n ex mrtest 9 2 = false\n let d dodd - n 1\n let x powmodacc % a n d 1 n\n if == % a n 0 true\n if or == x 1 == x - n 1 true\n mrrepeat x - tz2 - n 1 1 n\n\nfn mrrepeat x:i64 r:i64 n:i64 -> bool\n ex mrrepeat 4 1 7 = f"
+   "reasoning_tokens": 14660,
+   "reasoning_tail": "((nth l i) + (nth l j)) + (nth l k)`. Yes. Then second operand to `<` is `0`. Correct.\n\nSimilarly `==`. Good.\n\nPotential issue: `nth l i nth l j` - how does parser know `nth l i` ends at i? `nth` arity 2, so consumes l and i. Then next expression starts at `nth`. Good.\n\nPotential issue: `firstscan sort l 0`: `firstscan` arity 2. First operand begins with `sort`, arity 1, consumes `l`. Then second operand `0`. Good.\n\nPotential issue: `twoscan l i + i 1 - len l 1`: `twoscan` arity 4. First l, second i, third `+ i 1`, fourth `- len l 1`. Good.\n\nPotential issue: `firstscan l + i 1`: arity 2. l, `+ i 1`. Good.\n\nAll good.\n\nCould there be an issue with using `sort` inside the function body after ex lines but `sort` is a builtin with a type variable. Checker should infer. Fine.\n\nLet's perhaps avoid `let` because we didn't use. Good.\n\nNow final answer only code block. Ensure no extra explanation.",
+   "code": "fn twoscan l:list i64 i:i64 j:i64 k:i64 -> bool\n ex twoscan [-2 1 1 3] 0 1 3 = true\n ex twoscan [0 1 3 5] 0 1 3 = false\n if >= j k false\n if == + + nth l i nth l j nth l k 0 true\n if < + + nth l i nth l j nth l k 0 twoscan l i + j 1 k\n twoscan l i j - k 1\nfn firstscan l:list i64 i:i64 -> bool\n ex firstscan [-2 1 1 3] 0 = true\n ex firstscan [0 1 3 5] 0 = false\n if >= + i 2 len l false\n if twoscan l i + i 1 - len l 1 true\n firstscan l + i 1\nfn triplessumtozero l:list i64 -> bool\n doc \"triplessumtozero takes a list of integers as an input.\\nit returns True if there are three distinct elements in the list that\\nsum to zero, and False otherwise.\"\n ex triplessumtozero [1 3 5 0] = false\n ex triplessumtozero [1 3 -2 1] = true\n ex triplessumtozero [1 2 3 7] = false\n ex triplessumtozero [2 4 -5 3 9 7] = true\n ex triplessumtozero [1] = false\n firstscan sort l 0\n"
   }
  },
  "queue": [
