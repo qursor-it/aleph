@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:12:09+00:00",
+ "at": "2026-12-05T05:14:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 48,
+  "done": 50,
   "total": 30,
   "first_pass": 42,
-  "final_pass": 47,
+  "final_pass": 49,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
-   "first": "pass",
+   "problem": "HumanEval_101_words_string",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 547,
-   "reasoning_tail": " helper functions (each with at least one ex line)\" We can avoid helpers. Body can just `at(uniq(sort(lst)), 1)`. Need ensure parser: `at(uniq(sort(lst)), 1)`. Yes.\n\nBut is `sort` stable etc. fine. Need maybe T constraints: lst list i64, sort returns list i64, uniq returns list i64 (primitive), at list i64, i64 -> opt i64. Good.\n\nNeed answer complete code one aleph block and nothing else. Does doc line need actual newline escapes as given. Keep header doc and ex lines. So:\n\nfn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex ...\n ...\n at(uniq(sort(lst)), 1)\n\nNeed maybe no body indent? Body line one space. Yes.\n\nBut let's think: \"2nd smallest element\" often with duplicates? Example [1,1] none means distinct. Good.\n\nNeed answer only.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest([1, 2, 3, 4, 5]) = some(2)\n ex nextsmallest([5, 1, 4, 3, 2]) = some(2)\n ex nextsmallest(empty(i64)) = none(i64)\n ex nextsmallest([1, 1]) = none(i64)\n at(uniq(sort(lst)), 1)\n"
+   "rounds": 2,
+   "reasoning_tokens": 1715,
+   "reasoning_tail": "(\"\"), split(s, \",\")). fields(\"\") returns list str empty. Should be fine. But if fields(\"\") maybe [\"\"?] Let's infer fields splits on whitespace, for empty string should be [] likely. Could use fields(\" \") also likely []? `fields(\"\")` spec not explicit, but split on whitespace usually empty string yields empty list. In many implementations yes. Alternatively `split(\"\", \",\")` maybe [\"\"]? Not safe.\n\nCould use `filter(lam(x) => x != \"\", split(s, \",\"))` but still.\n\nUse `fields(\"\")`. The example `fields(\"a b\")` not given. It says fields str->list str split on whitespace. Empty string => [].\n\nCould also initial `rev(fields(\"\"))` no.\n\nLet's produce with `fields(\"\")`.\n\nCheck line/col maybe error at `empty(list str)` indeed.\n\nCould also use `empty(list(str))`? But type syntax not call. No.\n\nMaybe `empty(list str)` invalid but `empty(list)` and then type inference? no.\n\nLet's answer only code block.",
+   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring(\"Hi, my name is John\") = [\"Hi\", \"my\", \"name\", \"is\", \"John\"]\n ex wordsstring(\"One, two, three, four, five, six\") = [\"One\", \"two\", \"three\", \"four\", \"five\", \"six\"]\n fold(lam(acc, part) => cat(acc, fields(part)), fields(\"\"), split(s, \",\"))\n"
   }
  },
  "queue": [
