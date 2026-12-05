@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T03:43:07+00:00",
+ "at": "2026-12-05T03:48:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 10,
+  "done": 18,
   "total": 30,
-  "first_pass": 9,
-  "final_pass": 9,
+  "first_pass": 17,
+  "final_pass": 17,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
+   "problem": "HumanEval_90_next_smallest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 121,
-   "reasoning_tail": "We need answer with code only, one aleph block. Need complete function trianglearea a:i64 h:i64 -> f64, area = a*h/2. Types i64 inputs, output f64. Need convert to f64 using tof. a*h could overflow? Products. Body `tof(a * h) / 2.0` likely. Need keep header, doc, ex. Any helper functions? Not needed. Need ensure valid syntax. `tof(i64)->f64`. Division by float literal 2.0. Should be fine.\n\nOutput only block.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea(5, 3) = 7.5\n tof(a * h) / 2.0\n"
+   "reasoning_tokens": 243,
+   "reasoning_tail": "We need answer code only in aleph block. Need implement nextsmallest list i64 -> opt i64, second smallest element. Need clarify duplicates: ex [1,1] = none. So distinct? \"2nd smallest element\" likely second distinct smallest. If duplicates, [1,1,2] -> some(2), [1,2,2] -> some(2)? Usually second smallest distinct. Need implement.\n\nWe have builtins uniq, sort, at. Approach: uniq(sort(lst)) then at(...,1). If length <2 -> none. `at` returns opt T directly. So body: `at(uniq(sort(lst)), 1)`. Need perhaps helper with ex lines? Not necessary if simple. But \"add the body and any helper functions (each with at least one ex line)\" could just body.\n\nNeed keep header doc and ex lines. Ensure syntax. `empty(i64)`. Use `at(uniq(sort(lst)), 1)`. Is `sort` list T -> list T, T primitive; i64 yes. `uniq` same. Fine.\n\nAnswer one aleph block nothing else.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest([1, 2, 3, 4, 5]) = some(2)\n ex nextsmallest([5, 1, 4, 3, 2]) = some(2)\n ex nextsmallest(empty(i64)) = none(i64)\n ex nextsmallest([1, 1]) = none(i64)\n at(uniq(sort(lst)), 1)\n"
   }
  },
  "queue": [
