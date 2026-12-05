@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T01:27:36+00:00",
+ "at": "2026-12-05T01:31:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 85,
+  "done": 87,
   "total": 30,
-  "first_pass": 82,
-  "final_pass": 85,
+  "first_pass": 84,
+  "final_pass": 87,
   "last": {
-   "problem": "HumanEval_127_intersection",
+   "problem": "HumanEval_151_double_the_difference",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5691,
-   "reasoning_tail": "nce: The interval intersection length. They define length as end - start, with closed interval. In original problem (maybe Edabit) \"length of intersection\" might be `end - start` not inclusive count. Example confirms (2,3) length 1. Good.\n\nAnother nuance: If intervals overlap at one point, length 0, not prime => NO. Our code.\n\nNow final answer code only.\n\nLet's ensure no tabs, one space indent. Use exactly.\n\nOne possible issue: `primefrom` body `if > d / n d true` no parentheses. In Aleph, operators are prefix? Spec examples: `+ n 1`, `< n 2`, `% n d`; yes operators prefix. `> d / n d` means `>` with args `d` and `/ n d`. Good. `if > d / n d true` is statement-if early return. Then `if == 0 % n d false`; then final `primefrom n + d 2`. Good.\n\nPotential parsing of `if == 0 % n d false`: `==` args are `0` and `% n d`. Good.\n\nPotential issue: `%` is i64 only and n,d i64. Good.\n\nLet's final.",
-   "code": "type tup0 a:i64 b:i64\n\nfn primefrom n:i64 d:i64 -> bool\n ex primefrom 9 3 = false\n ex primefrom 7 3 = true\n if > d / n d true\n if == 0 % n d false\n primefrom n + d 2\n\nfn prime n:i64 -> bool\n ex prime 2 = true\n ex prime 1 = false\n ex prime 9 = false\n ex prime 7 = true\n if <= n 1 false\n if < n 4 true\n if == 0 % n 2 false\n primefrom n 3\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex inters"
+   "reasoning_tokens": 7018,
+   "reasoning_tail": "urns some \"2\" for 2.5. int \"2\" = ok 2. Good. If \"x\" invalid, 0.\n\nNow, are helper functions allowed to call functions defined after? Layout free. Yes.\n\nPotential issue type `bool` for iswhole. fine.\n\nNow maybe hidden check expects no extra functions? It says add helper functions. Good.\n\nOne more subtlety: The body of doublethedifference is `sum map @oddscore lst`. `map` expects (A->B), list A. `@oddscore` is fn value. Good. `sum` expects list i64. Good.\n\nLet's double-check `and` preprocessing with short-circuit: the condition `>= x 0.0` is f64 comparison valid. `iswhole x` bool. `== % n 2 1` bool. good.\n\nOne issue: For x = 0.0, `intpart x` returns 0, condition `>= 0 0` true, iswhole true, `% 0 2` = 0, `== 0 1` false, so if false returns 0. fine.\n\nFor x = -0.0, `intpart` maybe `int \"-0\"` returns ok 0, condition true (since -0.0 >= 0.0 true), false parity. fine.\n\nNow final answer code only.",
+   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n sum map @oddscore lst\n\nfn oddscore x:f64 -> i64\n ex oddscore 9.0 = 81\n ex oddscore 2.0 = 0\n ex oddscore -1.0 = 0\n ex oddscore 1.5 = 0\n let n intpart x\n if and and >= x 0.0 iswhole x == % n 2 1 * n n 0\n\nfn iswhole x:f64 -> bool\n ex iswhole 1.0 = true\n ex iswhole 1.5 = false\n let parts split show x \".\"\n and == len parts 2 == else at parts 1 \"\" \"0\"\n\nfn intpart x:f64 -> i64\n ex intpart 9.0 = 9\n ex intpart 2.5 = 2\n else int else at split show x \".\" 0 \"\" 0\n"
   }
  },
  "queue": [
