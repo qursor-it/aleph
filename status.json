@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:20:33+00:00",
+ "at": "2026-12-05T04:22:35+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 9,
+  "done": 11,
   "total": 30,
-  "first_pass": 8,
-  "final_pass": 9,
+  "first_pass": 10,
+  "final_pass": 11,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
+   "problem": "HumanEval_60_sum_to_n",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 273,
-   "reasoning_tail": "We need answer code only. Need write Aleph function trianglearea a h -> f64. Area = a*h/2. Need convert i64 to f64 with tof, multiply and divide? Operators `* /` same numeric. `tof a` f64, `tof h` f64, product f64, divide by 2.0. Need float literal 2.0. Ex 5*3/2 = 7.5.\n\nKeep header doc ex. Add helpers each with ex? \"add the body and any helper functions (each with at least one ex line)\" We can just body no helper. Need complete code in one aleph block and nothing else. Ensure expression arity: `/ * tof a tof h 2.0` since no parens, prefix ops. Or `* / * tof a tof h 2.0`? Wait area formula a*h/2 = `* tof a tof h` then `/ result 2.0`, prefix: `/ * tof a tof h 2.0`. Let's check precedence irrelevant prefix. `tof` builtin i64->f64. `*` f64. `/` f64. Return f64.\n\nNeed perhaps main? No, just function. Answer exactly.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
+   "reasoning_tokens": 433,
+   "reasoning_tail": "l `+ n 1` is an expression. Arity resolution: sum (range 1 (+ n 1)). Good.\n\nQuestion says \"add the body and any helper functions (each with at least one ex line).\" So can just body, no helper. But maybe they expect helper functions? \"any helper functions\" optional. Keep minimal. Need code only block.\n\nCould use recursive? No need. But potential trap: range >1e7, n maybe large; no. Ex sumton 100 = 5050.\n\nCheck Aleph canonical: body one result E. `sum range 1 + n 1`.\n\nHowever, is `sum` builtin for list i64. range returns list i64. Good.\n\nNeed preserve header, doc, ex lines. Add body. Final in aleph block only.\n\nLet's consider if `sum range 1 + n 1` parses as sum applied to three args? Builtin sum arity 1, so first arg is `range 1 + n 1`. Since range arity 2, its second arg is `+ n 1`. Good.\n\nWould `ex sumton 30 = 465` be hermetic? sumton uses range/sum no effects. Fine.\n\nNo helper. Answer.",
+   "code": "fn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n sum range 1 + n 1\n"
   }
  },
  "queue": [
