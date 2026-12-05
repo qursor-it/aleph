@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:59:17+00:00",
+ "at": "2026-12-05T01:01:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 60,
+  "done": 63,
   "total": 30,
-  "first_pass": 59,
-  "final_pass": 60,
+  "first_pass": 62,
+  "final_pass": 63,
   "last": {
-   "problem": "HumanEval_161_solve",
+   "problem": "HumanEval_4_mean_absolute_deviation",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3408,
-   "reasoning_tail": "ve, we have `let` statements then a final `if` expression. Allowed: \"let/do/if c E (return E if c)*\" - maybe `if` lines are early returns, then one result E. But the final result could be an `if` expression too. The examples show `if < n 2 n + fib...` as final result. So yes.\n\nActually the body grammar suggests statements are `let`, `do`, `if c E` (early return), then exactly one result expression E. Our solve has two `let` and one result expression `if ...`. Good. isletter has one let then result `or ...`. toggle has let then result if. Good.\n\nNow, in `solve`, is it valid to have a `let` that calls `filter @isletter` where isletter defined later? Global resolution fine.\n\nOne more concern: `split s \"\"` - the empty string literal as separator. Fine.\n\nLet me also think about whether \"contains no letters\" using `letters` filtered. If the string has a letter, letters non-empty. Yes.\n\nAnswer.",
-   "code": "fn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let chars split s \"\"\n let letters filter @isletter chars\n if == 0 len letters join rev chars \"\" join map @toggle chars \"\"\nfn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"1\" = false\n let n else ord c 0\n or and >= n 65 <= n 90 and >= n 97 <= n 122\nfn toggle c:str -> str\n ex toggle \"a\" = \"A\"\n ex toggle \"C\" = \"c\"\n ex toggle \"1\" = \"1\"\n let n else ord c 0\n if and >= n 65 <= n 90 lower c if and >= n 97 <= n 122 upper c c\n"
+   "reasoning_tokens": 6150,
+   "reasoning_tail": "e: Function body local `m` maybe uses single-letter not reserved. fine.\n\nNeed maybe \"Keep its header, doc and ex lines\" exactly. We do.\n\nFinal single code block only.\n\nDouble-check doc line exact: \n`doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"`\n\nYes.\n\nShould we maybe use `abs` with unary neg? No.\n\nLet's finalize.\n\nBut wait, one detail: \"/\" operator perhaps i64 division returns i64? But operands are f64 due fold, tof. Good.\n\nPotential issue: `fold lam b y + b abs - y m 0.0 numbers`: B inferred f64, lambda `+ b abs(- y m)`. Good.\n\nPotential issue: The outer division's left operand `fold ... numbers` returns f64. Right `tof len numbers` f64. Good.\n\nLet's produce final code block.",
+   "code": "fn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m / fold lam acc x + acc x 0.0 numbers tof len numbers\n / fold lam b y + b abs - y m 0.0 numbers tof len numbers\n"
   }
  },
  "queue": [
