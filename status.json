@@ -1,34 +1,15 @@
 {
- "at": "2026-12-05T03:08:41+00:00",
+ "at": "2026-12-05T03:13:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-05T02:39:16+01:00",
-   "commit": "bench: E1 lite card round 1, abandon criterion fires"
+   "at": "2026-12-05T04:11:45+01:00",
+   "commit": "bench: C0 no-card control partial (8/156), 0/8 pass"
   },
   "current_task": "T-117"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "experiments/devprobe/llms-none.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-nocard-r1.jsonl",
-  "done": 7,
-  "total": 156,
-  "first_pass": 0,
-  "final_pass": 0,
-  "last": {
-   "problem": "HumanEval_6_parse_nested_parens",
-   "first": "no-compile",
-   "final": "no-compile",
-   "rounds": 5,
-   "reasoning_tokens": 160794,
-   "reasoning_tail": " scanClose: next=3, d=1; scan ... depth=1 best=2.\n- i=3 char '(' → scanOpen: next=4, d=2; 2>2 false → scan next=4 d=2 best=2.\n- i=4 ')' → scanClose: next=5, d=1; scan depth=1 best=2.\n- i=5 ')' → scanClose: next=6, d=0; scan depth=0 best=2.\n- i=6 ' ' → scan2: c=\" \"; scanSpace: next=7, r=push [] 2 = [2]; scan s 7 0 0 [2].\n- ... group2 \"((()))\" best=3 → space pushes 3 → [2,3].\n- group3 \"()\" best=1 → space pushes 1 → [2,3,1].\n- group4 \"((())()())\" best=3 → end pushes 3 → [2,3,1,3]. Good.\n\nNow, the ex values for helpers involve push of 0 for the space case, but that's fine.\n\nLet's output. If it fails, we'll get new errors that may reveal let syntax, else syntax, or push semantics.\n\nOne more thing: The `ex` lines for helpers are at 1-space indentation, same as the body. They are annotations before the body statements. The helper bodies have lets and a result. Good.\n\nLet's write the final code.",
-   "code": "fn parsenestedparens parenstring:str -> list i64\n doc \"Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\\nFor each of the group, output the deepest level of nesting of parentheses.\\nE.g. (()()) has maximum two levels of nesting while ((())) has three.\"\n ex parsenestedparens \"(()()) ((())) () ((())()())\" = [2 3 1 3]\n scan parenstring 0 0 0 []\n\nfn scan s:str i:i64 depth:i64 best:i64 result:list i64 -> list i64\n doc \"Return the list of group depths scanned from position i.\"\n ex scan \"\" 0 0 0 [] = [0]\n if i == len s push result best else scan2 s i depth best result\n\nfn scan2 s:str i:i64 depth:i64 best:i64 result:list i64 -> list i64\n doc \"Dispatch on the character at position i.\"\n ex scan2 \"x\" 0 0 0 [] = [0]\n let c s[i]\n if c == \" \" scanSpace s i best result else scan3 s i c depth best result\n\nfn scanSpace s:str i:i64 best:i64 result:list i64 -> list i64\n doc \"Handle a space at position i.\"\n ex scanSpace \" \" 0 0 [] = [0 0]\n let next i + 1\n let r push result best\n scan s next 0 0 r\n\nfn scan3 s:str i:i64 c:str depth:i64 best:i64 result:list i64 -> list i64\n doc \"Handle an opening parenthesis at position i.\"\n ex scan3 \"x\" 0 \"x\" 0 0 "
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-117",
@@ -65,6 +46,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-05T04:11:39+01:00",
+   "author": "opencode",
+   "subject": "bench: C0 no-card control partial (8/156), 0/8 pass"
+  },
+  {
    "at": "2026-12-05T02:40:26+01:00",
    "author": "Claude",
    "subject": "Merge origin/agent/loop-parens: EXP-005 harder suite from the parallel session"
@@ -88,28 +74,23 @@
    "at": "2026-12-05T01:16:58+01:00",
    "author": "Claude",
    "subject": "Merge origin/agent/loop-parens: EXP-005 from a parallel session"
-  },
-  {
-   "at": "2026-12-05T01:16:40+01:00",
-   "author": "Claude",
-   "subject": "loop: E1 status running (T-113 in progress)"
   }
  ],
  "last_report": {
-  "file": "2026-12-05T01-34-T-113.md",
-  "title": "T-113 E1 lite language card, first round (30 x 3, lite vs base) — done"
+  "file": "2026-12-05T03-10-T-117.md",
+  "title": "T-117 C0 no-card control (EXP-005) — partial"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph autonomous compiler loop iteration",
+   "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T02:44:05+00:00",
-   "thinking": "50 min, 6 sessions. ~8.3 min/session. Steady. 156 would be ~21h.\n\nAt 50 min, 6 sessions. To get ~10 sessions I'd need ~35 more min. Let me run ~25 more min (until ~03:10, elapsed ~75 min → ~9 sessions), then stop and commit.\n\nLet me sleep ~1500s (25 min).",
-   "last_tool": "bash: cd <percorso> && sleep 1500; echo \"=== sessions ===\"; wc -l experiments/results/EXP-005-nocard-r1.jsonl 2>/dev/null; echo \"=== tail ===\"; tail -4 .agent-tmp/t117.log; echo \"=== ela",
-   "files_changed": 1
+   "updated": "2026-12-05T03:12:45+00:00",
+   "thinking": "fmt clean. Now clippy and test. Run clippy first.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -30; echo \"test rc=${PIPESTATUS[0]}\"",
+   "files_changed": 0
   }
  ]
 }
