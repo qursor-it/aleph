@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:14:11+00:00",
+ "at": "2026-12-05T05:19:17+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 50,
+  "done": 55,
   "total": 30,
-  "first_pass": 42,
-  "final_pass": 49,
+  "first_pass": 45,
+  "final_pass": 54,
   "last": {
-   "problem": "HumanEval_101_words_string",
-   "first": "no-compile",
+   "problem": "HumanEval_127_intersection",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 1715,
-   "reasoning_tail": "(\"\"), split(s, \",\")). fields(\"\") returns list str empty. Should be fine. But if fields(\"\") maybe [\"\"?] Let's infer fields splits on whitespace, for empty string should be [] likely. Could use fields(\" \") also likely []? `fields(\"\")` spec not explicit, but split on whitespace usually empty string yields empty list. In many implementations yes. Alternatively `split(\"\", \",\")` maybe [\"\"]? Not safe.\n\nCould use `filter(lam(x) => x != \"\", split(s, \",\"))` but still.\n\nUse `fields(\"\")`. The example `fields(\"a b\")` not given. It says fields str->list str split on whitespace. Empty string => [].\n\nCould also initial `rev(fields(\"\"))` no.\n\nLet's produce with `fields(\"\")`.\n\nCheck line/col maybe error at `empty(list str)` indeed.\n\nCould also use `empty(list(str))`? But type syntax not call. No.\n\nMaybe `empty(list str)` invalid but `empty(list)` and then type inference? no.\n\nLet's answer only code block.",
-   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring(\"Hi, my name is John\") = [\"Hi\", \"my\", \"name\", \"is\", \"John\"]\n ex wordsstring(\"One, two, three, four, five, six\") = [\"One\", \"two\", \"three\", \"four\", \"five\", \"six\"]\n fold(lam(acc, part) => cat(acc, fields(part)), fields(\"\"), split(s, \",\"))\n"
+   "rounds": 1,
+   "reasoning_tokens": 5718,
+   "reasoning_tail": "se` calls `primefrom(9,2)`; inside `if(d > n / d, true, if(n % d == 0, false, primefrom(n, d + 1)))`. At d=2, 2 > 4 false, 9%2=1, call primefrom(9,3). 3 > 3 false, 9%3=0 -> false. Good.\n\nNo issue.\n\nLet's think about negative interval values: .a etc. end-start positive if intersection. `max`/`min` handle. E.g., intersection (-3,-1) and (-5,5): start=max(-3,-5)=-3, end=min(-1,5)=-1, end-start=2. isprime(2)-> true => YES. Good.\n\nNo intersection: (-3,-1) and (0,5): start=0, end=-1, end<start -> NO. Even though length -1. Good.\n\nTouching: (1,2),(2,3): start=2,end=2, end<start false, isprime(0)=false -> NO. Good.\n\nTouching with length? If length 1 only no.\n\nAll good.\n\nCould there be an expectation that if intervals don't intersect but end-start could be negative prime? We check before. Good.\n\nNow final output only block. Ensure no trailing whitespace issues. Use escaped quotes.\n\nLet's produce.",
+   "code": "type tup0 a:i64 b:i64\nfn primefrom n:i64 d:i64 -> bool\n ex primefrom(7, 2) = true\n ex primefrom(9, 2) = false\n if(d > n / d, true, if(n % d == 0, false, primefrom(n, d + 1)))\nfn isprime n:i64 -> bool\n ex isprime(2) = true\n ex isprime(1) = false\n ex isprime(9) = false\n if(n < 2, false, primefrom(n, 2))\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection(tup0(1, 2), tup0(2, 3)) = \"NO\"\n ex intersection(tup0(-1, 1), tup0(0, 4)) = \"NO\"\n ex intersection(tup0(-3, -1), t"
   }
  },
  "queue": [
