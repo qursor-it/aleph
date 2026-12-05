@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:30:40+00:00",
+ "at": "2026-12-05T04:32:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 18,
+  "done": 19,
   "total": 30,
-  "first_pass": 16,
-  "final_pass": 18,
+  "first_pass": 17,
+  "final_pass": 19,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
-   "first": "no-compile",
+   "problem": "HumanEval_91_is_bored",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 5089,
-   "reasoning_tail": "filter lam x > x m s` type list i64. `at rest 0` opt i64. Good.\n\nCould `let m else at s 0 0` cause `else` expected i64 found i64 fine. Then rest. Fine.\n\nOne possible issue: `let m else at s 0 0` if `s` empty, at s 0 -> none i64, else 0 -> i64. Good. But `at s 0` works with list i64. Fine.\n\nLet's answer:\n\n```\nfn nextsmallest lst:list i64 -> opt i64\n doc ...\n ex ...\n ex ...\n ex ...\n ex ...\n let s sort lst\n let m else at s 0 0\n let rest filter lam x > x m s\n at rest 0\n```\n\nNeed ensure line count no blank. Good.\n\nBut wait T005: local `s` might collide with function? No function `s`. Builtin? There is `split`, `sort`, `sum`, `show`, `size`, `slice`, `sqrt`, `starts`, `some`, but no `s`. `m` no. `rest` no. Good.\n\nPotential canonical format? No need maybe code must pass check (not fmt). Check may warn F001 but not error. Text likely canonical with one-space indent. Good.\n\nLet's final code only.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n let s sort lst\n let m else at s 0 0\n let rest filter lam x > x m s\n at rest 0\n"
+   "rounds": 1,
+   "reasoning_tokens": 14532,
+   "reasoning_tail": "hitespace after delimiter, our phase0 handles. Good.\n\nPotential issue they might not include final delimiter, we count at end if phase1. Good.\n\nNow, could there be a sentence like \"Hi. I\" at end; phase0 after '.', space, I phase1 at end -> count. Good.\n\nNow, is `split s \"\"` allowed? spec: `split str,str->list str`; `split s \"\"` -> Unicode chars (`split \"\" \"\"` -> `[]`). Yes. Good.\n\nNow, note `str` count/len bytes, but split unicode chars. Fine.\n\nLet's maybe avoid using `fields` to preserve punctuation. Fine.\n\nNow can we reduce line length? Not necessary.\n\nHowever, I worry about source rule \"outside strings only printable ASCII and LF\" — our code is ASCII. Good.\n\nNow produce final.\n\nWait, the user says \"Answer with the complete code in one ```aleph block and nothing else.\" So final should be exactly that. No explanation.\n\nLet's ensure code block starts with ```aleph. End ```.\n\nLet's final.",
+   "code": "type scan phase:i64 seen:i64\nfn isspace c:str -> bool\n ex isspace \" \" = true\n ex isspace \"a\" = false\n == trim c \"\"\nfn isdelim c:str -> bool\n ex isdelim \".\" = true\n ex isdelim \"a\" = false\n if == c \".\" true if == c \"?\" true == c \"!\"\nfn step st:scan c:str -> scan\n ex .phase step scan 0 0 \"I\" = 1\n ex .seen step scan 1 0 \" \" = 1\n let p .phase st\n if == p 0 if isspace c scan 0 .seen st if isdelim c scan 0 .seen st if == c \"I\" scan 1 .seen st scan 2 .seen st if == p 1 if isspace c scan 3 + .seen st 1 if isdelim c scan 0 + .seen st 1 scan 2 .seen st if == p 2 if isdelim c scan 0 .seen st scan 2 .seen st if == p 3 if isdelim c scan 0 .seen st scan 3 .seen st st\nfn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n let cs split s \"\"\n let st fold @step scan 0 0 cs\n + .seen st if == .phase st 1 1 0\n"
   }
  },
  "queue": [
