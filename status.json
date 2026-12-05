@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:54:14+00:00",
+ "at": "2026-12-05T00:59:17+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -12,21 +12,21 @@
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
   "lang": "aleph",
-  "spec": "experiments/devprobe/llms-lite2.txt",
+  "spec": "llms.txt",
   "rep": "3",
-  "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 85,
+  "out": "experiments/results/EXP-002-e1-base.jsonl",
+  "done": 60,
   "total": 30,
-  "first_pass": 66,
-  "final_pass": 85,
+  "first_pass": 59,
+  "final_pass": 60,
   "last": {
-   "problem": "HumanEval_127_intersection",
+   "problem": "HumanEval_161_solve",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7091,
-   "reasoning_tail": "ntersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let s max .a interval1 .a interval2\n let e min .b interval1 .b interval2\n if and <= s e isprime - e s \"YES\" \"NO\"\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 1 = false\n ex isprime 9 = false\n let a < n 2\n let b == n 2\n let c == 0 % n 2\n if a false if b true if c false isp n 3\nfn isp n:i64 d:i64 -> bool\n ex isp 9 3 = false\n ex isp 7 3 = true\n let over > * d d n\n let div == 0 % n d\n if over true if div false isp n + d 2\n```\n\nI think this is good. Provide only code block.",
-   "code": "type tup0 a:i64 b:i64\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let s max .a interval1 .a interval2\n let e min .b interval1 .b interval2\n if and <= s e isprime - e s \"YES\" \"NO\"\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 1 = false\n ex isprime 9 = false\n let a < n 2\n let b == n 2\n let c == 0 % n 2\n if a false if b true if c fal"
+   "reasoning_tokens": 3408,
+   "reasoning_tail": "ve, we have `let` statements then a final `if` expression. Allowed: \"let/do/if c E (return E if c)*\" - maybe `if` lines are early returns, then one result E. But the final result could be an `if` expression too. The examples show `if < n 2 n + fib...` as final result. So yes.\n\nActually the body grammar suggests statements are `let`, `do`, `if c E` (early return), then exactly one result expression E. Our solve has two `let` and one result expression `if ...`. Good. isletter has one let then result `or ...`. toggle has let then result if. Good.\n\nNow, in `solve`, is it valid to have a `let` that calls `filter @isletter` where isletter defined later? Global resolution fine.\n\nOne more concern: `split s \"\"` - the empty string literal as separator. Fine.\n\nLet me also think about whether \"contains no letters\" using `letters` filtered. If the string has a letter, letters non-empty. Yes.\n\nAnswer.",
+   "code": "fn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let chars split s \"\"\n let letters filter @isletter chars\n if == 0 len letters join rev chars \"\" join map @toggle chars \"\"\nfn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"1\" = false\n let n else ord c 0\n or and >= n 65 <= n 90 and >= n 97 <= n 122\nfn toggle c:str -> str\n ex toggle \"a\" = \"A\"\n ex toggle \"C\" = \"c\"\n ex toggle \"1\" = \"1\"\n let n else ord c 0\n if and >= n 65 <= n 90 lower c if and >= n 97 <= n 122 upper c c\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T00:25:24+00:00",
-   "thinking": "Base rep2: 30/30 first-pass. Now rep3 lite and base. Time 00:25. ~1h more → 01:25. Good.\n\nUpdate todos.\n\nLet me run rep3 lite.",
+   "updated": "2026-12-05T00:58:26+00:00",
+   "thinking": "Lite rep3: 23 first-pass, final 30/30. Now base rep3.",
    "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; ONLY=$(python3 -c \"print(','.join(open('experiments/devprobe/sample30.txt').read().split()))\"); timeout 3400 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:op",
    "files_changed": 2
   }
