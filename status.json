@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T02:14:10+00:00",
+ "at": "2026-12-05T02:16:13+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1.jsonl",
-  "done": 2,
+  "done": 3,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_1_separate_paren_groups",
+   "problem": "HumanEval_2_truncate_number",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 5,
-   "reasoning_tokens": 36472,
-   "reasoning_tail": "=`. The first error at `=` in `>=` might indicate `=` isn't an operator. Let's use `==` for comparisons to be safe? But if `==` is wrong, error. In the earlier attempts, our conditions used `=` in `s[i] = \"(\"`, `depth = 0` etc.; no errors were reported for those because parsing failed earlier at line 9. If `=` were invalid, we'd see errors for line 12 etc. in the colon attempt? The colon attempt had lexer errors at colons, but line 12 col17 colon; there could be an `=` at col12 not flagged. Lexer would flag invalid `=` if it were invalid, but it didn't. So `=` is a valid token (lexer). It could still be assignment/not equality semantically, but likely equality.\n\nThus `>=` line 9 P002 was about `>` arity or `=` in operator. Using `i = len s` avoids.\n\nLet's proceed.\n\nOne more: Could the language require `then` for if but it's a **function** named then? No.\n\nLet's output the inline if/else.",
-   "code": "fn separateparengroups parenstring:str -> list str\n doc \"Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\\nseparate those group into separate strings and return the list of those.\\nSeparate groups are balanced (each open brace is properly closed) and not nested within each other\\nIgnore any spaces in the input string.\"\n ex separateparengroups \"( ) (( )) (( )( ))\" = [\"()\" \"(())\" \"(()())\"]\n walk parenstring 0 0 \"\" []\n\nfn walk s:str i:int depth:int cur:str groups:list str -> list str\n doc \"Scan s from index i, collecting balanced parenthesised groups; cur is the group being built.\"\n ex walk \"()\" 0 0 \"\" [] = [\"()\"]\n if (i = len s) groups else (if (s[i] = \"(\") (walk s (i + 1) (depth + 1) (cur + \"(\") groups) else (if (s[i] = \")\") (if (depth = 0) (walk s (i + 1) 0 cur groups) else (if (depth = 1) (walk s (i + 1) 0 \"\" (groups + [(cur + \")\")])) else (walk s (i + 1) (depth - 1) (cur + \")\") groups)) else (walk s (i + 1) depth cur groups)))\n"
+   "reasoning_tokens": 43231,
+   "reasoning_tail": "e combined attempt is efficient.\n\nLet's guess `sub number (floor number)`. If the language uses `sub` and `floor`, we win. If `sub` unknown, next try `minus number (floor number)` or `subtract`. If `floor` unknown but sub known, error found floor → try `trunc`/`int`.\n\nCould the standard library name subtraction **`-`**? We might later try `- number (floor number)` if needed.\n\nLet's answer `sub number (floor number)`. Need parentheses? Application is juxtaposition left-assoc: `sub number (floor number)` = `sub(number, floor(number))`. Yes.\n\nWatch out: if `floor` unknown, the resolver might report the innermost unknown first? It might resolve `sub` first (outer callee) or traverse args. P003 line/col for `mod` was col2 (callee). For `sub number (floor number)`, if `sub` unknown, error at col2 found sub. If sub known but floor unknown, error at col17 found floor. Good diagnostic.\n\nLet's go.",
+   "code": "fn truncatenumber number:f64 -> f64\n doc \"Given a positive floating point number, it can be decomposed into\\nand integer part (largest integer smaller than given number) and decimals\\n(leftover part always smaller than 1).\\n\\nReturn the decimal part of the number.\"\n ex truncatenumber 3.5 = 0.5\n sub number (floor number)\n"
   }
  },
  "queue": [
