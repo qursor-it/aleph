@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:02:03+00:00",
+ "at": "2026-12-05T05:07:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 36,
+  "done": 43,
   "total": 30,
-  "first_pass": 31,
-  "final_pass": 35,
+  "first_pass": 37,
+  "final_pass": 42,
   "last": {
-   "problem": "HumanEval_39_prime_fib",
+   "problem": "HumanEval_72_will_it_fly",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 24603,
-   "reasoning_tail": "d` as a function name because `find` might be a reserved word in Rust? No, Aleph. Fine.\n\nNow, before final, let's consider if the task expects no extra output, just code block. Yes.\n\nLet's maybe reorder helpers before primefib to avoid forward references. Which is more aligned? The user says \"Complete the function below. Keep its header, doc and ex lines; add the body and any helper functions\". If I put helpers before, the \"function below\" is not below the instruction? It's in the answer. I think okay. But maybe they specifically parse the first function as primefib? Not likely. If an automated system extracts the first function, putting helpers first might break. Better keep primefib first. Since order free, safe.\n\nLet's final with primefib first.\n\nOne more thing: In Aleph, a `fn` body's first line after signature can be `doc` or `ex`; helpers have `ex` then result. Good.\n\nLet's output.",
-   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib(1) = 2\n ex primefib(2) = 3\n ex primefib(3) = 5\n ex primefib(4) = 13\n ex primefib(5) = 89\n if(n < 1, 0, find(0, 1, 0, n))\nfn find a:i64 b:i64 found:i64 target:i64 -> i64\n ex find(0, 1, 0, 1) = 2\n ex find(0, 1, 0, 5) = 89\n if(isprime(a), if(found + 1 == target, a, find(b, a + b, found + 1, target)), find(b, a + b, found, target))\nfn isprime n:i64 -> bool\n ex isprime(2) = true\n ex isprime(3) = true\n ex isprime(4) = false\n ex isprime(9) = false\n ex isprime(89) = true\n if(n < 2, false, if(n == 2, true, if(n % 2 == 0, false, mrtest(n, oddpart(n - 1), twoexp(n - 1)))))\nfn mrtest n:i64 d:i64 s:i64 -> bool\n ex mrtest(5, 1, 2) = true\n ex mrtest(9, 1, 3) = false\n len(filter(lam(a) => a < n and witness(a, d, s, n), [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37])) == 0\nfn witness a:i64 d:i64 s:i64 n:i64 -> bool\n ex witness(2, 1, 2, 5) = false\n let x = powmod(a, d, n)\n if(x == 1, false, if(x == n - 1, false, wloop(x, s - 1, n)))\nfn wloop x:i64 s:i64 n:i64 -> bool\n ex wloop(2, 1, 5) = false\n ex wloop(1, 2, 5) = true\n if(x == n - 1, false, if(s == 0, true, if(x == 1, true, wloop("
+   "reasoning_tokens": 2094,
+   "reasoning_tail": "ist q length. Good.\n\nLet's produce code only. But maybe they expect helper for palindrome? No.\n\nOne concern: `and` is infix but also keyword, in lambda `acc and b` okay. Does `fold` require function value with @ or lam? spec: `@f`/`lam(x, ..) => E` (1 binder map/filter/mapr/sortby, 2 fold/map2; no try): fn value, only higher-order arg. fold takes 2-binder lambda yes.\n\nShould we use `@same` helper because `map2` can take `@same` with 2 binders? Could. But direct lambda is fine.\n\nLet's ensure the ex lines will pass? `willitfly([3], 5)` -> palindrome: rev([3]) [3], map2 [true], fold true and true = true, sum=3 <=5 true => true. `willitfly([3,2,3], 9)` -> map2 each equal true, true, sum8<=9 true => true. `[3,2,3],1` sum8<=1 false => false. `[1,2],5` map2 [1==1 true, 2==2? rev [2,1], 2==1 false => [true,false], fold false, sum3<=5 true but false and true = false. Good.\n\nOutput one code block.",
+   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly([1, 2], 5) = false\n ex willitfly([3, 2, 3], 1) = false\n ex willitfly([3, 2, 3], 9) = true\n ex willitfly([3], 5) = true\n fold(lam(acc, b) => acc and b, true, map2(lam(a, b) => a == b, q, rev(q))) and sum(q) <= w\n"
   }
  },
  "queue": [
