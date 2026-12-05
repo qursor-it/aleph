@@ -1,7 +1,7 @@
 ---
 id: E1
 title: Lite language card
-status: running
+status: closed
 branch: agent/explore-e1
 ---
 
