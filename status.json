@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T03:33:01+00:00",
+ "at": "2026-12-05T03:38:04+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-117"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "surface",
+  "spec": "experiments/devprobe/llms-surface.txt",
+  "rep": "1",
+  "out": "experiments/results/EXP-002-e2-surface.jsonl",
+  "done": 2,
+  "total": 30,
+  "first_pass": 2,
+  "final_pass": 2,
+  "last": {
+   "problem": "HumanEval_0_has_close_elements",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 4411,
+   "reasoning_tail": "64. Good. Subtraction left-associative. `else(...) - else(...) < t` precedence: `-` tighter than `<`, so okay. `if(c, a, b)` outer. Body could perhaps violate \"one result E\" because if expression. Fine.\n\nCould there be issue with `if(len(xs) < 2, ...`? `len` list. Good.\n\nMaybe user expected algorithm using `sort` and `map2`, no helper? But helper is fine.\n\nOne subtlety: The surface syntax says operators are left-associative and precedence: `== != < <= > >=` then `not`. `if` etc. Our expression `else(at(xs, 1), 0.0) - else(at(xs, 0), 0.0) < t` becomes `(a - b) < t`. Good.\n\nCould define helper `adjacent` with `xs` parameter and recursion with `slice`. Fine.\n\nOne concern: T005 prohibits binders reusing a \"fn\" name. `adjacent` could perhaps collide with? no. `t` could be a type? types i64 f64 bool str unit list opt res dict json; t not. no.\n\nNo use of `let`, no `do`.\n\nLet's answer only code.",
+   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements([1.0, 2.0, 3.0], 0.5) = false\n ex hascloseelements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3) = true\n adjacent(sort(numbers), threshold)\n\nfn adjacent xs:list f64 t:f64 -> bool\n ex adjacent([1.0, 2.0, 3.0], 0.5) = false\n ex adjacent([1.0, 1.2, 3.0], 0.3) = true\n if(len(xs) < 2, false, if(else(at(xs, 1), 0.0) - else(at(xs, 0), 0.0) < t, true, adjacent(slice(xs, 1, len(xs)), t)))\n"
+  }
+ },
  "queue": [
   {
    "id": "T-117",
@@ -87,10 +106,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T03:31:25+00:00",
-   "thinking": "All green. Let me confirm the test count.",
-   "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && timeout 1800 cargo test --all 2>&1 | grep -E \"test result:\" | awk '{s+=$4} END {print \"TOTAL_PASSED=\"s}'",
-   "files_changed": 0
+   "updated": "2026-12-05T03:36:24+00:00",
+   "thinking": "Surface path verified. Now launching the T-115 run. I'll seed the smoke record into the surface log and run rep 1 alternating arms. Using `--overhead 8076` consistently (as T-105/T-113).",
+   "last_tool": "bash: cd <percorso> && cp .agent-tmp/t115-smoke.jsonl experiments/results/EXP-002-e2-surface.jsonl && wc -l experiments/results/EXP-002-e2-surface.jsonl && export PATH=\"$HOME/.cargo/bin:",
+   "files_changed": 1
   }
  ]
 }
