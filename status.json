@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T03:48:11+00:00",
+ "at": "2026-12-05T03:50:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 18,
+  "done": 20,
   "total": 30,
-  "first_pass": 17,
-  "final_pass": 17,
+  "first_pass": 19,
+  "final_pass": 19,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
+   "problem": "HumanEval_101_words_string",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 243,
-   "reasoning_tail": "We need answer code only in aleph block. Need implement nextsmallest list i64 -> opt i64, second smallest element. Need clarify duplicates: ex [1,1] = none. So distinct? \"2nd smallest element\" likely second distinct smallest. If duplicates, [1,1,2] -> some(2), [1,2,2] -> some(2)? Usually second smallest distinct. Need implement.\n\nWe have builtins uniq, sort, at. Approach: uniq(sort(lst)) then at(...,1). If length <2 -> none. `at` returns opt T directly. So body: `at(uniq(sort(lst)), 1)`. Need perhaps helper with ex lines? Not necessary if simple. But \"add the body and any helper functions (each with at least one ex line)\" could just body.\n\nNeed keep header doc and ex lines. Ensure syntax. `empty(i64)`. Use `at(uniq(sort(lst)), 1)`. Is `sort` list T -> list T, T primitive; i64 yes. `uniq` same. Fine.\n\nAnswer one aleph block nothing else.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest([1, 2, 3, 4, 5]) = some(2)\n ex nextsmallest([5, 1, 4, 3, 2]) = some(2)\n ex nextsmallest(empty(i64)) = none(i64)\n ex nextsmallest([1, 1]) = none(i64)\n at(uniq(sort(lst)), 1)\n"
+   "reasoning_tokens": 448,
+   "reasoning_tail": "n(split(s, \",\"), \" \"))`. Need helper each with at least one ex. The instructions: \"add the body and any helper functions (each with at least one ex line)\". We can avoid helper entirely. Check types. `join(list str, str)->str`; `split(str,str)->list str`; `fields(str)->list str`. Yes. Need preserve header, doc, ex. Output complete function. Ensure doc string exactly? They gave doc multi-line string. We must keep header, doc and ex lines. We can include body. Maybe body expression on one space indented line. Aleph body: result E. So:\n\nfn wordsstring s:str -> list str\n doc \"...\"\n ex ...\n ex ...\n fields(join(split(s, \",\"), \" \"))\n\nNeed quotes escaped as given. They have actual newlines in doc? In card, doc \"You will be given... task is\\nto...\" likely literal backslash n? They show `\\n` in text. Preserve as given. Need ensure ex strings. Return list str.\n\nNo helper. Answer only ```aleph block.",
+   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring(\"Hi, my name is John\") = [\"Hi\", \"my\", \"name\", \"is\", \"John\"]\n ex wordsstring(\"One, two, three, four, five, six\") = [\"One\", \"two\", \"three\", \"four\", \"five\", \"six\"]\n fields(join(split(s, \",\"), \" \"))\n"
   }
  },
  "queue": [
