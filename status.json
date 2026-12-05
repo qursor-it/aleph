@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T06:27:03+00:00",
+ "at": "2026-12-05T06:32:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -11,22 +11,22 @@
  },
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "surface",
-  "spec": "experiments/devprobe/llms-surface.txt",
+  "lang": "aleph",
+  "spec": "llms.txt",
   "rep": "3",
-  "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 86,
+  "out": "experiments/results/EXP-002-e2-base.jsonl",
+  "done": 63,
   "total": 30,
-  "first_pass": 74,
-  "final_pass": 85,
+  "first_pass": 56,
+  "final_pass": 62,
   "last": {
-   "problem": "HumanEval_129_minPath",
+   "problem": "HumanEval_4_mean_absolute_deviation",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 22897,
-   "reasoning_tail": ", `right` not keywords. Good.\n\nNow, in `findone`, `let marks`, `let r`, `let c`. `r` and `c` not keywords. Good.\n\nNow, in `better`, parameter `b` and `a`; no issue.\n\nNow, one more: `if(a < 0, b, if(b < 0, a, if(cellval(g, n, a) <= cellval(g, n, b), a, b)))` uses `a < 0` where `0` int. Fine.\n\nNow, `bestnext` uses `if(r + 1 < n, ...)`. Operator precedence: `+` tighter than `<`, so `(r+1)<n`. Good.\n\nNow, `let down = if(r + 1 < n, r * n + n + c, -1)`: multiplication tighter than addition, so `(r*n)+n+c`. good.\n\nNow, `findone` uses `map(lam(row) => has(index(row, 1)), g)`. Operator none. Good.\n\nNow, `minpath` doc string includes `N * N` with spaces inside string. fine.\n\nNow, final code block.\n\nOne thing: The final answer should be only code, no \"```aleph\" plus explanation? The user says \"Answer with the complete code in one ```aleph block and nothing else.\" So just code block.\n\nLet's produce.",
-   "code": "type st g0:list list i64 n0:i64 i0:i64 p0:list i64\n\nfn cellval g:list list i64 n:i64 i:i64 -> i64\n ex cellval([[1, 2], [3, 4]], 2, 3) = 4\n nth(nth(g, i / n), i % n)\n\nfn better g:list list i64 n:i64 a:i64 b:i64 -> i64\n ex better([[1, 2], [3, 4]], 2, -1, 0) = 0\n ex better([[1, 2], [3, 4]], 2, 1, 0) = 0\n if(a < 0, b, if(b < 0, a, if(cellval(g, n, a) <= cellval(g, n, b), a, b)))\n\nfn bestnext g:list list i64 n:i64 r:i64 c:i64 -> i64\n ex bestnext([[1, 2], [3, 4]], 2, 0, 0) = 1\n ex bestnext([[1, 2], [3, 4]], 2, 1, 1) = 1\n let up = if(r > 0, r * n - n + c, -1)\n let down = if(r + 1 < n, r * n + n + c, -1)\n let left = if(c > 0, r * n + c - 1, -1)\n let right = if(c + 1 < n, r * n + c + 1, -1)\n let b0 = better(g, n, up, down)\n let b1 = better(g, n, b0, left)\n better(g, n, b1, right)\n\nfn advance s:st -> st\n ex .i0(advance(st([[1, 2], [3, 4]], 2, 0, [1]))) = 1\n ex .p0(advance(st([[1, 2], [3, 4]], 2, 0, [1]))) = [1, 2]\n let g = .g0(s)\n let sz = .n0(s)\n let idx = .i0(s)\n let nxt = bestnext(g, sz, idx / sz, idx % sz)\n st(g, sz, nxt, cat(.p0(s), [cellval(g, sz, nxt)]))\n\nfn findone g:list list i64 n:i64 -> i64\n ex findone([[1, 2], [3, 4]], 2) = 0\n ex findone([[5, 9], [3, 1]], 2) = 3\n let marks = map("
+   "reasoning_tokens": 1136,
+   "reasoning_tail": "t? Spec doesn't mention; division by zero R002 if empty. Fine.\n\nCould combine helper `mean` after main function. Need make sure functions can call later-defined functions? likely yes; top-level order free. Put helper before for clarity.\n\nNeed maybe doc in main says \"For a given list ...\" and ex only. Fine.\n\nAnswer code only.\n\nCheck `doc` string escaping newline: given doc line includes \\n escapes. Keep exactly. The code block.\n\nLet's think if parser allows helper function with ex and only one expression. Yes.\n\nPotential issue T005: helper `mean`'s ex line uses literal [1.0 2.0]. Fine.\n\nLet's produce.\n\nWait maybe need use `fold` over `map` to average abs. Another approach:\n```\n / fold lam a x + a abs - x m 0.0 numbers tof len numbers\n```\nCould parse `tof len numbers` as `tof (len numbers)`, yes.\n\nNeed consider arithmetic `- x m` when `m` f64. Fine.\n\nNo parentheses. Good.\n\nFinal only code.",
+   "code": "fn mean numbers:list f64 -> f64\n ex mean [1.0 2.0] = 1.5\n / fold lam a x + a x 0.0 numbers tof len numbers\n\nfn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m mean numbers\n / fold lam a x + a abs - x m 0.0 numbers tof len numbers\n"
   }
  },
  "queue": [
@@ -106,7 +106,7 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T06:04:27+00:00",
+   "updated": "2026-12-05T06:29:43+00:00",
    "thinking": "Rep 2 done. Now rep 3 for both arms.",
    "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && ONLY=$(paste -sd, experiments/devprobe/sample30.txt) && timeout 3000 python3 experiments/tools/harness/humaneval_ab.py run ",
    "files_changed": 2
