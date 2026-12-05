@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T06:11:52+00:00",
+ "at": "2026-12-05T06:16:55+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 69,
+  "done": 78,
   "total": 30,
-  "first_pass": 58,
-  "final_pass": 68,
+  "first_pass": 66,
+  "final_pass": 77,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
+   "problem": "HumanEval_90_next_smallest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 229,
-   "reasoning_tail": "We need answer with complete code in aleph block only. Need implement trianglearea a:i64 h:i64 -> f64. Body = tof(a * h) / 2.0 perhaps. Need ensure int division? `tof(a * h) / 2.0` -> f64. Could also `tof(a * h) / 2.0`. ex line existing. Keep header, doc, ex. Add body. Need helper functions? Not needed. But prompt says \"add the body and any helper functions (each with at least one ex line)\" meaning if helpers. We can just body. Ensure syntax: `tof(a * h) / 2.0`. Float literal 2.0 allowed. Return f64. Could use `tof(a * h) / 2.0`. Let's verify ex 5*3=15 tof 15.0/2.0=7.5. Good.\n\nNeed answer only code in one aleph block and nothing else. No extra. Should include fn header, doc, ex, body.\n\nLet's produce.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea(5, 3) = 7.5\n tof(a * h) / 2.0\n"
+   "reasoning_tokens": 570,
+   "reasoning_tail": "llest element\" could count duplicates? But example [1,1] none indicates they mean second smallest distinct? Actually if counting duplicates, [1,1] second smallest = 1 -> some(1), but expected none. So yes distinct. Could use sort+uniq+at. Nice small.\n\nNeed \"Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" So just body line at(uniq(sort(lst)), 1). No helper needed. But ensure syntax: fn nextsmallest lst:list i64 -> opt i64. Yes.\n\nNeed maybe body on next line with one space. Result expression. doc line then ex lines. Complete code in ```aleph. Nothing else.\n\nCheck: `at` signature list T, i64 -> opt T. `uniq` list T -> list T (primitive). sort i64. Good.\n\nNeed maybe return none(i64) if no such. at handles.\n\nCould there be issue with empty type inference? at(uniq(sort(lst)),1) expects list i64 so fine.\n\nLet's provide only code block.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest([1, 2, 3, 4, 5]) = some(2)\n ex nextsmallest([5, 1, 4, 3, 2]) = some(2)\n ex nextsmallest(empty(i64)) = none(i64)\n ex nextsmallest([1, 1]) = none(i64)\n at(uniq(sort(lst)), 1)\n"
   }
  },
  "queue": [
