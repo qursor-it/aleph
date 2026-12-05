@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:23:19+00:00",
+ "at": "2026-12-05T05:25:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -11,22 +11,22 @@
  },
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "surface",
-  "spec": "experiments/devprobe/llms-surface.txt",
+  "lang": "aleph",
+  "spec": "llms.txt",
   "rep": "2",
-  "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 58,
+  "out": "experiments/results/EXP-002-e2-base.jsonl",
+  "done": 30,
   "total": 30,
-  "first_pass": 48,
-  "final_pass": 57,
+  "first_pass": 27,
+  "final_pass": 30,
   "last": {
-   "problem": "HumanEval_155_even_odd_count",
+   "problem": "HumanEval_161_solve",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1825,
-   "reasoning_tail": "othing else. Ensure helpers none.\n\nLet's consider if `%` on expression `else(int(d), 0) % 2 == 0` is parsed with `else(...)` as call. yes.\n\nPotential issue `not` not needed. Use `!=`.\n\nMaybe use helper function for parity with ex line to be safe? The statement says \"and any helper functions (each with at least one ex line)\" perhaps they expect helper if used. We can avoid. But code duplication is okay.\n\nLet's think if `filter` can take lambda that calls `int` (builtin) and `else`. Yes. Lambdas restrictions: no try. int returns res and else. Fine. `int` might fail? d from digits, always valid.\n\nWhat about `tup0` constructor field access? Returns record. Example `evenoddcount(-12) = tup0(1,1)`. Yes.\n\nCould there be a need to include `ex` lines for helper only. none.\n\nCheck canonical layout: body lines one space. `let` lines one space. Result one space. Good.\n\nLet's produce code block only.",
-   "code": "type tup0 a:i64 b:i64\nfn evenoddcount num:i64 -> tup0\n doc \"Given an integer. return a tuple that has the number of even and odd digits respectively.\\n\\n Example:\"\n ex evenoddcount(-12) = tup0(1, 1)\n ex evenoddcount(123) = tup0(1, 2)\n let digits = filter(lam(c) => c != \"-\", split(show(num), \"\"))\n let evens = filter(lam(d) => else(int(d), 0) % 2 == 0, digits)\n let odds = filter(lam(d) => else(int(d), 0) % 2 != 0, digits)\n tup0(len(evens), len(odds))\n"
+   "reasoning_tokens": 13845,
+   "reasoning_tail": "res. `hasletter s:str -> bool`, etc. Good. Params no spaces? Examples `fn up text:str -> str`, yes.\n\nCould `fn isletter c:str -> bool` with name `isletter` be parsed as ident. Yes.\n\nPotential issue: `match ord c some n or and <= 65 n <= n 90 and <= 97 n <= n 122 none false` — Does `or` with first arg `and <= 65 n <= n 90` parse `and` as a function application. Fine.\n\nPotential issue: `and <= 65 n <= n 90` has `<=` with args `65` and `n`; then `<=` with `n` and `90`. Fine.\n\nPotential issue: `<=` type i64, n i64. Good.\n\nPotential issue: `isletter` is used in `flip`; for `c` not length 1? All callers map over split. Ex calls single chars. Good.\n\nNow, perhaps we should use less than 97 for uppercase check in flip; for letter codepoints 65-90 upper; 97-122 lower. So `n < 97` distinguishes. Good.\n\nNow, what about `ord c` for uppercase vs lowercase: ord returns codepoint i64. Good.\n\nNow, final.",
+   "code": "fn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"0\" = false\n match ord c some n or and <= 65 n <= n 90 and <= 97 n <= n 122 none false\n\nfn flip c:str -> str\n ex flip \"a\" = \"A\"\n ex flip \"Z\" = \"z\"\n ex flip \"0\" = \"0\"\n let o ord c\n match o some n if isletter c if < n 97 else chr + n 32 c else chr - n 32 c c none c\n\nfn hasletter s:str -> bool\n ex hasletter \"a1\" = true\n ex hasletter \"123\" = false\n let cs split s \"\"\n let hits map @isletter cs\n fold lam a b or a b false hits\n\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n let flipped map @flip cs\n if hasletter s join flipped \"\" join rev cs \"\"\n"
   }
  },
  "queue": [
@@ -106,7 +106,7 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T04:50:57+00:00",
+   "updated": "2026-12-05T05:25:10+00:00",
    "thinking": "Fast. Continuing: surface rep 2, then base rep 2.",
    "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && ONLY=$(paste -sd, experiments/devprobe/sample30.txt) && timeout 3000 python3 experiments/tools/harness/humaneval_ab.py run ",
    "files_changed": 2
