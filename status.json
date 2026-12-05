@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:40:48+00:00",
+ "at": "2026-12-05T04:45:51+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 25,
+  "done": 26,
   "total": 30,
   "first_pass": 23,
-  "final_pass": 25,
+  "final_pass": 26,
   "last": {
-   "problem": "HumanEval_127_intersection",
-   "first": "pass",
+   "problem": "HumanEval_129_minPath",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 1281,
-   "reasoning_tail": "r literal `-?[1-9][0-9]*` ok. Then intersection: lo=max(-3,-5)=-3, hi=min(-1,5)=-1, hi-lo=2 prime -> YES. ✓\n\nSecond: (-1,1),(0,4): lo=max(-1,0)=0, hi=min(1,4)=1, length 1 -> not prime -> NO. ✓\n\nFirst: (1,2),(2,3): lo=max(1,2)=2, hi=min(2,3)=2, lo>hi? 2>2 false, length 0 -> no -> NO. ✓\n\nNow body indentation: top-level items col0; body lines one space. Example given:\n\n```\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"...\"\n ex ...\n let lo max ...\n```\n\nOne space indent. Good.\n\nLet me format.\n\nAlso note `max`/`min` builtins require same type, i64 fine.\n\nWrite final answer code only.\n\nCheck helper ex lines count: hasdiv 7 3: d=3, 3*3=9 >7 -> false. Good. hasdiv 9 3: 3*3=9 >9? no; 9%3==0 true. Good.\n\nprime ex prime 7: n>=2, n!=2, 7%2=1 not 0, not hasdiv 7 3 -> hasdiv 7 3 false, not false=true. Good.\n\nMaybe add ex prime 9 = false to test composite odd; hasdiv 9 3 true. Good.\n\nFinal.",
-   "code": "type tup0 a:i64 b:i64\nfn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 9 3 = true\n ex hasdiv 7 3 = false\n ex hasdiv 25 3 = true\n if > * d d n false if == % n d 0 true hasdiv n + d 2\nfn prime n:i64 -> bool\n ex prime 0 = false\n ex prime 1 = false\n ex prime 2 = true\n ex prime 4 = false\n ex prime 7 = true\n ex prime 9 = false\n if < n 2 false if == n 2 true if == % n 2 0 false not hasdiv n 3\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex inter"
+   "rounds": 2,
+   "reasoning_tokens": 36413,
+   "reasoning_tail": "he doc line's content exactly matches canonical; it's from our code so yes. If we alter anything, F001 may trigger. But only warning. Still.\n\nNow, another thought: The T010 error message says `\"expected\":\"empty T\",\"found\":\"[]\"`, suggesting the fix is use `empty T`. Good.\n\nNow, maybe using `empty list i64` still results in type `list list i64`; no issue.\n\nLet's final answer only code block. But before, consider whether canonical order requires `bestcs` first; if we output canonical order, F001 gone. However does canonical sorting put `minpath` before `neigh`? Alphabetical: bestcs, cell, findone, item, minpath, neigh, nextcell, walk. Yes. We'll use that.\n\nNow, one more possible issue: `empty list i64` might be printed canonically as `empty list i64`; fine. But perhaps canonical requires `empty (list i64)`? No parens in language. The type parser likely parses `list i64`. Good.\n\nLet's final.",
+   "code": "fn bestcs cs:list list i64 i:i64 b:list i64 -> list i64\n ex bestcs [[2 0 1] [3 1 0]] 0 [2 0 1] = [2 0 1]\n ex bestcs [[3 1 0] [2 0 1]] 0 [3 1 0] = [2 0 1]\n if == i len cs b bestcs cs + i 1 if < nth nth cs i 0 nth b 0 nth cs i b\nfn cell g:list list i64 r:i64 c:i64 -> i64\n ex cell [[1 2] [3 4]] 1 0 = 3\n nth nth g r c\nfn findone g:list list i64 r:i64 -> list i64\n ex findone [[2 3] [1 4]] 0 = [1 0]\n let row nth g r\n let c else index row 1 -1\n if < c 0 findone g + r 1 [r c]\nfn item g:list list i64 r:i64 c:i64 -> list i64\n ex item [[5 6] [7 8]] 0 1 = [6 0 1]\n [cell g r c r c]\nfn minpath grid:list list i64 k:i64 -> list i64\n doc \"Given a grid with N rows and N columns (N >= 2) and a positive integer k,\\neach cell of the grid contains a value. Every integer in the range [1, N * N]\\ninclusive appears exactly once on the cells of the grid.\\n\\nYou have to find the minimum path of length k in the grid. You can start\\nfrom any cell, and in each step you can move to any of the neighbor cells,\\nin other words, you can go to cells which share an edge with you current\\ncell.\\nPlease note that a path of length k means visiting exactly k cells (not\\nnecessarily distinct).\\nYou CANNOT go off the grid.\\"
   }
  },
  "queue": [
