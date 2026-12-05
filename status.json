@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T07:17:23+00:00",
+ "at": "2026-12-05T07:22:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-117"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 67,
-  "total": 30,
-  "first_pass": 59,
-  "final_pass": 66,
-  "last": {
-   "problem": "HumanEval_40_triples_sum_to_zero",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 14660,
-   "reasoning_tail": "((nth l i) + (nth l j)) + (nth l k)`. Yes. Then second operand to `<` is `0`. Correct.\n\nSimilarly `==`. Good.\n\nPotential issue: `nth l i nth l j` - how does parser know `nth l i` ends at i? `nth` arity 2, so consumes l and i. Then next expression starts at `nth`. Good.\n\nPotential issue: `firstscan sort l 0`: `firstscan` arity 2. First operand begins with `sort`, arity 1, consumes `l`. Then second operand `0`. Good.\n\nPotential issue: `twoscan l i + i 1 - len l 1`: `twoscan` arity 4. First l, second i, third `+ i 1`, fourth `- len l 1`. Good.\n\nPotential issue: `firstscan l + i 1`: arity 2. l, `+ i 1`. Good.\n\nAll good.\n\nCould there be an issue with using `sort` inside the function body after ex lines but `sort` is a builtin with a type variable. Checker should infer. Fine.\n\nLet's perhaps avoid `let` because we didn't use. Good.\n\nNow final answer only code block. Ensure no extra explanation.",
-   "code": "fn twoscan l:list i64 i:i64 j:i64 k:i64 -> bool\n ex twoscan [-2 1 1 3] 0 1 3 = true\n ex twoscan [0 1 3 5] 0 1 3 = false\n if >= j k false\n if == + + nth l i nth l j nth l k 0 true\n if < + + nth l i nth l j nth l k 0 twoscan l i + j 1 k\n twoscan l i j - k 1\nfn firstscan l:list i64 i:i64 -> bool\n ex firstscan [-2 1 1 3] 0 = true\n ex firstscan [0 1 3 5] 0 = false\n if >= + i 2 len l false\n if twoscan l i + i 1 - len l 1 true\n firstscan l + i 1\nfn triplessumtozero l:list i64 -> bool\n doc \"triplessumtozero takes a list of integers as an input.\\nit returns True if there are three distinct elements in the list that\\nsum to zero, and False otherwise.\"\n ex triplessumtozero [1 3 5 0] = false\n ex triplessumtozero [1 3 -2 1] = true\n ex triplessumtozero [1 2 3 7] = false\n ex triplessumtozero [2 4 -5 3 9 7] = true\n ex triplessumtozero [1] = false\n firstscan sort l 0\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-117",
@@ -106,7 +87,7 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T06:29:43+00:00",
+   "updated": "2026-12-05T07:19:46+00:00",
    "thinking": "Rep 2 done. Now rep 3 for both arms.",
    "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && ONLY=$(paste -sd, experiments/devprobe/sample30.txt) && timeout 3000 python3 experiments/tools/harness/humaneval_ab.py run ",
    "files_changed": 2
