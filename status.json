@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:47:08+00:00",
+ "at": "2026-12-05T00:49:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 80,
+  "done": 82,
   "total": 30,
-  "first_pass": 62,
-  "final_pass": 80,
+  "first_pass": 63,
+  "final_pass": 82,
   "last": {
-   "problem": "HumanEval_101_words_string",
+   "problem": "HumanEval_119_match_parens",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3673,
-   "reasoning_tail": "e consumed by len. So `>` second arg is 0. Good.\n\nNow, do we need `ex` on helper? no helpers.\n\nBut is `filter` lambda parameter type inference okay for `len w`? len works on str or list, from list str element type str. Fine.\n\nPotential alternative: maybe `split` on a space that yields leading empty due to leading spaces; filter handles.\n\nAnswer only code block.\n\nWait: The instruction says answer with complete code in one ```aleph block and nothing else. So final only block.\n\nLet me double check doc escaping: The original doc string contains `\\\"...\\\"` in prompt because quoted. Actual code should be `doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"`. Keep.\n\nOne more consideration: In Aleph, is `filter` argument order `filter (A->bool),list A` as stated, yes.\n\nI think done.",
-   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n filter lam w > len w 0 split join split s \",\" \" \" \" \"\n"
+   "reasoning_tokens": 8736,
+   "reasoning_tail": "can a=[-1,-1], ta=1, ma=0, tb=-1, mb=-1. sum0; ta+mb=0; ma=0 -> true. Yes.\nTest \")(\" and \"\": a total0 min-1, b 0 0: isgood a b sum0; ta+mb=0; ma=-1 false. isgood b a: b total0 min0 + a total0 min-1: sum0; tb+ma=-1 false -> No. Indeed \")(\" not balanced by empty.\nTest \"()\" and \")(\" -> a good, b total0 min -1: isgood a b sum0, ta+mb=-1 false. isgood b a: b total0 min-1, a good: ma for b = -1 false -> No. Combined \"())(\" or \")()(\" no. Correct.\nTest \"(()\" and \")\" -> a total1 min0? prefixes 1,2,1 min1; b -1 -1: sum0; ta+mb=0; ma1 -> true. \"(()\" + \")\" = \"(())\" good. Good.\nTest \"())\" and \"(\" -> a total -1 min -1? prefix 1,0,-1 min-1; b 1 0: no. b+a: total1 min0 + a total -1 min -1: sum0; tb+ma =1-1=0; mb(b)=0 -> true. \"(\" + \"())\" = \"(()))\"? Wait b=\"(\", a=\"())\" => \"(()))\" length 4? \"(\" + \"())\" = \"(())\" actually: \"(\" + \"())\" = \"(())\" yes good. Good.\n\nWorks.\n\nNow final answer. Ensure no extra text.",
+   "code": "fn matchparens lst:list str -> str\n doc \"You are given a list of two strings, both strings consist of open\\nparentheses '(' or close parentheses ')' only.\\nYour job is to check if it is possible to concatenate the two strings in\\nsome order, that the resulting string will be good.\\nA string S is considered to be good if and only if all parentheses in S\\nare balanced. For example: the string '(())()' is good, while the string\\n'())' is not.\\nReturn 'Yes' if there's a way to make a good string, and return 'No' otherwise.\\n\\nExamples:\"\n ex matchparens [\"()(\" \")\"] = \"Yes\"\n ex matchparens [\")\" \")\"] = \"No\"\n let a nth lst 0\n let b nth lst 1\n if or isgood a b isgood b a \"Yes\" \"No\"\n\nfn step acc:list i64 ch:str -> list i64\n ex step [0 0] \"(\" = [1 0]\n let total nth acc 0\n let delta if == ch \"(\" 1 -1\n let newt + total delta\n let oldm nth acc 1\n let newm min oldm newt\n [newt newm]\n\nfn scan s:str -> list i64\n ex scan \"()\" = [0 0]\n ex scan \")(\" = [0 -1]\n fold @step [0 0] split s \"\"\n\nfn isgood a:str b:str -> bool\n ex isgood \"()(\" \")\" = true\n ex isgood \")\" \"(\" = false\n let sa scan a\n let sb scan b\n let ta nth sa 0\n let tb nth sb 0\n let ma nth sa 1\n let mb nth sb 1\n if and == + ta tb 0 and >= ma 0 >"
   }
  },
  "queue": [
