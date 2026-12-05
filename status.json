@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T06:06:49+00:00",
+ "at": "2026-12-05T06:11:52+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 61,
+  "done": 69,
   "total": 30,
-  "first_pass": 50,
-  "final_pass": 60,
+  "first_pass": 58,
+  "final_pass": 68,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_45_triangle_area",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1867,
-   "reasoning_tail": "s use `range(0, len(xs) - 1)` and expected empty. Could avoid relying by using `if(len(xs) < 2, false, fold(...))`, but then ex? Can do. Safer. But `if` evaluates both? In language lazy? It's builtin if likely branch selection. We can use if. Yet `fold` expression okay. But adding if makes robust. However if type inference for `if` fine. Body:\n\n```\n let xs = sort(numbers)\n if(len(xs) < 2, false, fold(lam(acc, i) => acc or (nth(xs, i + 1) - nth(xs, i) < threshold), false, range(0, len(xs) - 1)))\n```\n\nThis is safe. But question could expect no helper. Fine.\n\nWould `len(xs) < 2` parse? yes.\n\nNeed maybe `sort` stable no matter.\n\nWe must be careful about doc string with literal newline escape in answer; code block should contain `\\n` characters not actual newline within string because Aleph strings can't span lines. Given line in prompt shows `\\n`, we keep backslash-n.\n\nNeed final only block.",
-   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements([1.0, 2.0, 3.0], 0.5) = false\n ex hascloseelements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3) = true\n let xs = sort(numbers)\n if(len(xs) < 2, false, fold(lam(acc, i) => acc or (nth(xs, i + 1) - nth(xs, i) < threshold), false, range(0, len(xs) - 1)))\n"
+   "reasoning_tokens": 229,
+   "reasoning_tail": "We need answer with complete code in aleph block only. Need implement trianglearea a:i64 h:i64 -> f64. Body = tof(a * h) / 2.0 perhaps. Need ensure int division? `tof(a * h) / 2.0` -> f64. Could also `tof(a * h) / 2.0`. ex line existing. Keep header, doc, ex. Add body. Need helper functions? Not needed. But prompt says \"add the body and any helper functions (each with at least one ex line)\" meaning if helpers. We can just body. Ensure syntax: `tof(a * h) / 2.0`. Float literal 2.0 allowed. Return f64. Could use `tof(a * h) / 2.0`. Let's verify ex 5*3=15 tof 15.0/2.0=7.5. Good.\n\nNeed answer only code in one aleph block and nothing else. No extra. Should include fn header, doc, ex, body.\n\nLet's produce.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea(5, 3) = 7.5\n tof(a * h) / 2.0\n"
   }
  },
  "queue": [
