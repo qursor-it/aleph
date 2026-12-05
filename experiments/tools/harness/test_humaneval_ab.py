@@ -103,6 +103,17 @@ class HumanEvalABTest(unittest.TestCase):
         self.assertEqual([r["hidden"] for r in rounds], ["wrong", "pass"])
         self.assertIn("E002", rounds[0]["check"])
 
+    def test_bare_feedback_withholds_the_check_output(self):
+        wrong = self.prob["aleph"]["prompt"] + " true\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = pathlib.Path(tmp, "a.json")
+            answers.write_text(json.dumps([block(wrong, "aleph"), block(self.al_good, "aleph")]))
+            backend = h.FakeBackend(str(answers))
+            rounds = h.session(backend, "aleph", self.prob, 5, feedback="bare")
+        self.assertIn("E002", rounds[0]["check"])  # still logged for analysis
+        self.assertNotIn("E002", backend.messages[1])
+        self.assertIn(h.BARE_OUTPUT, backend.messages[1])
+
     def test_send_once_collects_reasoning_text_from_events(self):
         events = [
             {"type": "reasoning", "part": {"text": "Let me think. "}},
