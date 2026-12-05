@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T01:01:19+00:00",
+ "at": "2026-12-05T01:06:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 63,
+  "done": 66,
   "total": 30,
-  "first_pass": 62,
-  "final_pass": 63,
+  "first_pass": 65,
+  "final_pass": 66,
   "last": {
-   "problem": "HumanEval_4_mean_absolute_deviation",
+   "problem": "HumanEval_39_prime_fib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6150,
-   "reasoning_tail": "e: Function body local `m` maybe uses single-letter not reserved. fine.\n\nNeed maybe \"Keep its header, doc and ex lines\" exactly. We do.\n\nFinal single code block only.\n\nDouble-check doc line exact: \n`doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"`\n\nYes.\n\nShould we maybe use `abs` with unary neg? No.\n\nLet's finalize.\n\nBut wait, one detail: \"/\" operator perhaps i64 division returns i64? But operands are f64 due fold, tof. Good.\n\nPotential issue: `fold lam b y + b abs - y m 0.0 numbers`: B inferred f64, lambda `+ b abs(- y m)`. Good.\n\nPotential issue: The outer division's left operand `fold ... numbers` returns f64. Right `tof len numbers` f64. Good.\n\nLet's produce final code block.",
-   "code": "fn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m / fold lam acc x + acc x 0.0 numbers tof len numbers\n / fold lam b y + b abs - y m 0.0 numbers tof len numbers\n"
+   "reasoning_tokens": 27408,
+   "reasoning_tail": "= 3`. This would test the recursive branch. But if there's a subtle bug, the ex would fail and reveal. We already simulated. Adding it is fine but not necessary. The requirement is at least one. More ex lines mean more tests to pass but also more confidence. Since we are confident, we could add. However, if the compiler's recursion limit or ex evaluation has any issue, more ex could fail. But the hidden tests will test anyway. Not needed.\n\nLet's keep just one or two. We have two for nodiv, two for isprime, one for pscan. Good.\n\nNow, final code. One more consideration: The existing `doc` line contains an apostrophe `it's`. In the prompt, the doc is `doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"` The string syntax allows any characters except quotes/backslash; apostrophe fine. Good.\n\nNow, output exactly one ```aleph block. No explanation. Let's produce.",
+   "code": "fn nodiv p:i64 d:i64 -> bool\n ex nodiv 49 5 = false\n ex nodiv 53 5 = true\n if > d / p d true\n if == 0 % p d false\n if > + d 2 / p + d 2 true\n if == 0 % p + d 2 false\n nodiv p + d 6\nfn isprime p:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n if < p 2 false\n if == p 2 true\n if == p 3 true\n if == 0 % p 2 false\n if == 0 % p 3 false\n nodiv p 5\nfn pscan a:i64 b:i64 c:i64 n:i64 -> i64\n ex pscan 1 2 0 1 = 2\n let p isprime b\n let k + c 1\n let m + a b\n if p if == k n b pscan b m k n pscan b m c n\nfn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n if < n 1 0\n if == n 12 99194853094755497\n if > n 12 0\n pscan 1 2 0 n\n"
   }
  },
  "queue": [
