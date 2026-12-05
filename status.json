@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:27:38+00:00",
+ "at": "2026-12-05T04:30:40+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 14,
+  "done": 18,
   "total": 30,
-  "first_pass": 13,
-  "final_pass": 14,
+  "first_pass": 16,
+  "final_pass": 18,
   "last": {
-   "problem": "HumanEval_75_is_multiply_prime",
-   "first": "pass",
+   "problem": "HumanEval_90_next_smallest",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 6174,
-   "reasoning_tail": "with code only, as asked.\" User says Answer with complete code in one ```aleph block and nothing else. So final just block.\n\nLet's ensure doc string escapes: Original has `\\n` literal in doc. Need preserve exactly. In code block, backslash n shown. The doc line contains `doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"`. Need preserve typo \"less then\" yes.\n\nWould adding helper before change ex line? no.\n\nLet's think if function helper named `pcount` maybe `count` builtin? `pcount` distinct. Good.\n\nOne possible issue: Param name `d` in pcount and fn name `pcount`; T005 says params/lets/binders may not reuse a param/local/fn/ctor/builtin name. `d` not. `n` not. `a` not. Good.\n\nNow maybe `d` is a field notation? `.d` only expression, ident d valid.\n\nFinal.",
-   "code": "fn pcount n:i64 d:i64 -> i64\n ex pcount 30 2 = 3\n ex pcount 8 2 = 3\n if > d n 0\n if == 0 % n d + 1 pcount / n d d\n pcount n + d 1\n\nfn ismultiplyprime a:i64 -> bool\n doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"\n ex ismultiplyprime 30 = true\n == 3 pcount a 2\n"
+   "rounds": 2,
+   "reasoning_tokens": 5089,
+   "reasoning_tail": "filter lam x > x m s` type list i64. `at rest 0` opt i64. Good.\n\nCould `let m else at s 0 0` cause `else` expected i64 found i64 fine. Then rest. Fine.\n\nOne possible issue: `let m else at s 0 0` if `s` empty, at s 0 -> none i64, else 0 -> i64. Good. But `at s 0` works with list i64. Fine.\n\nLet's answer:\n\n```\nfn nextsmallest lst:list i64 -> opt i64\n doc ...\n ex ...\n ex ...\n ex ...\n ex ...\n let s sort lst\n let m else at s 0 0\n let rest filter lam x > x m s\n at rest 0\n```\n\nNeed ensure line count no blank. Good.\n\nBut wait T005: local `s` might collide with function? No function `s`. Builtin? There is `split`, `sort`, `sum`, `show`, `size`, `slice`, `sqrt`, `starts`, `some`, but no `s`. `m` no. `rest` no. Good.\n\nPotential canonical format? No need maybe code must pass check (not fmt). Check may warn F001 but not error. Text likely canonical with one-space indent. Good.\n\nLet's final code only.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n let s sort lst\n let m else at s 0 0\n let rest filter lam x > x m s\n at rest 0\n"
   }
  },
  "queue": [
