@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T01:31:39+00:00",
+ "at": "2026-12-05T01:36:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,34 +9,11 @@
   },
   "current_task": "T-117"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-002-e1-base.jsonl",
-  "done": 87,
-  "total": 30,
-  "first_pass": 84,
-  "final_pass": 87,
-  "last": {
-   "problem": "HumanEval_151_double_the_difference",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 7018,
-   "reasoning_tail": "urns some \"2\" for 2.5. int \"2\" = ok 2. Good. If \"x\" invalid, 0.\n\nNow, are helper functions allowed to call functions defined after? Layout free. Yes.\n\nPotential issue type `bool` for iswhole. fine.\n\nNow maybe hidden check expects no extra functions? It says add helper functions. Good.\n\nOne more subtlety: The body of doublethedifference is `sum map @oddscore lst`. `map` expects (A->B), list A. `@oddscore` is fn value. Good. `sum` expects list i64. Good.\n\nLet's double-check `and` preprocessing with short-circuit: the condition `>= x 0.0` is f64 comparison valid. `iswhole x` bool. `== % n 2 1` bool. good.\n\nOne issue: For x = 0.0, `intpart x` returns 0, condition `>= 0 0` true, iswhole true, `% 0 2` = 0, `== 0 1` false, so if false returns 0. fine.\n\nFor x = -0.0, `intpart` maybe `int \"-0\"` returns ok 0, condition true (since -0.0 >= 0.0 true), false parity. fine.\n\nNow final answer code only.",
-   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n sum map @oddscore lst\n\nfn oddscore x:f64 -> i64\n ex oddscore 9.0 = 81\n ex oddscore 2.0 = 0\n ex oddscore -1.0 = 0\n ex oddscore 1.5 = 0\n let n intpart x\n if and and >= x 0.0 iswhole x == % n 2 1 * n n 0\n\nfn iswhole x:f64 -> bool\n ex iswhole 1.0 = true\n ex iswhole 1.5 = false\n let parts split show x \".\"\n and == len parts 2 == else at parts 1 \"\" \"0\"\n\nfn intpart x:f64 -> i64\n ex intpart 9.0 = 9\n ex intpart 2.5 = 2\n else int else at split show x \".\" 0 \"\" 0\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-117",
    "text": "FIRST, before T-113 (owner, 5 Dec: the paper depends on it; 156 sessions only). C0 no-card control: 156 problems x aleph x `--rep 1`, `--llm"
-  },
-  {
-   "id": "T-113",
-   "text": "E1 run: when `experiments/devprobe/llms-lite2.txt` exists here (merged from agent/explore-e1), run the 30 sampled problems x aleph x 3 reps "
   },
   {
    "id": "T-114",
@@ -61,6 +38,10 @@
   {
    "id": "T-112",
    "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm parens, rep 3: all 156 problems (no `--onl"
+  },
+  {
+   "id": "T-118",
+   "text": "C2 bare feedback, Aleph: 156 x aleph x reps 1-3, `--feedback bare`, plain `llms.txt`, DeepSeek, logs `experiments/results/EXP-005-bare-aleph"
   }
  ],
  "commits": [
@@ -96,8 +77,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-04T22-17-T-108.md",
-  "title": "T-108 EXP-002 full parens arm, rep 1 (156/156) — done"
+  "file": "2026-12-05T01-34-T-113.md",
+  "title": "T-113 E1 lite language card, first round (30 x 3, lite vs base) — done"
  },
  "workers": [
   {
@@ -106,10 +87,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T00:58:26+00:00",
-   "thinking": "Lite rep3: 23 first-pass, final 30/30. Now base rep3.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; ONLY=$(python3 -c \"print(','.join(open('experiments/devprobe/sample30.txt').read().split()))\"); timeout 3400 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:op",
-   "files_changed": 2
+   "updated": "2026-12-05T01:34:45+00:00",
+   "thinking": " But it's good to confirm the count. The earlier tail showed tests but not total. Let me get the total count quickly by running cargo test again? It took maybe a few minutes. Instruction says one cargo test at a time; no run in progress now. Let me run cargo test once more to have a clean final verified and capture total. Actually earlier run WAS the full check and green. The total \"419 passed\" is from PROGRESS convention. Let me verify count by re-running? It may take ~2-3 min. I'll run it to be safe and get exact count, with timeout 1800.\n\nBut note: the worktree advanced to 511bb7c with docs/plans only (no compiler). So cargo test should still pass. Let me run it.\n\nAlso I need to run the human eval harness Python tests? Not required by AGENTS \"cargo fmt/clippy/test\". But there are Python tests. T-113 didn't change them. I'll skip.\n\nLet me run cargo test and capture summary line counts.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; cd compiler && timeout 1800 cargo test --all 2>&1 | grep -E \"test result|running [0-9]+ tests\" | tail -30",
+   "files_changed": 5
   }
  ]
 }
