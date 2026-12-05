@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:26:50+00:00",
+ "at": "2026-12-05T00:28:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 61,
+  "done": 62,
   "total": 30,
-  "first_pass": 46,
-  "final_pass": 61,
+  "first_pass": 47,
+  "final_pass": 62,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_2_truncate_number",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6122,
-   "reasoning_tail": "se` a literal. Good.\n\nPotential issue `anybelow` fold with init false and lambda returns bool. Good.\n\nLet's maybe avoid `anybelow` entirely and use `fold` directly in target:\nlet gaps ...\nlet start false\nfold lam acc x if < x threshold true acc start gaps\nThen helper only gap. But helper anybelow gives ex lines and readability. The instruction says helper functions each with at least one ex line. We comply. No issue.\n\nNeed possibly anybelow's `limit` name shadows nothing. Good.\n\nOne more potential issue: Function names cannot contain uppercase; `hascloseelements` all lower. Good.\n\nLet's verify ex lines for anybelow: `ex anybelow [0.1 0.5] 0.3 = true`; with fold, start false; x=0.1 -> 0.1<0.3 true => true; x=0.5 -> false => acc true. Good. Second: 0.5<0.3 false, 0.6<0.3 false -> false. Good.\n\n`gap` ex: abs (- 2.0 1.0)=1.0. Good.\n\nNow, output only code. Use triple backticks. No extra text.",
-   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n let sorted sort numbers\n let n len sorted\n let tail if < n 1 empty f64 slice sorted 1 n\n let gaps map2 @gap sorted tail\n anybelow gaps threshold\n\nfn gap a:f64 b:f64 -> f64\n doc \"Absolute difference between two numbers.\"\n ex gap 1.0 2.0 = 1.0\n abs - b a\n\nfn anybelow values:list f64 limit:f64 -> bool\n doc \"True when any value in the list is below the limit.\"\n ex anybelow [0.1 0.5] 0.3 = true\n ex anybelow [0.5 0.6] 0.3 = false\n let start false\n fold lam acc x if < x limit true acc start values\n"
+   "reasoning_tokens": 17126,
+   "reasoning_tail": "er low - mid 1`.\nThe nested if condition `<= tof mid number`: `<=` second arg number. Then branch `floorpos number mid high`, else `floorpos number low - mid 1`. Good.\n\nCould `if <= tof mid number floorpos number mid high floorpos...` be interpreted with nested if else branch starting `floorpos`, fine.\n\nLet's consider whether `if` branch expressions require both branches and parser may parse `low if ...` weirdly: then branch `low` is identifier; next token `if` starts else. Good.\n\nMaybe better use distinct variable names to avoid confusion with `low` keyword? `low` not keyword. Fine.\n\nOne more thought: Does Aleph allow helper functions with same name as builtin? `floorpos` unique. Good.\n\nCould there be a builtin or keyword `result`? Keywords list doesn't include result. `result` ident. Good.\n\nNow, is the doc string exactly with `\\n` escapes? We'll copy.\n\nLet's final with code block only.",
+   "code": "fn truncatenumber number:f64 -> f64\n doc \"Given a positive floating point number, it can be decomposed into\\nand integer part (largest integer smaller than given number) and decimals\\n(leftover part always smaller than 1).\\n\\nReturn the decimal part of the number.\"\n ex truncatenumber 3.5 = 0.5\n let result if >= number tof 9223372036854775807 0.0 - number tof floorpos number 0 9223372036854775807\n result\n\nfn floorpos number:f64 low:i64 high:i64 -> i64\n ex floorpos 3.5 0 10 = 3\n let diff - high low\n let mid + low + / diff 2 % diff 2\n let answer if >= low high low if <= tof mid number floorpos number mid high floorpos number low - mid 1\n answer\n"
   }
  },
  "queue": [
