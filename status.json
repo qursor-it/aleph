@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T01:52:57+00:00",
+ "at": "2026-12-05T01:58:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,18 @@
   },
   "current_task": "T-117"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "aleph",
+  "spec": "experiments/devprobe/llms-none.txt",
+  "rep": "1",
+  "out": "experiments/results/EXP-005-nocard-r1.jsonl",
+  "done": 0,
+  "total": 156,
+  "first_pass": 0,
+  "final_pass": 0,
+  "last": null
+ },
  "queue": [
   {
    "id": "T-117",
@@ -87,9 +98,9 @@
    "exploration": null,
    "title": "Aleph autonomous compiler loop iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-05T01:49:14+00:00",
-   "thinking": "Full check is green. Let me capture the exact test count for the commit.",
-   "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && timeout 1800 cargo test --all 2>&1 | grep -E \"Running |test result:\" | sed 's/ *#.*//' ; echo \"TEST_RC=${PIPESTATUS[0]}\"",
+   "updated": "2026-12-05T01:57:10+00:00",
+   "thinking": "The run is progressing (first problem already on round 2, as expected with no card). Let me measure throughput over the next few minutes.",
+   "last_tool": "bash: cd <percorso> && sleep 240; echo \"=== jsonl sessions ===\"; wc -l experiments/results/EXP-005-nocard-r1.jsonl 2>/dev/null || echo 0; echo \"=== log tail ===\"; tail -4 .agent-tmp/t117",
    "files_changed": 0
   }
  ]
