@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T06:17:58+00:00",
+ "at": "2026-12-05T06:23:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 78,
+  "done": 85,
   "total": 30,
-  "first_pass": 66,
-  "final_pass": 77,
+  "first_pass": 73,
+  "final_pass": 84,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
+   "problem": "HumanEval_127_intersection",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 570,
-   "reasoning_tail": "llest element\" could count duplicates? But example [1,1] none indicates they mean second smallest distinct? Actually if counting duplicates, [1,1] second smallest = 1 -> some(1), but expected none. So yes distinct. Could use sort+uniq+at. Nice small.\n\nNeed \"Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" So just body line at(uniq(sort(lst)), 1). No helper needed. But ensure syntax: fn nextsmallest lst:list i64 -> opt i64. Yes.\n\nNeed maybe body on next line with one space. Result expression. doc line then ex lines. Complete code in ```aleph. Nothing else.\n\nCheck: `at` signature list T, i64 -> opt T. `uniq` list T -> list T (primitive). sort i64. Good.\n\nNeed maybe return none(i64) if no such. at handles.\n\nCould there be issue with empty type inference? at(uniq(sort(lst)),1) expects list i64 so fine.\n\nLet's provide only code block.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest([1, 2, 3, 4, 5]) = some(2)\n ex nextsmallest([5, 1, 4, 3, 2]) = some(2)\n ex nextsmallest(empty(i64)) = none(i64)\n ex nextsmallest([1, 1]) = none(i64)\n at(uniq(sort(lst)), 1)\n"
+   "reasoning_tokens": 3462,
+   "reasoning_tail": "icitly says \"Complete the function below\" and \"Keep its header, doc and ex lines\". The spec guarantees order free. I'll do that.\n\nNeed maybe include `ex` lines for helper at least one. Yes.\n\nPotential issue: `primecheck` base for n=2: d=2, n/d=1, d > 1 true. For n=1? isprime only calls with n > 1 due short-circuit, so fine. For n=0 or negative, not called. Good.\n\nPotential issue: integer division `n / d` could overflow? no.\n\nPotential issue: The function ex `intersection(tup0(-3, -1), tup0(-5, 5))` -> max(-3,-5)=-3, min(-1,5)=-1, length=2, isprime(2)=true -> YES. Good.\n\nNeed no main. Good.\n\nLet's ensure doc string exactly as prompt but with actual escapes. The prompt includes \"return \\\\\"YES\\\\\"\" in the user message because of JSON, so actual text is `return \\\"YES\\\"`. We'll write that. The final answer will be parsed by whatever; we should include backslashes.\n\nLet's write final code only.",
+   "code": "type tup0 a:i64 b:i64\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection(tup0(1, 2), tup0(2, 3)) = \"NO\"\n ex intersection(tup0(-1, 1), tup0(0, 4)) = \"NO\"\n ex intersection(tup0(-3, -1), tup0(-5, 5)) = \"YES\"\n let lo = max(.a(interval1), .a(interval2))\n let hi = min(.b(interval1), .b(interval2))\n let length = hi - lo\n if(length <= 1, \"NO\", if(isprime(length), \"YES\", \"NO\"))\nfn primecheck d:i64 n:i64 -> bool\n ex primecheck(2, 4) = false\n ex primecheck(2, 5) = true\n d "
   }
  },
  "queue": [
