@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T00:28:53+00:00",
+ "at": "2026-12-05T00:33:56+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-lite2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e1-lite.jsonl",
-  "done": 62,
+  "done": 66,
   "total": 30,
-  "first_pass": 47,
-  "final_pass": 62,
+  "first_pass": 51,
+  "final_pass": 66,
   "last": {
-   "problem": "HumanEval_2_truncate_number",
+   "problem": "HumanEval_39_prime_fib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 17126,
-   "reasoning_tail": "er low - mid 1`.\nThe nested if condition `<= tof mid number`: `<=` second arg number. Then branch `floorpos number mid high`, else `floorpos number low - mid 1`. Good.\n\nCould `if <= tof mid number floorpos number mid high floorpos...` be interpreted with nested if else branch starting `floorpos`, fine.\n\nLet's consider whether `if` branch expressions require both branches and parser may parse `low if ...` weirdly: then branch `low` is identifier; next token `if` starts else. Good.\n\nMaybe better use distinct variable names to avoid confusion with `low` keyword? `low` not keyword. Fine.\n\nOne more thought: Does Aleph allow helper functions with same name as builtin? `floorpos` unique. Good.\n\nCould there be a builtin or keyword `result`? Keywords list doesn't include result. `result` ident. Good.\n\nNow, is the doc string exactly with `\\n` escapes? We'll copy.\n\nLet's final with code block only.",
-   "code": "fn truncatenumber number:f64 -> f64\n doc \"Given a positive floating point number, it can be decomposed into\\nand integer part (largest integer smaller than given number) and decimals\\n(leftover part always smaller than 1).\\n\\nReturn the decimal part of the number.\"\n ex truncatenumber 3.5 = 0.5\n let result if >= number tof 9223372036854775807 0.0 - number tof floorpos number 0 9223372036854775807\n result\n\nfn floorpos number:f64 low:i64 high:i64 -> i64\n ex floorpos 3.5 0 10 = 3\n let diff - high low\n let mid + low + / diff 2 % diff 2\n let answer if >= low high low if <= tof mid number floorpos number mid high floorpos number low - mid 1\n answer\n"
+   "reasoning_tokens": 9604,
+   "reasoning_tail": "s track: after a=55 b=89, recurse b=89, + a b = 144, found=4. Then a=89 prime, recurse b=144, +89 144=233, found=5. Then a=144 not prime, recurse b=233, +144 233=377, found=5. Then a=233 prime, found+1=6 -> return. Good.\n\nPotential issue: We skip 1, but 1 not prime. Fine.\n\nNow, could \"Fibonacci number\" sequence include 0 and 1 repeated, but prime condition excludes. Fine.\n\nMaybe expected sequence of prime Fibonacci numbers is 2,3,5,13,89,233,1597,... yes.\n\nNow final answer only code block.\n\nBut let's consider if helpers must be before primefib? Order doesn't matter. Good.\n\nCould there be a name collision with builtin `isprime`? No builtin. `hasdiv` no.\n\nNow, maybe the compiler requires `doc` before `ex`, yes done.\n\nNow final. Need not mention anything else. Use ```aleph. Ensure one space indentation. The code block content lines have leading spaces. In final, show exactly. Let's produce.",
+   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n if < n 1 0 nthprimefib 2 3 0 n\n\nfn nthprimefib a:i64 b:i64 found:i64 n:i64 -> i64\n ex nthprimefib 2 3 0 5 = 89\n if isprime a if == + found 1 n a nthprimefib b + a b + found 1 n nthprimefib b + a b found n\n\nfn isprime x:i64 -> bool\n ex isprime 2 = true\n ex isprime 89 = true\n ex isprime 4 = false\n if < x 2 false if == % x 2 0 == x 2 if == % x 3 0 == x 3 not hasdiv 5 x\n\nfn hasdiv d:i64 x:i64 -> bool\n ex hasdiv 5 25 = true\n ex hasdiv 5 29 = false\n if > * d d x false if == % x d 0 true if == % x + d 2 0 true hasdiv + d 6 x\n"
   }
  },
  "queue": [
