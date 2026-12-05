@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:57:00+00:00",
+ "at": "2026-12-05T05:02:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-surface.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e2-surface.jsonl",
-  "done": 35,
+  "done": 36,
   "total": 30,
-  "first_pass": 30,
-  "final_pass": 34,
+  "first_pass": 31,
+  "final_pass": 35,
   "last": {
-   "problem": "HumanEval_29_filter_by_prefix",
+   "problem": "HumanEval_39_prime_fib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 326,
-   "reasoning_tail": "(s, prefix), strings)`. Need ex lines okay. Empty str list = empty(str). Does `filter` work. Yes.\n\nNeed answer complete code in one aleph block only. But must think if any issue: function param `prefix:str`, lam binder `s` not conflicting. Good.\n\nNeed perhaps doc line indentation one space. Keep exact. Output only block.\n\nWait task says \"Complete the function below. Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" So only function. Use starts built-in.\n\nNeed maybe canonical order? Body doc, ex+, result. Fine.\n\nLet's craft:\n\nfn filterbyprefix strings:list str prefix:str -> list str\n doc \"...\"\n ex ...\n ex ...\n filter(lam(s) => starts(s, prefix), strings)\n\nCheck parser: In lam, `starts` builtin is callable. Yes.\n\nOne concern: `filter` expects A->bool and list A. Here A=str. lam inferred. Good.\n\nNeed answer code only one aleph block.",
-   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix(empty(str), \"a\") = empty(str)\n ex filterbyprefix([\"abc\", \"bcd\", \"cde\", \"array\"], \"a\") = [\"abc\", \"array\"]\n filter(lam(s) => starts(s, prefix), strings)\n"
+   "reasoning_tokens": 24603,
+   "reasoning_tail": "d` as a function name because `find` might be a reserved word in Rust? No, Aleph. Fine.\n\nNow, before final, let's consider if the task expects no extra output, just code block. Yes.\n\nLet's maybe reorder helpers before primefib to avoid forward references. Which is more aligned? The user says \"Complete the function below. Keep its header, doc and ex lines; add the body and any helper functions\". If I put helpers before, the \"function below\" is not below the instruction? It's in the answer. I think okay. But maybe they specifically parse the first function as primefib? Not likely. If an automated system extracts the first function, putting helpers first might break. Better keep primefib first. Since order free, safe.\n\nLet's final with primefib first.\n\nOne more thing: In Aleph, a `fn` body's first line after signature can be `doc` or `ex`; helpers have `ex` then result. Good.\n\nLet's output.",
+   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib(1) = 2\n ex primefib(2) = 3\n ex primefib(3) = 5\n ex primefib(4) = 13\n ex primefib(5) = 89\n if(n < 1, 0, find(0, 1, 0, n))\nfn find a:i64 b:i64 found:i64 target:i64 -> i64\n ex find(0, 1, 0, 1) = 2\n ex find(0, 1, 0, 5) = 89\n if(isprime(a), if(found + 1 == target, a, find(b, a + b, found + 1, target)), find(b, a + b, found, target))\nfn isprime n:i64 -> bool\n ex isprime(2) = true\n ex isprime(3) = true\n ex isprime(4) = false\n ex isprime(9) = false\n ex isprime(89) = true\n if(n < 2, false, if(n == 2, true, if(n % 2 == 0, false, mrtest(n, oddpart(n - 1), twoexp(n - 1)))))\nfn mrtest n:i64 d:i64 s:i64 -> bool\n ex mrtest(5, 1, 2) = true\n ex mrtest(9, 1, 3) = false\n len(filter(lam(a) => a < n and witness(a, d, s, n), [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37])) == 0\nfn witness a:i64 d:i64 s:i64 n:i64 -> bool\n ex witness(2, 1, 2, 5) = false\n let x = powmod(a, d, n)\n if(x == 1, false, if(x == n - 1, false, wloop(x, s - 1, n)))\nfn wloop x:i64 s:i64 n:i64 -> bool\n ex wloop(2, 1, 5) = false\n ex wloop(1, 2, 5) = true\n if(x == n - 1, false, if(s == 0, true, if(x == 1, true, wloop("
   }
  },
  "queue": [
