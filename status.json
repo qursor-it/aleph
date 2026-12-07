@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T16:35:27+00:00",
+ "at": "2026-12-07T16:40:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 182,
+  "done": 186,
   "total": 156,
-  "first_pass": 160,
-  "final_pass": 176,
+  "first_pass": 163,
+  "final_pass": 180,
   "last": {
-   "problem": "HumanEval_104_unique_digits",
-   "first": "wrong",
+   "problem": "HumanEval_108_count_nums",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 7113,
-   "reasoning_tail": "mmar: operators are prefix binary? Examples: `+ n 1`, `* x 3`, `% n 10` would be valid. For outer `%`, first arg expression is `% n 10`, second 2. So tokens `% % n 10 2`. Yes.\n\nAlternative simpler: use `== 0 % % n 10 2`. Good.\n\nCould avoid double modulo by maybe `even digit` but fine.\n\nNow, is `!=` included? Yes ops `== !=`. Good.\n\nNow F001: We should maybe include no blank line between functions? Canonical output shows no blank lines. Our output should match canonical exactly. The error canonical text has no blank lines between `noeven` and `uniquedigits`. The code block can include no blank lines. Ensure no trailing spaces. Also doc string exact.\n\nNeed output complete code in one block. Do that.\n\nLet's ensure canonical output has `fn noeven` body line with corrected expression. It should not have a blank line. Good.\n\nPotential issue canonical order of ex lines? Preserved.\n\nLet's final.",
-   "code": "fn noeven n:i64 -> bool\n ex noeven 0 = false\n ex noeven 15 = true\n ex noeven 1422 = false\n if <= n 0 false if < n 10 != 0 % n 2 if == 0 % % n 10 2 false noeven / n 10\nfn uniquedigits x:list i64 -> list i64\n doc \"Given a list of positive integers x. return a sorted list of all\\nelements that hasn't any even digit.\\n\\nNote: Returned list should be sorted in increasing order.\\n\\nFor example:\"\n ex uniquedigits [15 33 1422 1] = [1 15 33]\n ex uniquedigits [152 323 1422 10] = empty i64\n sort filter @noeven x\n"
+   "rounds": 1,
+   "reasoning_tokens": 9890,
+   "reasoning_tail": " + % n 10 sumabs / n 10 n`\n  - c = `> n 9`\n  - a = `+ % n 10 sumabs / n 10`\n  - b = `n`\nGood.\n\n`first` body:\n`if < n -9 first / n 10 if > n 9 first / n 10 if < n 0 neg n n`\nouter:\n- c = `< n -9`\n- a = `first / n 10`\n- b = inner if:\n  - c = `> n 9`\n  - a = `first / n 10`\n  - b = inner if:\n    - c = `< n 0`\n    - a = `neg n`\n    - b = `n`\nGood.\n\n`digitsum`:\n`if < n 0 - sumabs n * 2 first n sumabs n`\n- c `< n 0`\n- a `- (sumabs n) (* 2 (first n))`\n- b `sumabs n`\nGood.\n\n`countnums`:\n`len filter lam x > digitsum x 0 arr`\n- len (filter (lam x (> (digitsum x) 0)) arr)\nGood.\n\nNow, possible semantic: `len` of list returns i64, count. Good.\n\nLet's maybe test mentally examples:\ncountnums empty: filter lam on empty -> empty; len 0.\n[-1 11 -11]: digitsum -1 = -1 false; 11=2 true; -11=0 false => list [11], len1.\n[1 1 2] -> [1 1 2], len3.\n\nGood.\n\nNow final. Ensure code block label `aleph`. Nothing else.",
+   "code": "fn sumabs n:i64 -> i64\n ex sumabs 0 = 0\n ex sumabs 9 = 9\n ex sumabs 123 = 6\n ex sumabs -123 = 6\n ex sumabs -11 = 2\n if < n 0 + neg % n 10 sumabs / n 10 if > n 9 + % n 10 sumabs / n 10 n\n\nfn first n:i64 -> i64\n ex first 0 = 0\n ex first 9 = 9\n ex first 123 = 1\n ex first -123 = 1\n ex first -11 = 1\n if < n -9 first / n 10 if > n 9 first / n 10 if < n 0 neg n n\n\nfn digitsum n:i64 -> i64\n ex digitsum 0 = 0\n ex digitsum 123 = 6\n ex digitsum -123 = 4\n ex digitsum -11 = 0\n ex digitsum -1 = -1\n if < n 0 - sumabs n * 2 first n sumabs n\n\nfn countnums arr:list i64 -> i64\n doc \"Write a function countnums which takes an array of integers and returns\\nthe number of elements which has a sum of digits > 0.\\nIf a number is negative, then its first signed digit will be negative:\\ne.g. -123 has signed digits -1, 2, and 3.\"\n ex countnums empty i64 = 0\n ex countnums [-1 11 -11] = 1\n ex countnums [1 1 2] = 3\n len filter lam x > digitsum x 0 arr\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T16:24:22+00:00",
-   "thinking": "94 unique at ~17:03? Wait, timeout remaining: started 14:05, 13000s → 17:42. At 16:17 (after 15 min from 16:02) we have 94 unique. To reach 156: 62 more at ~2/min (single process now) → ~31 min → ~16:48. Good, well within timeout.\n\nLet me poll 12 min.",
-   "last_tool": "bash: sleep 720; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; python3 - <<'EOF'\nimport json\np='experiments/results/EXP-002-full-base-r2.jsonl'\nrecs=[json.loads(l) for l in open(p)]\n",
+   "updated": "2026-12-07T16:36:57+00:00",
+   "thinking": "shows records up to 106 now.\n\nRate: from 94 at 16:17? to 106 at 16:37 → 12 sessions in 20 min = 1.67/min. That's fine. My earlier read of 101 at 16:36 was probably a stale snapshot? Wait, at 16:36 the JSONL had 183 records/101 unique; now (16:37) the log shows 106. Could be the log was buffered and flushed at process end? No, flush=True. Or maybe the JSONL read happened while the process was writing a big record? No.\n\nHmm, actually the previous poll at 16:36 read records 183/101. The log tail now shows sessions up to 106. If the log has 12 lines after 94, those sessions completed between 16:17 and 16:37. The JSONL should have them. Maybe my python read at 16:36 happened before those records were appended; the log lines I see now include later sessions completed after 16:36. Fine.\n\nProgress: 106 unique at 16:37. 50 left at ~1.6/min → ~31 min → ~17:08. Timeout at 17:42. Good.\n\nPoll 15 min.",
+   "last_tool": "bash: sleep 900; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; python3 - <<'EOF'\nimport json\np='experiments/results/EXP-002-full-base-r2.jsonl'\nrecs=[json.loads(l) for l in open(p)]\n",
    "files_changed": 1
   }
  ]
