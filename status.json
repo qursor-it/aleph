@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T08:59:43+00:00",
+ "at": "2026-12-07T09:04:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 20,
+  "done": 21,
   "total": 30,
-  "first_pass": 17,
-  "final_pass": 19,
+  "first_pass": 18,
+  "final_pass": 20,
   "last": {
-   "problem": "HumanEval_101_words_string",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 631,
-   "reasoning_tail": "rst arg list str, second sep \" \". `split s \",\"` list str. `fields` one arg. Body: `fields join split s \",\" \" \"`. Parse: fields (join (split s \",\") \" \"). Good.\n\nBut does `fields` handle commas? No, but we split commas first. Then join with spaces and fields splits spaces. Nice. Edge: input commas adjacent \"a,,b\" split \",\" -> [\"a\",\"\",\"b\"]; join -> \"a  b\"; fields -> [\"a\",\"b\"]. Fine. Empty string: split \"\" \",\" maybe [\"\"]; join -> \"\"; fields -> [] likely. Expected [] maybe. Good.\n\nNeed check doc examples. \"Hi, my name is John\" -> split \",\" [\"Hi\",\" my name is John\"]; join with \" \" -> \"Hi  my name is John\"; fields -> [\"Hi\",\"my\",\"name\",\"is\",\"John\"]. Good. Example 2 similar.\n\nNeed output header/doc/ex. Body `fields join split s \",\" \" \"`.\n\nPotential parsing issue: final `\" \"` maybe join sep. `split s \",\"` consumes s and \",\". Then `\" \"` for join. Good. `fields` one arg. Fine.\n\nNeed only code block.",
-   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n fields join split s \",\" \" \"\n"
+   "reasoning_tokens": 17320,
+   "reasoning_tail": "; i3 f not; i2 f not; i1 o vowel left c cons right f cons -> o. Returns o. Is that right? From right, first vowel between consonants: at index4 e has right e not consonant, so not; index1 o between c/f yes -> o. Good.\n- \"beautiful\": b e a u t i f u l len9 start7 u; i7 u vowel left f cons right l cons -> u. Good.\n- \"quick\" expected empty.\n\nNow, if a vowel at i=1 and i-1=0 is consonant, i+1 consonant, counts. Beginning consonant is okay; beginning vowel doesn't count. Good.\n\nCould there be an issue with \"case sensitive\" meaning uppercase vowels should not be recognized? No, FULL -> U proves uppercase recognized.\n\nNow final output. Ensure no extra text. Use ```aleph block.\n\nLet's think if the code's doc line with `\\n` inside a code block will be interpreted as actual newlines by Markdown? In a fenced code block, backslash-n remains literal. We type backslash + n. Good.\n\nLet's produce final.",
+   "code": "fn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"U\" = true\n ex isvowel \"b\" = false\n contains \"aeiouAEIOU\" c\n\nfn consonant c:str -> bool\n ex consonant \"b\" = true\n ex consonant \"A\" = false\n not isvowel c\n\nfn closest cs:list str i:i64 -> str\n ex closest split \"yogurt\" \"\" 4 = \"u\"\n ex closest split \"FULL\" \"\" 2 = \"U\"\n ex closest split \"quick\" \"\" 3 = \"\"\n ex closest split \"ab\" \"\" 0 = \"\"\n if < i 1 \"\" if and isvowel nth cs i and consonant nth cs - i 1 consonant nth cs + i 1 nth cs i closest cs - i 1\n\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n closest cs - len cs 2\n"
   }
  },
  "queue": [
