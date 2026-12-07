@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T01:22:01+00:00",
+ "at": "2026-12-07T01:27:05+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 20,
+  "done": 26,
   "total": 156,
-  "first_pass": 0,
-  "final_pass": 0,
+  "first_pass": 1,
+  "final_pass": 1,
   "last": {
-   "problem": "HumanEval_19_sort_numbers",
+   "problem": "HumanEval_26_remove_duplicates",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 14204,
-   "reasoning_tail": "l backslash-n (Aleph likely interprets escapes in strings). Yes.\n\nNow, is `numberals` typo preserved? Yes.\n\nAlso keep ex line `ex sortnumbers \"three one five\" = \"one three five\"`.\n\nOne concern: in the original prompt, the doc/ex lines are indented by one space. Body should also be one space. Helpers similarly.\n\nLet me produce.\n\nHold on—one more possibility: maybe function application requires commas/parens like `countword(numbers, \"zero\")`, and the ex line `ex sortnumbers \"three one five\"` is the ex-assert grammar, not call grammar. But since ex grammar likely uses a call expression, juxtaposition is likely.\n\nAlso maybe ex lines are `ex <call> == <value>`? Prompt shows `=`, use `=`.\n\nFinal code below.\n\nActually, let me reconsider whether to use `replace` with 3 args; maybe the builtin is `replace s from to`. Fine.\n\nLet me also consider adding a `doc` to helpers is okay.\n\nLet me write it.",
-   "code": "fn countword s:str w:str -> int\n doc \"Count how many times the word w occurs in the space-delimited string s.\"\n ex countword \"one two one\" \"one\" = 2\n let t = replace s w \"\"\n if t == s then 0 else (len s - len t) / len w + countword t w\n\nfn appendword acc:str w:str -> str\n doc \"Append word w to acc, separating them with one space when acc is not empty.\"\n ex appendword \"one\" \"two\" = \"one two\"\n if len acc == 0 then w else acc + \" \" + w\n\nfn repeatword acc:str w:str n:int -> str\n doc \"Append the word w to acc n times.\"\n ex repeatword \"\" \"one\" 2 = \"one one\"\n if n == 0 then acc else repeatword (appendword acc w) w (n - 1)\n\nfn sortnumbers numbers:str -> str\n doc \"Input is a space-delimited string of numberals from 'zero' to 'nine'.\\nValid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\\nReturn the string with numbers sorted from smallest to largest\"\n ex sortnumbers \"three one five\" = \"one three five\"\n let a0 = repeatword \"\" \"zero\" (countword numbers \"zero\")\n let a1 = repeatword a0 \"one\" (countword numbers \"one\")\n let a2 = repeatword a1 \"two\" (countword numbers \"two\")\n let a3 = repeatword a2 \"three\" (countword numbers \"three\")\n let a4 = repeatw"
+   "reasoning_tokens": 2069,
+   "reasoning_tail": "aybe arithmetic `+` fine.\n\nPattern match syntax: perhaps `match x with | [] -> ...`. I'll use a simple form.\n\nAlternatively avoid match entirely with `if numbers == []` and `head`/`tail` builtins? No.\n\nCould use a fold? Unknown.\n\nI'll stick with match.\n\nOne more consideration: the task says \"Complete the function below. Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" So output one aleph block.\n\nI'll deliver. Maybe simpler: single helper counting occurrences, then filter via recursion.\n\nAlso could write helper `unique` using `occurrences` in original list.\n\nLet me finalize with match arms possibly needing `|`? If Aleph's parser uses indentation, `[] ->` style is fine.\n\nI'll produce final.\n\nOne subtlety: \"remove all elements that occur more than once\" — an element occurring 0 times isn't in list. Good.\n\nOutput only the code block.",
+   "code": "fn removeduplicates numbers:list i64 -> list i64\n doc \"From a list of integers, remove all elements that occur more than once.\\nKeep order of elements left the same as in the input.\"\n ex removeduplicates [1 2 3 2 4] = [1 3 4]\n removeduplicates_against numbers numbers\n\nfn removeduplicates_against remaining:list i64 all:list i64 -> list i64\n doc \"Keep, in order, the elements of remaining that occur exactly once in all.\"\n ex removeduplicates_against [1 2 3 2 4] [1 2 3 2 4] = [1 3 4]\n match remaining\n  [] -> []\n  head :: tail ->\n   if occurrences head all == 1\n    then head :: removeduplicates_against tail all\n    else removeduplicates_against tail all\n\nfn occurrences value:i64 items:list i64 -> i64\n doc \"Count how many times value appears in items.\"\n ex occurrences 2 [1 2 2 3] = 2\n match items\n  [] -> 0\n  head :: tail ->\n   if head == value\n    then 1 + occurrences value tail\n    else occurrences value tail\n"
   }
  },
  "queue": [
