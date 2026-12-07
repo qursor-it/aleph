@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T08:09:07+00:00",
+ "at": "2026-12-07T08:14:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 145,
+  "done": 146,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_152_compare",
+   "problem": "HumanEval_153_Strongest_Extension",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 20508,
-   "reasoning_tail": "ong-awaited\nevent is finally known. The feelings and thoughts you have at that moment are\ndefinitely worth noting down and comparing.\nYour task is to determine if a person correctly guessed the results of a number of matches.\nYou are given two arrays of scores and guesses of equal length, where each index shows a match.\nReturn an array of the same length denoting how far off each guess was. If they have guessed correctly,\nthe value is 0, and if not, the value is the absolute difference between the guess and the score.\n\nexample:\"\n```\nKeep. Then ex lines. Body.\n\nI'll include helper before compare or after? Helper can be before. Function names might be parsed in any order; before is fine. Use `diffs` unique.\n\nCould helper's ex line use `diffs 0 [1 2 3] [1 4 1] = [0 2 2]` correct: at i0 abs(1-1)=0, i1 abs(2-4)=2, i2 abs(3-1)=2. Yes.\n\nMaybe add more ex for helper? One required.\n\nLet's output.",
-   "code": "fn diffs i:i64 game:list i64 guess:list i64 -> list i64\n doc \"Return the absolute differences from index i to the end.\"\n ex diffs 0 [1 2 3] [1 4 1] = [0 2 2]\n if i < len game then abs (game[i] - guess[i]) :: diffs (i + 1) game guess else []\n\nfn compare game:list i64 guess:list i64 -> list i64\n doc \"I think we all remember that feeling when the result of some long-awaited\nevent is finally known. The feelings and thoughts you have at that moment are\ndefinitely worth noting down and comparing.\nYour task is to determine if a person correctly guessed the results of a number of matches.\nYou are given two arrays of scores and guesses of equal length, where each index shows a match.\nReturn an array of the same length denoting how far off each guess was. If they have guessed correctly,\nthe value is 0, and if not, the value is the absolute difference between the guess and the score.\n\nexample:\"\n ex compare [1 2 3 4 5 1] [1 2 3 4 2 -2] = [0 0 0 0 3 3]\n ex compare [0 5 0 0 0 4] [4 1 1 0 0 -2] = [4 4 1 0 0 6]\n diffs 0 game guess\n"
+   "reasoning_tokens": 24308,
+   "reasoning_tail": "unction body might start with `{` after header. The prompt asks \"add the body\" but header has no `{`, so likely indentation. If indentation, `if` likely also indentation, perhaps:\n```\nif c == \"A\" then 1 else 0\n```\nExpression-style still fine. Could be `if c == \"A\": 1`. Unknown.\n\nGiven the type system `->`, I'd lean expression-style with `then`/`else`. Good.\n\nLet's finalize.\n\nWait, one detail: The helper `strength_loop` ex line uses `strength_loop \"AA\" 0 2 0 = 2`, but if `len \"AA\"` = 2. Fine.\n\nThe `strongest` ex line passes best_strength = 2. Fine.\n\nCould the `ex` lines require output for helper `strongest` to match exactly? Yes.\n\nPotential issue: `strongest` name could conflict with a builtin? unlikely.\n\nPotential issue: `strength` helper name maybe conflict? no.\n\nPotential issue: The doc line includes `'SErviNGSliCes'` with single quotes; inside a double-quoted string, fine.\n\nNow final.",
+   "code": "fn char_weight c:str -> int\n ex char_weight \"A\" = 1\n if c == \"A\" then 1\n else if c == \"B\" then 1\n else if c == \"C\" then 1\n else if c == \"D\" then 1\n else if c == \"E\" then 1\n else if c == \"F\" then 1\n else if c == \"G\" then 1\n else if c == \"H\" then 1\n else if c == \"I\" then 1\n else if c == \"J\" then 1\n else if c == \"K\" then 1\n else if c == \"L\" then 1\n else if c == \"M\" then 1\n else if c == \"N\" then 1\n else if c == \"O\" then 1\n else if c == \"P\" then 1\n else if c == \"Q\" then 1\n else if c == \"R\" then 1\n else if c == \"S\" then 1\n else if c == \"T\" then 1\n else if c == \"U\" then 1\n else if c == \"V\" then 1\n else if c == \"W\" then 1\n else if c == \"X\" then 1\n else if c == \"Y\" then 1\n else if c == \"Z\" then 1\n else if c == \"a\" then -1\n else if c == \"b\" then -1\n else if c == \"c\" then -1\n else if c == \"d\" then -1\n else if c == \"e\" then -1\n else if c == \"f\" then -1\n else if c == \"g\" then -1\n else if c == \"h\" then -1\n else if c == \"i\" then -1\n else if c == \"j\" then -1\n else if c == \"k\" then -1\n else if c == \"l\" then -1\n else if c == \"m\" then -1\n else if c == \"n\" then -1\n else if c == \"o\" then -1\n else if c == \"p\" then -1\n else if c == \"q\" then -1\n else if c == \"r\" then -1\n else if c == \"s\" then -1\n else if "
   }
  },
  "queue": [
