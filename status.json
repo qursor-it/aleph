@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T12:12:02+00:00",
+ "at": "2026-12-07T12:17:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 57,
+  "done": 59,
   "total": 30,
-  "first_pass": 51,
-  "final_pass": 56,
+  "first_pass": 52,
+  "final_pass": 58,
   "last": {
-   "problem": "HumanEval_151_double_the_difference",
+   "problem": "HumanEval_159_eat",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5081,
-   "reasoning_tail": "xpression `and and and ... == % n 2 1`; then then-branch `* n n`; else `0`. Good.\n\nCould we simplify by early if and avoid 4-conj? Not needed.\n\nOne concern: `%` lexes with comment? No.\n\nOne hidden problem: `show` of f64 10.0 is \"10.0\", split -> [\"10\",\"0\"], int \"10\". Good.\n\nSquares can overflow i64 for large ints -> trap R001; expected? Not specified. Hidden maybe no overflow.\n\nPotential hidden: input `[1.5]` should 0; works frac \"5\" false.\n\nInput `[1.0 2.0]` sum 1. Good.\n\nInput `[-3.0]` ignore => 0. Our contrib -3.0: x>=0 false but n=-3, frac 0, n%2 = -1 (Rust) not 1, but conjunction includes false. `and` short-circuit left-to-right: len true, frac true, x>=0 false => stops? Then result 0. Fine. If `and` evaluates all? no.\n\nNeed maybe check `and` type bool. `>= x 0.0` returns bool.\n\nCould maybe use `int whole` on empty string if at returns none; whole \"\" -> err -> n 0. Fine.\n\nNow answer.",
-   "code": "fn contrib x:f64 -> i64\n ex contrib 3.0 = 9\n ex contrib 2.0 = 0\n ex contrib 2.5 = 0\n ex contrib -1.0 = 0\n let s show x\n let parts split s \".\"\n let whole else at parts 0 \"\"\n let frac else at parts 1 \"\"\n let n else int whole 0\n if and and and == len parts 2 == frac \"0\" >= x 0.0 == % n 2 1 * n n 0\n\nfn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n fold lam acc x + acc contrib x 0 lst\n"
+   "reasoning_tokens": 1807,
+   "reasoning_tail": " `]`, so works. Canonical may add/no space? fmt canonical could choose. Not relevant check F001 maybe warns? They say all check-clean examples. But answer doesn't need fmt.\n\nPotential parse issue: list elements with prefix op may require parentheses to delimit? No parens in language, arity disambiguates. `+ number need` consumes exactly 2. Then `- remaining need`. Fine.\n\nBut `if` condition's arity: `if <= need remaining [...] [...]` parse condition `<= need remaining` (arity 2), then then-expr, else-expr. Good.\n\nLet's consider if need = 0. Return [number, remaining]. Our if `<= 0 remaining` true (remaining >=0), then `[+ number 0 - remaining 0]` = [number, remaining]. Good.\n\nIf remaining=0, need=0: [number 0]. Good. If need > remaining, else `[+ number remaining 0]`. Good.\n\nCould also clamp with min. Fine.\n\nNeed maybe helper no.\n\nCheck constraints not needed.\n\nThus final only code block.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if <= need remaining [+ number need - remaining need] [+ number remaining 0]\n"
   }
  },
  "queue": [
