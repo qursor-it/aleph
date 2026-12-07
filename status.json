@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:50:57+00:00",
+ "at": "2026-12-07T19:53:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 102,
+  "done": 104,
   "total": 156,
-  "first_pass": 92,
-  "final_pass": 99,
+  "first_pass": 94,
+  "final_pass": 101,
   "last": {
-   "problem": "HumanEval_106_f",
+   "problem": "HumanEval_108_count_nums",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3274,
-   "reasoning_tail": "ex value 4 = 24\n if == 0 % i 2 fact i sumto i\n\nfn f n:i64 -> list i64\n doc \"...\"\n ex f 5 = [1 2 6 24 15]\n if <= n 0 empty i64 map @value range 1 + n 1\n\nCheck `value 1`: condition `== 0 % 1 2` => `% 1 2` = 1, `== 0 1` false -> sumto 1 = 1. Good.\n\nOne thing: In Aleph, `%` maybe `%` takes i64 and i64; yes.\n\nPotential issue negative n and `if <= n 0` may be checked at compile? dynamic. Good.\n\nNow, does `empty i64` need to be `empty i64` exactly? Yes.\n\nWould `map @value range 1 + n 1` require parentheses due to `if` false branch? The `if` parser consumes condition then two expressions. The true expression `empty i64` ends after type. The false expression extends to end of body. It should parse `map @value range 1 + n 1`. Good.\n\nCould there be an ambiguity where `range 1 + n 1` is parsed as `range 1 (+ n 1)`; yes.\n\nNow final answer only code block. Ensure doc exact. Use escapes. Let's produce.",
-   "code": "fn fact i:i64 -> i64\n ex fact 4 = 24\n fold lam a x * a x 1 range 1 + i 1\n\nfn sumto i:i64 -> i64\n ex sumto 5 = 15\n fold lam a x + a x 0 range 1 + i 1\n\nfn value i:i64 -> i64\n ex value 1 = 1\n ex value 4 = 24\n if == 0 % i 2 fact i sumto i\n\nfn f n:i64 -> list i64\n doc \"Implement the function f that takes n as a parameter,\\nand returns a list of size n, such that the value of the element at index i is the factorial of i if i is even\\nor the sum of numbers from 1 to i otherwise.\\ni starts from 1.\\nthe factorial of i is the multiplication of the numbers from 1 to i (1 * 2 * ... * i).\\nExample:\"\n ex f 5 = [1 2 6 24 15]\n if <= n 0 empty i64 map @value range 1 + n 1\n"
+   "reasoning_tokens": 2668,
+   "reasoning_tail": "\n\nNeed ensure `empty i64` in ex works. Yes.\n\nPotential issue with `dsum` name: identifier `[a-z][a-z0-9]*`; `dsum` fine.\n\nLet's think about parsing of `+ % x 10 dsum / x 10` inside dsum. `+` takes 2 args:\n1. `% x 10` -> x % 10.\n2. `dsum / x 10` -> dsum(x / 10).\nYes.\n\n`- dsum neg n * 2 lead neg n`: `-` two args:\n1. `dsum (neg n)`.\n2. `* 2 (lead (neg n))`.\nYes.\n\nBut wait: The intended formula is dsum(abs) - 2*lead(abs). The source `- dsum neg n * 2 lead neg n` might parse as first arg `dsum (neg n)`; second arg `* 2 (lead (neg n))`. Correct. Good.\n\nCould use `+ dsum neg n neg * 2 lead neg n` to be clearer but `neg` of product? `neg * 2 lead neg n = -(2*lead)`. But current fine.\n\nPotential issue `lead / x 10`: `lead` takes 1 arg `/ x 10`. Good.\n\nNow, maybe `if < x 10 x + % x 10 dsum / x 10` for dsum: condition `< x 10`, true branch `x`, false branch `+ % x 10 dsum / x 10`. Good.\n\nNow final.",
+   "code": "fn dsum x:i64 -> i64\n ex dsum 123 = 6\n ex dsum 0 = 0\n if < x 10 x + % x 10 dsum / x 10\n\nfn lead x:i64 -> i64\n ex lead 123 = 1\n ex lead 7 = 7\n if < x 10 x lead / x 10\n\nfn sumdigits n:i64 -> i64\n ex sumdigits 123 = 6\n ex sumdigits -123 = 4\n ex sumdigits -1 = -1\n if < n 0 - dsum neg n * 2 lead neg n dsum n\n\nfn countnums arr:list i64 -> i64\n doc \"Write a function countnums which takes an array of integers and returns\\nthe number of elements which has a sum of digits > 0.\\nIf a number is negative, then its first signed digit will be negative:\\ne.g. -123 has signed digits -1, 2, and 3.\"\n ex countnums empty i64 = 0\n ex countnums [-1 11 -11] = 1\n ex countnums [1 1 2] = 3\n len filter lam x > sumdigits x 0 arr\n"
   }
  },
  "queue": [
