@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T21:23:22+00:00",
+ "at": "2026-12-07T21:24:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 3,
+  "done": 4,
   "total": 156,
-  "first_pass": 1,
-  "final_pass": 3,
+  "first_pass": 2,
+  "final_pass": 4,
   "last": {
-   "problem": "HumanEval_2_truncate_number",
-   "first": "no-compile",
+   "problem": "HumanEval_3_below_zero",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 7230,
-   "reasoning_tail": "es i64 str), second `0` -> i64. Good. Need ensure `part` not builtin. Use `wholetext`.\n\nSo corrected:\n\nfn truncatenumber number:f64 -> f64\n doc \"...\"\n ex ...\n let text show number\n let parts split text \".\"\n let intpart else at parts 0 \"0\"\n let whole else int intpart 0\n - number tof whole\n\nT005 let name `intpart` not builtin; `text`, `parts`, `whole` fine. Could use `digits`. Need not reuse fn. However `intpart` maybe not builtin. Good.\n\nBut does `let whole else int intpart 0` parse: `else` first arg `int intpart`; int arity 1 consumes intpart; else second 0. Good.\n\nCheck line `let intpart else at parts 0 \"0\"`: else first arg `at parts 0`, second \"0\" => str. Good.\n\nThen final - number tof whole. Good.\n\nLet's ensure `tof` returns f64. Good.\n\nPotential hidden compile check ex: 3.5 -> parts [\"3\",\"5\"], intpart \"3\", whole else int \"3\" 0 = 3, result 0.5. Good.\n\nWe should output only code block.",
-   "code": "fn truncatenumber number:f64 -> f64\n doc \"Given a positive floating point number, it can be decomposed into\\nand integer part (largest integer smaller than given number) and decimals\\n(leftover part always smaller than 1).\\n\\nReturn the decimal part of the number.\"\n ex truncatenumber 3.5 = 0.5\n let text show number\n let parts split text \".\"\n let intpart else at parts 0 \"0\"\n let whole else int intpart 0\n - number tof whole\n"
+   "rounds": 1,
+   "reasoning_tokens": 7972,
+   "reasoning_tail": "Good.\n\nPotential issue: The final line begins with `if`, parser might parse it as early-return if it doesn't know whether third arg belongs. But arity 3 fixed, so it will parse third. Fine.\n\nLet's think if nested `if` as third arg with no parentheses could be ambiguous with early-return `if c E` in body context. The parser sees `if` token and knows if expression has arity 3. It parses three expressions. The body grammar probably treats `if` with only 2 expressions as early return. So with third expression present, it's full. Good.\n\nCould there be an issue with `ex belowzeroat [1 2 -4 5] 0 0 = true` because helper has 3 params, ex syntax `ex E = E` where E is an expression. `belowzeroat [1 2 -4 5] 0 0` is a call. Good.\n\nNow, maybe the evaluator requires no type declarations but functions only. We comply.\n\nLet's produce final. Ensure code block only. Use `aleph` language tag. Nothing else.",
+   "code": "fn belowzero operations:list i64 -> bool\n doc \"You're given a list of deposit and withdrawal operations on a bank account that starts with\\nzero balance. Your task is to detect if at any point the balance of account fallls below zero, and\\nat that point function should return True. Otherwise it should return False.\"\n ex belowzero [1 2 3] = false\n ex belowzero [1 2 -4 5] = true\n belowzeroat operations 0 0\nfn belowzeroat operations:list i64 i:i64 balance:i64 -> bool\n ex belowzeroat [1 2 -4 5] 0 0 = true\n ex belowzeroat [1 2 3] 0 0 = false\n if >= i len operations false if < + balance nth operations i 0 true belowzeroat operations + i 1 + balance nth operations i\n"
   }
  },
  "queue": [
