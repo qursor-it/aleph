@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T16:30:13+00:00",
+ "at": "2026-12-07T16:34:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 178,
+  "done": 181,
   "total": 156,
-  "first_pass": 157,
-  "final_pass": 172,
+  "first_pass": 160,
+  "final_pass": 175,
   "last": {
-   "problem": "HumanEval_99_closest_integer",
+   "problem": "HumanEval_102_choose_num",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 10554,
-   "reasoning_tail": "\"14.5\\\")` with escaped quotes. In our Aleph string, we need backslash before quotes. Copy exactly.\n\nLet's make sure there is a blank line between functions? In examples no blank lines necessarily. One blank line okay? Layout free. To match canonical perhaps no blank line. But items at col 0; a blank line likely okay. We can include blank line for readability, but canonical maybe strips. It's fine. To be safer, no blank line? Examples have blank lines between fns? The prompt examples show blank lines between code blocks but within code:\n```\nfn pick...\n...\nfn plus...\n...\nfn main...\n```\nNo blank lines shown. Actually there is no blank line between functions in the code block? Let's look: \n```\n else o 0\nfn plus r:res i64 str -> res i64 str\n...\n ok + n 1\nfn main -> unit\n```\nNo blank lines. So avoid blank line. Use consecutive.\n\nAlso body lines one space indent. Final code block.\n\nLet's final.",
-   "code": "fn closestinteger value:str -> i64\n doc \"Create a function that takes a value (string) representing a number\\nand returns the closest integer to it. If the number is equidistant\\nfrom two integers, round it away from zero.\\n\\nExamples\\n\\nNote:\\nRounding away from zero means that if the given number is equidistant\\nfrom two integers, the one you should return is the one that is the\\nfarthest from zero. For example closestinteger(\\\"14.5\\\") should\\nreturn 15 and closestinteger(\\\"-14.5\\\") should return -15.\"\n ex closestinteger \"10\" = 10\n ex closestinteger \"15.3\" = 15\n let s trim value\n let parts split s \".\"\n let part0 else at parts 0 \"\"\n let part1 else at parts 1 \"\"\n let whole else int part0 0\n let first else at split part1 \"\" 0 \"\"\n if >= else ord first 0 53 roundaway whole starts s \"-\" whole\nfn roundaway n:i64 away:bool -> i64\n ex roundaway 14 false = 15\n ex roundaway -14 true = -15\n if away - n 1 + n 1\n"
+   "reasoning_tokens": 2993,
+   "reasoning_tail": "ctual newline string if raw newlines allowed would contain newline; escaped same. However there may be spaces. We include exact words and punctuation. The source prompt shows \"returns the\\nbiggest\" no trailing space. Good. \"If\\nthere's\" no space. Good. Two newlines before For example. Good.\n\nCould Aleph string escaping include `\\'`? no need apostrophe.\n\nLet's consider `ex` evaluation \"ex sides see globals only; examples hermetic\". Function body references only params. Fine.\n\nPotential semantic test for choosenum if x > y. Our body handles.\n\nOne concern: `if > x y -1` as body conditional \"return E if c\". Does it accept negative literal as result expression? yes.\n\nOne concern: If x,y positive but y=0? no.\n\nCould there be expected no helper functions. Fine.\n\nNeed output only block. No explanation.\n\nLet's ensure no accidental blank lines? Blank line inside doc? If using escapes none.\n\nFinal.",
+   "code": "fn choosenum x:i64 y:i64 -> i64\n doc \"This function takes two positive numbers x and y and returns the\\nbiggest even integer number that is in the range [x, y] inclusive. If\\nthere's no such number, then the function should return -1.\\n\\nFor example:\"\n ex choosenum 12 15 = 14\n ex choosenum 13 12 = -1\n if > x y -1\n if == % y 2 0 y\n if < - y 1 x -1\n - y 1\n"
   }
  },
  "queue": [
