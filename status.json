@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T17:43:54+00:00",
+ "at": "2026-12-07T17:49:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 235,
+  "done": 236,
   "total": 156,
-  "first_pass": 209,
-  "final_pass": 228,
+  "first_pass": 210,
+  "final_pass": 229,
   "last": {
-   "problem": "HumanEval_160_do_algebra",
-   "first": "no-compile",
+   "problem": "HumanEval_161_solve",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 24873,
-   "reasoning_tail": "s oi acc .value right .oi right .vi right`: termloop 5 args: ops, nums, applyop (3 args: nth ops oi, acc, .value right), .oi right, .vi right. Good.\n\nCould T005 flag `right`? no.\n\nPotential issue P001 \"line after result\" could occur if a body has `let` line, then result line, then blank okay. We have no extra line. Good.\n\nNow, but there's another thing: In Aleph, `let` may be allowed in body and result after. In helper parsepower, `let base ...` then `if ...` as result. Good. But parsepower body has 2 lines; both start one space. Good.\n\nNeed maybe `doc` line and ex lines are also body lines starting one space. yes.\n\nNow, let's consider if the function body `if` expression on one line is considered a result? yes last line. Good.\n\nNow, we should not include any extra explanation. Final code block only.\n\nLet's ensure exact doc line not broken. Copy from previous. Good.\n\nLet's produce final.",
-   "code": "type calc value:i64 oi:i64 vi:i64\n\nfn doalgebra operator:list str operand:list i64 -> i64\n doc \"Given two lists operator, and operand. The first list has basic algebra operations, and\\nthe second list is a list of integers. Use the two given lists to build the algebric\\nexpression and return the evaluation of this expression.\\n\\nThe basic algebra operations:\\nAddition ( + )\\nSubtraction ( - )\\nMultiplication ( * )\\nFloor division ( // )\\nExponentiation ( ** )\\n\\nExample:\\noperator['+', '*', '-']\\narray = [2, 3, 4, 5]\\nresult = 2 + 3 * 4 - 5\\n=> result = 9\\n\\nNote:\\n    The length of operator list is equal to the length of operand list minus one.\\n    Operand is a list of of non-negative integers.\\n    Operator list has at least one operator, and operand list has at least two operands.\"\n ex doalgebra [\"+\" \"*\" \"-\"] [2 3 4 5] = 9\n ex doalgebra [\"**\" \"**\"] [2 3 2] = 512\n ex doalgebra [\"//\"] [7 2] = 3\n let r parseexpr operator operand 0 0\n .value r\n\nfn pow a:i64 b:i64 -> i64\n ex pow 2 3 = 8\n if == b 0 1 * a pow a - b 1\n\nfn applyop op:str a:i64 b:i64 -> i64\n ex applyop \"+\" 2 3 = 5\n ex applyop \"-\" 5 3 = 2\n ex applyop \"*\" 2 3 = 6\n ex applyop \"//\" 7 2 = 3\n ex applyop \"**\" 2 3 = 8\n if == op "
+   "rounds": 1,
+   "reasoning_tokens": 2756,
+   "reasoning_tail": "n` sequences. We'll reproduce.\n\nOne more thought: Body grammar says `let`/`do`/`if c E` (return E if c)*, one result. Is `let letters filter...` allowed after `let cs`? likely yes, \"let\" lines plural. Existing example plus only one let. But `total`:\nfn total s:str -> res i64 str\n ex total \"1 x\" = err \"x\"\n let ns try mapr lam t okor int t t fields s\n ok sum ns\nOne let. `main` example:\n let text try read...\n let saved try write...\n ok nil\nHas two lets! So yes.\n\nNow, maybe issue: Lambda inside `let letters filter lam c isletter c cs` — is `lam c isletter c` parsed as `lam c (isletter c)` and then cs as extra arg to filter. filter arity 2: (lam c isletter c) and cs. Lambda body arity: `lam x.. E` with 1 binder takes one expression E = `isletter c`. Good.\n\nNow write answer code only.\n\nNeed maybe helper ex for isletter true/false and flip. Each helper at least one ex line; yes.\n\nLet's produce.",
+   "code": "fn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"1\" = false\n let n else ord c 0\n or and >= n 65 <= n 90 and >= n 97 <= n 122\n\nfn flip c:str -> str\n ex flip \"a\" = \"A\"\n ex flip \"A\" = \"a\"\n ex flip \"1\" = \"1\"\n let n else ord c 0\n if and >= n 65 <= n 90 lower c if and >= n 97 <= n 122 upper c c\n\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n let letters filter lam c isletter c cs\n if > len letters 0 join map @flip cs \"\" join rev cs \"\"\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T17:42:47+00:00",
-   "thinking": "152 unique, no progress in 5 min — the current session (problem 160+) is slow (multi-round?), and the timeout is due about now (17:41). The process is still alive at 17:42:45 — timeout 13000 s from start ~14:05:47 → 17:42:27. Hmm, borderline. It may be in a round; timeout sends TERM and the process dies, possibly without writing the current session's record. Let me wait 2 min and check.",
-   "last_tool": "bash: sleep 150; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; python3 - <<'EOF'\nimport json\np='experiments/results/EXP-002-full-base-r2.jsonl'\nrecs=[json.loads(l) for l in open(p)]\n",
+   "updated": "2026-12-07T17:48:33+00:00",
+   "thinking": "The run was cut at 154/156 by its timeout. The remaining two sessions should take minutes, still inside this iteration (started 14:00 UTC), so I resume the same command.",
+   "last_tool": "bash: timeout 1800 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --rep 2 --llms llms.txt --overhead 8076 --out experiments/results/EXP-002-full-base-r2.json",
    "files_changed": 1
   }
  ]
