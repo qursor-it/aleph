@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T18:54:37+00:00",
+ "at": "2026-12-07T18:58:45+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 24,
+  "done": 31,
   "total": 156,
-  "first_pass": 22,
-  "final_pass": 24,
+  "first_pass": 28,
+  "final_pass": 31,
   "last": {
-   "problem": "HumanEval_24_largest_divisor",
-   "first": "pass",
+   "problem": "HumanEval_31_is_prime",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 4042,
-   "reasoning_tail": "arly for composite with factor > sqrt? The smallest factor of composite n is <= sqrt(n). If no factor found up to sqrt, n is prime. Condition at d where d > n/d means d^2 > n; then any factor >= d would have quotient < d, and smaller factors already checked, so prime. Good.\n\nNow final code block.\n\nNeed keep doc/ex lines. Use `\\n` in doc as before. The original doc: `doc \\\"For a given number n, find the largest number that divides n evenly, smaller than n\\\"`. Single line, no newline. Good.\n\nAnswer only block.\n\nDouble-check syntax: `let f mindiv n 2` allowed before result `/ n f`. Body: doc, ex, if guard, let, result. Good.\n\nCould there be a T005 issue: helper param `n` same as main param `n`? Different functions. Fine.\n\nPotential issue: `mindiv` ex line for 13: `ex mindiv 13 2 = 13`. Recursion: d=2,3,4 -> returns 13. Good.\n\nPotential issue: Ex line `ex mindiv 15 2 = 3`. Good.\n\nNow answer.",
-   "code": "fn mindiv n:i64 d:i64 -> i64\n ex mindiv 15 2 = 3\n ex mindiv 13 2 = 13\n if > d / n d n\n if == % n d 0 d\n mindiv n + d 1\nfn largestdivisor n:i64 -> i64\n doc \"For a given number n, find the largest number that divides n evenly, smaller than n\"\n ex largestdivisor 15 = 5\n if < n 2 1\n let f mindiv n 2\n / n f\n"
+   "rounds": 2,
+   "reasoning_tokens": 6785,
+   "reasoning_tail": "e. Ensure canonical exactly no blank line. Our previous had blank line causing F001. The canonical string shows no blank line. So remove blank line.\n\nFix final body `not hasdiv n 3`. But check guard logic: If isprime 11, guards pass, result `not hasdiv 11 3` = not false = true. Good. For 9, not hasdiv 9 3 = not true = false. Good. For 2, guard true returns true. For 1 false. For 0 false.\n\nNeed maybe hasdiv helper returns false for n<2? only called with n>=3. Fine.\n\nCanonical maybe `not hasdiv n 3` printed as `not hasdiv n 3`. Good.\n\nNeed ensure no blank lines. Answer code only. Also maybe doc/ex order canonical: helper first fine; canonical output already started hasdiv. We should mimic exactly with `not`.\n\nCould alternatively change helper to `nodiv` with `if > d / n d true` etc. But minimal change.\n\nNeed consider whether canonical form requires no trailing spaces. Fine.\n\nLet's produce.",
+   "code": "fn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 9 3 = true\n ex hasdiv 9 2 = false\n if > d / n d false\n if == 0 % n d true\n hasdiv n + d 2\nfn isprime n:i64 -> bool\n doc \"Return true if a given number is prime, and false otherwise.\"\n ex isprime 6 = false\n ex isprime 101 = true\n ex isprime 11 = true\n ex isprime 13441 = true\n ex isprime 61 = true\n ex isprime 4 = false\n ex isprime 1 = false\n if < n 2 false\n if == n 2 true\n if == 0 % n 2 false\n not hasdiv n 3\n"
   }
  },
  "queue": [
