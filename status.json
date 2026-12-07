@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T06:34:56+00:00",
+ "at": "2026-12-07T06:40:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 118,
+  "done": 119,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_122_add_elements",
+   "problem": "HumanEval_123_get_odd_collatz",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 9438,
-   "reasoning_tail": "-100: <= -100 true. x=100: >=100 true. Good. For x=-99: false false -> add. Good.\n\nOne-line body:\n\n` if i >= k then acc else if arr[i] <= -100 then addelements_from arr k (i + 1) acc else if arr[i] >= 100 then addelements_from arr k (i + 1) acc else addelements_from arr k (i + 1) (acc + arr[i])`\n\nNested else-if is fine.\n\nMaybe `<=` token. Yes constraints use `<=`.\n\nCould `-100` need space? `- 100`. Use `(0 - 100)`? Simpler `-100`. Fine.\n\nNow helper ex result: 24.\n\nI think that's my answer. But let me reconsider the possibility that indexing is not `arr[i]` but `nth arr i`. Could I write a helper that uses indexing only if available. No alternative.\n\nCould the list type be `[i64]`? Prompt says `list i64`, keep.\n\nLet me also consider that `doc` and `ex` might need two spaces indentation and body two spaces. The prompt has one due to to the code block quoting. I'll keep exactly one.\n\nFinal.",
-   "code": "fn addelements arr:list i64 k:i64 -> i64\n doc \"Given a non-empty array of integers arr and an integer k, return\\nthe sum of the elements with at most two digits from the first k elements of arr.\\n\\nExample:\\n\\nConstraints:\\n    1. 1 <= len(arr) <= 100\\n    2. 1 <= k <= len(arr)\"\n ex addelements [111 21 3 4000 5 6 7 8 9] 4 = 24\n addelements_from arr k 0 0\n\nfn addelements_from arr:list i64 k:i64 i:i64 acc:i64 -> i64\n ex addelements_from [111 21 3 4000 5 6 7 8 9] 4 0 0 = 24\n if i >= k then acc else if arr[i] <= -100 then addelements_from arr k (i + 1) acc else if arr[i] >= 100 then addelements_from arr k (i + 1) acc else addelements_from arr k (i + 1) (acc + arr[i])\n"
+   "reasoning_tokens": 30467,
+   "reasoning_tail": "fore buildoddwith.\n- buildoddwith before main.\nSo order:\n```\nfn maxof ...\nfn nextterm ...\nfn maxterm ...\nfn updatemax ...\nfn largestodd ...\nfn buildoddwith ...\nfn getoddcollatz ...\n```\nGood.\n\nNow, check `maxterm` ex and recursion: `maxterm 5` -> `if 5 < 2` false -> `maxof 5 (maxterm (nextterm 5))` = `maxof 5 (maxterm 16)`. `maxterm 16` -> ... eventually 1. It computes max. Good.\n\nNow, check `largestodd` for limit large: It traverses all, updates best with odd values <= limit and > best. Since `best` starts 0. Good.\n\nNow, `buildoddwith` uses `(largestodd n limit 0) < 1` three times. Suppose `largestodd` returns 5; the second call could theoretically return different because pure, same. Good.\n\nNow, if the language has no garbage collector but lists immutable, fine.\n\nNow, maybe the language evaluates function args eagerly and repeated calls okay.\n\nNow, final code block only.\n\nLet's produce.",
+   "code": "fn maxof a:i64 b:i64 -> i64\n  doc \"The larger of a and b.\"\n  ex maxof 3 5 = 5\n  if a > b then a else b\n\nfn nextterm n:i64 -> i64\n  doc \"The next term in the Collatz sequence after n.\"\n  ex nextterm 5 = 16\n  if (n % 2) > 0 then 3 * n + 1 else n / 2\n\nfn maxterm n:i64 -> i64\n  doc \"The largest value in the Collatz sequence starting at n.\"\n  ex maxterm 5 = 16\n  if n < 2 then n else maxof n (maxterm (nextterm n))\n\nfn updatemax n:i64 limit:i64 best:i64 -> i64\n  doc \"Return n if it is odd, at most limit, and greater than best; otherwise best.\"\n  ex updatemax 5 16 0 = 5\n  if (n % 2) > 0 then (if n <= limit then (if n > best then n else best) else best) else best\n\nfn largestodd n:i64 limit:i64 best:i64 -> i64\n  doc \"The largest odd value in the Collatz sequence from n that is at most limit.\"\n  ex largestodd 5 16 0 = 5\n  if n < 2 then updatemax n limit best else largestodd (nextterm n) limit (updatemax n limit best)\n\nfn buildoddwith n:i64 limit:i64 acc:list i64 -> list i64\n  doc \"Repeatedly prepend the largest odd Collatz value at most limit to acc.\"\n  ex buildoddwith 5 16 [] = [1 5]\n  if (largestodd n limit 0) < 1 then acc else buildoddwith n ((largestodd n limit 0) - 1) ((largestodd n limi"
   }
  },
  "queue": [
