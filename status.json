@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T04:47:32+00:00",
+ "at": "2026-12-07T04:52:35+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -14,10 +14,6 @@
   {
    "id": "T-117",
    "text": "RESUME (orchestrator, 7 Dec 04:40 UTC: hold lifted, the weekly quota reset on 7 Dec and the owner had already chosen `--rounds 1`; finish th"
-  },
-  {
-   "id": "T-115",
-   "text": "E2 run: the 30 sampled problems x 3 reps with `--lang surface` (card `experiments/devprobe/llms-surface.txt`, answers converted by `experime"
   },
   {
    "id": "T-123",
@@ -42,6 +38,10 @@
   {
    "id": "T-118",
    "text": "C2 bare feedback, Aleph: 156 x aleph x reps 1-3, `--feedback bare`, plain `llms.txt`, DeepSeek, logs `experiments/results/EXP-005-bare-aleph"
+  },
+  {
+   "id": "T-119",
+   "text": "C2 bare feedback, Python: same as T-118 with `--lang python`, logs `EXP-005-bare-python-r{1,2,3}.jsonl`. Last task of C2: the difference-in-"
   }
  ],
  "commits": [
@@ -77,8 +77,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-07T04-06-T-117.md",
-  "title": "T-117 C0 no-card control (EXP-005) — partial (87/156)"
+  "file": "2026-12-07T04-49-T-115.md",
+  "title": "T-115 E2 second surface run (EXP-002) — done"
  },
  "workers": [
   {
@@ -87,10 +87,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T04:47:20+00:00",
-   "thinking": "dian reasoning/net/output/wall. Also surface conversion failures count and which files/rounds.\n\nThen run reasoncls/syntaxcost on both logs with --lang aleph (but surface log lang is \"surface\"; reasoncls needs --lang surface? It accepts aleph|python|all. Hmm. The surface records' reasoning is about surface syntax. reasoncls --lang all would include them. Let me check reasoncls lang filtering. It probably filters records by r[\"lang\"]. If it only accepts aleph|python|all, then surface needs \"all\". For comparing syntax categories, I'll run with --lang all on both (each log has one lang). Actually for surface log, --lang all includes surface. For base, --lang all includes aleph. Fine, or pass --lang surface? Let me check the parser. The usage says `--lang aleph|python|all`, but argparse may not restrict choices. Let me just use --lang all on each file.\n\nLet me write the detailed stats script.",
-   "last_tool": "bash: cd <percorso> && python3 - <<'PY'\nimport json, statistics, pathlib\nimport sys\nsys.path.insert(0,\"experiments/tools/harness\")\nimport humaneval_ab as h\n\ndef load(p): return [json.loa",
-   "files_changed": 1
+   "updated": "2026-12-07T04:50:36+00:00",
+   "thinking": "Now run the full check before commit (fmt/clippy/test). No Rust changes, but AGENTS requires it. Let me run fmt check, clippy, test. Then git add the intended files and commit.\n\nNote: the working tree has the modified E2 base log (23 new sessions appended), E2 card, TASKS, PROGRESS, inbox, blog. Also possibly `.agent-tmp` gitignored. Let me run checks then commit.\n\nActually, let me double-check the E2 base log appending didn't corrupt ordering (rep 3 appended after rep 1,2; the runner appends). It's fine; the log is a sequence.\n\nLet me run the check.",
+   "last_tool": "bash: cd <percorso> && bash -lc 'export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | grep -E \"test result|error\\[|FAILED\" | tail -25; echo \"test_exit=${PIPESTATUS[",
+   "files_changed": 6
   }
  ]
 }
