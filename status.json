@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T11:27:01+00:00",
+ "at": "2026-12-07T11:32:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 33,
+  "done": 42,
   "total": 30,
-  "first_pass": 28,
-  "final_pass": 32,
+  "first_pass": 37,
+  "final_pass": 41,
   "last": {
-   "problem": "HumanEval_4_mean_absolute_deviation",
+   "problem": "HumanEval_63_fibfib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1780,
-   "reasoning_tail": " second is `numbers`. Good.\n\nNeed maybe use `neg`? no.\n\nLet's ensure no integer division: `tof len xs` f64, fold f64. Good.\n\nCould test average [1,2,3,4] -> fold 10.0 / 4.0 = 2.5. Ex equality exact 2.5. Good.\n\nPotential issue with `ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0`: computed average of [1.5 .5 .5 1.5] = 4.0/4=1.0 exact. Good.\n\nNeed keep doc exactly. Answer only code block. Fine.\n\nBut let's deeply consider if `fold` with a lambda whose body is `+ a x` and initial 0.0 will type infer B as f64 and A as f64. The list xs is list f64. Yes.\n\nCould there be a conflict because builtin `map` has function `(A->B),list A->list B`; our lambda `lam x abs - x m` uses m from outer let. Closures? `lam` only for higher-order arg; can it capture outer variables? Presumably yes. Spec says `lam x.. E`; examples use `filter lam i > else at xs i 0 t ...` captures xs and t. So yes.\n\nNeed answer.",
-   "code": "fn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m average numbers\n average map lam x abs - x m numbers\nfn average xs:list f64 -> f64\n ex average [1.0 2.0 3.0 4.0] = 2.5\n / fold lam a x + a x 0.0 xs tof len xs\n"
+   "reasoning_tokens": 1560,
+   "reasoning_tail": ", does the parser allow `+` prefix in list element position? Yes, expressions.\n\nHmm, but potential ambiguity: after second element `nth s 2`, the next token is `+` which begins third element. Fine.\n\nAlso for the main body: `if < n 3 nth [0 0 1] n nth fold ... 2`. The `if` takes c, a, b. c = `< n 3`. a = `nth [0 0 1] n`. b = `nth fold @step [0 0 1] range 3 + n 1 2`. Parsing b: nth arity 2, arg1 = `fold @step [0 0 1] range 3 + n 1`, arg2 = `2`. fold arity 3: @step, [0 0 1], `range 3 + n 1`. Good.\n\nBut does `if` inside need parens? No parens in language.\n\nType inference: fold B inferred from init list i64, fine. step returns list i64.\n\nEx run: examples hermetic, no effects. @step fine.\n\nOne more: `doc` string contains newlines escaped \\n — keep exactly as given. I'll reproduce.\n\nShould I worry that ex fibfib 1 = 0: body `if < 1 3 nth [0 0 1] 1 ...` -> nth [0 0 1] 1 = 0. Good.\n\nWrite answer.",
+   "code": "fn fibfib n:i64 -> i64\n doc \"The FibFib number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfibfib(0) == 0\\nfibfib(1) == 0\\nfibfib(2) == 1\\nfibfib(n) == fibfib(n-1) + fibfib(n-2) + fibfib(n-3).\\nPlease write a function to efficiently compute the n-th element of the fibfib number sequence.\"\n ex fibfib 1 = 0\n ex fibfib 5 = 4\n ex fibfib 8 = 24\n if < n 3 nth [0 0 1] n nth fold @fibstep [0 0 1] range 3 + n 1 2\nfn fibstep s:list i64 x:i64 -> list i64\n ex fibstep [0 0 1] 3 = [0 1 1]\n [nth s 1 nth s 2 + + nth s 0 nth s 1 nth s 2]\n"
   }
  },
  "queue": [
