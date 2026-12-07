@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T20:01:24+00:00",
+ "at": "2026-12-07T20:02:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 113,
+  "done": 114,
   "total": 156,
-  "first_pass": 101,
-  "final_pass": 109,
+  "first_pass": 102,
+  "final_pass": 110,
   "last": {
-   "problem": "HumanEval_117_select_words",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1807,
-   "reasoning_tail": "cally.\n\nCheck examples:\nMary: split chars M a r y; vowels lower: a -> filter not vowel keeps M,r,y =3. Good.\nhad: h,d=2.\na: a vowel -> 0.\nlittle: l i t t l e -> l,t,t,l=4. Good.\nlamb: l,a,m,b -> 3. Good.\nHello: H,e,l,l,o -> H,l,l=3. world -> w,o,r,l,d -> 4. Good.\nUncle: U,n,c,l,e -> n,c,l=3. Good.\nsimple: s,i,m,p,l,e ->4; white: w,h,i,t,e ->3; space: s,p,a,c,e ->3. None 2 -> empty. Good.\n\nNeed output code only. Include doc string exactly. The doc says \"Examples:\" but ex lines follow. Good.\n\nLet's produce.\n\nOne concern: `fields` builtin splits on whitespace and input only letters/spaces. If leading/trailing spaces, fields handles. Fine.\n\nCould use `filter` with lambda and `len` on list. Type inference: `len filter ...` returns list str length. `consonants` returns i64. Good.\n\nNeed helper ex lines each with at least one; we have 3. The function header and ex lines kept. Good.\n\nLet's final.",
-   "code": "fn consonants word:str -> i64\n ex consonants \"Mary\" = 3\n ex consonants \"little\" = 4\n ex consonants \"a\" = 0\n len filter lam c not contains \"aeiou\" lower c split word \"\"\n\nfn selectwords s:str n:i64 -> list str\n doc \"Given a string s and a natural number n, you have been tasked to implement\\na function that returns a list of all words from string s that contain exactly\\nn consonants, in order these words appear in the string s.\\nIf the string s is empty then the function should return an empty list.\\nNote: you may assume the input string contains only letters and spaces.\\nExamples:\"\n ex selectwords \"Mary had a little lamb\" 4 = [\"little\"]\n ex selectwords \"Mary had a little lamb\" 3 = [\"Mary\" \"lamb\"]\n ex selectwords \"simple white space\" 2 = empty str\n ex selectwords \"Hello world\" 4 = [\"world\"]\n ex selectwords \"Uncle sam\" 3 = [\"Uncle\"]\n filter lam w == consonants w n fields s\n"
+   "reasoning_tokens": 6165,
+   "reasoning_tail": "urns \"\" due to oob, `isvowel \"\"` might be true if contains empty substring returns true (often any string contains empty string). Then iscons \"\" = false, not true. But in our valid indices, neighbors exist. For invalid range (we early return len<3), so no oob. In `closest` for len>=3, range indices valid, neighbors valid. So okay. But helper ex `iscons \"g\"` etc.\n\nIf `atc` ex `atc [\"a\"] 5 = \"\"`, returns \"\" as expected. Good.\n\nWould `contains` with empty needle return true? Doesn't matter. But `isvowel \"y\"` false because contains \"aeiouAEIOU\" \"y\" false. Good.\n\nLet's think if `contains \"aeiouAEIOU\" c` is correct order: signature contains str,str -> bool; likely `contains haystack needle`? The spec example `contains \"abc\" \"b\" = true` demonstrates yes. So `contains \"aeiouAEIOU\" c` checks if c in vowels. Good.\n\nNeed maybe `iscons` use `not isvowel c`; valid.\n\nLet's final. Ensure no extra text.",
+   "code": "fn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"U\" = true\n ex isvowel \"y\" = false\n contains \"aeiouAEIOU\" c\n\nfn iscons c:str -> bool\n ex iscons \"g\" = true\n ex iscons \"a\" = false\n ex iscons \"U\" = false\n not isvowel c\n\nfn atc cs:list str i:i64 -> str\n ex atc [\"a\" \"b\"] 1 = \"b\"\n ex atc [\"a\"] 5 = \"\"\n else at cs i \"\"\n\nfn closest chars:list str -> str\n ex closest split \"yogurt\" \"\" = \"u\"\n ex closest split \"quick\" \"\" = \"\"\n ex closest split \"ab\" \"\" = \"\"\n if < len chars 3 \"\"\n let idx rev filter lam i and isvowel atc chars i and iscons atc chars - i 1 iscons atc chars + i 1 range 1 - len chars 1\n atc chars else at idx 0 -1\n\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n closest split word \"\"\n"
   }
  },
  "queue": [
