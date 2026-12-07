@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T00:25:19+00:00",
+ "at": "2026-12-07T00:30:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,18 @@
   },
   "current_task": "T-117"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "aleph",
+  "spec": "experiments/devprobe/llms-none.txt",
+  "rep": "1",
+  "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
+  "done": 0,
+  "total": 156,
+  "first_pass": 0,
+  "final_pass": 0,
+  "last": null
+ },
  "queue": [
   {
    "id": "T-117",
@@ -87,9 +98,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T00:20:37+00:00",
-   "thinking": "The bash tool has its own timeout 120000ms default. I need to pass a larger timeout parameter. Let me re-run cargo test with the tool timeout set high (e.g. 1800000 ms). But careful: only one cargo test at a time. The previous one was killed by the tool? \"shell tool terminated command after exceeding timeout 120000 ms\". The process might still be running or killed. Let me check nothing is running. Actually the shell tool terminates the command, likely killing it. Let me run with a longer tool timeout.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -40; echo \"TEST_EXIT=${PIPESTATUS[0]}\"",
+   "updated": "2026-12-07T00:29:23+00:00",
+   "thinking": "Still no output after 2:23. The probe took 30s total including calibration? Actually the probe printed immediately after 30s. Here the calibration may be slow, or the process is not writing because stdout is buffered? The print uses flush=True, so should appear. Calibration does an empty model call; could take a while. Let me wait more. Also possible the model service is slow. Let me check again after ~3 min.",
+   "last_tool": "bash: sleep 180; echo \"--- log ---\"; tail -15 .agent-tmp/t117-rounds1.log; echo \"--- lines ---\"; wc -l experiments/results/EXP-005-nocard-r1-rounds1.jsonl 2>/dev/null || echo none; echo \"--- proc ---\"; ps -o pid,etime,cmd -p 1",
    "files_changed": 0
   }
  ]
