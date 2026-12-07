@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:18:43+00:00",
+ "at": "2026-12-07T15:19:46+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 118,
+  "done": 119,
   "total": 156,
-  "first_pass": 107,
-  "final_pass": 113,
+  "first_pass": 108,
+  "final_pass": 114,
   "last": {
-   "problem": "HumanEval_58_common",
-   "first": "no-compile",
+   "problem": "HumanEval_67_fruit_distribution",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 1804,
-   "reasoning_tail": "space? Body line has one leading space. \" sort uniq filter lam x isok index l2 x l1\". Let's count: col 1 space, col2 s,3 o,4 r,5 t,6 space,7 u,8 n,9 i,10 q,11 space,12 f,13 i,14 l,15 t,16 e,17 r,18 space,19 l,20 a,21 m,22 space,23 x,24 space,25 i,26 s,27 o,28 k,29 space,30 i (index). So error at `index`, expected res but found opt i64.\n\nAh `isok` signature: `isok e` 1 -> bool, but spec: `has e`/`isok e` 1 -> bool. `isok` likely expects `res`, and `has` expects `opt`. Let's inspect: Builtins list has `okor opt T|res T U,E->res T E`. In examples: `has some 1` -> true, `isok plus ok 41` -> true, `isok plus err \"x\"` -> false. So `has` for opt, `isok` for res. Yes. Use `has index l2 x` -> bool. That gives type bool.\n\nSo body: `sort uniq filter lam x has index l2 x l1`.\n\nNeed ensure `has` unary takes opt. Yes. Let's fix.\n\nCheck maybe `has` token is keyword and builtin. Good.\n\nFinal block only.",
-   "code": "fn common l1:list i64 l2:list i64 -> list i64\n doc \"Return sorted unique common elements for two lists.\"\n ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n ex common [5 3 2 8] [3 2] = [2 3]\n sort uniq filter lam x has index l2 x l1\n"
+   "rounds": 1,
+   "reasoning_tokens": 3512,
+   "reasoning_tail": "body is an expression. The expression `> x -1` could potentially consume more? `>` arity 2 takes `x` and `-1`. Then done. So filter's first argument complete. Second arg starts `map`. Good. It's deterministic because operators have arity. Fine.\n\nFor map: `lam t toint t` - lambda body `toint t`, toint arity 1. Could map's second argument be `t`? No because lambda body consumes `toint t`. Then `fields s` remains as map second arg. Good.\n\nMaybe function call syntax is prefix with arity from signature. `toint t` is application. Fine.\n\nLet's also think if `let nums filter lam x > x -1 map lam t toint t fields s` could let expression parse the entire rest. Yes.\n\nNo helper dependencies between ex? Fine.\n\nShould I add ex for toint \"0\" maybe not needed. At least one. Good.\n\nCould use `else int t -1`. `int` returns res i64 str. Else returns i64. Good.\n\nNow ensure no `use` needed. No.\n\nLet's final.",
+   "code": "fn toint t:str -> i64\n ex toint \"5\" = 5\n ex toint \"x\" = -1\n else int t -1\n\nfn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let nums filter lam x > x -1 map lam t toint t fields s\n - n sum nums\n"
   }
  },
  "queue": [
