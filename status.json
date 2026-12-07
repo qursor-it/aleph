@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:13:24+00:00",
+ "at": "2026-12-07T15:18:43+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 109,
+  "done": 118,
   "total": 156,
-  "first_pass": 100,
-  "final_pass": 104,
+  "first_pass": 107,
+  "final_pass": 113,
   "last": {
-   "problem": "HumanEval_52_below_threshold",
-   "first": "pass",
+   "problem": "HumanEval_58_common",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 629,
-   "reasoning_tail": "y >= threshold\". yes.\n\nPotential issue `bel owthreshold`? Named belowthreshold valid ident. Type list i64 syntax yes. doc and ex.\n\nCould just answer code. Need one ```aleph block. No helper. Let's verify ex: [1 2 4 10] t100, filter x<100 keeps 4, len=4 equals 4 true. Second [1 20 4 10] t5, keeps 1,4 len2 vs 4 false.\n\nNeed maybe preserve body canonical order? Header then body. Since ex lines after doc. Code:\n\nfn belowthreshold l:list i64 t:i64 -> bool\n doc \"Return True if all numbers in the list l are below threshold t.\"\n ex belowthreshold [1 2 4 10] 100 = true\n ex belowthreshold [1 20 4 10] 5 = false\n == len l len filter lam x < x t l\n\nCheck Aleph syntax for lambda: `lam x < x t` yes. body `== len l len filter lam x < x t l`. Could there be ambiguity: `filter` arg lambda `lam x < x t` and list l. Fine.\n\nBut test expected? They want complete function. Keep header/doc/ex. Answer only code.",
-   "code": "fn belowthreshold l:list i64 t:i64 -> bool\n doc \"Return True if all numbers in the list l are below threshold t.\"\n ex belowthreshold [1 2 4 10] 100 = true\n ex belowthreshold [1 20 4 10] 5 = false\n == len l len filter lam x < x t l\n"
+   "rounds": 2,
+   "reasoning_tokens": 1804,
+   "reasoning_tail": "space? Body line has one leading space. \" sort uniq filter lam x isok index l2 x l1\". Let's count: col 1 space, col2 s,3 o,4 r,5 t,6 space,7 u,8 n,9 i,10 q,11 space,12 f,13 i,14 l,15 t,16 e,17 r,18 space,19 l,20 a,21 m,22 space,23 x,24 space,25 i,26 s,27 o,28 k,29 space,30 i (index). So error at `index`, expected res but found opt i64.\n\nAh `isok` signature: `isok e` 1 -> bool, but spec: `has e`/`isok e` 1 -> bool. `isok` likely expects `res`, and `has` expects `opt`. Let's inspect: Builtins list has `okor opt T|res T U,E->res T E`. In examples: `has some 1` -> true, `isok plus ok 41` -> true, `isok plus err \"x\"` -> false. So `has` for opt, `isok` for res. Yes. Use `has index l2 x` -> bool. That gives type bool.\n\nSo body: `sort uniq filter lam x has index l2 x l1`.\n\nNeed ensure `has` unary takes opt. Yes. Let's fix.\n\nCheck maybe `has` token is keyword and builtin. Good.\n\nFinal block only.",
+   "code": "fn common l1:list i64 l2:list i64 -> list i64\n doc \"Return sorted unique common elements for two lists.\"\n ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n ex common [5 3 2 8] [3 2] = [2 3]\n sort uniq filter lam x has index l2 x l1\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T14:57:21+00:00",
-   "thinking": "80 sessions at ~46 min. Another ~57 min. Poll 20 min.",
-   "last_tool": "bash: sleep 1200; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; tail -2 .agent-tmp/t109.log; wc -l experiments/results/EXP-002-full-base-r2.jsonl",
+   "updated": "2026-12-07T15:17:36+00:00",
+   "thinking": "115 at ~66 min. ~41 left ≈ 20-25 min. Poll 15 min.",
+   "last_tool": "bash: sleep 900; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; tail -2 .agent-tmp/t109.log; wc -l experiments/results/EXP-002-full-base-r2.jsonl",
    "files_changed": 1
   }
  ]
