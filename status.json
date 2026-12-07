@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:38:04+00:00",
+ "at": "2026-12-07T15:43:41+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 138,
+  "done": 142,
   "total": 156,
-  "first_pass": 124,
-  "final_pass": 133,
+  "first_pass": 128,
+  "final_pass": 137,
   "last": {
-   "problem": "HumanEval_69_search",
+   "problem": "HumanEval_77_iscube",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7586,
-   "reasoning_tail": "nsider if using `max` inside fold for top, then `min` for lim. Could simplify to `let lim min fold lam a x max a x 0 lst len lst`; but separate top/lim clearer.\n\nNow, maybe `let` body grammar: \"Body: <=1 doc, ex E = E+ (E001; unless main/effectful), let/do/if c E (return E if c)*, one result E.\" So multiple lets allowed. Yes.\n\nNow, ensure function `search` has a result expression after lets. Yes.\n\nAnswer.\n\nWait, the doc says \"Each helper function (each with at least one ex line)\" — we have helper `good` that calls `freq`; its ex line works. Fine.\n\nPotential issue: `ex good [4 1] 4 = false` uses `4` and list, all fine.\n\nLet's maybe include an ex for `freq` on empty? Not necessary.\n\nNow final code.\n\nOne more thought: The examples in the prompt are \"All check-clean\" and they use `ex` lines with `ok`, etc. Our ex lines are simple.\n\nCould the doc line exceed line length? no limit.\n\nNow final.",
-   "code": "fn freq xs:list i64 v:i64 -> i64\n ex freq [1 2 2] 2 = 2\n ex freq [3] 2 = 0\n len filter lam x == x v xs\nfn good xs:list i64 v:i64 -> bool\n ex good [1 2 2] 2 = true\n ex good [4 1] 4 = false\n >= freq xs v v\nfn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n let top fold lam a x max a x 0 lst\n let lim min top len lst\n fold lam a x max a x -1 filter lam i good lst i range 1 + lim 1\n"
+   "reasoning_tokens": 20509,
+   "reasoning_tail": "Good.\n\nPotential issue: For `cubecheck n + mid 1 hi`, the parser might parse `+ mid 1` as an argument and then `hi` as another argument? Function arity fixed 3, so yes.\n\nNow, `ex cubecheck 2 0 2097151 = false` calls with three args. Good.\n\nLet's maybe include a fourth helper ex for a larger cube like `ex cubecheck 1000 0 2097151 = true`. Not needed. Three enough.\n\nPotential issue: Could the helper ex line `ex cubecheck 0 0 2097151 = true` evaluate to true but binary search recursion uses `cubecheck` itself, which might be affected by ex? No.\n\nNow, final answer. Ensure code block language tag `aleph`. Only one block.\n\nLet's also consider if the final line `cubecheck a 0 2097151` for a=0 returns true. Yes.\n\nPotential issue: If a is negative and not min, `neg a` for a = -9223372036854775807 -> 9223372036854775807, safe. Good.\n\nPotential issue: If a is positive, cubecheck. Good.\n\nNow, final.",
+   "code": "fn cubecheck n:i64 lo:i64 hi:i64 -> bool\n ex cubecheck 64 0 2097151 = true\n ex cubecheck 2 0 2097151 = false\n ex cubecheck 0 0 2097151 = true\n let mid / + lo hi 2\n let sq * mid mid\n let c * sq mid\n if > lo hi false\n if == c n true\n if < c n cubecheck n + mid 1 hi\n cubecheck n lo - mid 1\nfn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n if and < a 0 == + a 9223372036854775807 -1 true\n if < a 0 cubecheck neg a 0 2097151\n cubecheck a 0 2097151\n"
   }
  },
  "queue": [
