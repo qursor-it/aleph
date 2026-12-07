@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T23:53:49+00:00",
+ "at": "2026-12-07T23:59:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 124,
+  "done": 127,
   "total": 156,
-  "first_pass": 106,
-  "final_pass": 121,
+  "first_pass": 109,
+  "final_pass": 124,
   "last": {
-   "problem": "HumanEval_129_minPath",
+   "problem": "HumanEval_132_is_nested",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 18193,
-   "reasoning_tail": "iqueness; no.\n\nWait, the Loki solution initializes min_neighbor = n*n+1 and loops over neighbors of cell with value 1. It then alternates 1, min_neighbor. It passed. So yes.\n\nPotential issue: The min neighbor of 1 might be some m, but at position 2, is the constraint that path cannot go off grid or revisit? no. It can go back to 1. So yes.\n\nNow, final answer.\n\nBut let's ensure we don't accidentally include markdown outside block. The final answer should be exactly block. Good.\n\nLet's craft final with all lines.\n\nOne more thought: The helper ex for `cell` uses grid [[1 2] [3 4]] and value 4 at (1,1). okay.\n\nPotential issue: `ex cell [[1 2] [3 4]] 1 1 = 4` The ex syntax `ex E = E`; E = `cell [[1 2] [3 4]] 1 1`. Should parse. Fine.\n\nNow, maybe the doc line must be immediately after function header; helpers before target not an issue. Target has doc and ex lines exactly. Good.\n\nLet's output.",
-   "code": "fn cell grid:list list i64 r:i64 c:i64 -> i64\n ex cell [[1 2] [3 4]] 1 1 = 4\n let row nth grid r\n else at row c 0\n\nfn rowindex grid:list list i64 v:i64 r:i64 -> i64\n ex rowindex [[1 2] [3 4]] 4 0 = 1\n if >= r len grid 0\n let row nth grid r\n let found index row v\n if has found r\n rowindex grid v + r 1\n\nfn colindex grid:list list i64 v:i64 -> i64\n ex colindex [[1 2] [3 4]] 4 = 1\n let r rowindex grid v 0\n let row nth grid r\n let found index row v\n else found 0\n\nfn neigh grid:list list i64 r:i64 c:i64 -> list i64\n ex neigh [[1 2] [3 4]] 0 0 = [3 2]\n let row nth grid r\n let up if > r 0 [cell grid - r 1 c] empty i64\n let down if < r - len grid 1 [cell grid + r 1 c] empty i64\n let left if > c 0 [cell grid r - c 1] empty i64\n let right if < c - len row 1 [cell grid r + c 1] empty i64\n cat cat up down cat left right\n\nfn best grid:list list i64 r:i64 c:i64 -> i64\n ex best [[1 2] [3 4]] 0 0 = 2\n let ns neigh grid r c\n let ss sort ns\n nth ss 0\n\nfn minpath grid:list list i64 k:i64 -> list i64\n doc \"Given a grid with N rows and N columns (N >= 2) and a positive integer k,\\neach cell of the grid contains a value. Every integer in the range [1, N * N]\\ninclusive appears exactly once on the cells o"
+   "reasoning_tokens": 18919,
+   "reasoning_tail": "orms a chain of 4 comparisons. Good.\n\nNow, maybe the parser requires parentheses? No parens in Aleph.\n\nNow, final.\n\nBut wait, there's a subtlety: In Aleph, `and` and `or` are keywords, but the body line could potentially be parsed as a statement `if`? No.\n\nNow, I'll produce the final answer.\n\nOne more thought: The function's `ex` lines include `ex isnested \"[[]]\" = true` etc. Our body uses `split string \"\"` which on `\"[[]]\"` works. Good.\n\nNow, could `split` of `\"[]\"` with delimiter `\"\"` produce list `[\"[\" \"]\"]`? Yes per spec: `split s \"\"` -> Unicode chars. Good.\n\nNow, maybe `split` on a string containing no delimiter returns? Fine.\n\nNow, final code:\n\n```\nfn isnested string:str -> bool\n doc \"...\"\n ex ...\n let chars split string \"\"\n let n len chars\n ...\n and ...\n```\n\nLet's ensure all lines have exactly one leading space except header. In code block, indentation visible.\n\nNow, final answer.",
+   "code": "fn isnested string:str -> bool\n doc \"Create a function that takes a string as input which contains only square brackets.\\nThe function should return True if and only if there is a valid subsequence of brackets\\nwhere at least one bracket in the subsequence is nested.\"\n ex isnested \"[[]]\" = true\n ex isnested \"[]]]]]]][[[[[]\" = false\n ex isnested \"[][]\" = false\n ex isnested \"[]\" = false\n ex isnested \"[[][]]\" = true\n ex isnested \"[[]][[\" = true\n let chars split string \"\"\n let n len chars\n let first else index chars \"[\" -1\n let after slice chars + first 1 n\n let secondrel else index after \"[\" -1\n let second if < secondrel 0 -1 + first + 1 secondrel\n let revchars rev chars\n let revfirst else index revchars \"]\" -1\n let afterrev slice revchars + revfirst 1 n\n let revsecondrel else index afterrev \"]\" -1\n let revsecond if < revsecondrel 0 -1 + revfirst + 1 revsecondrel\n let lastbefore if < revsecond 0 -1 - - n 1 revsecond\n and >= first 0 and >= second 0 and >= lastbefore 0 < second lastbefore\n"
   }
  },
  "queue": [
