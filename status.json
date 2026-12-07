@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:59:58+00:00",
+ "at": "2026-12-07T04:05:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-117"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "experiments/devprobe/llms-none.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 86,
-  "total": 156,
-  "first_pass": 1,
-  "final_pass": 1,
-  "last": {
-   "problem": "HumanEval_89_encrypt",
-   "first": "no-compile",
-   "final": "no-compile",
-   "rounds": 1,
-   "reasoning_tokens": 19199,
-   "reasoning_tail": " one line to avoid newline issues:\n```\n if i >= n then acc else encrypt_from s (i + 1) n (acc + shift (s[i]))\n```\nOne line. That's safe for line-oriented parsers. And the function body is one line. Good.\n\nSo final:\n```\nfn encrypt ...\n doc ...\n ex ...\n encrypt_from s 0 (len s) \"\"\n\nfn encrypt_from ...\n ex ...\n if i >= n then acc else encrypt_from s (i + 1) n (acc + shift (s[i]))\n\nfn shift ...\n ex ...\n if c == \"a\" then \"e\" else if ... else c\n```\nThis is compact and parse-friendly. The long shift line might be okay. Let's do that.\n\nBut if the language's `if` is a statement requiring blocks, one-line `if then else` fails anyway. Fine.\n\nLet's ensure the shift line doesn't wrap in the output; the API may wrap visually, but it's one line. We'll output one long line.\n\nOne more thing: The helper `shift` could be replaced by a `match` with a single line? no.\n\nI'll finalize with the compact version.",
-   "code": "fn encrypt s:str -> str\n doc \"Create a function encrypt that takes a string as an argument and\\nreturns a string encrypted with the alphabet being rotated.\\nThe alphabet should be rotated in a manner such that the letters\\nshift down by two multiplied to two places.\\nFor example:\"\n ex encrypt \"hi\" = \"lm\"\n ex encrypt \"asdfghjkl\" = \"ewhjklnop\"\n ex encrypt \"gf\" = \"kj\"\n ex encrypt \"et\" = \"ix\"\n encrypt_from s 0 (len s) \"\"\n\nfn encrypt_from s:str i:int n:int acc:str -> str\n ex encrypt_from \"hi\" 0 2 \"\" = \"lm\"\n if i >= n then acc else encrypt_from s (i + 1) n (acc + shift (s[i]))\n\nfn shift c:str -> str\n ex shift \"h\" = \"l\"\n if c == \"a\" then \"e\" else if c == \"b\" then \"f\" else if c == \"c\" then \"g\" else if c == \"d\" then \"h\" else if c == \"e\" then \"i\" else if c == \"f\" then \"j\" else if c == \"g\" then \"k\" else if c == \"h\" then \"l\" else if c == \"i\" then \"m\" else if c == \"j\" then \"n\" else if c == \"k\" then \"o\" else if c == \"l\" then \"p\" else if c == \"m\" then \"q\" else if c == \"n\" then \"r\" else if c == \"o\" then \"s\" else if c == \"p\" then \"t\" else if c == \"q\" then \"u\" else if c == \"r\" then \"v\" else if c == \"s\" then \"w\" else if c == \"t\" then \"x\" else if c == \"u\" then \"y\" else if c == \"v\" then \"z\" else if c ="
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-117",
@@ -106,9 +87,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T03:22:12+00:00",
-   "thinking": "At 2:55, 74 sessions. Rate ~23 sessions / 54 min ≈ 2.35 min/session. Remaining to timeout 13000s = 216.7 min; we're at 175 min. ~41 min left. That'll add ~17 sessions → ~91 sessions when timeout kills it. Then commit partial and resume next iteration (~65 remaining ≈ 2.5h next).\n\nContinue monitoring ~45 min.",
-   "last_tool": "bash: for i in $(seq 1 25); do if kill -0 1471372 2>/dev/null; then sleep 120; else echo \"process ended\"; break; fi; done; echo \"--- lines ---\"; wc -l experiments/results/EXP-005-nocard-r1-rounds1.jsonl 2>/dev/null; echo \"--- ",
+   "updated": "2026-12-07T04:04:46+00:00",
+   "thinking": "The orchestrator added commit `7e7578a loop: hold T-117 until the owner sizes it` at some point during/after the run started. Let me check what that commit changed — possibly TASKS.md marking T-117 BLOCKED or a note. This matters because I based the run on the earlier TASKS (line 146-148 had the DECISION allowing the run). Let me inspect 7e7578a.",
+   "last_tool": "bash: git show --stat 7e7578a; echo \"==== diff ====\"; git show 7e7578a -- TASKS.md | head -60",
    "files_changed": 1
   }
  ]
