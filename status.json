@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:19:46+00:00",
+ "at": "2026-12-07T15:24:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 119,
+  "done": 125,
   "total": 156,
-  "first_pass": 108,
-  "final_pass": 114,
+  "first_pass": 112,
+  "final_pass": 120,
   "last": {
-   "problem": "HumanEval_67_fruit_distribution",
+   "problem": "HumanEval_70_strange_sort_list",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3512,
-   "reasoning_tail": "body is an expression. The expression `> x -1` could potentially consume more? `>` arity 2 takes `x` and `-1`. Then done. So filter's first argument complete. Second arg starts `map`. Good. It's deterministic because operators have arity. Fine.\n\nFor map: `lam t toint t` - lambda body `toint t`, toint arity 1. Could map's second argument be `t`? No because lambda body consumes `toint t`. Then `fields s` remains as map second arg. Good.\n\nMaybe function call syntax is prefix with arity from signature. `toint t` is application. Fine.\n\nLet's also think if `let nums filter lam x > x -1 map lam t toint t fields s` could let expression parse the entire rest. Yes.\n\nNo helper dependencies between ex? Fine.\n\nShould I add ex for toint \"0\" maybe not needed. At least one. Good.\n\nCould use `else int t -1`. `int` returns res i64 str. Else returns i64. Good.\n\nNow ensure no `use` needed. No.\n\nLet's final.",
-   "code": "fn toint t:str -> i64\n ex toint \"5\" = 5\n ex toint \"x\" = -1\n else int t -1\n\nfn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let nums filter lam x > x -1 map lam t toint t fields s\n - n sum nums\n"
+   "reasoning_tokens": 3037,
+   "reasoning_tail": "dd body and helpers. Typically answer function first then helper. We'll do target first, helper after.\n\nNeed verify ex lines in target: `ex strangesortlist empty i64 = empty i64`. Is empty i64 type list i64? Yes.\n\nPotential issue with using `sort` in target; no capability. fine.\n\nLet's consider if `map` lambda can capture `s` and `n` in helper. The example `filter lam i > else at xs i 0 t range 0 len xs` captures xs and t. So yes likely.\n\nBut wait examples: in `above xs... t...`, lambda `lam i > else at xs i 0 t range 0 len xs` captures `xs`, `t`. So capturing locals in lambda works. Good.\n\nAlternative no helper, but helper ensures ex. Fine.\n\nNeed maybe helper ex cannot use `mix` name if builtin? Builtins list no mix. Fine.\n\nCheck `fn mix s:list i64 n:i64 -> list i64`: syntax `fn NAME PARAM* -> TYPE`, params `x:T`. So `s:list i64` yes. Type `list i64`. Fine.\n\nNow we need only code block.",
+   "code": "fn strangesortlist lst:list i64 -> list i64\n doc \"Given list of integers, return list in strange order.\\nStrange sorting, is when you start with the minimum value,\\nthen maximum of the remaining integers, then minimum and so on.\\n\\nExamples:\"\n ex strangesortlist [1 2 3 4] = [1 4 2 3]\n ex strangesortlist [5 5 5 5] = [5 5 5 5]\n ex strangesortlist empty i64 = empty i64\n mix sort lst len lst\n\nfn mix s:list i64 n:i64 -> list i64\n ex mix [1 2 3 4] 4 = [1 4 2 3]\n map lam i if == 0 % i 2 nth s / i 2 nth s - - n 1 / i 2 range 0 n\n"
   }
  },
  "queue": [
