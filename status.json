@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T08:51:37+00:00",
+ "at": "2026-12-07T08:56:40+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 5,
+  "done": 14,
   "total": 30,
-  "first_pass": 5,
-  "final_pass": 5,
+  "first_pass": 12,
+  "final_pass": 13,
   "last": {
-   "problem": "HumanEval_29_filter_by_prefix",
+   "problem": "HumanEval_75_is_multiply_prime",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 115,
-   "reasoning_tail": "Need implement filterbyprefix list str prefix -> list str. Use filter lam s starts s prefix strings. No helper needed. Need check ex `filterbyprefix empty str \"a\" = empty str`. `empty str` is typed empty list. Function param strings:list str. `filter lam s starts s prefix strings`. starts builtin str,str->bool. Works.\n\nNo helper. But \"each with at least one ex line\" only if helper. Body just result.\n\nT005: lambda binder `s` fine. None.\n\nAnswer code only block.",
-   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
+   "reasoning_tokens": 3423,
+   "reasoning_tail": "ue\n == countprime a 2 0 3\n```\n\nNeed check line with nested if: `if < n 2 c if > * d d n if > n 1 + c 1 c if == % n d 0 countprime / n d d + c 1 countprime n + d 1 c`\n\nLet's parse carefully:\nOuter if:\n- condition `< n 2` (n<2)\n- then `c`\n- else starts at `if > * d d n ...`\nSecond if:\n- condition `> * d d n` (d*d > n)\n- then `if > n 1 + c 1 c` (if n>1 then c+1 else c)\n- else starts `if == % n d 0 ...`\nThird if:\n- condition `== % n d 0`\n- then `countprime / n d d + c 1`\n- else `countprime n + d 1 c`\nCorrect.\n\nNeed ensure `if > n 1 + c 1 c` parse: condition `> n 1`, then `+ c 1`, else `c`. Good.\n\nNo `%` with 0 d? d starts 2 and increments, n positive. Good.\n\nCould there be T005 because binder `c` in countprime and main? no.\n\nPotential issue with `ex countprime 8 2 0 = 3` may be considered an example of helper; okay.\n\nShould we include only one helper ex minimum; we have 3. Fine.\n\nNow answer.",
+   "code": "fn countprime n:i64 d:i64 c:i64 -> i64\n ex countprime 30 2 0 = 3\n ex countprime 8 2 0 = 3\n ex countprime 1 2 0 = 0\n if < n 2 c if > * d d n if > n 1 + c 1 c if == % n d 0 countprime / n d d + c 1 countprime n + d 1 c\nfn ismultiplyprime a:i64 -> bool\n doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"\n ex ismultiplyprime 30 = true\n == countprime a 2 0 3\n"
   }
  },
  "queue": [
