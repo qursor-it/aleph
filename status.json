@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T08:20:15+00:00",
+ "at": "2026-12-07T08:25:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 148,
+  "done": 150,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_155_even_odd_count",
+   "problem": "HumanEval_157_right_angle_triangle",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 10995,
-   "reasoning_tail": "or absval and countdigits.\n\nOne concern: can `ex` use negative number `absval -12 = 12`? Yes, application to -12; parser must handle negative literal as argument. The given ex uses `evenoddcount -12`, so fine.\n\nAnother concern: `ex countdigits 123 0 0 = tup0 1 2` valid.\n\n`ex absval 7 = 7`.\n\nDoc strings: for helpers, I'll write with blank line? Not needed.\n\nFinal answer one aleph block only. The user said \"Answer with the complete code in one ```aleph block and nothing else.\" So no explanation. Just code block.\n\nLet me double check the count logic with n=123:\nn=123: n<1 false; n%2 = 1 <1 false → odd: countdigits 12 e o+1. n=12: n%2=0 <1 true → even: countdigits 1 e+1 o+1. n=1: 1%2=1 false → odd: countdigits 0 e+1 o+2. n=0: <1 true → tup0 1 2. Correct.\n\nn=-12 absval=12: n=12 even → e=1, n=1 odd → o=1, n=0 → tup0 1 1. Correct.\n\nn=0: abs 0, n<1 true → tup0 0 0. Correct.\n\nGood.\n\nNow write it.",
-   "code": "type tup0 a:i64 b:i64\n\nfn absval n:i64 -> i64\n doc \"Return the absolute value of an integer.\"\n ex absval -12 = 12\n ex absval 7 = 7\n if n < 0 then 0 - n else n\n\nfn countdigits n:i64 e:i64 o:i64 -> tup0\n doc \"Count even and odd digits of a non-negative integer.\"\n ex countdigits 0 0 0 = tup0 0 0\n ex countdigits 123 0 0 = tup0 1 2\n if n < 1 then tup0 e o else if n % 2 < 1 then countdigits (n / 10) (e + 1) o else countdigits (n / 10) e (o + 1)\n\nfn evenoddcount num:i64 -> tup0\n doc \"Given an integer. return a tuple that has the number of even and odd digits respectively.\\n\\n Example:\"\n ex evenoddcount -12 = tup0 1 1\n ex evenoddcount 123 = tup0 1 2\n countdigits (absval num) 0 0\n"
+   "reasoning_tokens": 4670,
+   "reasoning_tail": "y likely indented.\n\nOk final.\n\nBut maybe I should use `if` to be safe with boolean operators? No.\n\nLet me write final code exactly, keeping the doc string as in prompt. The prompt's doc uses `\\\"` because it's JSON-escaped; actual code should have `\"`.\n\nDoc:\n\"Given the lengths of the three sides of a triangle. Return True if the three\\nsides form a right-angled triangle, False otherwise.\\nA right-angled triangle is a triangle in which one angle is right angle or\\n90 degree.\\nExample:\"\n\nIn actual Aleph source, the `\\n` should be escape sequences inside string (as prompt shows). Keep them literally as backslash-n. So in the code block:\n\n```\n  doc \"Given the lengths of the three sides of a triangle. Return True if the three\\nsides form a right-angled triangle, False otherwise.\\nA right-angled triangle is a triangle in which one angle is right angle or\\n90 degree.\\nExample:\"\n```\n\nYes.\n\nFinal.",
+   "code": "fn rightangletriangle a:i64 b:i64 c:i64 -> bool\n  doc \"Given the lengths of the three sides of a triangle. Return True if the three\\nsides form a right-angled triangle, False otherwise.\\nA right-angled triangle is a triangle in which one angle is right angle or\\n90 degree.\\nExample:\"\n  ex rightangletriangle 3 4 5 = true\n  ex rightangletriangle 1 2 3 = false\n  (a * a + b * b == c * c) || (a * a + c * c == b * b) || (b * b + c * c == a * a)\n"
   }
  },
  "queue": [
