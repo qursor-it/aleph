@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T16:05:00+00:00",
+ "at": "2026-12-07T16:12:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 167,
+  "done": 169,
   "total": 156,
-  "first_pass": 152,
-  "final_pass": 162,
+  "first_pass": 153,
+  "final_pass": 164,
   "last": {
-   "problem": "HumanEval_84_solve",
-   "first": "pass",
+   "problem": "HumanEval_85_add",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 1614,
-   "reasoning_tail": "required for answer, just code.\n\nPotential issue: `digits` recursion uses `%` i64 okay. `if == n 0 0 ...` fine.\n\nBut is `digits` used before definition? Order free.\n\nOne concern: function body canonical order: ex lines must precede lets and result. Yes.\n\nAnother concern: T005 says params/lets/binders may not reuse a fn/local name. Our param `n` doesn't conflict.\n\nDo we need `doc` only on solve? Keep.\n\nCould just write solve with helper. Answer only code block.\n\nLet's double-check function names: `digits` and `tobin` unique and not builtin. `binacc`.\n\nBut `ex` examples hermetic: helpers ex lines no effects. Fine.\n\nOne subtlety: The ex lines in helpers use empty string `\"\"` in binacc. Does `ex binacc 6 \"\"` compile? params typed, string literal empty allowed. Good.\n\nBut canonical: `ex digits 1000 = 1` expected output i64, fine.\n\nLet's consider stack? no.\n\nWrite code in one aleph block only.",
-   "code": "fn digits n:i64 -> i64\n ex digits 1000 = 1\n ex digits 147 = 12\n if == n 0 0 + % n 10 digits / n 10\nfn binacc n:i64 acc:str -> str\n ex binacc 6 \"\" = \"110\"\n ex binacc 12 \"\" = \"1100\"\n if == n 0 acc binacc / n 2 cat show % n 2 acc\nfn tobin n:i64 -> str\n ex tobin 0 = \"0\"\n ex tobin 6 = \"110\"\n if == n 0 \"0\" binacc n \"\"\nfn solve n:i64 -> str\n doc \"Given a positive integer N, return the total sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\n ex solve 1000 = \"1\"\n ex solve 150 = \"110\"\n ex solve 147 = \"1100\"\n tobin digits n\n"
+   "rounds": 2,
+   "reasoning_tokens": 4979,
+   "reasoning_tail": " both index 1 and 3 selected, sum [1,3]=4, not 1. It returned 1, so only index 1 selected. Condition worked. Good. Our fix map values.\n\nBut wait previous code `sum filter lam i and == 1 % i 2 == 0 % else at lst i 0 2 range 0 len lst` returned 1 meaning filter selected [1] only. That matches even value at index1=2, index3=7 odd. Great.\n\nTherefore fix just map.\n\nNeed output only code block. The doc/ex lines unchanged.\n\nLet's ensure `sum map lam i else at lst i 0 filter lam j ...` parse: `sum` takes one arg; `map` takes function and list. The `map`'s second arg is `filter lam j ... range...`. Then `sum` of it. Good.\n\nPotential issue: inside outer lambda, `else at lst i 0` uses variable `i` bound. Fine.\n\nCould use `nth`? no.\n\nOne possible subtlety: T005 says binders may not reuse a param/local/fn/ctor/builtin name. We use `i` and `j`; no conflict. `j` not builtin. Fine.\n\nLet's produce final.",
+   "code": "fn add lst:list i64 -> i64\n doc \"Given a non-empty list of integers lst. add the even elements that are at odd indices..\\n\\nExamples:\"\n ex add [4 2 6 7] = 2\n sum map lam i else at lst i 0 filter lam j and == 1 % j 2 == 0 % else at lst j 0 2 range 0 len lst\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T16:01:04+00:00",
-   "thinking": "while the `timeout` process had a different PID? Let me think: In bash, `nohup timeout ... &` — `$!` is the PID of `timeout` (after job control). If the tool killed the shell/process group, timeout would die too. We checked 1 minute later: not running. And the log was empty and JSONL absent. So no.\n\nAlternative: maybe I ran the poll commands in a *persistent shell session* and the `sleep` commands kept the shell busy; no issue.\n\nHmm, wait. What if the JSONL file is on a filesystem that showed cached content? Unlikely to duplicate.\n\nLet me compare line 1 and line 2 with cmp. Also check the number of lines in the log vs records now, and check whether *all* records are duplicated pairs or the duplicate pattern is \"first 84 names duplicated once\" (i.e., records 1-84 duplicated as 85-168). Earlier recs[:2] = same name, so adjacent duplicates. Let me list names of first 6 records with indices.",
-   "last_tool": "bash: {}",
+   "updated": "2026-12-07T16:08:47+00:00",
+   "thinking": "The duplicate process is gone; the tracked harness continues alone. Waiting for the remaining sessions.",
+   "last_tool": "bash: sleep 900; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; python3 - <<'EOF'\nimport json\np='experiments/results/EXP-002-full-base-r2.jsonl'\nrecs=[json.loads(l) for l in open(p)]\n",
    "files_changed": 1
   }
  ]
