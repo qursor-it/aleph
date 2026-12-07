@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:47:51+00:00",
+ "at": "2026-12-07T14:53:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 70,
+  "done": 77,
   "total": 156,
-  "first_pass": 66,
-  "final_pass": 69,
+  "first_pass": 72,
+  "final_pass": 75,
   "last": {
-   "problem": "HumanEval_35_max_element",
+   "problem": "HumanEval_43_pairs_sum_to_zero",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1369,
-   "reasoning_tail": "fold`. Good.\n\nWould this be considered \"body\" with no helper? yes.\n\nBut maybe simpler without empty handling. We can include.\n\nWait, `len` works on list. For empty list, fold over `slice l 1 len l` maybe slice empty list returns [] fine. Return nth l 0 only if nonempty. So no trap for empty.\n\nBut semantics of max on list with all negative okay.\n\nNeed possibly \"fold lam a x max a x nth l 0 slice l 1 len l\" parse. `fold` arity 3: arg1 `lam a x max a x`, arg2 `nth l 0`, arg3 `slice l 1 len l`. The lam body `max a x`: max takes 2 args, done. Good. But `nth l 0` is seed. Fine.\n\nWould `nth l 0` for one-element list returns first; fold over empty returns seed. Good.\n\nAnswer just code. Ensure no markdown besides code block. The instruction \"Answer with the complete code in one ```aleph block and nothing else.\" So output only block.\n\nNeed maybe `doc` line order after signature. yes.\n\nLet's final.",
-   "code": "fn maxelement l:list i64 -> i64\n doc \"Return maximum element in the list.\"\n ex maxelement [1 2 3] = 3\n ex maxelement [5 3 -5 2 -3 3 9 0 123 1 -10] = 123\n if == len l 0 0 fold lam a x max a x nth l 0 slice l 1 len l\n"
+   "reasoning_tokens": 5423,
+   "reasoning_tail": "satisfied.\n\nOne more thought: The `if` line in `hassum` has nested `if` but no parentheses. Is prefix expression parsing unambiguous? Yes, arity-driven. However, `if >= j len xs false if ...` could parse `if` cond `>= j len xs false if ...`? `>=` arity 2, so cond consumes `j` and `len xs` (len arity 1). Then false. Good.\n\nPotential issue: `== + else at xs i 0 else at xs j 0 0` — `==` second arg `0`. But `0` could be consumed by `+`? `+` already has two args: `else at xs i 0` and `else at xs j 0`. So `0` remains for `==`. Good.\n\nPotential issue: `hassum xs i + j 1`: `hassum` takes xs, i, then `+ j 1`. Good.\n\nPotential issue: In `anypair`, `hassum xs i + i 1` uses i both. Good.\n\nPotential issue: `if >= i len xs false if hassum xs i + i 1 true anypair xs + i 1` - after `hassum` cond, then true, else anypair. Good.\n\nCould we simplify to `if or cond1 cond2 true ...`? Not needed.\n\nLet's final.",
+   "code": "fn hassum xs:list i64 i:i64 j:i64 -> bool\n ex hassum [1 -1] 0 1 = true\n if >= j len xs false if == + else at xs i 0 else at xs j 0 0 true hassum xs i + j 1\nfn anypair xs:list i64 i:i64 -> bool\n ex anypair [1 -1] 0 = true\n if >= i len xs false if hassum xs i + i 1 true anypair xs + i 1\nfn pairssumtozero l:list i64 -> bool\n doc \"pairssumtozero takes a list of integers as an input.\\nit returns True if there are two distinct elements in the list that sum to zero, and False otherwise.\"\n ex pairssumtozero [1 3 5 0] = false\n ex pairssumtozero [1 3 -2 1] = false\n ex pairssumtozero [1 2 3 7] = false\n ex pairssumtozero [2 4 -5 3 5 7] = true\n ex pairssumtozero [1] = false\n anypair l 0\n"
   }
  },
  "queue": [
