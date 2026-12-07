@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T04:36:24+00:00",
+ "at": "2026-12-07T04:39:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,24 +15,24 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 84,
+  "done": 85,
   "total": 30,
-  "first_pass": 72,
-  "final_pass": 83,
+  "first_pass": 73,
+  "final_pass": 84,
   "last": {
-   "problem": "HumanEval_124_valid_date",
+   "problem": "HumanEval_127_intersection",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 12855,
-   "reasoning_tail": "ant? \"Col 0 = item; one space = fn body line.\" Body lines are line-based. So yes each line. An `if` body line with 2 args after if = early return. The spec explicitly. Good.\n\nBut is the syntax `if c E` exactly, or `if c` then E? It says `if c E` return E if c. So `if != len parts 3 false` is correct.\n\nHowever, possible ambiguity: The parser may parse `if != len parts 3 false` as `if` expression with condition `!= len parts 3`, then first branch `false`, and then expects a second branch on next line? No, statement form handles. Good.\n\nNow, one more: The spec says `let`/`do`/`if c E` (return E if c)*, one result E. So after early returns, final expression. We have lets interleaved with ifs. Is that allowed? The asterisk applies to all three forms repeated. Yes.\n\nNow, check no `do` needed for pure functions. Fine.\n\nNow, response.\n\nWe should not include any extra newline? Fine.\n\nLet's final.",
-   "code": "fn digits s:str -> bool\n ex digits \"03\" = true\n ex digits \"\" = false\n and > len s 0 fold lam acc c and acc isok int c true split s \"\"\n\nfn maxdays m:i64 -> i64\n ex maxdays 1 = 31\n ex maxdays 2 = 29\n ex maxdays 4 = 30\n ex maxdays 12 = 31\n if == m 2 29 if or == m 4 or == m 6 or == m 9 == m 11 30 31\n\nfn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date should be in the format: mm-dd-yyyy\"\n ex validdate \"03-11-2000\" = true\n ex validdate \"15-01-2012\" = false\n ex validdate \"04-0-2040\" = false\n ex validdate \"06-04-2020\" = true\n ex validdate \"06/04/2020\" = false\n let parts split date \"-\"\n if != len parts 3 false\n let mstr else at parts 0 \"\"\n let dstr else at parts 1 \"\""
+   "reasoning_tokens": 11229,
+   "reasoning_tail": " one expression E. Does `false if < n 4 true` parse as `false` then next if? The parser likely treats newlines as item/statement separators? Source layout: \"Col 0 = item; one space = fn body line.\" Each line in body starts with one space. So each line is a statement. Good.\n\nOur code formatting each body line with one space. Need preserve. In code block, lines begin one space. Top-level lines no leading. Good.\n\nDoc line has leading one space. Example given:\n```\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"...\"\n ex ...\n```\nYes.\n\nNeed maybe top-level items after function no blank line? Fine.\n\nLet's consider if `start` and `stop` bindings names conflict with functions? No.\n\nCould `stop` be reserved? not in keywords. fine.\n\nLet's maybe use `lo`/`hi` to be safer? `hi` no conflict. But `start` okay. In original generated maybe function name? no.\n\nNeed final answer only code block.",
+   "code": "type tup0 a:i64 b:i64\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let start max .a interval1 .a interval2\n let stop min .b interval1 .b interval2\n if > start stop \"NO\"\n if isprime - stop start \"YES\" \"NO\"\nfn isprime n:i64 -> bool\n ex isprime 0 = false\n ex isprime 1 = false\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 4 = false\n ex isp"
   }
  },
  "queue": [
   {
    "id": "T-117",
-   "text": "BLOCKED: waiting for the owner to size it (5 Dec: 8/156 done, 0/8, ~20 h and most of the weekly quota for the full run; options in inbox/202"
+   "text": "RESUME (orchestrator, 7 Dec 04:40 UTC: hold lifted, the weekly quota reset on 7 Dec and the owner had already chosen `--rounds 1`; finish th"
   },
   {
    "id": "T-115",
@@ -65,6 +65,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-07T05:37:05+01:00",
+   "author": "Claude",
+   "subject": "loop: lift the T-117 hold, resume the 69 remaining sessions"
+  },
+  {
    "at": "2026-12-07T05:11:36+01:00",
    "author": "opencode",
    "subject": "loop: C0 no-card control partial, 87 of 156"
@@ -88,11 +93,6 @@
    "at": "2026-12-05T22:15:27+01:00",
    "author": "Claude",
    "subject": "bench: E6, several problems per conversation (--batch N)"
-  },
-  {
-   "at": "2026-12-05T19:28:43+01:00",
-   "author": "Claude",
-   "subject": "tasks: unblock T-117, C0 runs with --rounds 1"
   }
  ],
  "last_report": {
