@@ -10,7 +10,7 @@
 set -u
 
 MODE="${1:-build}"
-MODEL="${ALEPH_MODEL:-opencode-go/deepseek-v4.1-flash-high}"
+MODEL="${ALEPH_MODEL:-opencode-go/deepseek-v4.1-flash-max}"
 MAX_ITER="${MAX_ITER:-20}"
 ITER_TIMEOUT="${ITER_TIMEOUT:-14400}"
 SLEEP="${SLEEP:-30}"
