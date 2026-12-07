@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T16:45:46+00:00",
+ "at": "2026-12-07T16:47:49+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 189,
+  "done": 191,
   "total": 156,
-  "first_pass": 165,
-  "final_pass": 183,
+  "first_pass": 167,
+  "final_pass": 185,
   "last": {
-   "problem": "HumanEval_111_histogram",
+   "problem": "HumanEval_113_odd_count",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 8157,
-   "reasoning_tail": " order for helper bodies with `ex`: fn bump -> ex line then let then result. Good.\n\nLet me finalize.\n\nActually, I realize `put` and `get` key type str, value i64. Good.\n\nOne risk: `fold lam m w max m else get cnt w 0 0 fields test` — after body `max m (else (get cnt w) 0)`, next fold arg is `0`, then `fields test`. But the parser might parse `else get cnt w 0` then `0`? Wait `else` arity 2: arg1 `get cnt w`, arg2 `0`. So `else get cnt w 0` uses tokens: else, get, cnt, w, 0. Then `0` remains? We have `... w 0 0 fields`. First 0 consumed by else. Second 0 is fold arg2. Then fields test. Good. I wrote `max m else get cnt w 0 0 fields test` — yes two zeros. Good.\n\nLet me count tokens in that line: `let mx fold lam m w max m else get cnt w 0 0 fields test`. Good.\n\nNow write final answer.\n\nHmm, also should I worry `else` as a form: `else e d 2 opt/res default T`. It takes 2 args. Good.\n\nFinal.",
-   "code": "fn histogram test:str -> dict str i64\n doc \"Given a string representing a space separated lowercase letters, return a dictionary\\nof the letter with the most repetition and containing the corresponding count.\\nIf several letters have the same occurrence, return all of them.\\n\\nExample:\"\n ex keys histogram \"a b c\" = [\"a\" \"b\" \"c\"]\n ex vals histogram \"a b c\" = [1 1 1]\n ex keys histogram \"a b b a\" = [\"a\" \"b\"]\n ex vals histogram \"a b b a\" = [2 2]\n ex keys histogram \"a b c a b\" = [\"a\" \"b\"]\n ex vals histogram \"a b c a b\" = [2 2]\n ex keys histogram \"b b b b a\" = [\"b\"]\n ex vals histogram \"b b b b a\" = [4]\n ex keys histogram \"\" = empty str\n ex vals histogram \"\" = empty i64\n let cnt countword test\n let mx fold lam m w max m else get cnt w 0 0 fields test\n let top filter lam k == else get cnt k 0 mx keys cnt\n fold lam acc k put acc k mx dict str i64 top\n\nfn bump d:dict str i64 k:str -> dict str i64\n ex vals bump dict str i64 \"a\" = [1]\n ex vals bump bump dict str i64 \"a\" \"a\" = [2]\n let n else get d k 0\n put d k + n 1\n\nfn countword s:str -> dict str i64\n ex keys countword \"a a b\" = [\"a\" \"b\"]\n ex vals countword \"a a b\" = [2 1]\n ex get countword \"a a b\" \"c\" = none i64\n ex keys countword \"\" = empty"
+   "reasoning_tokens": 7677,
+   "reasoning_tail": "need ex lines anyway. Current fine.\n\nLet's consider if `filter` lambda binder `c1` comparison to `\"1\"` requires `==` 2 same primitive -> bool. Yes.\n\nPotential issue: Does builtin `filter` accept a lambda directly with arity 1? Yes.\n\nPotential issue: If the language canonical form requires no line break? Not relevant.\n\nPotential issue: T005: \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" Our `odddigit` param `s`; render also param `s`. Within `render`, the call `odddigit s`, no binder. Within `odddigit`, the lambda binders `c1` not `s`. Good. Within `repl`, param `n`, and uses `show n`. No conflict.\n\nPotential issue: `repl` body `join split \"...\" \"i\" show n` - is `split` applied to `\"...\"` and `\"i\"`, then `show n`. But could parse `join split \"...\" \"i\" show n` as `join (split \"...\" \"i\") (show n)` because join arity 2. Yes.\n\nAll good.\n\nFinal answer code block only.",
+   "code": "fn oddcount lst:list str -> list str\n doc \"Given a list of strings, where each string consists of only digits, return a list.\\nEach element i of the output should be \\\"the number of odd elements in the\\nstring i of the input.\\\" where all the i's should be replaced by the number\\nof odd digits in the i'th string of the input.\"\n ex oddcount [\"1234567\"] = [\"the number of odd elements 4n the str4ng 4 of the 4nput.\"]\n ex oddcount [\"3\" \"11111111\"] = [\"the number of odd elements 1n the str1ng 1 of the 1nput.\" \"the number of odd elements 8n the str8ng 8 of the 8nput.\"]\n map @render lst\nfn render s:str -> str\n ex render \"1234567\" = \"the number of odd elements 4n the str4ng 4 of the 4nput.\"\n ex render \"3\" = \"the number of odd elements 1n the str1ng 1 of the 1nput.\"\n repl odddigit s\nfn repl n:i64 -> str\n ex repl 4 = \"the number of odd elements 4n the str4ng 4 of the 4nput.\"\n join split \"the number of odd elements in the string i of the input.\" \"i\" show n\nfn odddigit s:str -> i64\n ex odddigit \"1234567\" = 4\n ex odddigit \"3\" = 1\n ex odddigit \"\" = 0\n let cs split s \"\"\n + + + + len filter lam c1 == c1 \"1\" cs len filter lam c2 == c2 \"3\" cs len filter lam c3 == c3 \"5\" cs len filter lam c4 == c4 \"7\" "
   }
  },
  "queue": [
