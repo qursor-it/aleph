@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T16:34:23+00:00",
+ "at": "2026-12-07T16:35:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 181,
+  "done": 182,
   "total": 156,
   "first_pass": 160,
-  "final_pass": 175,
+  "final_pass": 176,
   "last": {
-   "problem": "HumanEval_102_choose_num",
-   "first": "pass",
+   "problem": "HumanEval_104_unique_digits",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2993,
-   "reasoning_tail": "ctual newline string if raw newlines allowed would contain newline; escaped same. However there may be spaces. We include exact words and punctuation. The source prompt shows \"returns the\\nbiggest\" no trailing space. Good. \"If\\nthere's\" no space. Good. Two newlines before For example. Good.\n\nCould Aleph string escaping include `\\'`? no need apostrophe.\n\nLet's consider `ex` evaluation \"ex sides see globals only; examples hermetic\". Function body references only params. Fine.\n\nPotential semantic test for choosenum if x > y. Our body handles.\n\nOne concern: `if > x y -1` as body conditional \"return E if c\". Does it accept negative literal as result expression? yes.\n\nOne concern: If x,y positive but y=0? no.\n\nCould there be expected no helper functions. Fine.\n\nNeed output only block. No explanation.\n\nLet's ensure no accidental blank lines? Blank line inside doc? If using escapes none.\n\nFinal.",
-   "code": "fn choosenum x:i64 y:i64 -> i64\n doc \"This function takes two positive numbers x and y and returns the\\nbiggest even integer number that is in the range [x, y] inclusive. If\\nthere's no such number, then the function should return -1.\\n\\nFor example:\"\n ex choosenum 12 15 = 14\n ex choosenum 13 12 = -1\n if > x y -1\n if == % y 2 0 y\n if < - y 1 x -1\n - y 1\n"
+   "rounds": 2,
+   "reasoning_tokens": 7113,
+   "reasoning_tail": "mmar: operators are prefix binary? Examples: `+ n 1`, `* x 3`, `% n 10` would be valid. For outer `%`, first arg expression is `% n 10`, second 2. So tokens `% % n 10 2`. Yes.\n\nAlternative simpler: use `== 0 % % n 10 2`. Good.\n\nCould avoid double modulo by maybe `even digit` but fine.\n\nNow, is `!=` included? Yes ops `== !=`. Good.\n\nNow F001: We should maybe include no blank line between functions? Canonical output shows no blank lines. Our output should match canonical exactly. The error canonical text has no blank lines between `noeven` and `uniquedigits`. The code block can include no blank lines. Ensure no trailing spaces. Also doc string exact.\n\nNeed output complete code in one block. Do that.\n\nLet's ensure canonical output has `fn noeven` body line with corrected expression. It should not have a blank line. Good.\n\nPotential issue canonical order of ex lines? Preserved.\n\nLet's final.",
+   "code": "fn noeven n:i64 -> bool\n ex noeven 0 = false\n ex noeven 15 = true\n ex noeven 1422 = false\n if <= n 0 false if < n 10 != 0 % n 2 if == 0 % % n 10 2 false noeven / n 10\nfn uniquedigits x:list i64 -> list i64\n doc \"Given a list of positive integers x. return a sorted list of all\\nelements that hasn't any even digit.\\n\\nNote: Returned list should be sorted in increasing order.\\n\\nFor example:\"\n ex uniquedigits [15 33 1422 1] = [1 15 33]\n ex uniquedigits [152 323 1422 10] = empty i64\n sort filter @noeven x\n"
   }
  },
  "queue": [
