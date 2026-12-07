@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:29:07+00:00",
+ "at": "2026-12-07T09:34:12+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 11,
+  "done": 15,
   "total": 30,
-  "first_pass": 10,
-  "final_pass": 10,
+  "first_pass": 14,
+  "final_pass": 14,
   "last": {
-   "problem": "HumanEval_60_sum_to_n",
+   "problem": "HumanEval_78_hex_key",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 404,
-   "reasoning_tail": "t nested no parens: `if < n 1 0 + n sumton - n 1`. If n<=1, return n if n=1 -> 1; if n=0 -> 0? n could negative, sum should probably 0. Simpler: `if < n 1 0 + n sumton - n 1`. For n=1 -> 1. For n=0 -> 0. Good.\n\nNeed keep header doc ex lines. Add helper functions each with at least one ex line—optional. No helper needed.\n\nEnsure no parens needed. `+ n sumton - n 1` parses: `+` arity 2: n and `sumton - n 1`? Application grammar: `sumton - n 1` means sumton applied to `- n 1`? Since arity known, `sumton` takes 1 arg, expression `- n 1`. Fine.\n\nBody line indented one space per spec: one space = fn body line. Each body line starts with one space. So:\n\n```\nfn sumton n:i64 -> i64\n doc \"...\"\n ex ...\n if < n 1 0 + n sumton - n 1\n```\n\nPotential T005 / ambiguity: local names not issue. Use no parens.\n\nCheck `if` is expression with condition `< n 1`, then 0 else `+ n sumton - n 1`.\n\nCode block only.",
-   "code": "fn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n if < n 1 0 + n sumton - n 1\n"
+   "reasoning_tokens": 1139,
+   "reasoning_tail": "A->bool),list A. `lam c contains ... c` one binder. Then len. Good.\n\nCheck `contains` treats bytes but digits ASCII. Fine.\n\nPotential issue `lam c` binder name c may conflict with type? no. c is ident. T005 no reuse. Fine.\n\nCould use helper but not needed. They may want any helper functions if added. No helper.\n\nNeed ensure doc string exactly includes newlines escaped. We'll use same. Answer only block. \n\nNeed consider if `filter` lambda expression body extends until list arg; `filter lam c contains \"2357BD\" c split num \"\"` parses as filter (lam c (contains \"2357BD\" c)) (split num \"\"). Lambda body likely one expression; okay. No parens. Good.\n\nCould there be ambiguity of `split num \"\"` as part of lam body? Arity: lam 1 binder, body expression. Since `contains` arity 2, `contains \"2357BD\" c` complete. Then next expression begins with `split` builtin, so body ends. Yes.\n\nLet's craft exact.",
+   "code": "fn hexkey num:str -> i64\n doc \"You have been tasked to write a function that receives\\na hexadecimal number as a string and counts the number of hexadecimal\\ndigits that are primes (prime number, or a prime, is a natural number\\ngreater than 1 that is not a product of two smaller natural numbers).\\nHexadecimal digits are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F.\\nPrime numbers are 2, 3, 5, 7, 11, 13, 17,...\\nSo you have to determine a number of the following digits: 2, 3, 5, 7,\\nB (=decimal 11), D (=decimal 13).\\nNote: you may assume the input is always correct or empty string,\\nand symbols A,B,C,D,E,F are always uppercase.\\nExamples:\"\n ex hexkey \"AB\" = 1\n ex hexkey \"1077E\" = 2\n ex hexkey \"ABED1A33\" = 4\n ex hexkey \"123456789ABCDEF0\" = 6\n ex hexkey \"2020\" = 2\n len filter lam c contains \"2357BD\" c split num \"\"\n"
   }
  },
  "queue": [
@@ -65,6 +65,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-07T10:31:11+01:00",
+   "author": "Claude",
+   "subject": "loop: worker runs DeepSeek v4.1 flash at effort max"
+  },
+  {
    "at": "2026-12-07T09:40:13+01:00",
    "author": "opencode",
    "subject": "loop: finish C0 no-card control, all 156"
@@ -88,11 +93,6 @@
    "at": "2026-12-07T05:11:36+01:00",
    "author": "opencode",
    "subject": "loop: C0 no-card control partial, 87 of 156"
-  },
-  {
-   "at": "2026-12-07T01:18:31+01:00",
-   "author": "Claude",
-   "subject": "loop: hold T-117 until the owner sizes it"
   }
  ],
  "last_report": {
