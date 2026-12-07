@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T20:12:41+00:00",
+ "at": "2026-12-07T20:17:52+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 127,
+  "done": 134,
   "total": 156,
-  "first_pass": 114,
-  "final_pass": 123,
+  "first_pass": 121,
+  "final_pass": 130,
   "last": {
-   "problem": "HumanEval_132_is_nested",
+   "problem": "HumanEval_140_fix_spaces",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4360,
-   "reasoning_tail": "be true? Suppose string has many ] then [[[...[]] with two closes after second open, then pattern true, regardless of preceding closings. Yes valid subsequence can pick second open and later two closes; first open before second. So our algorithm would true. Good.\n\nNow maybe hidden tests check empty string. `split \"\" \"\" -> []`, pos empty, p0, tail slice [] 1 0 -> [] (clamp), closings0, len pos0>=2 false -> false. Good.\nSingle \"[\" -> pos [0], len1 false -> false. tail from1 empty. Good.\n\"]]\" -> pos empty -> false. Good.\n\"[[]\" -> opens [0,1], p1, tail from2: \"]\" closings1 -> false. Need two closes, correct.\n\"[[[]\" -> opens [0,1,2], p1, tail from2: \"[]\" closings1? indices 2[,3] => one close -> false. Yet there is nested pair? String incomplete has 3 opens 1 close, no valid subsequence with two pairs. false.\n\"[[][[]\" maybe? Only one close? false. Good.\n\nNow final answer. Need only code block.",
-   "code": "fn isnested string:str -> bool\n doc \"Create a function that takes a string as input which contains only square brackets.\\nThe function should return True if and only if there is a valid subsequence of brackets\\nwhere at least one bracket in the subsequence is nested.\"\n ex isnested \"[[]]\" = true\n ex isnested \"[]]]]]]][[[[[]\" = false\n ex isnested \"[][]\" = false\n ex isnested \"[]\" = false\n ex isnested \"[[][]]\" = true\n ex isnested \"[[]][[\" = true\n let cs split string \"\"\n let pos filter lam i == nth cs i \"[\" range 0 len cs\n let p else at pos 1 0\n let tail slice cs + p 1 len cs\n and >= len pos 2 >= len filter lam c == c \"]\" tail 2\n"
+   "reasoning_tokens": 4983,
+   "reasoning_tail": "ntation via split/join to avoid state machine. But state machine is robust. Let's ensure no subtle parse issue with multiple `cat` and user function in prefix notation. The language uses arity from signatures. `cat` is a builtin generic with arity 2. `runspaces` user fn arity 1. So parser can handle. Good.\n\nOne thing: The expression `cat cat .out acc runspaces .spaces acc c` might be parsed as `cat (cat (.out acc) (runspaces (.spaces acc))) c`. That's exactly what we want. Good.\n\nNow, final.\n\nWait, there is a possible T005 issue: \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" In `fixspaces`, `let cs` and `let fin`. The fold lambda binders are `acc`, `c`. Are these considered lets? They are binders. `c` is not `cs` or `fin`. Fine.\n\nBut `c` maybe a local? No.\n\nNow, helper `runspaces` param `n`. In `fixspaces`, is there any `n`? No.\n\nGood.\n\nLet's prepare final code.",
+   "code": "fn runspaces n:i64 -> str\n ex runspaces 0 = \"\"\n ex runspaces 1 = \"_\"\n ex runspaces 2 = \"__\"\n ex runspaces 3 = \"-\"\n if == n 0 \"\" if <= n 2 repeat \"_\" n \"-\"\n\ntype st out:str spaces:i64\n\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n let cs split text \"\"\n let fin fold lam acc c if == c \" \" st .out acc + .spaces acc 1 st cat cat .out acc runspaces .spaces acc c 0 st \"\" 0 cs\n cat .out fin runspaces .spaces fin\n"
   }
  },
  "queue": [
