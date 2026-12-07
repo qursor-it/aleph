@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T04:31:21+00:00",
+ "at": "2026-12-07T04:36:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 81,
+  "done": 84,
   "total": 30,
-  "first_pass": 70,
-  "final_pass": 80,
+  "first_pass": 72,
+  "final_pass": 83,
   "last": {
-   "problem": "HumanEval_118_get_closest_vowel",
-   "first": "no-compile",
+   "problem": "HumanEval_124_valid_date",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 10434,
-   "reasoning_tail": "ex ...\n if isvowel nth xs i if isconsonant nth xs - i 1 isconsonant nth xs + i 1 false false\n\nfn scanvowel xs:list str i:i64 -> str\n ex ...\n if < i 1 \"\" if qualifies xs i nth xs i scanvowel xs - i 1\n```\n\nCheck `if < i 1 \"\" if qualifies xs i nth xs i scanvowel xs - i 1`: outer if condition `< i 1`, then `\"\"`, else inner `if qualifies xs i nth xs i scanvowel xs - i 1`. Inner if condition `qualifies xs i`, then `nth xs i`, else `scanvowel xs - i 1`. Good.\n\nPotential parsing of `if < i 1 \"\" if ...`: after then `\"\"`, else begins `if`, fine.\n\nCould `scanvowel xs - i 1` parse as `scanvowel xs (- i 1)`, yes.\n\nNeed maybe `qualifies` name not builtin. Fine.\n\nOne more possible issue: P001 says `fn`/`type`/variant names unique not builtin/type. `qualifies` unique. Good.\n\nPotential issue `contains` is builtin and `isvowel` body `contains \"aeiouAEIOU\" c` returns bool. Good.\n\nNow final only code block.",
-   "code": "fn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n let n len cs\n if < n 3 \"\" scanvowel cs - n 2\n\nfn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"F\" = false\n contains \"aeiouAEIOU\" c\n\nfn isconsonant c:str -> bool\n ex isconsonant \"b\" = true\n ex isconsonant \"A\" = false\n not isvowel c\n\nfn qualifies xs:list str i:i64 -> bool\n ex qualifies [\"b\" \"a\" \"b\"] 1 = true\n ex qualifies [\"a\" \"b\" \"a\"] 1 = false\n if isvowel nth xs i if isconsonant nth xs - i 1 isconsonant nth xs + i 1 false false\n\nfn scanvowel xs:list str i:i64 -> str\n ex scanvowel [\"a\" \"b\" \"a\"] 1 = \"\"\n ex scanvowel [\"b\" \"a\" \"b\"] 1 = \"a\"\n if < i 1 \"\" if qualifies xs i nth xs i scanvowel xs - i 1\n"
+   "rounds": 1,
+   "reasoning_tokens": 12855,
+   "reasoning_tail": "ant? \"Col 0 = item; one space = fn body line.\" Body lines are line-based. So yes each line. An `if` body line with 2 args after if = early return. The spec explicitly. Good.\n\nBut is the syntax `if c E` exactly, or `if c` then E? It says `if c E` return E if c. So `if != len parts 3 false` is correct.\n\nHowever, possible ambiguity: The parser may parse `if != len parts 3 false` as `if` expression with condition `!= len parts 3`, then first branch `false`, and then expects a second branch on next line? No, statement form handles. Good.\n\nNow, one more: The spec says `let`/`do`/`if c E` (return E if c)*, one result E. So after early returns, final expression. We have lets interleaved with ifs. Is that allowed? The asterisk applies to all three forms repeated. Yes.\n\nNow, check no `do` needed for pure functions. Fine.\n\nNow, response.\n\nWe should not include any extra newline? Fine.\n\nLet's final.",
+   "code": "fn digits s:str -> bool\n ex digits \"03\" = true\n ex digits \"\" = false\n and > len s 0 fold lam acc c and acc isok int c true split s \"\"\n\nfn maxdays m:i64 -> i64\n ex maxdays 1 = 31\n ex maxdays 2 = 29\n ex maxdays 4 = 30\n ex maxdays 12 = 31\n if == m 2 29 if or == m 4 or == m 6 or == m 9 == m 11 30 31\n\nfn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date should be in the format: mm-dd-yyyy\"\n ex validdate \"03-11-2000\" = true\n ex validdate \"15-01-2012\" = false\n ex validdate \"04-0-2040\" = false\n ex validdate \"06-04-2020\" = true\n ex validdate \"06/04/2020\" = false\n let parts split date \"-\"\n if != len parts 3 false\n let mstr else at parts 0 \"\"\n let dstr else at parts 1 \"\""
   }
  },
  "queue": [
