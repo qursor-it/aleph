@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T05:27:03+00:00",
+ "at": "2026-12-07T05:31:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 95,
+  "done": 96,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_98_count_upper",
+   "problem": "HumanEval_99_closest_integer",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 2403,
-   "reasoning_tail": "So body with one leading space.\n\nLet me write with one-space indent matching.\n\nAlso boolean operators maybe `&&`/`||`. I'll use `and`/`or`—unknown. I'll use `&&` and `||`? Hmm. I'll pick `&&`/`||` as more conventional? But `and`/`or` reads better. No info.\n\nI'll go with `and`/`or`, and equality `==`.\n\nFinal answer only code block.\n\nActually, reconsider: maybe simpler to avoid helper index recursion and use a fold/loop. But recursion defined fine.\n\nI'll produce it.\n\nLet me make the helper doc/ex lines correct:\n- isuppervowel \"A\" = true, \"b\" = false.\n- countupperfrom \"aBCdEf\" 0 0 = 1: correct (index0 a no,1 B no,2 C no,3 d no,4 E yes,5 f no) = 1.\n- countupperfrom \"dBBE\" 0 0 = 0. I wrote 3 previously; fix to 0.\n\nGood.\n\nAlso possible that Aleph requires `else if` instead of nested else/if. I'll use `else if` chain maybe cleaner. But unknown parser. I'll use nested else with if.\n\nWrite final.",
-   "code": "fn isuppervowel c:str -> bool\n doc \"Returns true when c is an uppercase vowel.\"\n ex isuppervowel \"A\" = true\n ex isuppervowel \"b\" = false\n c == \"A\" or c == \"E\" or c == \"I\" or c == \"O\" or c == \"U\"\n\nfn countupperfrom s:str i:i64 acc:i64 -> i64\n doc \"Counts uppercase vowels at even indices of s, starting at index i.\"\n ex countupperfrom \"aBCdEf\" 0 0 = 1\n ex countupperfrom \"dBBE\" 0 0 = 0\n if i >= len s\n  acc\n else\n  if i % 2 == 0 and isuppervowel s[i]\n   countupperfrom s (i + 1) (acc + 1)\n  else\n   countupperfrom s (i + 1) acc\n\nfn countupper s:str -> i64\n doc \"Given a string s, count the number of uppercase vowels in even indices.\\n\\nFor example:\"\n ex countupper \"aBCdEf\" = 1\n ex countupper \"abcdefg\" = 0\n ex countupper \"dBBE\" = 0\n countupperfrom s 0 0\n"
+   "reasoning_tokens": 19167,
+   "reasoning_tail": " then 0.5 else -0.5` returns f64, and adding to x works. In a statically typed language, `0.5` is f64. Good.\n\n`to_i64` on f64: if it truncates. Good.\n\nLet's output only the block.\n\nWait, maybe the language's `to_i64` takes a str, and there is a separate `f64_to_i64`. If overloading is not allowed, our call fails. Could instead use `round` which likely returns i64. Hmm.\n\nLet's weigh: A language with `i64` and `f64` types and a string parse builtin probably has conversion builtins named `to_i64`/`to_f64` that are overloaded or monomorphic. If monomorphic, `to_f64 : str -> f64` and `to_i64 : f64 -> i64` is plausible. Good.\n\nCould `to_i64` be `i64 -> i64`? No.\n\nFine.\n\nNow, the requirement \"any helper functions (each with at least one ex line)\"—we have none. But maybe we should add a helper because the body uses `if` and the language's `if` might not be expression. No.\n\nI'll produce the code.",
+   "code": "fn closestinteger value:str -> i64\n doc \"Create a function that takes a value (string) representing a number\\nand returns the closest integer to it. If the number is equidistant\\nfrom two integers, round it away from zero.\\n\\nExamples\\n\\nNote:\\nRounding away from zero means that if the given number is equidistant\\nfrom two integers, the one you should return is the one that is the\\nfarthest from zero. For example closestinteger(\\\"14.5\\\") should\\nreturn 15 and closestinteger(\\\"-14.5\\\") should return -15.\"\n ex closestinteger \"10\" = 10\n ex closestinteger \"15.3\" = 15\n let x = to_f64 value\n to_i64 (x + (if x >= 0.0 then 0.5 else -0.5))\n"
   }
  },
  "queue": [
