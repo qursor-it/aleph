@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:53:02+00:00",
+ "at": "2026-12-07T19:56:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 104,
+  "done": 108,
   "total": 156,
-  "first_pass": 94,
-  "final_pass": 101,
+  "first_pass": 97,
+  "final_pass": 105,
   "last": {
-   "problem": "HumanEval_108_count_nums",
+   "problem": "HumanEval_112_reverse_delete",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2668,
-   "reasoning_tail": "\n\nNeed ensure `empty i64` in ex works. Yes.\n\nPotential issue with `dsum` name: identifier `[a-z][a-z0-9]*`; `dsum` fine.\n\nLet's think about parsing of `+ % x 10 dsum / x 10` inside dsum. `+` takes 2 args:\n1. `% x 10` -> x % 10.\n2. `dsum / x 10` -> dsum(x / 10).\nYes.\n\n`- dsum neg n * 2 lead neg n`: `-` two args:\n1. `dsum (neg n)`.\n2. `* 2 (lead (neg n))`.\nYes.\n\nBut wait: The intended formula is dsum(abs) - 2*lead(abs). The source `- dsum neg n * 2 lead neg n` might parse as first arg `dsum (neg n)`; second arg `* 2 (lead (neg n))`. Correct. Good.\n\nCould use `+ dsum neg n neg * 2 lead neg n` to be clearer but `neg` of product? `neg * 2 lead neg n = -(2*lead)`. But current fine.\n\nPotential issue `lead / x 10`: `lead` takes 1 arg `/ x 10`. Good.\n\nNow, maybe `if < x 10 x + % x 10 dsum / x 10` for dsum: condition `< x 10`, true branch `x`, false branch `+ % x 10 dsum / x 10`. Good.\n\nNow final.",
-   "code": "fn dsum x:i64 -> i64\n ex dsum 123 = 6\n ex dsum 0 = 0\n if < x 10 x + % x 10 dsum / x 10\n\nfn lead x:i64 -> i64\n ex lead 123 = 1\n ex lead 7 = 7\n if < x 10 x lead / x 10\n\nfn sumdigits n:i64 -> i64\n ex sumdigits 123 = 6\n ex sumdigits -123 = 4\n ex sumdigits -1 = -1\n if < n 0 - dsum neg n * 2 lead neg n dsum n\n\nfn countnums arr:list i64 -> i64\n doc \"Write a function countnums which takes an array of integers and returns\\nthe number of elements which has a sum of digits > 0.\\nIf a number is negative, then its first signed digit will be negative:\\ne.g. -123 has signed digits -1, 2, and 3.\"\n ex countnums empty i64 = 0\n ex countnums [-1 11 -11] = 1\n ex countnums [1 1 2] = 3\n len filter lam x > sumdigits x 0 arr\n"
+   "reasoning_tokens": 2548,
+   "reasoning_tail": "r \"\" \"\"`: after first arg r, second arg `==...`. `==` first arg r, second `join rev split r \"\" \"\"`. `join` first arg `rev split r \"\"`, second `\"\"`. `rev` arg `split r \"\"`. Good.\n\nPotential issue `join rev split r \"\" \"\"` parse: `join` takes 2 args. First `rev split r \"\"` (rev of split r \"\") and second `\"\"`. Good.\n\nNo parentheses. Good.\n\nLet's maybe add an ex line for helper? none. Main has given ex. Good.\n\nNow, is `doc` string exact with \"Example\" no colon? The given doc ends with `Example\"` (no colon). Preserve exact:\n doc \"Task\\nWe are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\\nthen check if the result string is palindrome.\\nA string is called palindrome if it reads the same backward as forward.\\nYou should return a tuple containing the result string and True/False for the check.\\nExample\"\nYes.\n\nNow final code block only.",
+   "code": "type tup0 a:str b:bool\n\nfn reversedelete s:str c:str -> tup0\n doc \"Task\\nWe are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\\nthen check if the result string is palindrome.\\nA string is called palindrome if it reads the same backward as forward.\\nYou should return a tuple containing the result string and True/False for the check.\\nExample\"\n ex reversedelete \"abcde\" \"ae\" = tup0 \"bcd\" false\n ex reversedelete \"abcdef\" \"b\" = tup0 \"acdef\" false\n ex reversedelete \"abcdedcba\" \"ab\" = tup0 \"cdedc\" true\n let r join filter lam ch not contains c ch split s \"\" \"\"\n tup0 r == r join rev split r \"\" \"\"\n"
   }
  },
  "queue": [
