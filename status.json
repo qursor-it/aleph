@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:22:00+00:00",
+ "at": "2026-12-07T09:23:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 1,
+  "done": 3,
   "total": 30,
-  "first_pass": 1,
-  "final_pass": 1,
+  "first_pass": 3,
+  "final_pass": 3,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_4_mean_absolute_deviation",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4986,
-   "reasoning_tail": "`than\\ngiven`, yes literal backslash n in string. Keep.\n\nKeep ex lines. Body. Answer only block.\n\nBut let's think further: Could hidden test expect no helper? fine.\n\nPotential issue with `if < len s 2 false > len filter ...`: Aleph canonical maybe `if` condition must be bool; yes. But `false` result and `>` result both bool. Good.\n\nCould there be a subtle issue with `filter lam i ... range 0 - len s 1` where `range` takes (i64, i64); `- len s 1` = len-1. Good. If len=2, range 0 1 -> [0]; `nth s + i 1` where i=0 -> nth s 1. Good. If len=3, range 0 2 -> [0 1], checks 0-1,1-2. Good.\n\nMaybe `filter` over list i64 with lambda `lam i < ...` returns list i64; `len` counts matches. Good.\n\nWhat about threshold exact .3 in ex with f64 2.8 vs 3.0: Binary f64 difference may be 0.20000000000000018 < 0.3 true. Good. 2.0 vs 2.8 diff .8 false. Fine.\n\nNeed maybe sort's stability irrelevant.\n\nLet's final.",
-   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n let s sort numbers\n if < len s 2 false > len filter lam i < - nth s + i 1 nth s i threshold range 0 - len s 1 0\n"
+   "reasoning_tokens": 1755,
+   "reasoning_tail": "type/variant names unique, not builtin/type\". `mean` is not builtin. `sumf` okay. `absdev` not needed.\n\nLet's examine expression `abs - x m`: abs has signature T->T. `- x m` same numeric. Good.\n\nCould also calculate absolute deviations via filter? no.\n\nNeed maybe `mean` division: `/ sumf xs tof len xs`. `/` first `sumf xs`, second `tof len xs`. Good.\n\nNeed ensure `tof` only i64->f64. len xs type i64. Good.\n\nPotential T005: binders in lambda cannot reuse a param/local/fn/ctor/builtin name. In target body, let `m`, lambda binders `a x`. Are `a` or `x` builtin? no. But helper `sumf` has lambda `a x`. Fine. `mean` etc.\n\nT005 says params/lets/binders may not reuse a param/local/fn/ctor/builtin name. Is local `m` conflicting with helper param? no. Is `total` not used elsewhere. Good.\n\nNeed maybe `ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0` existing exactly. Keep.\n\nOutput only code block.",
+   "code": "fn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m mean numbers\n let total fold lam a x + a abs - x m 0.0 numbers\n / total tof len numbers\nfn sumf xs:list f64 -> f64\n ex sumf [1.0 2.0 3.0] = 6.0\n fold lam a x + a x 0.0 xs\nfn mean xs:list f64 -> f64\n ex mean [1.0 2.0 3.0] = 2.0\n / sumf xs tof len xs\n"
   }
  },
  "queue": [
