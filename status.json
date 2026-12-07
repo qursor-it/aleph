@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T20:43:15+00:00",
+ "at": "2026-12-07T20:48:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-125"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 140,
-  "final_pass": 149,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 3545,
-   "reasoning_tail": "r c:str -> str\n doc \"Swap the case of an ASCII letter, leaving other characters unchanged.\"\n ex swapchar \"a\" = \"A\"\n ex swapchar \"C\" = \"c\"\n ex swapchar \"9\" = \"9\"\n if != lower c c lower c if != upper c c upper c c\n```\n\nCheck canonical alphabetical: \"isletter\" (i), \"solve\" (s,o), \"swapchar\" (s,w). Yes.\n\nBut wait, within solve, it references @swapchar defined later. Canonical order places solve before swapchar. If we write in that order, forward reference. Allowed. But maybe ex check of solve calls swapchar; global resolution. Fine.\n\nCould canonical order actually sort by function name but perhaps helper functions before main? The error canonical for prior problem had apply, doalgebra, eval, findsplit, floordiv, pow, prec. That's alphabetical. Good.\n\nNow, one possible concern: Function names with same prefix? Not.\n\nNow, final answer. Make sure no blank lines between functions. No extra text.",
-   "code": "fn isletter c:str -> bool\n doc \"Return true when c is an ASCII letter.\"\n ex isletter \"a\" = true\n ex isletter \"9\" = false\n or != lower c c != upper c c\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n if == len filter @isletter split s \"\" 0 join rev split s \"\" \"\" join map @swapchar split s \"\" \"\"\nfn swapchar c:str -> str\n doc \"Swap the case of an ASCII letter, leaving other characters unchanged.\"\n ex swapchar \"a\" = \"A\"\n ex swapchar \"C\" = \"c\"\n ex swapchar \"9\" = \"9\"\n if != lower c c lower c if != upper c c upper c c\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-125",
@@ -106,7 +87,7 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T18:36:35+00:00",
+   "updated": "2026-12-07T20:48:16+00:00",
    "thinking": "Launching the aleph batch-of-10 arm, all 156 problems, one rep (wrapped in `timeout 13000`).",
    "last_tool": "bash: cd <percorso> && date -u > .agent-tmp/t125-aleph-batch.start && timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash",
    "files_changed": 2
