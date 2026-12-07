@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T10:18:57+00:00",
+ "at": "2026-12-07T10:24:04+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 31,
+  "done": 35,
   "total": 30,
-  "first_pass": 29,
-  "final_pass": 30,
+  "first_pass": 33,
+  "final_pass": 34,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_29_filter_by_prefix",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2971,
-   "reasoning_tail": " - nth xs i nth xs + i 1 t true\n adjacent xs t + i 1\n```\n\nWill `sort numbers` parse as sort one arg list. Yes.\n\nWait function body order: `let` then `do`/`if c E` return E if c, then one result. `if >= ... false` as conditional early return? Body <=1 doc, ex+, let/do/if c E (return E if c)*, one result E. So `if c false` returns false if true. Then subsequent lines. Good.\n\nBut `if < ... true` returns true. Then result. Good.\n\nNeed maybe helper names unique and not builtin. adjacent unique. `t` param okay. `xs` okay.\n\nPotential issue T005: binders may not reuse global fn/ctor/builtin name. `adjacent` not builtin. `i` okay. `t` okay. `xs` okay. `numbers` etc okay. `threshold` okay.\n\nPotential issue variable named `t` in helper and `threshold` main no conflict across functions. Fine.\n\nPotential issue `doc` string contains actual newline escaped as `\\n`. We'll include exactly.\n\nLet's answer.",
-   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n adjacent sort numbers threshold 0\n\nfn adjacent xs:list f64 t:f64 i:i64 -> bool\n ex adjacent [1.0 2.0] 1.5 0 = true\n ex adjacent [1.0 2.0] 0.5 0 = false\n if >= + i 1 len xs false\n if < abs - nth xs i nth xs + i 1 t true\n adjacent xs t + i 1\n"
+   "reasoning_tokens": 1797,
+   "reasoning_tail": "rse might bind lambda body as `starts s prefix strings`? Let's inspect grammar/parser likely from Aleph implementation? We only have reference. It says arity from signatures/ctors/builtins. Each expression node consumes fixed arity. For `lam x.. E`, the number of binders possibly determined by expected arity. The parser likely handles `lam` with one or two binders based on context? It could parse `lam` binders greedily until expression? The reference says `@f`/`lam x.. E` (1 binder map/filter/mapr/sortby, 2 fold/map2; no try): fn value, only higher-order arg. This implies arity context. So yes.\n\nMaybe `filter lam s starts s prefix strings` might be risky due to lambda body consuming `strings` as extra arg? But arity of starts fixed 2; after `starts s prefix`, no more args can be consumed in one expression. `strings` would then be next argument to `filter`. So good.\n\nNeed output no extra.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
   }
  },
  "queue": [
