@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T11:34:08+00:00",
+ "at": "2026-12-07T11:37:13+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 46,
+  "done": 51,
   "total": 30,
-  "first_pass": 40,
-  "final_pass": 45,
+  "first_pass": 43,
+  "final_pass": 50,
   "last": {
-   "problem": "HumanEval_86_anti_shuffle",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 599,
-   "reasoning_tail": "k \"Hello World!!!\": split -> [\"Hello\",\"World!!!\"]. Hello sorted: H,e,l,l,o ASCII: 'H'=72, 'e'=101, l=108, l, o=111 -> \"Hello\". World!!! chars: '!'=33 x3, 'W'=87, d=100, l=108, o=111, r=114 -> \"!!!Wdlor\". Yes matches. Join with \" \" -> \"Hello !!!Wdlor\". \n\n\"Hi\" -> H=72,i=105 -> \"Hi\". \"hello\" -> ehllo.\n\nNeed helper with ex line. Use @sortword in map.\n\nBut careful: `map @sortword split s \" \"` — map arity 2: fn, list = split s \" \". Then join arg1 = map..., arg2 = \" \". Expression: `join map @sortword split s \" \" \" \"`. Parsing: join: arg1 = `map @sortword split s \" \"`, arg2 = `\" \"`. map: arg1 @sortword, arg2 `split s \" \"`. Good.\n\nSort strings compares lexicographically; for single ASCII chars by codepoint, yes matches ascii.\n\nEdge: split s \" \" for leading/trailing spaces gives empty strings preserved? split semantics: `split \"a,b,\" \",\"` -> [\"a\",\"b\",\"\"], likely. Then join restores. Good.\n\nAnswer.",
-   "code": "fn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join map @sortword split s \" \" \" \"\nfn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n ex sortword \"Hello\" = \"Hello\"\n join sort split w \"\" \"\"\n"
+   "reasoning_tokens": 9337,
+   "reasoning_tail": "ction named `i`? No. Fine. However, `cs` could conflict? No.\n\nAlso the helper's param `c` — no conflict.\n\nOne more: In the lambda, referencing `n` and `cs` from outer function scope — closure. But T005 says binders may not reuse a param/local/fn name. `i` is a binder; does `i` collide with anything in scope? Outer lets: cs, n, idxs, li; param word; function getclosestvowel. No `i`. Fine.\n\nNow produce answer.\n\nActually, let me reconsider whether `not isvowel nth cs - i 1` might parse `not isvowel nth cs` as something then `- i 1` as separate. `not` has arity 1, so it takes the entire next expression `isvowel nth cs - i 1`. Since `isvowel` arity 1 takes `nth cs - i 1`, and `nth` arity 2 takes cs and `- i 1`. So not(isvowel(nth(cs, -(i,1)))). Good.\n\nBut there's a subtle ambiguity: `-` could be unary? No, unary neg is `neg`. `-` is binary only. So `- i 1` is binary. Good.\n\nNow writing final.",
+   "code": "fn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"E\" = true\n ex isvowel \"b\" = false\n or or or or or or or or or == c \"a\" == c \"e\" == c \"i\" == c \"o\" == c \"u\" == c \"A\" == c \"E\" == c \"I\" == c \"O\" == c \"U\"\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n let n len cs\n let idxs filter lam i and and > i 0 < i - n 1 and and isvowel nth cs i not isvowel nth cs - i 1 not isvowel nth cs + i 1 range 0 n\n let li else at idxs - len idxs 1 neg 1\n else at cs li \"\"\n"
   }
  },
  "queue": [
