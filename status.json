@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:03:53+00:00",
+ "at": "2026-12-07T19:08:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 38,
+  "done": 44,
   "total": 156,
-  "first_pass": 35,
-  "final_pass": 38,
+  "first_pass": 40,
+  "final_pass": 44,
   "last": {
-   "problem": "HumanEval_40_triples_sum_to_zero",
+   "problem": "HumanEval_46_fib4",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6613,
-   "reasoning_tail": " block. Let's write:\n\n```aleph\nfn scan l:list i64 i:i64 j:i64 k:i64 -> bool\n ex scan [-2 1 1 3] 0 1 3 = true\n if >= j k false\n let s + + nth l i nth l j nth l k\n if == 0 s true\n if < s 0 scan l i + j 1 k\n scan l i j - k 1\nfn tryi l:list i64 i:i64 -> bool\n ex tryi [-2 1 1 3] 0 = true\n if >= i - len l 2 false\n if scan l i + i 1 - len l 1 true\n tryi l + i 1\nfn triplessumtozero l:list i64 -> bool\n doc \"...\"\n ex ...\n tryi sort l 0\n```\n\nNo blank lines. Check doc string exactly includes newline escape. Yes.\n\nOne thought: T005 says params/lets/binders may not reuse a param/local/fn/ctor/builtin name. Our scan parameter `s`? No, let s local. Fine. `i`, `j`, `k`, `l` params not builtins. Function name `scan` not builtin. `tryi` no.\n\nPotential issue `let s` local may not be allowed to shadow? Not shadow.\n\nNow maybe canonical form prefers `let s + + nth l i nth l j nth l k` line. Fine.\n\nLet's final.",
-   "code": "fn scan l:list i64 i:i64 j:i64 k:i64 -> bool\n ex scan [-2 1 1 3] 0 1 3 = true\n if >= j k false\n let s + + nth l i nth l j nth l k\n if == 0 s true\n if < s 0 scan l i + j 1 k\n scan l i j - k 1\nfn tryi l:list i64 i:i64 -> bool\n ex tryi [-2 1 1 3] 0 = true\n if >= i - len l 2 false\n if scan l i + i 1 - len l 1 true\n tryi l + i 1\nfn triplessumtozero l:list i64 -> bool\n doc \"triplessumtozero takes a list of integers as an input.\\nit returns True if there are three distinct elements in the list that\\nsum to zero, and False otherwise.\"\n ex triplessumtozero [1 3 5 0] = false\n ex triplessumtozero [1 3 -2 1] = true\n ex triplessumtozero [1 2 3 7] = false\n ex triplessumtozero [2 4 -5 3 9 7] = true\n ex triplessumtozero [1] = false\n tryi sort l 0\n"
+   "reasoning_tokens": 2495,
+   "reasoning_tail": "`else` arity2 consumes at expression and 0. Good. But maybe canonical would prefer use `if < n 4 at ...`? no.\n\nCould simpler use `match`? no need.\n\nNeed check body type: `if` then and else same type i64. `else at ... n 0` yields i64. `nth ... 3` yields i64. Good.\n\nPotential concern `nth` is `list T,i64->T`, list of i64. Good.\n\nLet's ensure examples evaluation, including `ex fib4 5 = 4`. Ex can call fold etc. no effects. Good.\n\nNeed final code only. But let's consider if F001 might warn because canonical order of top-level function body? It's one. Might canonical formatting alter `[0 0 2 0]`? No.\n\nPotential issue: In canonical form, list literal elements separated by spaces. yes.\n\nPotential issue: The doc says \"Fibbonacci sequnece\" typo, keep exactly. Yes.\n\nLet's maybe think if there is an even simpler no-recursion formula using `sum` and `push`? Fine.\n\nNeed answer exactly in aleph block.",
+   "code": "fn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n if < n 4 else at [0 0 2 0] n 0 nth fold lam s i push slice s 1 4 sum s [0 0 2 0] range 3 n 3\n"
   }
  },
  "queue": [
