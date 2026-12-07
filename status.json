@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:14:06+00:00",
+ "at": "2026-12-07T19:15:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 55,
+  "done": 58,
   "total": 156,
-  "first_pass": 50,
-  "final_pass": 54,
+  "first_pass": 53,
+  "final_pass": 57,
   "last": {
-   "problem": "HumanEval_58_common",
+   "problem": "HumanEval_61_correct_bracketing",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1402,
-   "reasoning_tail": "t`; sort arity 1, argument `filter`; filter arity 2. First arg filter is lambda `lam x <body>`. Lambda body has no explicit delimiter; grammar likely `lam x.. E` where E is an expression parsed with all known arities. Body starts `has` arity 1 -> argument `index` arity 2 -> args l2 x. Then next token l1 would be outside lambda body, as second arg to filter. So yes. This mirrors example `filter lam x > x 0 [-1 0 2]`. Good.\n\nBut maybe `has index l2 x l1` could be parsed as `has (index l2 x)` then l1; fine.\n\nOne possible issue: `has` requires opt, `index` returns opt i64. correct.\n\nNo T005 conflicts: lambda binder `x`; no other. Function param l1 l2. Good.\n\nWould there be an F001 canonical issue? Not relevant.\n\nCould include helper perhaps not needed. The instruction says \"add the body and any helper functions (each with at least one ex line)\"—we can just body. Fine.\n\nNeed answer only code.",
-   "code": "fn common l1:list i64 l2:list i64 -> list i64\n doc \"Return sorted unique common elements for two lists.\"\n ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n ex common [5 3 2 8] [3 2] = [2 3]\n uniq sort filter lam x has index l2 x l1\n"
+   "reasoning_tokens": 201,
+   "reasoning_tail": "We need same as prior bracket but parentheses. We already have solution with step comparing \"<\". Adapt to \"(\" and \")\". Need keep header doc ex. Include helper step with ex lines. Could reuse exactly but strings \"(\" \")\".\n\nNeed careful doc escaping: `doc \"brackets is a string of \\\"(\\\" and \\\")\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"`\n\nHelper step:\nfn step d:i64 c:str -> i64\n ex step 0 \"(\" = 1\n ex step 0 \")\" = -1\n ex step 1 \")\" = 0\n ex step -1 \"(\" = -1\n if == c \"(\" if < d 0 d + d 1 if < d 1 -1 - d 1\n\nSame sentinel. Then body `== fold @step 0 split brackets \"\" 0`.\n\nNeed consider `)` char string. Fine.\n\nNo issue.\n\nAnswer only code.",
+   "code": "fn step d:i64 c:str -> i64\n ex step 0 \"(\" = 1\n ex step 0 \")\" = -1\n ex step 1 \")\" = 0\n ex step -1 \"(\" = -1\n if == c \"(\" if < d 0 d + d 1 if < d 1 -1 - d 1\n\nfn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"(\\\" and \\\")\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"(\" = false\n ex correctbracketing \"()\" = true\n ex correctbracketing \"(()())\" = true\n ex correctbracketing \")(()\" = false\n == fold @step 0 split brackets \"\" 0\n"
   }
  },
  "queue": [
