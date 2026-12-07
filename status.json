@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T04:26:17+00:00",
+ "at": "2026-12-07T04:31:21+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 78,
+  "done": 81,
   "total": 30,
-  "first_pass": 69,
-  "final_pass": 77,
+  "first_pass": 70,
+  "final_pass": 80,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
-   "first": "pass",
+   "problem": "HumanEval_118_get_closest_vowel",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 885,
-   "reasoning_tail": "serves sorted duplicates order. `uniq list T->list T` likely removes duplicates, maybe adjacent? Spec: `uniq list T->list T (T primitive)` no details. Likely removes duplicates preserving first occurrence. Since sorted, distinct ascending. Good.\n\nMaybe sort is not stable? no matter.\n\nWe should include helper functions? None needed.\n\nNeed \"each with at least one ex line\" only if helper added. No helper.\n\nAnswer complete code.\n\nWait: Could tests include negative numbers, duplicates, etc. fine.\n\nBut maybe the expected approach: `let s uniq sort lst`? The body can only have one expression? Function body allows doc, ex+, let/do/if*, one result expression. We can simply result.\n\nOne subtlety: In functions, `ex` lines before body. The header `fn nextsmallest lst:list i64 -> opt i64` then doc then ex lines. Body `at uniq sort lst 1`. That's valid.\n\nNeed ensure no parentheses. Yes.\n\nLet's output.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n at uniq sort lst 1\n"
+   "rounds": 2,
+   "reasoning_tokens": 10434,
+   "reasoning_tail": "ex ...\n if isvowel nth xs i if isconsonant nth xs - i 1 isconsonant nth xs + i 1 false false\n\nfn scanvowel xs:list str i:i64 -> str\n ex ...\n if < i 1 \"\" if qualifies xs i nth xs i scanvowel xs - i 1\n```\n\nCheck `if < i 1 \"\" if qualifies xs i nth xs i scanvowel xs - i 1`: outer if condition `< i 1`, then `\"\"`, else inner `if qualifies xs i nth xs i scanvowel xs - i 1`. Inner if condition `qualifies xs i`, then `nth xs i`, else `scanvowel xs - i 1`. Good.\n\nPotential parsing of `if < i 1 \"\" if ...`: after then `\"\"`, else begins `if`, fine.\n\nCould `scanvowel xs - i 1` parse as `scanvowel xs (- i 1)`, yes.\n\nNeed maybe `qualifies` name not builtin. Fine.\n\nOne more possible issue: P001 says `fn`/`type`/variant names unique not builtin/type. `qualifies` unique. Good.\n\nPotential issue `contains` is builtin and `isvowel` body `contains \"aeiouAEIOU\" c` returns bool. Good.\n\nNow final only code block.",
+   "code": "fn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n let n len cs\n if < n 3 \"\" scanvowel cs - n 2\n\nfn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"F\" = false\n contains \"aeiouAEIOU\" c\n\nfn isconsonant c:str -> bool\n ex isconsonant \"b\" = true\n ex isconsonant \"A\" = false\n not isvowel c\n\nfn qualifies xs:list str i:i64 -> bool\n ex qualifies [\"b\" \"a\" \"b\"] 1 = true\n ex qualifies [\"a\" \"b\" \"a\"] 1 = false\n if isvowel nth xs i if isconsonant nth xs - i 1 isconsonant nth xs + i 1 false false\n\nfn scanvowel xs:list str i:i64 -> str\n ex scanvowel [\"a\" \"b\" \"a\"] 1 = \"\"\n ex scanvowel [\"b\" \"a\" \"b\"] 1 = \"a\"\n if < i 1 \"\" if qualifies xs i nth xs i scanvowel xs - i 1\n"
   }
  },
  "queue": [
