@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T23:26:01+00:00",
+ "at": "2026-12-07T23:30:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 101,
+  "done": 106,
   "total": 156,
-  "first_pass": 89,
-  "final_pass": 99,
+  "first_pass": 94,
+  "final_pass": 104,
   "last": {
-   "problem": "HumanEval_105_by_length",
+   "problem": "HumanEval_110_exchange",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5787,
-   "reasoning_tail": "`filter ...`; filter two args: `@inrange` and `arr`. Yes.\n\nCould there be an issue with `sort` being called after filter but `filter` returns list i64. Good.\n\nNow maybe Aleph's `sort` sorts primitives ascending. yes.\n\nNeed output only ```aleph block and nothing else. So final with code block.\n\nDouble-check doc string: The prompt says \"Keep its header, doc and ex lines\". Need exactly keep doc line, not alter. We'll copy:\n doc \"Given an array of integers, sort the integers that are between 1 and 9 inclusive,\\nreverse the resulting array, and then replace each digit by its corresponding name from\\n\\\"One\\\", \\\"Two\\\", \\\"Three\\\", \\\"Four\\\", \\\"Five\\\", \\\"Six\\\", \\\"Seven\\\", \\\"Eight\\\", \\\"Nine\\\".\\n\\nFor example:\\n\\n  If the array is empty, return an empty array:\\n\\n  If the array has any strange number ignore it:\"\nYes.\n\nLet's ensure no accidental actual newlines in string; use \\n escapes.\n\nFinal code.",
-   "code": "fn inrange n:i64 -> bool\n ex inrange 1 = true\n ex inrange 0 = false\n ex inrange 10 = false\n and >= n 1 <= n 9\n\nfn digitname n:i64 -> str\n ex digitname 1 = \"One\"\n ex digitname 2 = \"Two\"\n ex digitname 3 = \"Three\"\n ex digitname 4 = \"Four\"\n ex digitname 5 = \"Five\"\n ex digitname 6 = \"Six\"\n ex digitname 7 = \"Seven\"\n ex digitname 8 = \"Eight\"\n ex digitname 9 = \"Nine\"\n if == n 1 \"One\" if == n 2 \"Two\" if == n 3 \"Three\" if == n 4 \"Four\" if == n 5 \"Five\" if == n 6 \"Six\" if == n 7 \"Seven\" if == n 8 \"Eight\" if == n 9 \"Nine\" \"\"\n\nfn bylength arr:list i64 -> list str\n doc \"Given an array of integers, sort the integers that are between 1 and 9 inclusive,\\nreverse the resulting array, and then replace each digit by its corresponding name from\\n\\\"One\\\", \\\"Two\\\", \\\"Three\\\", \\\"Four\\\", \\\"Five\\\", \\\"Six\\\", \\\"Seven\\\", \\\"Eight\\\", \\\"Nine\\\".\\n\\nFor example:\\n\\n  If the array is empty, return an empty array:\\n\\n  If the array has any strange number ignore it:\"\n ex bylength [2 1 1 4 5 8 2 3] = [\"Eight\" \"Five\" \"Four\" \"Three\" \"Two\" \"Two\" \"One\" \"One\"]\n ex bylength empty i64 = empty str\n ex bylength [1 -1 55] = [\"One\"]\n map @digitname rev sort filter @inrange arr\n"
+   "reasoning_tokens": 904,
+   "reasoning_tail": "l/fn/ctor/builtin name. Local binder `x` inside lam, fine. `odds`, `evens` unique, not builtin. Good.\n\nDoc lines: keep exactly as given. The doc has escaped quotes \\\"YES\\\" etc. Keep.\n\nOne concern: ex lines see globals only, effects -> hermetic. No effects. Fine.\n\nDoes the doc require non-empty lists but we don't need to handle empty specially.\n\nOrder of items: helpers can be before exchange. Let's output.\n\nCheck `%` usage with no parens: `% x 2` where x is binder. Fine.\n\nPotential issue: `filter lam x != 0 % x 2 xs` — lam body extends until? `lam x.. E` with 1 binder. The body is an expression; arity parsing means it consumes just enough. `!= 0 % x 2` complete expression, then `xs` is next arg to filter. Should parse. Ambiguity: could `% x 2 xs`? No, `%` takes 2 args: x and 2; then xs is next. Good, by arity.\n\nSimilarly `len filter ... xs` — len takes 1 arg: filter ... xs. Good.\n\nOutput.",
+   "code": "fn odds xs:list i64 -> i64\n ex odds [1 2 3 5] = 3\n ex odds [2 4 6] = 0\n len filter lam x != 0 % x 2 xs\n\nfn evens xs:list i64 -> i64\n ex evens [1 2 3 4] = 2\n ex evens [1 3 5] = 0\n len filter lam x == 0 % x 2 xs\n\nfn exchange lst1:list i64 lst2:list i64 -> str\n doc \"In this problem, you will implement a function that takes two lists of numbers,\\nand determines whether it is possible to perform an exchange of elements\\nbetween them to make lst1 a list of only even numbers.\\nThere is no limit on the number of exchanged elements between lst1 and lst2.\\nIf it is possible to exchange elements between the lst1 and lst2 to make\\nall the elements of lst1 to be even, return \\\"YES\\\".\\nOtherwise, return \\\"NO\\\".\\nFor example:\\nIt is assumed that the input lists will be non-empty.\"\n ex exchange [1 2 3 4] [1 2 3 4] = \"YES\"\n ex exchange [1 2 3 4] [1 5 3 4] = \"NO\"\n if <= odds lst1 evens lst2 \"YES\" \"NO\"\n"
   }
  },
  "queue": [
@@ -106,7 +106,7 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T23:15:00+00:00",
+   "updated": "2026-12-07T23:30:10+00:00",
    "thinking": "23:14; 90 records; last 23:13:23. 15 in 15.5 min = 62s/session. Remaining 66 × ~65s ≈ 72 min → 00:26. Within 00:40! Good. Keep polling.",
    "last_tool": "bash: sleep 900; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log; stat -c '%y' experiments/results/EXP-002-e",
    "files_changed": 1
