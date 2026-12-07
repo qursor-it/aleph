@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:26:32+00:00",
+ "at": "2026-12-07T03:31:36+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 74,
+  "done": 78,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_77_iscube",
+   "problem": "HumanEval_81_numerical_letter_grade",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 14928,
-   "reasoning_tail": "iscube a:i64 -> bool\n  doc \"...\"\n  ex ...\n  if a < -9223372036854775807 then\n    true\n  else\n    let n = iabs a\n    let c = icube (icbrt n 0 2097151)\n    if c < n then\n      false\n    else\n      if n < c then\n        false\n      else\n        true\n```\n\nCheck `icbrt` recursion with `let mid` in branch. If `let` is an expression, returns result of following expression. Good.\n\nCould `let` multiple bindings need `let ... in`? If so, code fails anyway.\n\nWhat if `if` requires `then`/`else` expressions on same line? Our formatting is standard indentation. Fine.\n\nWhat if `-x` in iabs for x negative min? Not called. Fine.\n\nNow, should the helper ex lines use quotes? no.\n\nPotential issue `doc \"Returns the absolute value of x.\"` single-line string. Fine.\n\nNow, could there be a builtin named `iabs`? Unlikely. `icube`? fine.\n\nNow, if the language uses `Bool` not `bool`, prompt says bool.\n\nLet's final.",
-   "code": "fn iabs x:i64 -> i64\n  doc \"Returns the absolute value of x.\"\n  ex iabs -3 = 3\n  if x < 0 then\n    -x\n  else\n    x\n\nfn icube x:i64 -> i64\n  doc \"Returns x cubed.\"\n  ex icube 2 = 8\n  x * x * x\n\nfn icbrt a:i64 lo:i64 hi:i64 -> i64\n  doc \"Returns the smallest r in [lo, hi] with r cubed at least a.\"\n  ex icbrt 64 0 2097151 = 4\n  if lo < hi then\n    let mid = lo + (hi - lo) / 2\n    if icube mid < a then\n      icbrt a (mid + 1) hi\n    else\n      icbrt a lo mid\n  else\n    lo\n\nfn iscube a:i64 -> bool\n  doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n  ex iscube 1 = true\n  ex iscube 2 = false\n  ex iscube -1 = true\n  ex iscube 64 = true\n  ex iscube 0 = true\n  ex iscube 180 = false\n  if a < -9223372036854775807 then\n    true\n  else\n    let n = iabs a\n    let c = icube (icbrt n 0 2097151)\n    if c < n then\n      false\n    else\n      if n < c then\n        false\n      else\n        true\n"
+   "reasoning_tokens": 4094,
+   "reasoning_tail": "n nested calls in ex use parens perhaps. Given types use `list f64` application by juxtaposition, function application likely juxtaposition too. I'll use `map grades grade` accordingly.\n\nBut ambiguity: `map grades grade` — if map takes fn first? Unknown. Could write pipeline `grades |> map grade`. Hmm.\n\nI'll commit to the space-application style.\n\nOne risk: `else if` chain with 12 branches; fine.\n\nShould `> 3.7` for value 3.8 → A, 3.7 → A- (since not >3.7, and >3.3 → A-). Correct per table strict inequalities.\n\nAlso `grade` for values like 3.7 exactly → A-. Good.\n\nLet me finalize code. Keep it clean and add a trailing newline.\n\nShould I include helper `numericallettergrade` body `map grades grade` only. Yes.\n\nAlso maybe provide a recursive fallback? No.\n\nPotential improvement: matching \"list str\" return, map returns list str. Good.\n\nLet me write the final answer with only the code block.",
+   "code": "fn numericallettergrade grades:list f64 -> list str\n  doc \"It is the last week of the semester and the teacher has to give the grades\\nto students. The teacher has been making her own algorithm for grading.\\nThe only problem is, she has lost the code she used for grading.\\nShe has given you a list of GPAs for some students and you have to write\\na function that can output a list of letter grades using the following table:\\n         GPA       |    Letter grade\\n          4.0                A+\\n        > 3.7                A\\n        > 3.3                A-\\n        > 3.0                B+\\n        > 2.7                B\\n        > 2.3                B-\\n        > 2.0                C+\\n        > 1.7                C\\n        > 1.3                C-\\n        > 1.0                D+\\n        > 0.7                D\\n        > 0.0                D-\\n          0.0                E\\n\\nExample:\"\n  ex \"numericallettergrade [4.0, 3.5, 2.0, 0.0] == [\\\"A+\\\", \\\"A-\\\", \\\"C+\\\", \\\"E\\\"]\"\n  map grades grade\n\nfn grade gpa:f64 -> str\n  doc \"Map a single GPA to the letter grade the teacher's table assigns to it.\"\n  ex \"grade 4.0 == \\\"A+\\\"\"\n  ex \"grade 3.7 == \\\"A-\\\"\"\n  ex \"grade 3.4 == \\\"B+\\\"\"\n  ex \"grad"
   }
  },
  "queue": [
