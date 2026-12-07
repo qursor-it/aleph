@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T20:29:03+00:00",
+ "at": "2026-12-07T20:33:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 140,
+  "done": 144,
   "total": 156,
-  "first_pass": 126,
-  "final_pass": 135,
+  "first_pass": 130,
+  "final_pass": 139,
   "last": {
-   "problem": "HumanEval_146_specialFilter",
+   "problem": "HumanEval_151_double_the_difference",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1712,
-   "reasoning_tail": "mbda binder x. `oddboth` param n, locals s, cs, clen, first, last. No conflicts.\n\nNow, final code.\n\nWait, is `filter` lambda allowed to call a user function? Yes.\n\nNow, one subtlety: In Aleph, `show` for i64 might require the value to be primitive, yes. Good.\n\nNow, is `contains \"13579\" first` correct? `contains` haystack, needle. We want whether first is in \"13579\". So `contains \"13579\" first`. Good. For first = \"1\", true. For first = \"\", false? `contains \"13579\" \"\"` might be true (empty substring). But n>10 ensures non-empty. Fine. If first is \"-\" for negative, contains false. Good.\n\nNow, final answer.\n\nLet's ensure the doc line:\n`doc \"Write a function that takes an array of numbers as input and returns\\nthe number of elements in the array that are greater than 10 and both\\nfirst and last digits of a number are odd (1, 3, 5, 7, 9).\\nFor example:\"`\n\nCopy exactly.\n\nNow, output only block.",
-   "code": "fn oddboth n:i64 -> bool\n ex oddboth 15 = true\n ex oddboth 14 = false\n ex oddboth 33 = true\n ex oddboth 109 = true\n let s show n\n let cs split s \"\"\n let clen len cs\n let first else at cs 0 \"\"\n let last else at cs - clen 1 \"\"\n and contains \"13579\" first contains \"13579\" last\n\nfn specialfilter nums:list i64 -> i64\n doc \"Write a function that takes an array of numbers as input and returns\\nthe number of elements in the array that are greater than 10 and both\\nfirst and last digits of a number are odd (1, 3, 5, 7, 9).\\nFor example:\"\n ex specialfilter [15 -73 14 -15] = 1\n ex specialfilter [33 -2 -3 45 21 109] = 2\n len filter lam x and > x 10 oddboth x nums\n"
+   "reasoning_tokens": 5248,
+   "reasoning_tail": ".0` parse. In prefix, `not` arity1, `>=` arity2. `not >= v 0.0` => not (v >= 0.0). Good.\n`if not ends s \".0\" 0` => if not (ends s \".0\") then 0. Good.\n\nNow potential issue: The helper function body has `if` statements after a `let`, then another `let`, then if, then result. Grammar allows `let`/`do`/`if c E` repeated. Good.\n\nPotential issue: In `let x else r 0`, the local `x` might shadow or conflict with something? T005 prohibits reusing a param/local/fn/ctor/builtin name. `x` is not used elsewhere in this function. Fine.\n\nPotential issue: Ex lines inside helper use `oddsquare -3.0` syntax: negative float literal `-3.0` allowed (`-?[0-9]+\\.[0-9]+`). Good.\n\nPotential issue: Ex lines call helper before its definition? They're within helper. Fine.\n\nNow final.\n\nWait, maybe `show` for f64 is `{:?}` but `show` signature T primitive, list of primitive or json. f64 primitive. Good.\n\nLet's final.",
+   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n sum map @oddsquare lst\n\nfn oddsquare v:f64 -> i64\n ex oddsquare 3.0 = 9\n ex oddsquare 2.0 = 0\n ex oddsquare 1.5 = 0\n ex oddsquare -3.0 = 0\n let s show v\n if not >= v 0.0 0\n if not ends s \".0\" 0\n let r int nth split s \".\" 0\n if not isok r 0\n let x else r 0\n if == 0 % x 2 0\n * x x\n"
   }
  },
  "queue": [
