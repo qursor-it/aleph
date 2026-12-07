@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T13:07:49+00:00",
+ "at": "2026-12-07T13:11:52+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 78,
+  "done": 81,
   "total": 30,
-  "first_pass": 71,
-  "final_pass": 77,
+  "first_pass": 73,
+  "final_pass": 80,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1692,
-   "reasoning_tail": "iolate \"E001: ex E = E unless main/effectful\" etc. Fine.\n\nMaybe builtins `uniq` require list primitive. Fine.\n\nLet's write final code in one ```aleph block. Only code.\n\nBut let's think if `let u uniq sort lst` being line with one space indent. Canonical body: `let u ...` yes.\n\nPotential issue: `if < len u 2 none i64 at u 1` — `<` parsing: `<` takes 2 numeric. `len u` is i64, `2` i64. Fine.\n\nWe might want to write `if < len u 2 none i64 at u 1` but the type of `at u 1` is opt i64 and `none i64` is opt i64. Good.\n\nLet me double-check T005: \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" `u` is unique; `lst` param. No helper.\n\nIs `nextsmallest` fn name okay? Lowercase ident.\n\nNow one subtlety: `doc` string includes literal `\\n`? The prompt shows `doc \"You are given...\\nWrite...\"` meaning actual escapes in source. Keep exactly.\n\nOutput only code block.\n\nLet's produce.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n let u uniq sort lst\n if < len u 2 none i64 at u 1\n"
+   "reasoning_tokens": 5039,
+   "reasoning_tail": "od. \"ba5\"? not.\n\nPotential hidden \"strength\" maybe multiple vowels. fine.\n\nNeed perhaps helper name `between` is an English preposition okay.\n\nCould use `contains \"aeiouAEIOU\" c` classifies empty string true? `contains` empty pattern? If c empty due out of range, contains \"...\" \"\" returns? In most languages true. But scan avoids out of range? In between valid. In scan idx valid? At idx maybe -1? scan checks `< idx 1` but computes c before; doesn't call between. vowel only called from between. between c valid. Fine.\n\nPotential issue: In `between`, `at cs - idx 1` for idx valid; at negative returns none -> else \"\". no issue, but not used invalid.\n\nI think okay.\n\nLet's ensure no markdown extra leading spaces. We'll output fenced block with lines. Body lines one leading space. Helper body lines one leading space. The code block itself might have no indentation. Good.\n\nFinal answer code only.",
+   "code": "fn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n scan cs - len cs 2\nfn vowel c:str -> bool\n ex vowel \"a\" = true\n ex vowel \"Z\" = false\n contains \"aeiouAEIOU\" c\nfn between cs:list str idx:i64 -> bool\n ex between split \"yogurt\" \"\" 3 = true\n ex between split \"quick\" \"\" 2 = false\n let c else at cs idx \"\"\n let l else at cs - idx 1 \"\"\n let r else at cs + idx 1 \"\"\n and and vowel c not vowel l not vowel r\nfn scan cs:list str idx:i64 -> str\n ex scan split \"yogurt\" \"\" 4 = \"u\"\n ex scan split \"quick\" \"\" 3 = \"\"\n let c else at cs idx \"\"\n if < idx 1 \"\"\n if between cs idx c scan cs - idx 1\n"
   }
  },
  "queue": [
