@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:57:54+00:00",
+ "at": "2026-12-07T03:59:58+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 85,
+  "done": 86,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_88_sort_array",
+   "problem": "HumanEval_89_encrypt",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 27165,
-   "reasoning_tail": "ast_or`. Let's write with 2-space indentation for body, 4 for arms. Could the parser require **exactly one expression** after annotations; `match` is one expression. Good.\n\nLet's also ensure the doc string is exactly as given:\n```\n  doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n```\nWe can reproduce with `\\n` escapes inside one line or actual line breaks? The prompt shows `doc \\\"...` with `\\n` escape sequences, so use one line with `\\n`. Good.\n\nLet's output.\n\nWait, user said \"Answer with the complete code in one ```aleph block and nothing else.\" So final no explanation. Ensure code block only.",
-   "code": "fn sortarray array:list i64 -> list i64\n  doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n  ex sortarray empty i64 = empty i64\n  ex sortarray [5] = [5]\n  ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n  ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n  match array\n    | x :: rest => if 0 < (x + last_or array 0) % 2 then sort_up array else sort_down array\n    | _ => empty i64\n\nfn last_or array:list i64 fallback:i64 -> i64\n  ex last_or [1 2 3] 0 = 3\n  match array\n    | x :: rest => last_or rest x\n    | _ => fallback\n\nfn insert_up x:i64 xs:list i64 -> list i64\n  ex insert_up 2 [1 3] = [1 2 3]\n  match xs\n    | y :: ys => if x <= y then x :: xs else y :: insert_up x ys\n    | _ => [x]\n\nfn sort_up xs:list i64 -> list i64\n  ex sort_up [2 4 1] = [1 2 4]\n  match xs\n    | x :: rest => insert_up x (sort_up rest)\n    | _ => empty i64\n\nfn insert_down x:i64 xs:list i64 -> list i64\n  ex insert_down 2 [3 1] = "
+   "reasoning_tokens": 19199,
+   "reasoning_tail": " one line to avoid newline issues:\n```\n if i >= n then acc else encrypt_from s (i + 1) n (acc + shift (s[i]))\n```\nOne line. That's safe for line-oriented parsers. And the function body is one line. Good.\n\nSo final:\n```\nfn encrypt ...\n doc ...\n ex ...\n encrypt_from s 0 (len s) \"\"\n\nfn encrypt_from ...\n ex ...\n if i >= n then acc else encrypt_from s (i + 1) n (acc + shift (s[i]))\n\nfn shift ...\n ex ...\n if c == \"a\" then \"e\" else if ... else c\n```\nThis is compact and parse-friendly. The long shift line might be okay. Let's do that.\n\nBut if the language's `if` is a statement requiring blocks, one-line `if then else` fails anyway. Fine.\n\nLet's ensure the shift line doesn't wrap in the output; the API may wrap visually, but it's one line. We'll output one long line.\n\nOne more thing: The helper `shift` could be replaced by a `match` with a single line? no.\n\nI'll finalize with the compact version.",
+   "code": "fn encrypt s:str -> str\n doc \"Create a function encrypt that takes a string as an argument and\\nreturns a string encrypted with the alphabet being rotated.\\nThe alphabet should be rotated in a manner such that the letters\\nshift down by two multiplied to two places.\\nFor example:\"\n ex encrypt \"hi\" = \"lm\"\n ex encrypt \"asdfghjkl\" = \"ewhjklnop\"\n ex encrypt \"gf\" = \"kj\"\n ex encrypt \"et\" = \"ix\"\n encrypt_from s 0 (len s) \"\"\n\nfn encrypt_from s:str i:int n:int acc:str -> str\n ex encrypt_from \"hi\" 0 2 \"\" = \"lm\"\n if i >= n then acc else encrypt_from s (i + 1) n (acc + shift (s[i]))\n\nfn shift c:str -> str\n ex shift \"h\" = \"l\"\n if c == \"a\" then \"e\" else if c == \"b\" then \"f\" else if c == \"c\" then \"g\" else if c == \"d\" then \"h\" else if c == \"e\" then \"i\" else if c == \"f\" then \"j\" else if c == \"g\" then \"k\" else if c == \"h\" then \"l\" else if c == \"i\" then \"m\" else if c == \"j\" then \"n\" else if c == \"k\" then \"o\" else if c == \"l\" then \"p\" else if c == \"m\" then \"q\" else if c == \"n\" then \"r\" else if c == \"o\" then \"s\" else if c == \"p\" then \"t\" else if c == \"q\" then \"u\" else if c == \"r\" then \"v\" else if c == \"s\" then \"w\" else if c == \"t\" then \"x\" else if c == \"u\" then \"y\" else if c == \"v\" then \"z\" else if c ="
   }
  },
  "queue": [
