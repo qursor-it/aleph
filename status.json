@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T16:12:08+00:00",
+ "at": "2026-12-07T16:17:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 169,
+  "done": 171,
   "total": 156,
   "first_pass": 153,
-  "final_pass": 164,
+  "final_pass": 165,
   "last": {
-   "problem": "HumanEval_85_add",
-   "first": "wrong",
-   "final": "pass",
+   "problem": "HumanEval_92_any_int",
+   "first": "no-compile",
+   "final": "wrong",
    "rounds": 2,
-   "reasoning_tokens": 4979,
-   "reasoning_tail": " both index 1 and 3 selected, sum [1,3]=4, not 1. It returned 1, so only index 1 selected. Condition worked. Good. Our fix map values.\n\nBut wait previous code `sum filter lam i and == 1 % i 2 == 0 % else at lst i 0 2 range 0 len lst` returned 1 meaning filter selected [1] only. That matches even value at index1=2, index3=7 odd. Great.\n\nTherefore fix just map.\n\nNeed output only code block. The doc/ex lines unchanged.\n\nLet's ensure `sum map lam i else at lst i 0 filter lam j ...` parse: `sum` takes one arg; `map` takes function and list. The `map`'s second arg is `filter lam j ... range...`. Then `sum` of it. Good.\n\nPotential issue: inside outer lambda, `else at lst i 0` uses variable `i` bound. Fine.\n\nCould use `nth`? no.\n\nOne possible subtlety: T005 says binders may not reuse a param/local/fn/ctor/builtin name. We use `i` and `j`; no conflict. `j` not builtin. Fine.\n\nLet's produce final.",
-   "code": "fn add lst:list i64 -> i64\n doc \"Given a non-empty list of integers lst. add the even elements that are at odd indices..\\n\\nExamples:\"\n ex add [4 2 6 7] = 2\n sum map lam i else at lst i 0 filter lam j and == 1 % j 2 == 0 % else at lst j 0 2 range 0 len lst\n"
+   "reasoning_tokens": 5036,
+   "reasoning_tail": "z` (allint arity 3), then `anyeq x y z` (3), else `false`. Good. No ambiguity? The parser sees `if`, then parses first arg `allint x y z`, second `anyeq x y z`, third `false`. Good.\n\nHowever concern with `if isint x if isint y isint z false false`: Outer if cond `isint x`, then arg begins `if`, nested with cond `isint y`, then `isint z`, else false; outer else false. Fine.\n\nNeed ensure original examples with false etc.\n\nLet's also consider simpler: use single helper `anyint` with `if` and inline isint checks maybe. But three isint checks nested in condition? Could do `if isint x if isint y if isint z ... false false false` but then sum check nested. Helpers okay.\n\nShould we avoid `allint` name maybe builtin? no.\n\nLine P002 at col2 maybe not due `and` chain? Could be specifically `and and isint x isint y isint z` where parser got inner 3. Our fix eliminates.\n\nLet's output only code block.",
+   "code": "fn isint v:f64 -> bool\n ex isint 5.0 = true\n ex isint 3.6 = false\n ex isint -2.0 = true\n let parts split show v \".\"\n let n else int nth parts 0 1\n == v tof n\n\nfn allint x:f64 y:f64 z:f64 -> bool\n ex allint 1.0 2.0 3.0 = true\n ex allint 1.0 2.5 3.0 = false\n if isint x if isint y isint z false false\n\nfn anyeq x:f64 y:f64 z:f64 -> bool\n ex anyeq 5.0 2.0 7.0 = true\n ex anyeq 3.0 2.0 2.0 = false\n if == + x y z true if == + y z x true == + x z y\n\nfn anyint x:f64 y:f64 z:f64 -> bool\n doc \"Create a function that takes 3 numbers.\\nReturns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\\nReturns false in any other cases.\\n\\nExamples\"\n ex anyint 5.0 2.0 7.0 = true\n ex anyint 3.0 2.0 2.0 = false\n ex anyint 3.0 -2.0 1.0 = true\n ex anyint 3.6 -2.2 2.0 = false\n if allint x y z anyeq x y z false\n"
   }
  },
  "queue": [
