@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:04:16+00:00",
+ "at": "2026-12-07T03:09:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 65,
+  "done": 68,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_68_pluck",
+   "problem": "HumanEval_71_triangle_area",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 24834,
-   "reasoning_tail": " < best then\n      ...\n     else\n      ...\n   else\n    ...\n  else\n   if besti < 0 then empty i64 else [best besti]\n```\nIndentation increments one space each level. The skeleton uses one space; using one space per level is okay but hard to read. Maybe parser requires 2 spaces? Usually offside parser accepts any consistent indentation greater than parent. Use one-space increments to match skeleton. But if tabs? no.\n\nLet's use two spaces base? The provided doc/ex at one space suggests base one. Keep one. Nested two levels: I'll use one space increments. But readability not key. The parser likely tracks indentation columns. As long as nested > parent, fine. I'll use one-space increments to align with given.\n\nActually, if the parser requires exactly one space per nesting (unlikely), okay. Let's do 1 space increments.\n\nCould also write body expressions with parentheses. Good.\n\nLet's final now.",
-   "code": "fn pluck arr:list i64 -> list i64\n doc \"Given an array representing a branch of a tree that has non-negative integer nodes\\nyour task is to pluck one of the nodes and return it.\\nThe plucked node should be the node with the smallest even value.\\nIf multiple nodes with the same smallest even value are found return the node that has smallest index.\\n\\nThe plucked node should be returned in a list, [ smalest_value, its index ],\\nIf there are no even values or the given array is empty, return [].\\n\\nExample 1:\\nExplanation: 2 has the smallest even value, and 2 has the smallest index.\\n\\nExample 2:\\nExplanation: 2 has the smallest even value, and 2 has the smallest index.\\n\\nExample 3:\\n\\nExample 4:\\nExplanation: 0 is the smallest value, but  there are two zeros,\\n             so we will choose the first zero, which has the smallest index.\\n\\nConstraints:\\n    * 1 <= nodes.length <= 10000\\n    * 0 <= node.value\"\n ex pluck [4 2 3] = [2 1]\n ex pluck [1 2 3] = [2 1]\n ex pluck empty i64 = empty i64\n ex pluck [5 0 3 0 4 2] = [0 1]\n pluck_scan arr 0 0 -1\n\nfn pluck_scan arr:list i64 i:i64 best:i64 besti:i64 -> list i64\n doc \"Scan the list from index i, tracking the smallest even value and its "
+   "reasoning_tokens": 3375,
+   "reasoning_tail": ".\n\nAlternatively use `round` builtin. I'll define round2 with `floor (x * 100.0 + 0.5) / 100.0`, assuming floor returns f64. If floor returns i64 (like Rust f64::floor returns f64), fine.\n\nCurried application: `floor (x * 100.0 + 0.5) / 100.0` — precedence: function application binds tighter, so `(floor (...)) / 100.0`. Good.\n\nisvalid precedence: `a + b > c && a + c > b && b + c > a`. Usually `+` tighter than `>`, `>` tighter than `&&`. Good.\n\nMaybe parentheses safer: `(a + b > c) && (a + c > b) && (b + c > a)`.\n\nIn body, condition `if isvalid a b c { ... } else { ... }` — parse of `isvalid a b c {` could confuse block with argument? In Haskell-like, braces after application ambiguous. Usually newline/indent resolves. Safer: `if (isvalid a b c) { ... }`. But `(isvalid a b c)` is same. Fine.\n\nLet me write.\n\nAlso the header lines indentation none, body braces.\n\nHelpers before main.\n\nFinal.",
+   "code": "fn isvalid a:i64 b:i64 c:i64 -> bool\n ex isvalid 3 4 5 = true\n ex isvalid 1 2 10 = false\n ex isvalid 1 1 1 = true\n{\n  (a + b > c) && (a + c > b) && (b + c > a)\n}\n\nfn round2 x:f64 -> f64\n ex round2 6.0 = 6.0\n ex round2 2.345 = 2.35\n ex round2 0.001 = 0.0\n{\n  floor (x * 100.0 + 0.5) / 100.0\n}\n\nfn trianglearea a:i64 b:i64 c:i64 -> f64\n doc \"Given the lengths of the three sides of a triangle. Return the area of\nthe triangle rounded to 2 decimal points if the three sides form a valid triangle.\nOtherwise return -1\nThree sides make a valid triangle when the sum of any two sides is greater\nthan the third side.\nExample:\"\n ex trianglearea 3 4 5 = 6.0\n ex trianglearea 1 2 10 = -1.0\n{\n  if isvalid a b c {\n    let x = a as f64\n    let y = b as f64\n    let z = c as f64\n    let s = (x + y + z) / 2.0\n    round2 (sqrt (s * (s - x) * (s - y) * (s - z)))\n  } else {\n    -1.0\n  }\n}\n"
   }
  },
  "queue": [
