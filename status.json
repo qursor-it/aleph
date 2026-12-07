@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T11:52:23+00:00",
+ "at": "2026-12-07T11:56:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 43,
+  "done": 50,
   "total": 30,
-  "first_pass": 41,
-  "final_pass": 42,
+  "first_pass": 48,
+  "final_pass": 49,
   "last": {
-   "problem": "HumanEval_72_will_it_fly",
+   "problem": "HumanEval_101_words_string",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6455,
-   "reasoning_tail": "+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"`\n\nNote \"it's\" apostrophe. Good.\n\nNow, should the body be `and == show q show rev q <= sum q w` or perhaps `and == show q show rev q and <= sum q w true`? No, `and` takes two args: first is `==...`, second is `<=...`. Good.\n\nLet me think of Aleph parse: operators are prefix notation with no parentheses. The parser likely uses signatures/arity to parse expressions. For a top-level body final expression `and == show q show rev q <= sum q w`, how does it know where first arg of `and` ends? It parses `==` with 2 args; first arg `show q` (show arity 1), second arg `show rev q` (show arity 1). Then first arg of and complete. Then second arg `<=` with 2 args, `sum q` and `w`. Works.\n\nAny possibility `show` is generic and its arity known 1. yes.\n\nI'll answer that.",
-   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and == show q show rev q <= sum q w\n"
+   "reasoning_tokens": 1647,
+   "reasoning_tail": "add helper to be safe? No.\n\nWait, `let parts split s \",\"` let inferred. Then fold uses `parts`.\n\nLet's think deeply about parsing the lambda body with `cat acc fields p`. `cat` arity 2, so `cat acc fields p`? How does parser handle nested application with no parens? Arity from signature. `cat` takes 2 args, so `cat acc fields`? Actually application is prefix with known arity, so `cat acc (fields p)` likely. But `cat acc fields p` could parse as `cat acc fields p` = cat applied to `acc` and `fields p`? Need examine grammar style: Example `print show map @inc [1 2 3]` parses as `print (show (map @inc [1 2 3]))`. `do print show sort [3 1 2]` etc. Thus `cat acc fields p` parses as `cat acc (fields p)` because `cat` arity 2. Good.\n\nBut wait `cat` receives `acc` and `fields p`. Yes.\n\nNow one concern: `fields` splits on whitespace including newlines/tabs? Fine.\n\nLet's produce.\n\nOnly code block.",
+   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n let parts split s \",\"\n fold lam acc p cat acc fields p empty str parts\n"
   }
  },
  "queue": [
