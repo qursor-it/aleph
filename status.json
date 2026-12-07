@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T01:49:20+00:00",
+ "at": "2026-12-07T01:51:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 33,
+  "done": 34,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_34_unique",
+   "problem": "HumanEval_35_max_element",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 16106,
-   "reasoning_tail": "`= sort (unique l)`? No.\n\nLet me also consider using `let` and no match. Not.\n\nI'll finalize. Since instructions say answer with complete code in one aleph block and nothing else, I must not add explanation.\n\nLet me ensure the code block language is `aleph`.\n\nPotential issue: helper functions after the main function; if function order matters, define helpers before unique but instruction says keep header/doc/ex lines—could put helpers before? \"Complete the function below. Keep its header, doc and ex lines; add the body and any helper functions\" suggests main function first. Keep first.\n\nType of `unique_go` uses same param name `l`, fine.\n\nMaybe `match` arm syntax requires `->` but body uses `if ... then ... else ...`, okay.\n\nDo we need parentheses around `insert_sorted x acc` in application? Juxtaposition associates left, so `unique_go xs (insert_sorted x acc)` uses parens. Fine.\n\nFinal.",
-   "code": "fn unique l:list i64 -> list i64\n doc \"Return sorted unique elements in a list\"\n ex unique [5 3 5 2 3 3 9 0 123] = [0 2 3 5 9 123]\n= unique_go l []\n\nfn unique_go l:list i64 acc:list i64 -> list i64\n doc \"Insert every element of l into the sorted accumulator acc\"\n ex unique_go [5 3 5 2 3 3 9 0 123] [] = [0 2 3 5 9 123]\n= match l with\n  | [] -> acc\n  | x :: xs -> unique_go xs (insert_sorted x acc)\n\nfn insert_sorted x:i64 l:list i64 -> list i64\n doc \"Insert x into a sorted list, dropping it when already present\"\n ex insert_sorted 4 [1 2 5] = [1 2 4 5]\n= match l with\n  | [] -> [x]\n  | y :: ys ->\n      if x < y then x :: y :: ys\n      else if y < x then y :: insert_sorted x ys\n      else y :: ys\n"
+   "reasoning_tokens": 22637,
+   "reasoning_tail": " also has a helper? No.\n\nMaybe define `max2` and use it; if `max` is binary, no harm. Our solution doesn't rely on builtin `max`. The only extra assumptions are multi-param helper and `if` syntax. These are likely. I'll keep helper.\n\nCould use `if` via match on booleans to avoid `if` syntax; but that adds assumption of boolean match. I think `if` is core.\n\nOne more idea: use `match` with a guard clause in maxelement, avoiding helper and `if`:\n```\n  match l\n    [] -> 0\n    x :: xs if x > maxelement xs -> x\n    x :: xs -> maxelement xs\n```\nThis calls maxelement twice and uses guards; worse.\n\nOr:\n```\n  match l\n    [] -> 0\n    [x] -> x\n    x :: (y :: ys) -> ...\n```\nNo.\n\nHelper is fine.\n\nLet's write final code. Ensure doc strings use escaped quotes as in prompt? The prompt shows `doc \\\"...\\\"` in the JSON string, but in code it's `doc \"...\"`. Yes.\n\nNo trailing comments.\n\nI'll output the block.",
+   "code": "fn maxelement l:list i64 -> i64\n  doc \"Return maximum element in the list.\"\n  ex maxelement [1 2 3] = 3\n  ex maxelement [5 3 -5 2 -3 3 9 0 123 1 -10] = 123\n  match l\n    [] -> 0\n    x :: xs -> max2 x (maxelement xs)\n\nfn max2 a:i64 b:i64 -> i64\n  doc \"Return the larger of two integers.\"\n  ex max2 1 2 = 2\n  if a > b then a else b\n"
   }
  },
  "queue": [
