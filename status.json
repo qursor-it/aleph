@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:30:23+00:00",
+ "at": "2026-12-07T19:35:29+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 72,
+  "done": 81,
   "total": 156,
-  "first_pass": 65,
-  "final_pass": 71,
+  "first_pass": 74,
+  "final_pass": 80,
   "last": {
-   "problem": "HumanEval_75_is_multiply_prime",
-   "first": "wrong",
+   "problem": "HumanEval_84_solve",
+   "first": "pass",
    "final": "pass",
-   "rounds": 3,
-   "reasoning_tokens": 20990,
-   "reasoning_tail": "\nBut let's reconsider: `let pairs fold ... ps` — does `fold` list `ps` parse as variable or maybe because `ps` is followed by nothing, fine.\n\nNow check line10 with pairs bound: folds over pairs list. Good.\n\nP003 could also arise if `pairs` is treated as function because `let` failed; fixed.\n\nLet's produce corrected code identical except add final `ps` on line9.\n\nPotential canonical F001? no blank lines. Might canonical require no blank between functions, done.\n\nLet's double-check helper ex: `ex tripleproducts [2] = [8]` will run and uses `pairs` let etc. Body:\nlet pairs fold ... ps\nfold ... pairs\nFor ps=[2]:\npairs = fold lambda over ps init empty: p=2, map q over ps [2] => [4], cat [] [4] = [4].\nThen fold over pairs [4] with init empty, lambda t=4 map r over ps [2] => [8], cat [] [8] = [8]. good.\n\nismultiplyprime ex: ps primes. tripleproducts ps. good.\n\nNo division by zero.\n\nLet's final.",
-   "code": "fn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n ex isprime 97 = true\n if < n 2 false\n == len filter lam d == % n d 0 range 2 n 0\nfn tripleproducts ps:list i64 -> list i64\n ex tripleproducts [2] = [8]\n let pairs fold lam acc p cat acc map lam q * p q ps empty i64 ps\n fold lam acc2 t cat acc2 map lam r * t r ps empty i64 pairs\nfn ismultiplyprime a:i64 -> bool\n doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"\n ex ismultiplyprime 30 = true\n let ps filter lam v isprime v range 2 100\n > len filter lam x == x a tripleproducts ps 0\n"
+   "rounds": 1,
+   "reasoning_tokens": 3637,
+   "reasoning_tail": "50 = \"110\"\n ex solve 147 = \"1100\"\n tobin digitsum n\n\nfn digitsum n:i64 -> i64\n ex digitsum 1000 = 1\n ex digitsum 150 = 6\n ex digitsum 147 = 12\n if < n 10 n + % n 10 digitsum / n 10\n\nfn tobin n:i64 -> str\n ex tobin 0 = \"0\"\n ex tobin 1 = \"1\"\n ex tobin 6 = \"110\"\n ex tobin 12 = \"1100\"\n if < n 2 show n cat tobin / n 2 show % n 2\n```\n\nNeed ensure body of solve line has exactly one leading space. Yes in block.\n\nCould helper forward reference issue. If concerned, put helpers before solve. Let's reason from Aleph spec: \"Items ... fn ...\" and names unique. Most compilers collect items first. But maybe parser checks in order. There's no statement about order dependence. \"Layout/order free\" explicitly in §1: \"Layout/order free (`aleph fmt` canonicalizes).\" So order free. Great. Hence solve first okay.\n\nAny issue with `tobin` ex 0? original says positive N but helper can handle 0. Fine.\n\nLet's final.",
+   "code": "fn solve n:i64 -> str\n doc \"Given a positive integer N, return the total sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\n ex solve 1000 = \"1\"\n ex solve 150 = \"110\"\n ex solve 147 = \"1100\"\n tobin digitsum n\n\nfn digitsum n:i64 -> i64\n ex digitsum 1000 = 1\n ex digitsum 150 = 6\n ex digitsum 147 = 12\n if < n 10 n + % n 10 digitsum / n 10\n\nfn tobin n:i64 -> str\n ex tobin 0 = \"0\"\n ex tobin 1 = \"1\"\n ex tobin 6 = \"110\"\n ex tobin 12 = \"1100\"\n if < n 2 show n cat tobin / n 2 show % n 2\n"
   }
  },
  "queue": [
