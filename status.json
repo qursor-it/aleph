@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T04:44:29+00:00",
+ "at": "2026-12-07T04:47:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-117"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 86,
-  "total": 30,
-  "first_pass": 74,
-  "final_pass": 85,
-  "last": {
-   "problem": "HumanEval_129_minPath",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 23692,
-   "reasoning_tail": "ce` ex expected [0 1 1 2] be wrong because at (0,0) neighbours are up sentinel, left sentinel, right 2, down 4 -> min 2. findrow 2 -> row0. findcol row0 2 -> col1. So [0 1] + [1] + [2] = [0 1 1 2]. Correct.\n\nNow, minpath ex first: start r0 c0 s0 [0 0 1]. fold range 1 3 = [1 2] (1,2). Wait `range 1 3` yields [1 2], two iterations. Iter1 -> [0 1 1 2]. Iter2 at state r=0,c=1: ps=slice [0 1 1 2] 2 4 = [1 2]; neighbour at (0,1): up sentinel, down 5, left 1, right 3 ->1 at (0,0). new state [0 0] ++ [1 2] ++ [1] = [0 0 1 2 1]. slice 2 len 5 = [1 2 1]. Correct.\n\nSecond ex k=1: start r1 c1 s0 [1 1 1]; range 1 1 = []; done [1 1 1]; slice 2 3 = [1]. Good.\n\nNow, all good.\n\nLet's think if using `findrow` to find next value could fail if next value is 1 and there are multiple? Values unique, one 1. Good. For value 4 in example, unique.\n\nNow, final answer. Ensure no pseudocode. Use only one code block.",
-   "code": "fn findrow g:list list i64 v:i64 -> i64\n ex findrow [[1 2] [3 4]] 3 = 1\n nth filter lam r > len filter lam x == x v nth g r 0 range 0 len g 0\nfn findcol g:list list i64 r:i64 v:i64 -> i64\n ex findcol [[1 2] [3 4]] 1 3 = 0\n nth filter lam c == nth nth g r c v range 0 len nth g r 0\nfn cell g:list list i64 r:i64 c:i64 -> i64\n ex cell [[1 2] [3 4]] 0 1 = 2\n else at else at g r empty i64 c 1000000000\nfn neighbour g:list list i64 r:i64 c:i64 -> i64\n ex neighbour [[1 2 3] [4 5 6] [7 8 9]] 0 0 = 2\n let n1 cell g - r 1 c\n let n2 cell g + r 1 c\n let n3 cell g r - c 1\n let n4 cell g r + c 1\n min min n1 n2 min n3 n4\nfn advance g:list list i64 s:list i64 -> list i64\n ex advance [[1 2 3] [4 5 6] [7 8 9]] [0 0 1] = [0 1 1 2]\n let r nth s 0\n let c nth s 1\n let ps slice s 2 len s\n let v neighbour g r c\n let nr findrow g v\n let nc findcol g nr v\n cat [nr nc] cat ps [v]\nfn minpath grid:list list i64 k:i64 -> list i64\n doc \"Given a grid with N rows and N columns (N >= 2) and a positive integer k,\\neach cell of the grid contains a value. Every integer in the range [1, N * N]\\ninclusive appears exactly once on the cells of the grid.\\n\\nYou have to find the minimum path of length k in the grid. You can s"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-117",
@@ -106,9 +87,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T04:20:26+00:00",
-   "thinking": " make progress incrementally, I could run in chunks: e.g., limit 10 sessions at a time with timeout 1800, then continue. But the runner doesn't have a \"max sessions\" option besides --limit which slices the problem list (not remaining). Actually --limit N takes first N problems of the (filtered) list; combined with done-skipping, it would still skip done and run up to N remaining? No: probs = probs[:N] then skip done. If first N are already done, it runs 0. Not good for chunking.\n\nI'll just run the whole 23 with a 90-min timeout. If it exceeds, partial is committed and resumable.\n\nLet me start. I'll capture output to the log and also show tail.\n\nActually, one concern: the harness `session` does 5 rounds per problem and hidden scoring. 23 problems. Fine.\n\nLet me also make sure the opencode backend config dir `.agent-tmp/exp002-oc` is set up. It was used before; should be fine.\n\nLet me run.",
-   "last_tool": "bash: cd <percorso> && date -u && ONLY=$(paste -sd, experiments/devprobe/sample30.txt) && timeout 5400 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/",
+   "updated": "2026-12-07T04:47:20+00:00",
+   "thinking": "dian reasoning/net/output/wall. Also surface conversion failures count and which files/rounds.\n\nThen run reasoncls/syntaxcost on both logs with --lang aleph (but surface log lang is \"surface\"; reasoncls needs --lang surface? It accepts aleph|python|all. Hmm. The surface records' reasoning is about surface syntax. reasoncls --lang all would include them. Let me check reasoncls lang filtering. It probably filters records by r[\"lang\"]. If it only accepts aleph|python|all, then surface needs \"all\". For comparing syntax categories, I'll run with --lang all on both (each log has one lang). Actually for surface log, --lang all includes surface. For base, --lang all includes aleph. Fine, or pass --lang surface? Let me check the parser. The usage says `--lang aleph|python|all`, but argparse may not restrict choices. Let me just use --lang all on each file.\n\nLet me write the detailed stats script.",
+   "last_tool": "bash: cd <percorso> && python3 - <<'PY'\nimport json, statistics, pathlib\nimport sys\nsys.path.insert(0,\"experiments/tools/harness\")\nimport humaneval_ab as h\n\ndef load(p): return [json.loa",
    "files_changed": 1
   }
  ]
