@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T05:09:52+00:00",
+ "at": "2026-12-07T05:14:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 89,
+  "done": 90,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_92_any_int",
+   "problem": "HumanEval_93_encode",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 9371,
-   "reasoning_tail": "ator `//`. Maybe `//` on floats yields floor. Unknown. `%` more likely.\n\nWhat about casting: `n == (n as i64) as f64`? The language has type `f64`; likely has `i64` too and cast `as`. But syntax unknown. Rust-like `as` is plausible given `fn`. Could use:\n```\nn == (n as i64) as f64\n```\nIf cast is supported. But `i64` might not exist or `as` syntax different. `%` still.\n\nLet's hedge by defining helper using both? Like:\n```\n n == f64.trunc n && n % 1.0 == 0.0\n```\nThis requires both. Worse.\n\nNo hedging.\n\nI'll go with `%`.\n\nActually, maybe the language has builtin `f64.floor` given type annotations use `f64.` style? No clue.\n\nOne more clue: In the doc, \"all numbers are integers\" and inputs `f64`. The reference solution likely uses a library function `is_integer` if available. But benchmark expects model to write it.\n\nCould write helper with a doc and ex, using `n % 1.0 == 0.0`.\n\nFinal answer.",
-   "code": "fn isint n:f64 -> bool\n doc \"Returns true when n is a whole number.\"\n ex isint 5.0 = true\n ex isint -2.0 = true\n ex isint 3.6 = false\n n % 1.0 == 0.0\n\nfn anyint x:f64 y:f64 z:f64 -> bool\n doc \"Create a function that takes 3 numbers.\\nReturns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\\nReturns false in any other cases.\\n\\nExamples\"\n ex anyint 5.0 2.0 7.0 = true\n ex anyint 3.0 2.0 2.0 = false\n ex anyint 3.0 -2.0 1.0 = true\n ex anyint 3.6 -2.2 2.0 = false\n isint x && isint y && isint z && (x + y == z || x + z == y || y + z == x)\n"
+   "reasoning_tokens": 17991,
+   "reasoning_tail": " `len(s: str) -> int`\n- `at(s: str, i: int) -> str`\n- `concat`, `slice`\n- `ord(c: str) -> int`, `chr(n: int) -> str`\nMaybe indexing not in grammar. If no index, `message[i]` fails. Could use `at message i` builtin. Which is more likely? A language spec often includes indexing syntax for strings/lists: `xs[i]`. Given types and AST, likely. Use index.\n\nCould avoid index by using `chars message` and recursion over list; but then need list head/tail/len. Could use `chars` + `map` + `join`. More builtins. Index plus len is simple.\n\nPotential issue: string index might be 1-based? Most 0-based. The ex helper `ex encode_from \"a\" 0 = \"C\"` asserts 0-based. If wrong, tests fail. But standard 0-based.\n\nCould write `encode` directly with `encode_from message 0`; yes.\n\nLet's maybe include helper doc to make examples? no.\n\nFinal answer only code block. Use one-space indent. Let's ensure no extra prose.",
+   "code": "fn encode message:str -> str\n doc \"Write a function that takes a message, and encodes in such a\nway that it swaps case of all letters, replaces all vowels in\nthe message with the letter that appears 2 places ahead of that\nvowel in the english alphabet.\nAssume only letters.\n\nExamples:\"\n ex encode \"test\" = \"TGST\"\n ex encode \"This is a message\" = \"tHKS KS C MGSSCGG\"\n encode_from message 0\n\nfn encode_from message:str i:int -> str\n ex encode_from \"a\" 0 = \"C\"\n if i >= len message\n  \"\"\n else\n  encode_char (ord (message[i])) + encode_from message (i + 1)\n\nfn encode_char n:int -> str\n ex encode_char 97 = \"C\"\n ex encode_char 98 = \"B\"\n if n >= 97 && n <= 122\n  if n == 97 || n == 101 || n == 105 || n == 111 || n == 117\n   chr (n - 30)\n  else\n   chr (n - 32)\n else\n  if n >= 65 && n <= 90\n   if n == 65 || n == 69 || n == 73 || n == 79 || n == 85\n    chr (n + 34)\n   else\n    chr (n + 32)\n  else\n   chr n\n"
   }
  },
  "queue": [
