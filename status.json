@@ -1,11 +1,11 @@
 {
- "at": "2026-12-07T11:11:43+00:00",
+ "at": "2026-12-07T11:16:48+00:00",
  "loop": {
-  "alive": false,
+  "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-07T09:40:19+01:00",
-   "commit": "loop: finish C0 no-card control, all 156"
+   "at": "2026-12-07T12:11:46+01:00",
+   "commit": "stashed leftovers of an aborted iteration"
   },
   "current_task": "T-123"
  },
@@ -85,11 +85,11 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler: one task per autonomous run",
-   "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T10:17:45+00:00",
-   "thinking": "Now aleph fresh rep2, then aleph batch rep2. These take ~30min each. Let me run aleph fresh rep2.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; S=$(paste -sd, experiments/devprobe/sample30.txt); timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --",
+   "title": "Aleph compiler task iteration: pick and implement next TASKS.md item",
+   "model": "deepseek-v4.1-flash-max",
+   "updated": "2026-12-07T11:13:15+00:00",
+   "thinking": "cargo not in PATH for non-login shell. Find it. Maybe <percorso> Let me check.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -25",
    "files_changed": 4
   }
  ]
