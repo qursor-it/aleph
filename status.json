@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T01:28:07+00:00",
+ "at": "2026-12-07T01:33:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 26,
+  "done": 27,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_26_remove_duplicates",
+   "problem": "HumanEval_27_flip_case",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 2069,
-   "reasoning_tail": "aybe arithmetic `+` fine.\n\nPattern match syntax: perhaps `match x with | [] -> ...`. I'll use a simple form.\n\nAlternatively avoid match entirely with `if numbers == []` and `head`/`tail` builtins? No.\n\nCould use a fold? Unknown.\n\nI'll stick with match.\n\nOne more consideration: the task says \"Complete the function below. Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" So output one aleph block.\n\nI'll deliver. Maybe simpler: single helper counting occurrences, then filter via recursion.\n\nAlso could write helper `unique` using `occurrences` in original list.\n\nLet me finalize with match arms possibly needing `|`? If Aleph's parser uses indentation, `[] ->` style is fine.\n\nI'll produce final.\n\nOne subtlety: \"remove all elements that occur more than once\" — an element occurring 0 times isn't in list. Good.\n\nOutput only the code block.",
-   "code": "fn removeduplicates numbers:list i64 -> list i64\n doc \"From a list of integers, remove all elements that occur more than once.\\nKeep order of elements left the same as in the input.\"\n ex removeduplicates [1 2 3 2 4] = [1 3 4]\n removeduplicates_against numbers numbers\n\nfn removeduplicates_against remaining:list i64 all:list i64 -> list i64\n doc \"Keep, in order, the elements of remaining that occur exactly once in all.\"\n ex removeduplicates_against [1 2 3 2 4] [1 2 3 2 4] = [1 3 4]\n match remaining\n  [] -> []\n  head :: tail ->\n   if occurrences head all == 1\n    then head :: removeduplicates_against tail all\n    else removeduplicates_against tail all\n\nfn occurrences value:i64 items:list i64 -> i64\n doc \"Count how many times value appears in items.\"\n ex occurrences 2 [1 2 2 3] = 2\n match items\n  [] -> 0\n  head :: tail ->\n   if head == value\n    then 1 + occurrences value tail\n    else occurrences value tail\n"
+   "reasoning_tokens": 18389,
+   "reasoning_tail": "ing: `if index >= len string then \"\" else ...` may parse `len string then` weird if `then` is identifier? In ML-like, expression `len string` ends before `then` keyword. Fine.\n\nLet's output exactly one code block. No extra text.\n\nBut before final, let's think if the main body should call `flipcase_from string 0` but the helper is defined after. Most languages allow forward references at top level. If not, put helpers before main? The instruction says keep header first; likely forward references allowed. Could define helper before main but then main header not first? The task may expect main first. Keep main first.\n\nCould recursion be disallowed? No.\n\nIf functions are compiled to C, mutual recursion fine with prototypes.\n\nLet's provide.\n\nHowever, the desired answer maybe simpler with `map` and `swapcase`; but ours is valid if primitives exist. Good.\n\nLet's maybe add a comment? No.\n\nFinal.",
+   "code": "fn flipcase string:str -> str\n doc \"For a given string, flip lowercase characters to uppercase and uppercase characters to lowercase.\"\n ex flipcase \"Hello\" = \"hELLO\"\n flipcase_from string 0\n\nfn flipcase_from string:str index:int -> str\n doc \"Flip the case of the characters from index to the end of the string.\"\n ex flipcase_from \"Hello\" 0 = \"hELLO\"\n if index >= len string then \"\" else (flip_char (string[index])) + (flipcase_from string (index + 1))\n\nfn flip_char char:str -> str\n doc \"Flip the case of a single character.\"\n ex flip_char \"H\" = \"h\"\n ex flip_char \"h\" = \"H\"\n if (ord char) >= 65 then (if (ord char) <= 90 then chr ((ord char) + 32) else char) else (if (ord char) >= 97 then (if (ord char) <= 122 then chr ((ord char) - 32) else char) else char)\n"
   }
  },
  "queue": [
