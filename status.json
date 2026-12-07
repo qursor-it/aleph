@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T12:43:29+00:00",
+ "at": "2026-12-07T12:48:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -14,19 +14,19 @@
   "lang": "aleph",
   "spec": "llms.txt",
   "rep": "3",
-  "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 85,
+  "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
+  "done": 61,
   "total": 30,
-  "first_pass": 76,
-  "final_pass": 84,
+  "first_pass": 54,
+  "final_pass": 60,
   "last": {
-   "problem": "HumanEval_127_intersection",
+   "problem": "HumanEval_0_has_close_elements",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1993,
-   "reasoning_tail": " given above. We need include it in answer? Usually yes, output complete code. Include `type tup0 a:i64 b:i64`.\n\nNeed ensure helper functions each with ex. hasdiv and isprime.\n\nPotential issue with function name `intersection` maybe not builtin. no.\n\nPotential issue `max .a interval1 .a interval2` parse: max arity2. arg1 `.a interval1` (field access arity1), arg2 `.a interval2`. Good. `min .b interval1 .b interval2`. Good.\n\nPotential issue `isprime - hi lo` parse isprime arg `- hi lo`. Good.\n\nNeed maybe length negative if no intersection, but we guard `if > lo hi \"NO\" if isprime ...`. Because if expression likely only chosen branch evaluated. If lo > hi, it shouldn't evaluate inner. Good.\n\nNeed be cautious: Does Aleph `if` evaluate both branches? It's an expression, likely lazy. Standard. Even if not, isprime negative safe false, still returns NO. So safe either way.\n\nLet's produce code.",
-   "code": "type tup0 a:i64 b:i64\n\nfn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 9 2 = true\n ex hasdiv 11 2 = false\n if > * d d n false if == % n d 0 true hasdiv n + d 1\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 1 = false\n ex isprime 9 = false\n ex isprime 7 = true\n if < n 2 false not hasdiv n 2\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let"
+   "reasoning_tokens": 2980,
+   "reasoning_tail": "der `i` fine. But `let s` maybe conflicts with function param `numbers`, no. threshold no.\n\nOne more nuance: `if < len s 2 false > len filter ...` Could parser see `if` condition `< len s 2` then result `false` then `>` expression. Since `false` is literal, okay. But `if` has arity from signature `if c a b` 3. It parses condition using expression with arity. `< len s 2`: `<` arity 2, first `len s`, second 2. Then condition done. Then false. Then `>` expression. Good.\n\nCould `>` expression be parsed as part of condition because `<` might consume more? `<` exactly 2 args; second 2 complete. No.\n\nI think good.\n\nBut let's not rush; perhaps Aleph has no local `let` inside function with same name as global? fine.\n\nAlternative simpler with `map2`? no.\n\nCould also define helper `fn adjacentclose sorted:list f64 t:f64 -> bool` with ex line, then hascloseelements calls. But no need.\n\nLet's answer.",
+   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n let s sort numbers\n if < len s 2 false > len filter lam i < abs - nth s i nth s + i 1 threshold range 0 - len s 1 0\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler task iteration: pick and implement next TASKS.md item",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T12:17:41+00:00",
-   "thinking": "Rep2 complete for both aleph arms. Now rep3: aleph-batch, aleph-fresh, python-batch, python-fresh.\n\nNote the run just took ~? Let me check time quickly. Then proceed.",
-   "last_tool": "bash: date -u; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; export ALEPH=$PWD/target/debug/aleph; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --",
+   "updated": "2026-12-07T12:46:30+00:00",
+   "thinking": "Time 12:17 UTC. aleph-batch complete (90 lines). Next aleph-fresh rep3.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; export ALEPH=$PWD/target/debug/aleph; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang alep",
    "files_changed": 4
   }
  ]
