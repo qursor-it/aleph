@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:41:59+00:00",
+ "at": "2026-12-07T02:47:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 57,
+  "done": 61,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_60_sum_to_n",
+   "problem": "HumanEval_64_vowels_count",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 1366,
-   "reasoning_tail": "from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n n * (n + 1) / 2\n```\n\nHmm, but body line at column 0 might be misparsed. Maybe indent one space? The doc/ex lines are unindented as given; body maybe should be unindented too. I'll keep consistent.\n\nActually, thinking more about Aleph's grammar: it likely uses indentation for blocks like Python. Top-level `fn` declarations, then doc/ex lines, then body is the remaining indented block? But doc/ex shown unindented contradicts indentation.\n\nI'll just output the flat form.\n\nShould I return only the code block. Yes.\n\nMaybe safer to include both: body as expression. Let me finalize.\n\nOne more thought: maybe Aleph uses `fn` bodies as `= expr`, e.g. `fn sumton n:i64 -> i64 = n * (n+1) / 2`. But then doc/ex lines... The given header lacks `=`. So body likely a separate line.\n\nI'll output.",
-   "code": "fn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n n * (n + 1) / 2\n"
+   "reasoning_tokens": 16851,
+   "reasoning_tail": "aybe define helper before main but the given function still present. The user didn't demand order. However, if their checker extracts the first function as the answer? It likely compiles whole. No.\n\nMaybe place helper after main but use an inner helper? no.\n\nI think main first is more natural for \"complete the function below\". We'll do that.\n\nOne more idea to handle forward reference: We can define `count_vowels` before main and still keep the main header. That reduces risk with sequential interpreter. Let's put helper before main. The final code then starts with helper, not the provided function. Is that acceptable? \"Complete the function below\" perhaps yes. If they diff expected? no. I'll put helper after main because it's more aligned. Ugh.\n\nWe can define helper *inside* main via local recursion? If language supports `let rec`, no.\n\nI'll trust hoisting. Main first.\n\nLet's write final.",
+   "code": "fn vowelscount s:str -> i64\n doc \"Write a function vowelscount which takes a string representing\\na word as input and returns the number of vowels in the string.\\nVowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also a\\nvowel, but only when it is at the end of the given word.\\n\\nExample:\"\n ex vowelscount \"abcde\" = 2\n ex vowelscount \"ACEDY\" = 3\n{\n  count_vowels s 0\n}\n\nfn count_vowels s:str i:i64 -> i64\n doc \"Counts the vowels in s from index i to the end.\"\n ex count_vowels \"abcde\" 0 = 2\n ex count_vowels \"ACEDY\" 0 = 3\n{\n  if i == len(s) {\n    0\n  } else {\n    if s[i] == 'a' || s[i] == 'e' || s[i] == 'i' || s[i] == 'o' || s[i] == 'u' || s[i] == 'A' || s[i] == 'E' || s[i] == 'I' || s[i] == 'O' || s[i] == 'U' || ((s[i] == 'y' || s[i] == 'Y') && i + 1 == len(s)) {\n      (count_vowels s (i + 1)) + 1\n    } else {\n      count_vowels s (i + 1)\n    }\n  }\n}\n"
   }
  },
  "queue": [
