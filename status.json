@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T17:01:12+00:00",
+ "at": "2026-12-07T17:06:20+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 205,
+  "done": 208,
   "total": 156,
-  "first_pass": 180,
-  "final_pass": 198,
+  "first_pass": 183,
+  "final_pass": 201,
   "last": {
-   "problem": "HumanEval_128_prod_signs",
+   "problem": "HumanEval_131_digits",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4851,
-   "reasoning_tail": "\nPotential issue \"ex sides see globals only; examples hermetic (effects -> R003, no args, output dropped).\" Helper has no effects. Good.\n\nLet's consider whether `fold lam acc num ...` binder order: fold signature `(B,A->B),B,list A->B`, so lambda parameters first accumulator, then element. Yes examples `fold lam a x + a x`. Good.\n\nNeed maybe \"sum of magnitudes\" can be computed by `sum map abs arr` because sum list i64. Could simplify: `some * psign arr sum map abs arr`? `map abs arr` needs function value, abs is builtin? `map` expects (A->B), can we pass `abs`? Builtins as function value? Only `@f`/`lam` are fn values, maybe builtins not. So use fold. Or `map lam x abs x arr` then sum. `fold lam acc num + acc abs num 0 arr` good.\n\nCould use `possum` helper, but no.\n\nLet's question whether `abs` of i64 yields i64. yes.\n\nNow final code block only. Use ```aleph. Ensure no extra explanation.",
-   "code": "fn psign arr:list i64 -> i64\n ex psign [1 2 2 -4] = -1\n ex psign [0 1] = 0\n ex psign [1 2] = 1\n fold lam acc num if == num 0 0 if < num 0 neg acc acc 1 arr\nfn prodsigns arr:list i64 -> opt i64\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n ex prodsigns [1 2 2 -4] = some -9\n ex prodsigns [0 1] = some 0\n ex prodsigns empty i64 = none i64\n if == len arr 0 none i64 some * psign arr fold lam acc num + acc abs num 0 arr\n"
+   "reasoning_tokens": 4484,
+   "reasoning_tail": ": `go / m 10 if == acc 0 ...` The `if` is third? Actually `go` has 2 parameters, so `go` consumes `/ m 10` (arg1) and `if ...` (arg2). The `if` consumes 3 args. Good.\n\nNow outer `if` (the m==0 condition) has args: condition `== m 0`; then `acc`; else `if == % % m 10 2 0 go / m 10 acc go / m 10 if == acc 0 % m 10 * acc % m 10`. Does the parser parse the nested if as the entire third arg? Yes it will consume 3 args for nested if, and the nested if's third arg includes final `go ...`. Good.\n\nCould there be issue `== % % m 10 2 0`: parse `==` args `% % m 10 2` and `0`. First `%` args `% m 10` and `2`. Good.\n\nEverything fine.\n\nLet's maybe add helper ex for all even and one odd to verify. Already 235 and 4. Could add `ex go 100 0 = 1` but not necessary. But more tests not harmful. The prompt says helper each at least one ex. We can keep two.\n\nShould we include main? No.\n\nFinal code only block.",
+   "code": "fn digits n:i64 -> i64\n doc \"Given a positive integer n, return the product of the odd digits.\\nReturn 0 if all digits are even.\\nFor example:\"\n ex digits 1 = 1\n ex digits 4 = 0\n ex digits 235 = 15\n go n 0\nfn go m:i64 acc:i64 -> i64\n ex go 235 0 = 15\n ex go 4 0 = 0\n if == m 0 acc if == % % m 10 2 0 go / m 10 acc go / m 10 if == acc 0 % m 10 * acc % m 10\n"
   }
  },
  "queue": [
