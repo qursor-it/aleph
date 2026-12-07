@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:40:35+00:00",
+ "at": "2026-12-07T19:45:47+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 88,
+  "done": 91,
   "total": 156,
-  "first_pass": 81,
-  "final_pass": 87,
+  "first_pass": 82,
+  "final_pass": 89,
   "last": {
-   "problem": "HumanEval_91_is_bored",
+   "problem": "HumanEval_94_skjkasdkd",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5076,
-   "reasoning_tail": "tial hidden test \"I\" -> split -> [\"I\"] -> startsi true -> 1. Good.\n\"i am\" lowercase -> false, likely.\n\"Hi I am\" -> sentence starts \"Hi\" -> false even though contains I. Our fields first \"Hi\" false. Good.\n\nNow, maybe definition \"starts with the word I\" could mean sentence after delimiter, but leading spaces maybe considered? We handle trim via fields.\n\nNow final answer.\n\nBut let's revisit parsing `== else at fields sentence 0 \"\" \"I\"`:\n`==` arity 2.\nFirst arg: `else at fields sentence 0 \"\"`.\n`else` arity 2.\nFirst arg: `at fields sentence 0`.\n`at` arity 2.\nFirst arg: `fields sentence` (fields arity 1)\nSecond: `0`.\nThen else second `\"\"`.\nSecond arg of ==: `\"I\"`.\nYes.\n\nNow, could parser interpret `\"\" \"I\"` weird? First string literal `\"\"` then `\"I\"`. Good.\n\nPotential issue: `else` default type must match opt T = str. `\"\"` str. Good.\n\nPotential issue: `at` index 0 on list str. Good.\n\nNow final.",
-   "code": "fn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n len filter @startsi sentences s\n\nfn sentences s:str -> list str\n ex sentences \"Hi. I am? You\" = [\"Hi\" \" I am\" \" You\"]\n flatten map lam p split p \"!\" flatten map lam q split q \"?\" split s \".\"\n\nfn flatten xs:list list str -> list str\n ex flatten [[\"a\" \"b\"] [\"c\"]] = [\"a\" \"b\" \"c\"]\n fold lam acc ys cat acc ys empty str xs\n\nfn startsi sentence:str -> bool\n ex startsi \"I love\" = true\n ex startsi \"Hello\" = false\n ex startsi \" I am\" = true\n == else at fields sentence 0 \"\" \"I\"\n"
+   "reasoning_tokens": 18068,
+   "reasoning_tail": "=0, negative same. Good.\n\nNow, perhaps `and` in Aleph requires both arguments to be bool; `>= n 2` bool; if expression bool. fine.\n\nPotential issue: The `if` expression's branches must same type. In isprime, inner if branches `false` and `not hasdiv...` both bool. Outer if branches `true` and inner if bool. fine.\n\nNow, `hasdiv` body nested if branches: outer true false, false inner if; inner branches true and recursive bool. All bool. fine.\n\nNow, `digitsum` if branches: true `n` i64, false `+ ...` i64. fine.\n\nNow, main body returns i64. fine.\n\nI think final.\n\nBut let's consider one more subtle point: In Aleph, `let` inferred; no `let` needed. The expression body might need to be on one space indent. Our body lines start with one space. ex lines also one space. Good. Top-level `fn` at col 0. No blank lines. Good.\n\nNow, does `doc` line count as body line with one space? yes.\n\nLet's output.",
+   "code": "fn skjkasdkd lst:list i64 -> i64\n doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"\n ex skjkasdkd [0 3 2 1 3 5 7 4 5 5 5 2 181 32 4 32 3 2 32 324 4 3] = 10\n ex skjkasdkd [1 0 1 8 2 4597 2 1 3 40 1 2 1 2 4 2 5 1] = 25\n ex skjkasdkd [1 3 1 32 5107 34 83278 109 163 23 2323 32 30 1 9 3] = 13\n ex skjkasdkd [0 724 32 71 99 32 6 0 5 91 83 0 5 6] = 11\n ex skjkasdkd [0 81 12 3 1 21] = 3\n ex skjkasdkd [0 8 1 2 1 7] = 7\n digitsum fold lam acc x if > x acc x acc 0 filter @isprime lst\nfn isprime n:i64 -> bool\n ex isprime 1 = false\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 4 = false\n ex isprime 181 = true\n and >= n 2 if == n 2 true if == 0 % n 2 false not hasdiv n 3\nfn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 7 3 = false\n ex hasdiv 9 3 = true\n ex hasdiv 25 3 = true\n if > * d d n false if == 0 % n d true hasdiv n + d 2\nfn digitsum n:i64 -> i64\n ex digitsum 0 = 0\n ex digitsum 181 = 10\n if < n 10 n + % n 10 digitsum / n 10\n"
   }
  },
  "queue": [
