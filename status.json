@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:56:11+00:00",
+ "at": "2026-12-07T20:01:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 108,
+  "done": 113,
   "total": 156,
-  "first_pass": 97,
-  "final_pass": 105,
+  "first_pass": 101,
+  "final_pass": 109,
   "last": {
-   "problem": "HumanEval_112_reverse_delete",
+   "problem": "HumanEval_117_select_words",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2548,
-   "reasoning_tail": "r \"\" \"\"`: after first arg r, second arg `==...`. `==` first arg r, second `join rev split r \"\" \"\"`. `join` first arg `rev split r \"\"`, second `\"\"`. `rev` arg `split r \"\"`. Good.\n\nPotential issue `join rev split r \"\" \"\"` parse: `join` takes 2 args. First `rev split r \"\"` (rev of split r \"\") and second `\"\"`. Good.\n\nNo parentheses. Good.\n\nLet's maybe add an ex line for helper? none. Main has given ex. Good.\n\nNow, is `doc` string exact with \"Example\" no colon? The given doc ends with `Example\"` (no colon). Preserve exact:\n doc \"Task\\nWe are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\\nthen check if the result string is palindrome.\\nA string is called palindrome if it reads the same backward as forward.\\nYou should return a tuple containing the result string and True/False for the check.\\nExample\"\nYes.\n\nNow final code block only.",
-   "code": "type tup0 a:str b:bool\n\nfn reversedelete s:str c:str -> tup0\n doc \"Task\\nWe are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\\nthen check if the result string is palindrome.\\nA string is called palindrome if it reads the same backward as forward.\\nYou should return a tuple containing the result string and True/False for the check.\\nExample\"\n ex reversedelete \"abcde\" \"ae\" = tup0 \"bcd\" false\n ex reversedelete \"abcdef\" \"b\" = tup0 \"acdef\" false\n ex reversedelete \"abcdedcba\" \"ab\" = tup0 \"cdedc\" true\n let r join filter lam ch not contains c ch split s \"\" \"\"\n tup0 r == r join rev split r \"\" \"\"\n"
+   "reasoning_tokens": 1807,
+   "reasoning_tail": "cally.\n\nCheck examples:\nMary: split chars M a r y; vowels lower: a -> filter not vowel keeps M,r,y =3. Good.\nhad: h,d=2.\na: a vowel -> 0.\nlittle: l i t t l e -> l,t,t,l=4. Good.\nlamb: l,a,m,b -> 3. Good.\nHello: H,e,l,l,o -> H,l,l=3. world -> w,o,r,l,d -> 4. Good.\nUncle: U,n,c,l,e -> n,c,l=3. Good.\nsimple: s,i,m,p,l,e ->4; white: w,h,i,t,e ->3; space: s,p,a,c,e ->3. None 2 -> empty. Good.\n\nNeed output code only. Include doc string exactly. The doc says \"Examples:\" but ex lines follow. Good.\n\nLet's produce.\n\nOne concern: `fields` builtin splits on whitespace and input only letters/spaces. If leading/trailing spaces, fields handles. Fine.\n\nCould use `filter` with lambda and `len` on list. Type inference: `len filter ...` returns list str length. `consonants` returns i64. Good.\n\nNeed helper ex lines each with at least one; we have 3. The function header and ex lines kept. Good.\n\nLet's final.",
+   "code": "fn consonants word:str -> i64\n ex consonants \"Mary\" = 3\n ex consonants \"little\" = 4\n ex consonants \"a\" = 0\n len filter lam c not contains \"aeiou\" lower c split word \"\"\n\nfn selectwords s:str n:i64 -> list str\n doc \"Given a string s and a natural number n, you have been tasked to implement\\na function that returns a list of all words from string s that contain exactly\\nn consonants, in order these words appear in the string s.\\nIf the string s is empty then the function should return an empty list.\\nNote: you may assume the input string contains only letters and spaces.\\nExamples:\"\n ex selectwords \"Mary had a little lamb\" 4 = [\"little\"]\n ex selectwords \"Mary had a little lamb\" 3 = [\"Mary\" \"lamb\"]\n ex selectwords \"simple white space\" 2 = empty str\n ex selectwords \"Hello world\" 4 = [\"world\"]\n ex selectwords \"Uncle sam\" 3 = [\"Uncle\"]\n filter lam w == consonants w n fields s\n"
   }
  },
  "queue": [
