@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:55:09+00:00",
+ "at": "2026-12-07T03:00:13+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 64,
+  "done": 65,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_67_fruit_distribution",
+   "problem": "HumanEval_68_pluck",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 9599,
-   "reasoning_tail": " I'll trust expression.\n\nActually maybe block bodies in Aleph require braces and `return`; but with indentation style, expression last.\n\nLet me consider adding a helper `sum_apples_oranges` unnecessary.\n\nAnother thought: maybe instead of arrays, `split` returns an iterator or string. Hmm.\n\nI'll finalize.\n\nActually, let me reconsider one more time whether to use `parse_int` vs `to_i64`. The type is `i64`, and function naming in such a language might be `to_i64`. I'll keep `to_i64`.\n\nGiven the total uncertainty, maybe I should write the solution using a helper that avoids conversion by leveraging the fact that the input examples are simple and maybe `split` returns strings; parse needed anyway.\n\nOK final.\n\nBut hold on — maybe I can hedge by writing the body with both a `let` and a `return`, and using builtins with the most generic names. No hedging possible.\n\nI'll produce the single block.",
-   "code": "fn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let parts = split s \" \"\n let apples = to_i64 parts[0]\n let oranges = to_i64 parts[4]\n n - apples - oranges\n"
+   "reasoning_tokens": 24834,
+   "reasoning_tail": " < best then\n      ...\n     else\n      ...\n   else\n    ...\n  else\n   if besti < 0 then empty i64 else [best besti]\n```\nIndentation increments one space each level. The skeleton uses one space; using one space per level is okay but hard to read. Maybe parser requires 2 spaces? Usually offside parser accepts any consistent indentation greater than parent. Use one-space increments to match skeleton. But if tabs? no.\n\nLet's use two spaces base? The provided doc/ex at one space suggests base one. Keep one. Nested two levels: I'll use one space increments. But readability not key. The parser likely tracks indentation columns. As long as nested > parent, fine. I'll use one-space increments to align with given.\n\nActually, if the parser requires exactly one space per nesting (unlikely), okay. Let's do 1 space increments.\n\nCould also write body expressions with parentheses. Good.\n\nLet's final now.",
+   "code": "fn pluck arr:list i64 -> list i64\n doc \"Given an array representing a branch of a tree that has non-negative integer nodes\\nyour task is to pluck one of the nodes and return it.\\nThe plucked node should be the node with the smallest even value.\\nIf multiple nodes with the same smallest even value are found return the node that has smallest index.\\n\\nThe plucked node should be returned in a list, [ smalest_value, its index ],\\nIf there are no even values or the given array is empty, return [].\\n\\nExample 1:\\nExplanation: 2 has the smallest even value, and 2 has the smallest index.\\n\\nExample 2:\\nExplanation: 2 has the smallest even value, and 2 has the smallest index.\\n\\nExample 3:\\n\\nExample 4:\\nExplanation: 0 is the smallest value, but  there are two zeros,\\n             so we will choose the first zero, which has the smallest index.\\n\\nConstraints:\\n    * 1 <= nodes.length <= 10000\\n    * 0 <= node.value\"\n ex pluck [4 2 3] = [2 1]\n ex pluck [1 2 3] = [2 1]\n ex pluck empty i64 = empty i64\n ex pluck [5 0 3 0 4 2] = [0 1]\n pluck_scan arr 0 0 -1\n\nfn pluck_scan arr:list i64 i:i64 best:i64 besti:i64 -> list i64\n doc \"Scan the list from index i, tracking the smallest even value and its "
   }
  },
  "queue": [
