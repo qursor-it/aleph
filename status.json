@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:43:41+00:00",
+ "at": "2026-12-07T15:49:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 142,
+  "done": 149,
   "total": 156,
-  "first_pass": 128,
-  "final_pass": 137,
+  "first_pass": 134,
+  "final_pass": 144,
   "last": {
-   "problem": "HumanEval_77_iscube",
+   "problem": "HumanEval_75_is_multiply_prime",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 20509,
-   "reasoning_tail": "Good.\n\nPotential issue: For `cubecheck n + mid 1 hi`, the parser might parse `+ mid 1` as an argument and then `hi` as another argument? Function arity fixed 3, so yes.\n\nNow, `ex cubecheck 2 0 2097151 = false` calls with three args. Good.\n\nLet's maybe include a fourth helper ex for a larger cube like `ex cubecheck 1000 0 2097151 = true`. Not needed. Three enough.\n\nPotential issue: Could the helper ex line `ex cubecheck 0 0 2097151 = true` evaluate to true but binary search recursion uses `cubecheck` itself, which might be affected by ex? No.\n\nNow, final answer. Ensure code block language tag `aleph`. Only one block.\n\nLet's also consider if the final line `cubecheck a 0 2097151` for a=0 returns true. Yes.\n\nPotential issue: If a is negative and not min, `neg a` for a = -9223372036854775807 -> 9223372036854775807, safe. Good.\n\nPotential issue: If a is positive, cubecheck. Good.\n\nNow, final.",
-   "code": "fn cubecheck n:i64 lo:i64 hi:i64 -> bool\n ex cubecheck 64 0 2097151 = true\n ex cubecheck 2 0 2097151 = false\n ex cubecheck 0 0 2097151 = true\n let mid / + lo hi 2\n let sq * mid mid\n let c * sq mid\n if > lo hi false\n if == c n true\n if < c n cubecheck n + mid 1 hi\n cubecheck n lo - mid 1\nfn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n if and < a 0 == + a 9223372036854775807 -1 true\n if < a 0 cubecheck neg a 0 2097151\n cubecheck a 0 2097151\n"
+   "reasoning_tokens": 7687,
+   "reasoning_tail": "ith 30. Fine. But could hidden tests call only main. Good. If they test `factorcount 0` not.\n\nMaybe need helper ex line each helper at least one; yes.\n\nOne possible issue: The `ex` on factorcount `ex factorcount 30 2 = 3` calls helper. But is `factorcount` a non-effectful function. Fine.\n\nPotential issue: Aleph may require `ex` expressions only use globals and no local? It's a global function. Fine.\n\nPotential issue: The original doc mentions \"less then 100\" typo; keep.\n\nPotential issue: Aleph string escaping: In final code block, `\\n` will appear as two characters backslash and n. The markdown may preserve. Yes.\n\nShould we include extra ex for factorcount to demonstrate repeated primes? Not needed. But \"each with at least one ex line\" one is enough.\n\nCould use `== 3 factorcount a 2` but factorcount returns i64. `==` requires same primitive, 3 i64 and factorcount i64. Good.\n\nLet's final.",
+   "code": "fn ismultiplyprime a:i64 -> bool\n doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"\n ex ismultiplyprime 30 = true\n if < a 8 false == 3 factorcount a 2\n\nfn factorcount n:i64 d:i64 -> i64\n ex factorcount 30 2 = 3\n if == n 1 0 if > * d d n 1 if == 0 % n d + 1 factorcount / n d d factorcount n + d 1\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T15:33:05+00:00",
-   "thinking": "135 at ~81 min. ~21 left. Poll 12 min.",
-   "last_tool": "bash: sleep 720; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; tail -3 .agent-tmp/t109.log; wc -l experiments/results/EXP-002-full-base-r2.jsonl",
+   "updated": "2026-12-07T15:45:33+00:00",
+   "thinking": "145 at ~93 min. 11 left. Poll 8 min.",
+   "last_tool": "bash: sleep 480; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; tail -3 .agent-tmp/t109.log; wc -l experiments/results/EXP-002-full-base-r2.jsonl",
    "files_changed": 1
   }
  ]
