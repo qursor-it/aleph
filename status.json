@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:33:53+00:00",
+ "at": "2026-12-07T02:38:56+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 53,
+  "done": 55,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_56_correct_bracketing",
+   "problem": "HumanEval_58_common",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 6694,
-   "reasoning_tail": " might be a syntax error in strict parsers requiring a space? Most hand-written parsers just parse terms; `(` starts an atom, so `f(x)` works. So `len(brackets)` is safe-ish and more conventional. But then `correctbracketing_from(brackets, ...)` with commas? Unknown. Use juxtaposition there.\n\nI'll use `len(brackets)`.\n\nHmm, but if `len` is a keyword/builtin, maybe `len brackets`. I can't resolve. I'll use `len(brackets)` since it reads naturally as a call.\n\nAlso, does the language support indexing `brackets[i]`? If not, alternative: use builtins `first`/`rest` or `chars`. No way to know.\n\nLet me think: A language for AI agents, statically typed, designed simple — likely has string indexing? Perhaps strings are sequences of chars, indexing builtin. I'll trust.\n\nOne more possibility: The reference could specify that all functions are total and recursion okay.\n\nFinal answer only code block.",
-   "code": "fn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"<\\\" and \\\">\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"<\" = false\n ex correctbracketing \"<>\" = true\n ex correctbracketing \"<<><>>\" = true\n ex correctbracketing \"><>\" = false\n  correctbracketing_from brackets 0 0\n\nfn correctbracketing_from brackets:str i:int depth:int -> bool\n doc \"Checks the remaining brackets from index i with the running depth.\"\n ex correctbracketing_from \">\" 0 0 = false\n ex correctbracketing_from \"<>\" 0 0 = true\n  if depth < 0\n    false\n  else\n    if i >= len(brackets)\n      depth == 0\n    else\n      if brackets[i] == \"<\"\n        correctbracketing_from brackets (i + 1) (depth + 1)\n      else\n        correctbracketing_from brackets (i + 1) (depth - 1)\n"
+   "reasoning_tokens": 12773,
+   "reasoning_tail": "doesn't matter. In Aleph, maybe definitions can be in any order. I'll put `common` first (as stub) then helpers, as requested \"add the body and any helper functions\". Forward references should be fine.\n\nIf Aleph requires definitions before use, this fails. To be safe, put helpers before `common`? But instruction says keep the function header; adding helpers after is natural. Most languages allow forward refs (compiler resolves). I'll keep common first, then helpers, since the stub is the first thing.\n\nAlternatively place helpers before common and repeat common header after? The instruction \"Complete the function below\" suggests common remains. Helpers could go after. I'll after.\n\nOne more syntax concern: `match xs with` may not support `|` on new lines; maybe use `match xs` and arms. I'll choose `match ... with` and `|`, standard.\n\nLet me also consider using semicolons? No.\n\nWrite final.",
+   "code": "fn common l1:list i64 l2:list i64 -> list i64\n  doc \"Return sorted unique common elements for two lists.\"\n  ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n  ex common [5 3 2 8] [3 2] = [2 3]\n  dedup_sorted (sort_asc (keep_common l1 l2))\n\nfn has x:i64 xs:list i64 -> bool\n  doc \"True when xs contains x.\"\n  ex has 2 [1 2 3] = true\n  ex has 4 [1 2 3] = false\n  match xs with\n    | [] -> false\n    | y :: rest -> if x == y then true else has x rest\n\nfn keep_common a:list i64 b:list i64 -> list i64\n  doc \"Keep elements of a that also appear in b.\"\n  ex keep_common [1 2 2 3] [2 3 4] = [2 2 3]\n  match a with\n    | [] -> []\n    | x :: rest -> if has x b then x :: (keep_common rest b) else keep_common rest b\n\nfn insert_sorted x:i64 xs:list i64 -> list i64\n  doc \"Insert x into an already sorted list.\"\n  ex insert_sorted 2 [1 3] = [1 2 3]\n  ex insert_sorted 0 [1 3] = [0 1 3]\n  match xs with\n    | [] -> [x]\n    | y :: rest -> if x <= y then x :: xs else y :: (insert_sorted x rest)\n\nfn sort_asc xs:list i64 -> list i64\n  doc \"Sort a list in ascending order.\"\n  ex sort_asc [3 1 2] = [1 2 3]\n  ex sort_asc [] = []\n  match xs with\n    | [] -> []\n    | x :: rest -> insert_sorted x (sort_as"
   }
  },
  "queue": [
