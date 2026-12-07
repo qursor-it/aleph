@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:41:41+00:00",
+ "at": "2026-12-07T03:45:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 82,
+  "done": 83,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_85_add",
+   "problem": "HumanEval_86_anti_shuffle",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 18960,
-   "reasoning_tail": "code. Let's finalize B.\n\nWait, maybe `len xs` syntax is `len(xs)`? Example has `add [4...]` no parentheses, so function application juxtaposition. Good.\n\nMaybe builtin `len` not `length`. I'll use `len`.\n\nMaybe `head` is `hd` and `tail` is `tl`. Hmm. Could use `nth`? no.\n\nLet's maybe use pattern matching in helper in addition to head/tail? For empty cases, `if len xs < 2`; no match.\n\nWhat if `len` is only for strings? no.\n\nAlternative use builtin `is_empty` and `tail`. Not.\n\nI'll commit to B.\n\nBut before final, consider the prompt says \"Keep its header, doc and ex lines\". The header has `fn add lst:list i64 -> i64` and doc/ex. If we put body `add_go lst`, then define helper. Good. Maybe they expect no helper if using list builtins, but helper allowed.\n\nShould helper doc string mention \"odd indices\" and examples. Fine.\n\n`ex add_go [1 2 3 4] = 6`: indices 1=2, 3=4 -> 6. Good.\n\nLet's final.",
-   "code": "fn add lst:list i64 -> i64\n doc \"Given a non-empty list of integers lst. add the even elements that are at odd indices..\\n\\nExamples:\"\n ex add [4 2 6 7] = 2\n add_go lst\n\nfn add_go xs:list i64 -> i64\n doc \"Sums the even elements at odd zero-based indices of xs.\"\n ex add_go [4 2 6 7] = 2\n ex add_go [] = 0\n ex add_go [1 2 3 4] = 6\n if len xs < 2 then 0 else (if head (tail xs) % 2 = 0 then head (tail xs) else 0) + add_go (tail (tail xs))\n"
+   "reasoning_tokens": 10673,
+   "reasoning_tail": "```\n\nHmm, but if `map` doesn't exist, fail. Could define recursive mapping to reduce risk? Need list cons. Maybe Aleph supports `for`-comprehension... no.\n\nAlternative: use `split` and then `sort` each word via a helper that maps implicitly? There might be a builtin `map_str`.\n\nI'll keep map.\n\nActually, maybe I should avoid `map` by observing the language might allow passing a function and applying to all elements via `map`. It's the standard.\n\nLet me also consider that maybe `sort` sorts in place and returns unit; then `join (sort (chars w)) \"\"` fails. But most likely returns sorted.\n\nFinal.\n\nWait, could `sort` be named `sorted`? In Rust it's `sort`, Python `sorted`. A language with `.sort`? I'll use `sort`.\n\nGiven the deep uncertainty, maybe I can write the helper without `chars` by using `sort` directly on string if sort on str is supported. No, keep chars.\n\nLet me produce the answer.",
+   "code": "fn antishuffle s:str -> str\n  doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n  ex antishuffle \"Hi\" = \"Hi\"\n  ex antishuffle \"hello\" = \"ehllo\"\n  ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n  join (map sort_word (split s \" \")) \" \"\n\nfn sort_word w:str -> str\n  doc \"Return the characters of a single word arranged in ascending ASCII order.\"\n  ex sort_word \"hello\" = \"ehllo\"\n  ex sort_word \"World!!!\" = \"!!!Wdlor\"\n  join (sort (chars w)) \"\"\n"
   }
  },
  "queue": [
