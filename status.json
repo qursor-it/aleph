@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T18:29:45+00:00",
+ "at": "2026-12-07T18:36:58+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,18 @@
   },
   "current_task": "T-125"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "aleph",
+  "spec": "llms.txt",
+  "rep": "1",
+  "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
+  "done": 0,
+  "total": 156,
+  "first_pass": 0,
+  "final_pass": 0,
+  "last": null
+ },
  "queue": [
   {
    "id": "T-125",
@@ -87,9 +98,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T18:29:25+00:00",
-   "thinking": "Need the total pass count. Let me capture the summary lines. But the tree is green. Let me get the count quickly with a grep of the output? I already ran it; running again costs time. The output was truncated to tail -25. I can count from a fresh run but that's ~30s-1min. AGENTS requires \"cargo test (N passed)\" in the commit. Let me run with a summary extraction: `cargo test --all 2>&1 | grep \"test result\"` — but that re-runs. Cargo caches; tests still execute. It took maybe 20s total? Fine.\n\nActually let me check the elapsed: the command returned quickly. Run again with grep.",
-   "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && timeout 1800 cargo test --all 2>&1 | grep -E \"^test result\" | awk '{p+=$4; f+=$6} END {print \"passed\", p, \"failed\", f}'",
+   "updated": "2026-12-07T18:36:35+00:00",
+   "thinking": "Launching the aleph batch-of-10 arm, all 156 problems, one rep (wrapped in `timeout 13000`).",
+   "last_tool": "bash: cd <percorso> && date -u > .agent-tmp/t125-aleph-batch.start && timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash",
    "files_changed": 1
   }
  ]
