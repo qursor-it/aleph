@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T01:06:51+00:00",
+ "at": "2026-12-07T01:08:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 13,
+  "done": 14,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_12_longest",
+   "problem": "HumanEval_13_greatest_common_divisor",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 11660,
-   "reasoning_tail": " on lists.\n\nI'll go with patterns; it feels more \"spec-like\" given constructors `some`, `none`, `empty`.\n\nMaybe the empty list expression `empty str` suggests the empty-list pattern is `empty`? Like in expressions you write `empty str` to supply type, but in patterns you'd write `empty`. And non-empty pattern maybe `[s ...rest]`. Hmm.\n\nIf I use a guard with `len strings == 0` instead of empty pattern, then only need to destructure non-empty. Could avoid by using `head`/`tail` after guard. But still need option match.\n\nCould define everything with `if` and builtins `len`, `nth`:\n```\nlet go i:int best:opt str -> opt str\n```\nNo.\n\nOkay, final decision: ML-style `[]` and `s :: rest`, `match`, `|`, `->`, `if then else`. This is the most internally consistent guess.\n\nWait, one more consideration: maybe the language uses `->` for match arms as well as function types, which is fine.\n\nI'll output.",
-   "code": "fn longest strings:list str -> opt str\n doc \"Out of list of strings, return the longest one. Return the first one in case of multiple\nstrings of the same length. Return None in case the input list is empty.\"\n ex longest empty str = none str\n ex longest [\"a\" \"b\" \"c\"] = some \"a\"\n ex longest [\"a\" \"bb\" \"ccc\"] = some \"ccc\"\n go strings (none str)\n\nfn better current:opt str candidate:str -> opt str\n doc \"Keep the longer of current and candidate, preferring current on a tie.\"\n ex better (none str) \"a\" = some \"a\"\n ex better (some \"aaa\") \"bb\" = some \"aaa\"\n ex better (some \"ab\") \"cd\" = some \"ab\"\n match current\n  | none -> some candidate\n  | some old -> if len candidate > len old then some candidate else current\n\nfn go strings:list str best:opt str -> opt str\n doc \"Walk the list, keeping the longest string seen so far.\"\n ex go empty str (none str) = none str\n ex go [\"a\" \"bb\"] (none str) = some \"bb\"\n match strings\n  | [] -> best\n  | s :: rest -> go rest (better best s)\n"
+   "reasoning_tokens": 5712,
+   "reasoning_tail": "syntax `ex f 3 5 = 1` also uses `=`. Reusing `=` for body would be consistent: `= expr` is \"function equals\". I lean slightly toward the bare indented body because the prompt says \"add the body\" and ex lines already carry `=`, plus the header uses `->` not `=`.\n\nHmm, actually if the language were expression-body, the typical signature is `fn f a:i64 -> i64 = expr` (like Rust-ish/Gleam-ish). But here doc/ex in between suggests separate block. \n\nLet me think about `check.rs` and `interp.rs`: tests `NAME.aph` with expected stdout. `ex` lines might be executed by an `aleph test`? Hmm.\n\nI'll finalize with bare indented expression using `if then else`.\n\nShould the body line be indented with one space or two? The prompt continuation lines use one space. Use one space consistently. Actually to be safe, maybe use one space (same as doc/ex) since that's what's shown.\n\nFinal answer code block only.",
+   "code": "fn greatestcommondivisor a:i64 b:i64 -> i64\n doc \"Return a greatest common divisor of two integers a and b\"\n ex greatestcommondivisor 3 5 = 1\n ex greatestcommondivisor 25 15 = 5\n if b == 0 then a else greatestcommondivisor b (a % b)\n"
   }
  },
  "queue": [
