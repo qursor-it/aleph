@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:49:20+00:00",
+ "at": "2026-12-07T09:51:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 26,
+  "done": 29,
   "total": 30,
-  "first_pass": 25,
-  "final_pass": 25,
+  "first_pass": 27,
+  "final_pass": 28,
   "last": {
-   "problem": "HumanEval_129_minPath",
+   "problem": "HumanEval_159_eat",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 21409,
-   "reasoning_tail": "xpression. The parser must know lambda body extent. It likely uses expression parsing as above. Good.\n\nNow, let's consider if `if` branches `1` and `m` types i64. Good.\n\nNow, maybe `%` operator precedence: `== % i 2 0` parses as `== (% i 2) 0`. Good.\n\nNow, final answer.\n\nWait, there is a subtlety: In Aleph, `if` is a keyword and also a function-like expression. The syntax for `if` in expressions is `if c a b`. In our lambda body `if == % i 2 0 1 m`, the condition is `== % i 2 0`, true branch `1`, false branch `m`. Good.\n\nNow, let's maybe consider using `% i 2` with negative i? i from range 0 k nonnegative. Good.\n\nNow, final.\n\nBut let's also think: Could there be an issue with `findrow` when r is beyond grid because 1 not found? Not in valid input. Good.\n\nNow, maybe the test harness also checks that no function is named `minpath` builtin? No.\n\nNow, output code. Ensure no Markdown outside.",
-   "code": "fn findrow grid:list list i64 r:i64 -> list i64\n ex findrow [[2 1] [3 4]] 0 = [0 1]\n ex findrow [[2 3] [4 1]] 0 = [1 1]\n let found index nth grid r 1\n if has found [r else found 0] findrow grid + r 1\nfn findone grid:list list i64 -> list i64\n ex findone [[2 1] [3 4]] = [0 1]\n findrow grid 0\nfn minnb grid:list list i64 r:i64 c:i64 -> i64\n ex minnb [[1 2] [3 4]] 0 0 = 2\n let n len grid\n let up if > r 0 nth nth grid - r 1 c + * n n 1\n let down if < r - n 1 nth nth grid + r 1 c + * n n 1\n let left if > c 0 nth nth grid r - c 1 + * n n 1\n let right if < c - n 1 nth nth grid r + c 1 + * n n 1\n min min min up down left right\nfn minpath grid:list list i64 k:i64 -> list i64\n doc \"Given a grid with N rows and N columns (N >= 2) and a positive integer k,\\neach cell of the grid contains a value. Every integer in the range [1, N * N]\\ninclusive appears exactly once on the cells of the grid.\\n\\nYou have to find the minimum path of length k in the grid. You can start\\nfrom any cell, and in each step you can move to any of the neighbor cells,\\nin other words, you can go to cells which share an edge with you current\\ncell.\\nPlease note that a path of length k means visiting exactly k cells (not\\nne"
+   "reasoning_tokens": 1195,
+   "reasoning_tail": "starts new expression. There's no separator. The list syntax relies on arity. Good.\n\nBut the `if` then consequent list and alternate list. The parser knows `if` arity 3, so parses c, a, b. The `a` is list expression, then next list `[...]` as b. Good.\n\nAlternatively, to be safer, use helper function with let? We could define helper `fn carrots a:i64 b:i64 -> list i64` but not needed and doc/ex requirement if helper. Could reduce ambiguity with `let total + number need` etc. But body inside function is block lines with indentation. The single expression is fine.\n\nHowever maybe `if` condition `>= remaining need` could be parsed and then list, good.\n\nNeed verify `>=` is keyword ops, yes.\n\nLet's consider if not enough: if remaining < need, eat all remaining, still hungry. Return [number + remaining, 0]. correct.\n\nWould there be overflow? constraints max 1000, no.\n\nThus final only code block.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if >= remaining need [ + number need - remaining need ] [ + number remaining 0 ]\n"
   }
  },
  "queue": [
