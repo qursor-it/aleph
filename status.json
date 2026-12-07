@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:45:44+00:00",
+ "at": "2026-12-07T03:50:47+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 83,
+  "done": 84,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_86_anti_shuffle",
+   "problem": "HumanEval_87_get_row",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 10673,
-   "reasoning_tail": "```\n\nHmm, but if `map` doesn't exist, fail. Could define recursive mapping to reduce risk? Need list cons. Maybe Aleph supports `for`-comprehension... no.\n\nAlternative: use `split` and then `sort` each word via a helper that maps implicitly? There might be a builtin `map_str`.\n\nI'll keep map.\n\nActually, maybe I should avoid `map` by observing the language might allow passing a function and applying to all elements via `map`. It's the standard.\n\nLet me also consider that maybe `sort` sorts in place and returns unit; then `join (sort (chars w)) \"\"` fails. But most likely returns sorted.\n\nFinal.\n\nWait, could `sort` be named `sorted`? In Rust it's `sort`, Python `sorted`. A language with `.sort`? I'll use `sort`.\n\nGiven the deep uncertainty, maybe I can write the helper without `chars` by using `sort` directly on string if sort on str is supported. No, keep chars.\n\nLet me produce the answer.",
-   "code": "fn antishuffle s:str -> str\n  doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n  ex antishuffle \"Hi\" = \"Hi\"\n  ex antishuffle \"hello\" = \"ehllo\"\n  ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n  join (map sort_word (split s \" \")) \" \"\n\nfn sort_word w:str -> str\n  doc \"Return the characters of a single word arranged in ascending ASCII order.\"\n  ex sort_word \"hello\" = \"ehllo\"\n  ex sort_word \"World!!!\" = \"!!!Wdlor\"\n  join (sort (chars w)) \"\"\n"
+   "reasoning_tokens": 20048,
+   "reasoning_tail": "uage-level names could be `push`, `pop`, `len`, `get`. Fine.\n\nOne concern: The function `getrow_rows` computes `(len (lst[r]) - 1)` even when row empty; -1 handled. Good.\n\nNow, is `>=` valid or should it be `>=`? yes.\n\nLet's finalize.\n\nBut before final, maybe consider that the language may not support function application with grouped expression as argument without commas; `getrow_rows lst x (r + 1) (...)` is fine.\n\nWhat about helper `getrow_row` call inside parenthesized: `(getrow_row (lst[r]) x r (len (lst[r]) - 1) acc)` fine.\n\nMaybe the parser treats `-` as unary? fine.\n\nLet's also ensure `empty tup0` in ex helper for acc: signature `acc:list tup0`; `empty tup0` returns list tup0. Good.\n\nOne risk: The doc line is long and contains escaped quotes? The source uses `\\n` escapes; in markdown code block, `\\n` remains literal backslash-n. Correct for Aleph string literal.\n\nLet's now output.",
+   "code": "type tup0 a:i64 b:i64\n\nfn getrow lst:list list i64 x:i64 -> list tup0\n doc \"You are given a 2 dimensional data, as a nested lists,\\nwhich is similar to matrix, however, unlike matrices,\\neach row may contain a different number of columns.\\nGiven lst, and integer x, find integers x in the list,\\nand return list of tuples, [(x1, y1), (x2, y2) ...] such that\\neach tuple is a coordinate - (row, columns), starting with 0.\\nSort coordinates initially by rows in ascending order.\\nAlso, sort coordinates of the row by columns in descending order.\\n\\nExamples:\"\n ex getrow [[1 2 3 4 5 6] [1 2 3 4 1 6] [1 2 3 4 5 1]] 1 = [tup0 0 0 tup0 1 4 tup0 1 0 tup0 2 5 tup0 2 0]\n ex getrow empty list i64 1 = empty tup0\n ex getrow [empty i64 [1] [1 2 3]] 3 = [tup0 2 2]\n getrow_rows lst x 0 (empty tup0)\n\nfn getrow_rows lst:list list i64 x:i64 r:i64 acc:list tup0 -> list tup0\n ex getrow_rows [empty i64 [1 2 3]] 3 0 (empty tup0) = [tup0 1 2]\n if r >= len lst then\n  acc\n else\n  getrow_rows lst x (r + 1) (getrow_row (lst[r]) x r (len (lst[r]) - 1) acc)\n\nfn getrow_row row:list i64 x:i64 r:i64 c:i64 acc:list tup0 -> list tup0\n ex getrow_row [1 2 1] 1 0 2 (empty tup0) = [tup0 0 2 tup0 0 0]\n if c < 0 then\n  acc\n el"
   }
  },
  "queue": [
