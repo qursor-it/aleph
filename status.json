@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T00:56:45+00:00",
+ "at": "2026-12-07T01:01:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 9,
+  "done": 10,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_8_sum_product",
+   "problem": "HumanEval_9_rolling_max",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 18239,
-   "reasoning_tail": "attern `empty` likely.\n\nI'll keep `empty`.\n\nPotential issue: `cons x rest` vs `cons x xs`. Fine.\n\nFinalize.\n\nBut hold on: maybe the canonical lists in Aleph are constructed with `::` because the type `list i64` and literal `[1 2 3 4]`. If I use `cons x rest`, and the language has `cons`, fine. The word \"cons\" is Lisp-y, and `empty` is not \"nil\"; they might name it `cons`. A bespoke language might use `prepend`. Hmm.\n\nCould infer from `tup0`: generated tuple type names are `tup0`, `tup1` etc. Constructors named after type. For lists, the builtin type is `list`, and constructors might be `nil`/`cons` or `empty`/`prepend`. The example reveals `empty`. So likely paired with `cons`. Good.\n\nLet's output.\n\nOne more: Should the main function body call `sumproduct_go` with the tuple? It passes numbers and initial accumulators. Yes.\n\nArithmetic overflow not a concern.\n\nFinal answer only the block.",
-   "code": "type tup0 a:i64 b:i64\n\nfn sumproduct numbers:list i64 -> tup0\n doc \"For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\\nEmpty sum should be equal to 0 and empty product should be equal to 1.\"\n ex sumproduct empty i64 = tup0 0 1\n ex sumproduct [1 2 3 4] = tup0 10 24\n sumproduct_go numbers 0 1\n\nfn sumproduct_go numbers:list i64 total:i64 product:i64 -> tup0\n doc \"Walk a list once, accumulating a sum and a product.\"\n ex sumproduct_go empty i64 0 1 = tup0 0 1\n ex sumproduct_go [1 2 3 4] 0 1 = tup0 10 24\n match numbers\n  empty -> tup0 total product\n  cons x rest -> sumproduct_go rest (total + x) (product * x)\n"
+   "reasoning_tokens": 9420,
+   "reasoning_tail": "eader line continuation. But no.\n\nI'll finalize with the code above, in one aleph block, nothing else.\n\nWait — the instruction: \"Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" So the main body goes directly after the ex line. Helpers each need ex. Done.\n\nOne more nuance: \"add the body\" singular; could be that the body must be a single expression. Mine is `match ...`. Good.\n\nLet me make sure blank lines between functions are acceptable (likely). Yes.\n\nAlso, maybe the language requires function declarations to end with something. Unknown.\n\nI'll output.\n\nActually, let me reconsider naming: `rollingmax_from` maybe conflicts nothing. `larger` fine.\n\nShould helper `larger` be defined before use? In most languages no.\n\nFinal check of the helper ex: `ex rollingmax_from [2 3 2 3 4 2] 1 = [2 3 3 3 4 4]`. Correct.\n\nOutput code block only.",
+   "code": "fn rollingmax numbers:list i64 -> list i64\n doc \"From a given list of integers, generate a list of rolling maximum element found until given moment\\nin the sequence.\"\n ex rollingmax [1 2 3 2 3 4 2] = [1 2 3 3 3 4 4]\n match numbers\n  [] -> []\n  x :: xs -> x :: rollingmax_from xs x\n\nfn rollingmax_from numbers:list i64 best:i64 -> list i64\n doc \"Rolling maxima of the remaining numbers, continuing from the largest value best seen so far.\"\n ex rollingmax_from [2 3 2 3 4 2] 1 = [2 3 3 3 4 4]\n match numbers\n  [] -> []\n  x :: xs -> (larger x best) :: rollingmax_from xs (larger x best)\n\nfn larger a:i64 b:i64 -> i64\n doc \"Returns the larger of two integers.\"\n ex larger 1 2 = 2\n if a > b then a else b\n"
   }
  },
  "queue": [
