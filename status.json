@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:49:00+00:00",
+ "at": "2026-12-07T15:53:16+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 149,
+  "done": 153,
   "total": 156,
-  "first_pass": 134,
-  "final_pass": 144,
+  "first_pass": 138,
+  "final_pass": 148,
   "last": {
-   "problem": "HumanEval_75_is_multiply_prime",
+   "problem": "HumanEval_83_starts_one_ends",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7687,
-   "reasoning_tail": "ith 30. Fine. But could hidden tests call only main. Good. If they test `factorcount 0` not.\n\nMaybe need helper ex line each helper at least one; yes.\n\nOne possible issue: The `ex` on factorcount `ex factorcount 30 2 = 3` calls helper. But is `factorcount` a non-effectful function. Fine.\n\nPotential issue: Aleph may require `ex` expressions only use globals and no local? It's a global function. Fine.\n\nPotential issue: The original doc mentions \"less then 100\" typo; keep.\n\nPotential issue: Aleph string escaping: In final code block, `\\n` will appear as two characters backslash and n. The markdown may preserve. Yes.\n\nShould we include extra ex for factorcount to demonstrate repeated primes? Not needed. But \"each with at least one ex line\" one is enough.\n\nCould use `== 3 factorcount a 2` but factorcount returns i64. `==` requires same primitive, 3 i64 and factorcount i64. Good.\n\nLet's final.",
-   "code": "fn ismultiplyprime a:i64 -> bool\n doc \"Write a function that returns true if the given number is the multiplication of 3 prime numbers\\nand false otherwise.\\nKnowing that (a) is less then 100.\\nExample:\\n30 = 2 * 3 * 5\"\n ex ismultiplyprime 30 = true\n if < a 8 false == 3 factorcount a 2\n\nfn factorcount n:i64 d:i64 -> i64\n ex factorcount 30 2 = 3\n if == n 1 0 if > * d d n 1 if == 0 % n d + 1 factorcount / n d d factorcount n + d 1\n"
+   "reasoning_tokens": 5374,
+   "reasoning_tail": "rts with 1, ends with 1. Count = 1. Yes.\n\nCould there be \"n-digit positive integers\" where leading zeros? no.\n\nLet's maybe derive alternative formula if \"start or end with 1\" and n=2: 10,11,...19 =10; 21,31,41,51,61,71,81,91 =8 more? Wait ending with 1 but not starting with 1 among 2-digit: 21,31,41,51,61,71,81,91 =8? Also 11 is start too. Earlier I said 9 ending with 1: 11,21,...91. Intersection one (11), so union 10+9-1=18. Yes.\n\nFor n=3: ending with 1: first digit 1..9 (9) * middle 0..9 (10) =90. Starting with 1: 100 numbers 100-199. Intersection start=1 and end=1: middle 0..9 =10. Union 100+90-10=180. Formula. Good.\n\nNeed maybe use `ex startsoneends 4 = 1800`? Not necessary. At least one ex line per helper. Original function no ex perhaps should add maybe 3. Could adding doc and ex line accept? Yes.\n\nNeed output only code block. No explanation. Ensure no trailing text.\n\nLet's answer.",
+   "code": "fn pow10 k:i64 -> i64\n ex pow10 0 = 1\n ex pow10 3 = 1000\n fold lam a x * a 10 1 range 0 k\n\nfn startsoneends n:i64 -> i64\n doc \"Given a positive integer n, return the count of the numbers of n-digit\\npositive integers that start or end with 1.\"\n ex startsoneends 1 = 1\n ex startsoneends 2 = 18\n ex startsoneends 3 = 180\n if == n 1 1 * 18 pow10 - n 2\n"
   }
  },
  "queue": [
