@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:08:57+00:00",
+ "at": "2026-12-07T19:14:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 44,
+  "done": 55,
   "total": 156,
-  "first_pass": 40,
-  "final_pass": 44,
+  "first_pass": 50,
+  "final_pass": 54,
   "last": {
-   "problem": "HumanEval_46_fib4",
+   "problem": "HumanEval_58_common",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2495,
-   "reasoning_tail": "`else` arity2 consumes at expression and 0. Good. But maybe canonical would prefer use `if < n 4 at ...`? no.\n\nCould simpler use `match`? no need.\n\nNeed check body type: `if` then and else same type i64. `else at ... n 0` yields i64. `nth ... 3` yields i64. Good.\n\nPotential concern `nth` is `list T,i64->T`, list of i64. Good.\n\nLet's ensure examples evaluation, including `ex fib4 5 = 4`. Ex can call fold etc. no effects. Good.\n\nNeed final code only. But let's consider if F001 might warn because canonical order of top-level function body? It's one. Might canonical formatting alter `[0 0 2 0]`? No.\n\nPotential issue: In canonical form, list literal elements separated by spaces. yes.\n\nPotential issue: The doc says \"Fibbonacci sequnece\" typo, keep exactly. Yes.\n\nLet's maybe think if there is an even simpler no-recursion formula using `sum` and `push`? Fine.\n\nNeed answer exactly in aleph block.",
-   "code": "fn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n if < n 4 else at [0 0 2 0] n 0 nth fold lam s i push slice s 1 4 sum s [0 0 2 0] range 3 n 3\n"
+   "reasoning_tokens": 1402,
+   "reasoning_tail": "t`; sort arity 1, argument `filter`; filter arity 2. First arg filter is lambda `lam x <body>`. Lambda body has no explicit delimiter; grammar likely `lam x.. E` where E is an expression parsed with all known arities. Body starts `has` arity 1 -> argument `index` arity 2 -> args l2 x. Then next token l1 would be outside lambda body, as second arg to filter. So yes. This mirrors example `filter lam x > x 0 [-1 0 2]`. Good.\n\nBut maybe `has index l2 x l1` could be parsed as `has (index l2 x)` then l1; fine.\n\nOne possible issue: `has` requires opt, `index` returns opt i64. correct.\n\nNo T005 conflicts: lambda binder `x`; no other. Function param l1 l2. Good.\n\nWould there be an F001 canonical issue? Not relevant.\n\nCould include helper perhaps not needed. The instruction says \"add the body and any helper functions (each with at least one ex line)\"—we can just body. Fine.\n\nNeed answer only code.",
+   "code": "fn common l1:list i64 l2:list i64 -> list i64\n doc \"Return sorted unique common elements for two lists.\"\n ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n ex common [5 3 2 8] [3 2] = [2 3]\n uniq sort filter lam x has index l2 x l1\n"
   }
  },
  "queue": [
