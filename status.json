@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:39:15+00:00",
+ "at": "2026-12-07T09:44:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 21,
+  "done": 25,
   "total": 30,
-  "first_pass": 20,
-  "final_pass": 20,
+  "first_pass": 24,
+  "final_pass": 24,
   "last": {
-   "problem": "HumanEval_118_get_closest_vowel",
+   "problem": "HumanEval_127_intersection",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4580,
-   "reasoning_tail": "descends only, never > n-2, so i+1 always <= n-1. At i=0 guard. Good.\n\nPotential overflow none.\n\nLet's output.\n\nWait: Does Aleph allow `ex` line in helper `closest` with list literal and no type context? Function param expects list str so okay.\n\nOne subtlety: `ex closest [\"q\" \"u\" \"i\" \"c\" \"k\"] 3 = \"\"` — `\"\"` empty string type str. fine.\n\nDoc line: In prompt it's `doc \"You are given ... \\n...\"` etc. Need preserve exactly, including line breaks as `\\n` escapes. We'll include one line with all. Let's copy text:\n\n\"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n\nYes.\n\nNow final code only.",
-   "code": "fn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n closest cs - len cs 2\nfn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"E\" = true\n ex isvowel \"g\" = false\n contains \"aeiouAEIOU\" c\nfn iscons c:str -> bool\n ex iscons \"b\" = true\n ex iscons \"A\" = false\n ex iscons \"Z\" = true\n and not isvowel c contains \"bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ\" c\nfn closest cs:list str i:i64 -> str\n ex closest [\"y\" \"o\" \"g\" \"u\" \"r\" \"t\"] 4 = \"u\"\n ex closest [\"q\" \"u\" \"i\" \"c\" \"k\"] 3 = \"\"\n let n len cs\n if or < i 1 >= + i 1 n \"\" if and iscons nth cs - i 1 and isvowel nth cs i iscons nth cs + i 1 nth cs i closest cs - i 1\n"
+   "reasoning_tokens": 2054,
+   "reasoning_tail": "ld doc preserve escaped newlines exactly. Need output complete code one block. No explanation.\n\nNeed maybe type name `tup0` fields a,b. \"Keep its header, doc and ex lines\" includes header `fn intersection...`. Include type line. Helpers before or after? Aleph order free. Canonical maybe use before? Fine.\n\nNeed ensure `ex` lines for helpers only before result. Example fn pick ex then body. Good.\n\nNeed think about whether `if` condition `< span 0` with span possibly negative. Good.\n\nPotential hidden issue: `if < span 0 \"NO\" if isprime span \"YES\" \"NO\"` nesting: In Aleph no parens, arity determines. Third arg of outer if is `if isprime span \"YES\" \"NO\"`. isprime takes one. Fine.\n\nPotential issue `intersection` doc says length prime. Sample (1,2),(2,3): intersection length 0; NO. Good.\n\nCould use `max` / `min` builtins but note function `max T,T->T` generic? yes.\n\nNeed produce only code block.",
+   "code": "type tup0 a:i64 b:i64\n\nfn divides d:i64 n:i64 -> bool\n ex divides 3 9 = true\n ex divides 2 9 = false\n == % n d 0\n\nfn primefrom d:i64 n:i64 -> bool\n ex primefrom 3 9 = false\n ex primefrom 3 11 = true\n if > * d d n true if divides d n false primefrom + d 1 n\n\nfn isprime n:i64 -> bool\n ex isprime 1 = false\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 4 = false\n if < n 2 false if == n 2 true if divides 2 n false primefrom 3 n\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] sample"
   }
  },
  "queue": [
