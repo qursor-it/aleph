@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:38:56+00:00",
+ "at": "2026-12-07T02:41:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 55,
+  "done": 57,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_58_common",
+   "problem": "HumanEval_60_sum_to_n",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 12773,
-   "reasoning_tail": "doesn't matter. In Aleph, maybe definitions can be in any order. I'll put `common` first (as stub) then helpers, as requested \"add the body and any helper functions\". Forward references should be fine.\n\nIf Aleph requires definitions before use, this fails. To be safe, put helpers before `common`? But instruction says keep the function header; adding helpers after is natural. Most languages allow forward refs (compiler resolves). I'll keep common first, then helpers, since the stub is the first thing.\n\nAlternatively place helpers before common and repeat common header after? The instruction \"Complete the function below\" suggests common remains. Helpers could go after. I'll after.\n\nOne more syntax concern: `match xs with` may not support `|` on new lines; maybe use `match xs` and arms. I'll choose `match ... with` and `|`, standard.\n\nLet me also consider using semicolons? No.\n\nWrite final.",
-   "code": "fn common l1:list i64 l2:list i64 -> list i64\n  doc \"Return sorted unique common elements for two lists.\"\n  ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n  ex common [5 3 2 8] [3 2] = [2 3]\n  dedup_sorted (sort_asc (keep_common l1 l2))\n\nfn has x:i64 xs:list i64 -> bool\n  doc \"True when xs contains x.\"\n  ex has 2 [1 2 3] = true\n  ex has 4 [1 2 3] = false\n  match xs with\n    | [] -> false\n    | y :: rest -> if x == y then true else has x rest\n\nfn keep_common a:list i64 b:list i64 -> list i64\n  doc \"Keep elements of a that also appear in b.\"\n  ex keep_common [1 2 2 3] [2 3 4] = [2 2 3]\n  match a with\n    | [] -> []\n    | x :: rest -> if has x b then x :: (keep_common rest b) else keep_common rest b\n\nfn insert_sorted x:i64 xs:list i64 -> list i64\n  doc \"Insert x into an already sorted list.\"\n  ex insert_sorted 2 [1 3] = [1 2 3]\n  ex insert_sorted 0 [1 3] = [0 1 3]\n  match xs with\n    | [] -> [x]\n    | y :: rest -> if x <= y then x :: xs else y :: (insert_sorted x rest)\n\nfn sort_asc xs:list i64 -> list i64\n  doc \"Sort a list in ascending order.\"\n  ex sort_asc [3 1 2] = [1 2 3]\n  ex sort_asc [] = []\n  match xs with\n    | [] -> []\n    | x :: rest -> insert_sorted x (sort_as"
+   "reasoning_tokens": 1366,
+   "reasoning_tail": "from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n n * (n + 1) / 2\n```\n\nHmm, but body line at column 0 might be misparsed. Maybe indent one space? The doc/ex lines are unindented as given; body maybe should be unindented too. I'll keep consistent.\n\nActually, thinking more about Aleph's grammar: it likely uses indentation for blocks like Python. Top-level `fn` declarations, then doc/ex lines, then body is the remaining indented block? But doc/ex shown unindented contradicts indentation.\n\nI'll just output the flat form.\n\nShould I return only the code block. Yes.\n\nMaybe safer to include both: body as expression. Let me finalize.\n\nOne more thought: maybe Aleph uses `fn` bodies as `= expr`, e.g. `fn sumton n:i64 -> i64 = n * (n+1) / 2`. But then doc/ex lines... The given header lacks `=`. So body likely a separate line.\n\nI'll output.",
+   "code": "fn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n n * (n + 1) / 2\n"
   }
  },
  "queue": [
