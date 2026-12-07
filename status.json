@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:24:57+00:00",
+ "at": "2026-12-07T15:30:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 125,
+  "done": 134,
   "total": 156,
-  "first_pass": 112,
-  "final_pass": 120,
+  "first_pass": 121,
+  "final_pass": 129,
   "last": {
-   "problem": "HumanEval_70_strange_sort_list",
+   "problem": "HumanEval_74_total_match",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3037,
-   "reasoning_tail": "dd body and helpers. Typically answer function first then helper. We'll do target first, helper after.\n\nNeed verify ex lines in target: `ex strangesortlist empty i64 = empty i64`. Is empty i64 type list i64? Yes.\n\nPotential issue with using `sort` in target; no capability. fine.\n\nLet's consider if `map` lambda can capture `s` and `n` in helper. The example `filter lam i > else at xs i 0 t range 0 len xs` captures xs and t. So yes likely.\n\nBut wait examples: in `above xs... t...`, lambda `lam i > else at xs i 0 t range 0 len xs` captures `xs`, `t`. So capturing locals in lambda works. Good.\n\nAlternative no helper, but helper ensures ex. Fine.\n\nNeed maybe helper ex cannot use `mix` name if builtin? Builtins list no mix. Fine.\n\nCheck `fn mix s:list i64 n:i64 -> list i64`: syntax `fn NAME PARAM* -> TYPE`, params `x:T`. So `s:list i64` yes. Type `list i64`. Fine.\n\nNow we need only code block.",
-   "code": "fn strangesortlist lst:list i64 -> list i64\n doc \"Given list of integers, return list in strange order.\\nStrange sorting, is when you start with the minimum value,\\nthen maximum of the remaining integers, then minimum and so on.\\n\\nExamples:\"\n ex strangesortlist [1 2 3 4] = [1 4 2 3]\n ex strangesortlist [5 5 5 5] = [5 5 5 5]\n ex strangesortlist empty i64 = empty i64\n mix sort lst len lst\n\nfn mix s:list i64 n:i64 -> list i64\n ex mix [1 2 3 4] 4 = [1 4 2 3]\n map lam i if == 0 % i 2 nth s / i 2 nth s - - n 1 / i 2 range 0 n\n"
+   "reasoning_tokens": 317,
+   "reasoning_tail": "ler total; ties first. Need helper with ex lines. Header kept, doc and ex. Body.\n\nNeed check examples:\nempty vs empty -> totals 0,0 tie first empty => empty str.\n[\"hi\",\"admin\"] total 2+5=7; [\"hI\",\"Hi\"] 2+2=4 -> second.\n[\"hi\",\"admin\"]=7 vs [\"hi\",\"hi\",\"admin\",\"project\"]=2+2+5+7=16 -> first.\n[\"hi\",\"admin\"]=7 vs [\"hI\",\"hi\",\"hi\"]=6 -> second.\n[\"4\"]=1 vs [\"1\"..\"5\"]=5 -> first.\n\nImplement helper totalchars perhaps:\nfn chars lst:list str -> i64\n ex chars empty str = 0\n ex chars [\"hi\" \"admin\"] = 7\n fold lam a s + a count s 0 lst\n\nThen totalmatch: if < chars lst2 chars lst1 lst2 lst1? Need choose lst1 if total1 <= total2. `if <= c1 c2 lst1 lst2` (operator <=). Could compute once each. Body lines with let and result. Need every helper ex line at least one yes two.\n\nfn totalmatch ...\n let c1 chars lst1\n let c2 chars lst2\n if <= c1 c2 lst1 lst2\n\nNeed canonical no parens. Let's answer only code block.",
+   "code": "fn totalmatch lst1:list str lst2:list str -> list str\n doc \"Write a function that accepts two lists of strings and returns the list that has\\ntotal number of chars in the all strings of the list less than the other list.\\n\\nif the two lists have the same number of chars, return the first list.\\n\\nExamples\"\n ex totalmatch empty str empty str = empty str\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"Hi\"] = [\"hI\" \"Hi\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hi\" \"hi\" \"admin\" \"project\"] = [\"hi\" \"admin\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"hi\" \"hi\"] = [\"hI\" \"hi\" \"hi\"]\n ex totalmatch [\"4\"] [\"1\" \"2\" \"3\" \"4\" \"5\"] = [\"4\"]\n let c1 totalchars lst1\n let c2 totalchars lst2\n if <= c1 c2 lst1 lst2\n\nfn totalchars xs:list str -> i64\n ex totalchars empty str = 0\n ex totalchars [\"hi\" \"admin\"] = 7\n fold lam a s + a count s 0 xs\n"
   }
  },
  "queue": [
