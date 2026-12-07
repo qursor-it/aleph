@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:18:08+00:00",
+ "at": "2026-12-07T14:20:13+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 8,
+  "done": 13,
   "total": 156,
-  "first_pass": 7,
-  "final_pass": 8,
+  "first_pass": 12,
+  "final_pass": 13,
   "last": {
-   "problem": "HumanEval_4_mean_absolute_deviation",
+   "problem": "HumanEval_6_parse_nested_parens",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7401,
-   "reasoning_tail": "slash-n inside string. Keep exactly. In code block, we should preserve as given: `doc \"For a given list...\\naround...\"`. Yes.\n\nCheck the function body line for target after let: one space indent. Good.\n\nPotential issue T005: Helper `mean` has lambda binder `x`; target has let `m` and lambda binder `x`; separate functions so fine.\n\nPotential issue canonical form: f64 `0.0`. Good.\n\nPotential issue use of `if` as final expression with condition `== len xs 0`, true 0.0, false division. Yes.\n\nPotential issue division by `tof len xs` if empty avoided by if.\n\nPotential issue in mean helper, `fold lam a x + a x 0.0 xs`: `fold` type B inferred f64. Good.\n\nCould use `sum` but only i64. No.\n\nLet's also think of hidden tests maybe use very large list, but fine.\n\nOne nuance: Mean absolute deviation is average absolute difference from mean. For list [1 2 3 4], 1.0. Good.\n\nNow, final answer only block.",
-   "code": "fn mean xs:list f64 -> f64\n ex mean [1.0 3.0] = 2.0\n if == len xs 0 0.0 / fold lam a x + a x 0.0 xs tof len xs\n\nfn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m mean numbers\n if == len numbers 0 0.0 / fold lam a x + a abs - x m 0.0 numbers tof len numbers\n"
+   "reasoning_tokens": 4996,
+   "reasoning_tail": "rs cur best\n```\n\nNeed ensure helper maxdepth defined after use okay. Items order free.\n\nBut let's think about `max` builtin and `best` update. For \"(\" new best max best (+ cur 1). But after closing and then opening at same level, cur decreases. best remains. Good. For non-paren chars, cur unchanged. But group string from fields has only non-whitespace, maybe includes invalid, ignore.\n\nPotential issue maxdepth `cur` may go negative if extra `)`, no matter. Input valid.\n\nNeed maybe `nth chars 0` when chars list str. If `chars` empty, we return before evaluating nth due to `if == len chars 0 best`. Body if semantics \"if c E\" returns if true. Good.\n\nCould use `len chars` repeatedly. Fine.\n\nLet's scrutinize Aleph syntax for lists: `[2 3 1 3]` no commas. Good.\n\nDoc string contains parentheses and comma. Fine. It has `E.g.` period. Fine. Newlines escaped.\n\nNow final answer only block. No prose.",
+   "code": "fn parsenestedparens parenstring:str -> list i64\n doc \"Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\\nFor each of the group, output the deepest level of nesting of parentheses.\\nE.g. (()()) has maximum two levels of nesting while ((())) has three.\"\n ex parsenestedparens \"(()()) ((())) () ((())()())\" = [2 3 1 3]\n map lam g maxdepth split g \"\" 0 0 fields parenstring\n\nfn maxdepth chars:list str cur:i64 best:i64 -> i64\n ex maxdepth split \"(()())\" \"\" 0 0 = 2\n if == len chars 0 best\n if == nth chars 0 \"(\" maxdepth slice chars 1 len chars + cur 1 max best + cur 1\n if == nth chars 0 \")\" maxdepth slice chars 1 len chars - cur 1 best\n maxdepth slice chars 1 len chars cur best\n"
   }
  },
  "queue": [
