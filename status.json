@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T12:17:07+00:00",
+ "at": "2026-12-07T12:21:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -13,20 +13,20 @@
   "model": "DeepSeek v4.1 flash (opencode-go)",
   "lang": "aleph",
   "spec": "llms.txt",
-  "rep": "2",
-  "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 59,
+  "rep": "3",
+  "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
+  "done": 65,
   "total": 30,
-  "first_pass": 52,
-  "final_pass": 58,
+  "first_pass": 57,
+  "final_pass": 64,
   "last": {
-   "problem": "HumanEval_159_eat",
+   "problem": "HumanEval_29_filter_by_prefix",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1807,
-   "reasoning_tail": " `]`, so works. Canonical may add/no space? fmt canonical could choose. Not relevant check F001 maybe warns? They say all check-clean examples. But answer doesn't need fmt.\n\nPotential parse issue: list elements with prefix op may require parentheses to delimit? No parens in language, arity disambiguates. `+ number need` consumes exactly 2. Then `- remaining need`. Fine.\n\nBut `if` condition's arity: `if <= need remaining [...] [...]` parse condition `<= need remaining` (arity 2), then then-expr, else-expr. Good.\n\nLet's consider if need = 0. Return [number, remaining]. Our if `<= 0 remaining` true (remaining >=0), then `[+ number 0 - remaining 0]` = [number, remaining]. Good.\n\nIf remaining=0, need=0: [number 0]. Good. If need > remaining, else `[+ number remaining 0]`. Good.\n\nCould also clamp with min. Fine.\n\nNeed maybe helper no.\n\nCheck constraints not needed.\n\nThus final only code block.",
-   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if <= need remaining [+ number need - remaining need] [+ number remaining 0]\n"
+   "reasoning_tokens": 277,
+   "reasoning_tail": " list str\n doc ...\n ex ...\n ex ...\n filter lam s starts s prefix strings\n\nNeed helper? Not necessary. But \"add the body and any helper functions (each with at least one ex line)\" — if no helper, fine. But maybe need helper? No.\n\nCheck T005: binder s not reuse param/local/fn/ctor/builtin. Param strings, prefix; binder s. `s` not builtin. Good.\n\nExpression: `filter lam s starts s prefix strings` parses filter (lam s (starts s prefix)) strings. Good.\n\nEx `filterbyprefix empty str \"a\" = empty str`. `empty str` is list str. Good. `empty` builtin with type argument. In function call, `filterbyprefix empty str \"a\"` parse: first arg `empty str`, second `\"a\"`. Good.\n\nSecond ex expected [\"abc\" \"array\"]. filter preserves order. Good.\n\nNo helper needed. Answer only code block.\n\nNeed keep header, doc, ex lines exactly. We'll reproduce.\n\nPotential issue: `starts` signature str,str->bool. Good.\n\nFinal.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler task iteration: pick and implement next TASKS.md item",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T11:44:24+00:00",
-   "thinking": "aleph-batch rep2 done, 60 lines now. Next aleph-fresh rep2 remaining 24. But careful: the harness resume bug for fresh (batch=1) is fine: continue_session false. Run with --rep 2, no --batch, same out file.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; export ALEPH=$PWD/target/debug/aleph; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang alep",
+   "updated": "2026-12-07T12:17:41+00:00",
+   "thinking": "Rep2 complete for both aleph arms. Now rep3: aleph-batch, aleph-fresh, python-batch, python-fresh.\n\nNote the run just took ~? Let me check time quickly. Then proceed.",
+   "last_tool": "bash: date -u; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; export ALEPH=$PWD/target/debug/aleph; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --",
    "files_changed": 4
   }
  ]
