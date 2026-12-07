@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:22:45+00:00",
+ "at": "2026-12-07T02:27:49+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 47,
+  "done": 51,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_49_modp",
+   "problem": "HumanEval_54_same_chars",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 18892,
-   "reasoning_tail": "t performance. But if forward reference not allowed, helper after main fails; could define helper before main. But then main not first. I can define helper before main and still \"keep its header...\" maybe. Hmm.\n\nMaybe simplest is best. Use:\n\n```\nfn modp n:i64 p:i64 -> i64\n  doc ...\n  ex ...\n  if n == 0 then 1 % p else (2 * modp (n - 1) p) % p\n```\n\nThis is a one-liner body, very likely valid in an expression-based language. If language requires `else` on same line, good. If body can be an expression, good. If `if` uses braces, fail.\n\nLet's consider if `if n == 0 then 1 % p else ...` could be misinterpreted due to `%` precedence: `1 % p else` parse. Fine.\n\nCould omit `% p` in base to avoid `%`? Use `1` for p>1. But p=1 hidden? HumanEval tests p=5,101,11,30/5. So base `1` fine. `1 % p` more robust. Use `1 % p`.\n\nNow, does Aleph support `%` with i64? yes likely.\n\nI'll output only code block.",
-   "code": "fn modp n:i64 p:i64 -> i64\n  doc \"Return 2^n modulo p (be aware of numerics).\"\n  ex modp 3 5 = 3\n  ex modp 1101 101 = 2\n  ex modp 0 101 = 1\n  ex modp 3 11 = 8\n  ex modp 100 101 = 1\n  if n == 0 then 1 % p else (2 * modp (n - 1) p) % p\n"
+   "reasoning_tokens": 12286,
+   "reasoning_tail": "tten `{}` and `set` only constructor. Is there a `Set` type? Unknown.\n\nMaybe body could be:\n```\n  chars s0 == chars s1\n```\nNo, duplicates.\n\nCould the exs be satisfied by `set` literal:\n```\n  {s0} == {s1}\n```\nNo.\n\nMaybe Aleph uses `unique s0 == unique s1` where `unique` returns a **set-like string sorted**? unlikely.\n\nI will answer with set(chars). Let's possibly write helper functions that define `set`? No.\n\nWait: Maybe standard library has `distinct` that returns a **set** or unique list. In Python, set. Hmm.\n\nLet's maybe include `set` and `chars` with parentheses. Function calls are juxtaposition, so `set (chars s0)` is correct. In ex, no parentheses around multiple args, but one arg can be parenthesized. Good.\n\nCould we use infix `==` on sets. yes.\n\nOne concern: If `chars` returns `[char]` not `[str]`, the helper type not relevant. Samechars signature remains.\n\nFinal answer code only.",
+   "code": "fn samechars s0:str s1:str -> bool\n  doc \"Check if two words have the same characters.\"\n  ex samechars \"eabcdzzzz\" \"dddzzzzzzzddeddabc\" = true\n  ex samechars \"abcd\" \"dddddddabc\" = true\n  ex samechars \"dddddddabc\" \"abcd\" = true\n  ex samechars \"eabcd\" \"dddddddabc\" = false\n  ex samechars \"abcd\" \"dddddddabce\" = false\n  ex samechars \"eabcdzzzz\" \"dddzzzzzzzddddabc\" = false\n  set (chars s0) == set (chars s1)\n"
   }
  },
  "queue": [
