@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T00:48:38+00:00",
+ "at": "2026-12-07T00:53:41+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 7,
+  "done": 8,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_6_parse_nested_parens",
+   "problem": "HumanEval_7_filter_by_substring",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 17142,
-   "reasoning_tail": "maxdepth` as a function value. If functions are not first-class, `map` may require a lambda. But `map` is higher-order by nature, so named functions likely can be passed. In Haskell/Roc yes. In some languages, need `map (fn x -> maxdepth x)`, but no. Maybe `map maxdepth` works. If not, could use a lambda with syntax unknown. likely fine.\n\nCould use a **list comprehension** instead of map, but unknown.\n\nMaybe the language has `map` method: `map maxdepth ...`. Fine.\n\nLet's final with this code. But given high uncertainty, maybe we should instead output something with **no helper** using `map` and an anonymous function? no.\n\nLet's consider if the language uses braces for function bodies; our indentation only might fail. But the header line has no `=` so indentation block is likely. The doc/ex lines themselves are indented, so body indentation consistent. Good.\n\nFinal answer code block only.",
-   "code": "fn parsenestedparens parenstring:str -> list i64\n  doc \"Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\\nFor each of the group, output the deepest level of nesting of parentheses.\\nE.g. (()()) has maximum two levels of nesting while ((())) has three.\"\n  ex parsenestedparens \"(()()) ((())) () ((())()())\" = [2 3 1 3]\n  map maxdepth (split parenstring \" \")\n\nfn maxdepth group:str -> i64\n  doc \"Return the deepest level of nesting in one balanced group of parentheses.\"\n  ex maxdepth \"(()())\" = 2\n  if group == \"\" then 0 else 1 + maxdepth (replace group \"()\" \"\")\n"
+   "reasoning_tokens": 14566,
+   "reasoning_tail": "a helper due built-in `contains` absent, fail. Could define `contains` helper with ex lines but that still calls an unknown built-in. Could define `contains` using `match` on strings? Strings could be lists of chars? If `str` is not a list, no.\n\nMaybe implement `contains` via `find`/`index` built-in:\n```\nfn contains text:str part:str -> bool\n doc ...\n ex ...\n  substring text part >= 0\n```\nUnknown.\n\nMaybe standard library has `contains` for both strings and lists. Most likely.\n\nWhat if `contains` returns `bool` but argument order is `contains substring s` like `String.contains s sub` in OCaml is `String.contains s c` for char only. Custom likely `contains text substring`.\n\nOne more possibility: The standard library function is `includes` or `str_contains`. But \"contains\" is natural.\n\nCould use `in`: `substring in first`? Unknown. I'll stick.\n\nLet's final with only the required code block.",
+   "code": "fn filterbysubstring strings:list str substring:str -> list str\n doc \"Filter an input list of strings only for ones that contain given substring\"\n ex filterbysubstring empty str \"a\" = empty str\n ex filterbysubstring [\"abc\" \"bacd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"bacd\" \"array\"]\n  match strings\n    [] -> []\n    first :: rest ->\n      if contains first substring\n        then first :: filterbysubstring rest substring\n        else filterbysubstring rest substring\n"
   }
  },
  "queue": [
