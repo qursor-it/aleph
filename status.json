@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T17:37:31+00:00",
+ "at": "2026-12-07T17:42:49+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 233,
+  "done": 234,
   "total": 156,
-  "first_pass": 208,
-  "final_pass": 226,
+  "first_pass": 209,
+  "final_pass": 227,
   "last": {
-   "problem": "HumanEval_158_find_max",
+   "problem": "HumanEval_159_eat",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3889,
-   "reasoning_tail": " pure. Good.\n\nPotential issue: `doc` line must be exactly after fn header? Yes.\n\nPotential issue: The function header says keep its header, doc and ex lines; add body and helper functions (each with at least one ex line). We keep doc/ex. Body plus helpers. Helpers must each have ex. Good.\n\nLet's consider if `fold` lambda has two binders as required: `(B,A->B)` yes 2. `fold lam b w better b w best 0 empty str words`. Good.\n\nOne subtlety: `fold` lambda type inference. `b` accumulator type best, `w` list str element. `better` expects best,str -> best. okay. Init `best 0 empty str` typed best. Good.\n\nAnother subtlety: `empty str` expression maybe parsed as `empty` with type argument `str`; okay.\n\nCould use `[]` instead but ambiguous, `empty str` safer.\n\nNow final answer in aleph block only. Ensure exact doc string, escaped quotes? The doc contains only \\n and no quotes. Keep.\n\nLet's produce.",
-   "code": "type best n:i64 ws:list str\n\nfn uniqcount s:str -> i64\n ex uniqcount \"aaaaaaa\" = 1\n ex uniqcount \"name\" = 4\n len uniq split s \"\"\n\nfn better b:best w:str -> best\n ex better best 3 [\"abcd\"] \"ab\" = best 3 [\"abcd\"]\n let c uniqcount w\n if > c .n b best c [w] if == c .n b best .n b push .ws b w b\n\nfn findmax words:list str -> str\n doc \"Write a function that accepts a list of strings.\\nThe list contains different words. Return the word with maximum number\\nof unique characters. If multiple strings have maximum number of unique\\ncharacters, return the one which comes first in lexicographical order.\"\n ex findmax [\"name\" \"of\" \"string\"] = \"string\"\n ex findmax [\"name\" \"enam\" \"game\"] = \"enam\"\n ex findmax [\"aaaaaaa\" \"bb\" \"cc\"] = \"aaaaaaa\"\n else at sort .ws fold lam b w better b w best 0 empty str words 0 \"\"\n"
+   "reasoning_tokens": 1543,
+   "reasoning_tail": "an expression? But examples have functions with `if < n 2 n + ...` as final expression. That's a result expression. So our line result expression `if ...` fine.\n\nOne subtlety: in `if <= need remaining [+ number need - remaining need] [+ number remaining 0]`, the then branch is a list literal with two expressions. Could parser maybe treat `[+ number need - remaining need]` where `- remaining need` is third? No, binary. Fine.\n\nBut wait `- remaining need`: if remaining=5 need=11 -> -6, not left. We only use then branch when `need <= remaining`, so left nonnegative. Good.\n\nQuestion: need may be negative? Constraints nonnegative but irrelevant.\n\nCould alternatively use helper to be safe? Unneeded.\n\nCould the doc string's `@number` etc. cause issues? Inside string fine.\n\nThe answer must be only code block. Do that.\n\nNeed ensure markdown code block language `aleph`. Nothing else.\n\nLet's output.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if <= need remaining [+ number need - remaining need] [+ number remaining 0]\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T17:22:30+00:00",
-   "thinking": "138 unique at 17:22. 18 left. Rate 0.8/min → ~22 min → 17:44. Timeout ~17:41. So likely cut at ~152-154. Partial.\n\nLet's poll 15 min.",
-   "last_tool": "bash: sleep 900; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; python3 - <<'EOF'\nimport json\np='experiments/results/EXP-002-full-base-r2.jsonl'\nrecs=[json.loads(l) for l in open(p)]\n",
+   "updated": "2026-12-07T17:42:47+00:00",
+   "thinking": "152 unique at 17:37. 4 left. Timeout ~17:41-17:42. Might finish just in time or be cut with 2-3 missing. Poll 5 min.",
+   "last_tool": "bash: sleep 300; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; python3 - <<'EOF'\nimport json\np='experiments/results/EXP-002-full-base-r2.jsonl'\nrecs=[json.loads(l) for l in open(p)]\n",
    "files_changed": 1
   }
  ]
