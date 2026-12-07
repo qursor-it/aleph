@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:31:36+00:00",
+ "at": "2026-12-07T03:36:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 78,
+  "done": 81,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_81_numerical_letter_grade",
+   "problem": "HumanEval_84_solve",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 4094,
-   "reasoning_tail": "n nested calls in ex use parens perhaps. Given types use `list f64` application by juxtaposition, function application likely juxtaposition too. I'll use `map grades grade` accordingly.\n\nBut ambiguity: `map grades grade` — if map takes fn first? Unknown. Could write pipeline `grades |> map grade`. Hmm.\n\nI'll commit to the space-application style.\n\nOne risk: `else if` chain with 12 branches; fine.\n\nShould `> 3.7` for value 3.8 → A, 3.7 → A- (since not >3.7, and >3.3 → A-). Correct per table strict inequalities.\n\nAlso `grade` for values like 3.7 exactly → A-. Good.\n\nLet me finalize code. Keep it clean and add a trailing newline.\n\nShould I include helper `numericallettergrade` body `map grades grade` only. Yes.\n\nAlso maybe provide a recursive fallback? No.\n\nPotential improvement: matching \"list str\" return, map returns list str. Good.\n\nLet me write the final answer with only the code block.",
-   "code": "fn numericallettergrade grades:list f64 -> list str\n  doc \"It is the last week of the semester and the teacher has to give the grades\\nto students. The teacher has been making her own algorithm for grading.\\nThe only problem is, she has lost the code she used for grading.\\nShe has given you a list of GPAs for some students and you have to write\\na function that can output a list of letter grades using the following table:\\n         GPA       |    Letter grade\\n          4.0                A+\\n        > 3.7                A\\n        > 3.3                A-\\n        > 3.0                B+\\n        > 2.7                B\\n        > 2.3                B-\\n        > 2.0                C+\\n        > 1.7                C\\n        > 1.3                C-\\n        > 1.0                D+\\n        > 0.7                D\\n        > 0.0                D-\\n          0.0                E\\n\\nExample:\"\n  ex \"numericallettergrade [4.0, 3.5, 2.0, 0.0] == [\\\"A+\\\", \\\"A-\\\", \\\"C+\\\", \\\"E\\\"]\"\n  map grades grade\n\nfn grade gpa:f64 -> str\n  doc \"Map a single GPA to the letter grade the teacher's table assigns to it.\"\n  ex \"grade 4.0 == \\\"A+\\\"\"\n  ex \"grade 3.7 == \\\"A-\\\"\"\n  ex \"grade 3.4 == \\\"B+\\\"\"\n  ex \"grad"
+   "reasoning_tokens": 14120,
+   "reasoning_tail": " \"...\"\n ex solve 1000 = \"1\"\n ex solve 150 = \"110\"\n ex solve 147 = \"1100\"\n binary_of_sum (digit_sum n)\n\nfn digit_sum n:i64 -> i64\n ex digit_sum 147 = 12\n n - 9 * (n / 10) - 9 * (n / 100) - 9 * (n / 1000) - 9 * (n / 10000)\n\nfn binary_of_sum n:i64 -> str\n ex binary_of_sum 12 = \"1100\"\n if n < 1 then \"0\" else if n < 2 then \"1\" ...\n```\n\nShould `ex binary_of_sum 12 = \"1100\"` maybe multiple ex lines for other values? At least one. Fine.\n\nPotential issue: The helper `digit_sum` with fixed 5 terms only valid n<100000. Fine.\n\nLet's maybe name helpers `digit_sum` and `bin_of_sum`. Fine.\n\nNow, what if `fn` arguments aren't juxtaposed in body but require parentheses? The header examples show no parentheses, so `binary_of_sum (digit_sum n)` is right. If function application actually requires comma separated? no.\n\nCould the language require `return` for return value? In expression body no.\n\nLet's final.",
+   "code": "fn solve n:i64 -> str\n doc \"Given a positive integer N, return the total sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\n ex solve 1000 = \"1\"\n ex solve 150 = \"110\"\n ex solve 147 = \"1100\"\n binary_of_sum (digit_sum n)\n\nfn digit_sum n:i64 -> i64\n ex digit_sum 147 = 12\n n - 9 * (n / 10) - 9 * (n / 100) - 9 * (n / 1000) - 9 * (n / 10000)\n\nfn binary_of_sum n:i64 -> str\n ex binary_of_sum 12 = \"1100\"\n if n < 1 then \"0\" else if n < 2 then \"1\" else if n < 3 then \"10\" else if n < 4 then \"11\" else if n < 5 then \"100\" else if n < 6 then \"101\" else if n < 7 then \"110\" else if n < 8 then \"111\" else if n < 9 then \"1000\" else if n < 10 then \"1001\" else if n < 11 then \"1010\" else if n < 12 then \"1011\" else if n < 13 then \"1100\" else if n < 14 then \"1101\" else if n < 15 then \"1110\" else if n < 16 then \"1111\" else if n < 17 then \"10000\" else if n < 18 then \"10001\" else if n < 19 then \"10010\" else if n < 20 then \"10011\" else if n < 21 then \"10100\" else if n < 22 then \"10101\" else if n < 23 then \"10110\" else if n < 24 then \"10111\" else if n < 25 then \"11000\" else if n < 26 then \"11001\" else if n < 27 th"
   }
  },
  "queue": [
