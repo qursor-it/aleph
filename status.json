@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:54:07+00:00",
+ "at": "2026-12-07T02:55:09+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 63,
+  "done": 64,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_66_digitSum",
+   "problem": "HumanEval_67_fruit_distribution",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 8593,
-   "reasoning_tail": "(i + 1) (acc + s[i])\n   else\n    sum_from s (i + 1) acc\n  else\n   sum_from s (i + 1) acc\n```\n\nThis is my answer. But is `fn` allowed nested/multiple? Yes helper functions allowed.\n\nOne concern: `len s` — maybe `len(s)`. If juxtaposition is real, `len s`. I'll go with juxtaposition to match `ex` style.\n\nAnother concern: `i64` literal 65 compared with `s[i]` maybe type mismatch; but likely index returns i64.\n\nAlternatively use char literal `'A'`; if `s[i]` returns `str` char. But comparing str to i64... I'll keep numeric per task.\n\nCould use `code` builtin? no.\n\nGiven the instructions \"Answer with the complete code in one aleph block and nothing else,\" output only block.\n\nI'll also preserve the doc exactly? The doc given has an odd apostrophe: \"upper characters only'\\nASCII codes.\" I'll keep exactly as provided (with the stray `'`). In the code, escape `\\n` and quotes.\n\nLet me write final.",
-   "code": "fn digitsum s:str -> i64\n doc \"Task\\nWrite a function that takes a string as input and returns the sum of the upper characters only'\\nASCII codes.\\n\\nExamples:\"\n ex digitsum \"\" = 0\n ex digitsum \"abAB\" = 131\n ex digitsum \"abcCd\" = 67\n ex digitsum \"helloE\" = 69\n ex digitsum \"woArBld\" = 131\n ex digitsum \"aAaaaXa\" = 153\n sum_upper_from s 0 0\n\nfn sum_upper_from s:str i:i64 acc:i64 -> i64\n doc \"Sum the ASCII codes of the uppercase letters in s from index i onward.\"\n ex sum_upper_from \"\" 0 0 = 0\n ex sum_upper_from \"abAB\" 0 0 = 131\n if i >= len s\n  acc\n else\n  if s[i] >= 65\n   if s[i] <= 90\n    sum_upper_from s (i + 1) (acc + s[i])\n   else\n    sum_upper_from s (i + 1) acc\n  else\n   sum_upper_from s (i + 1) acc\n"
+   "reasoning_tokens": 9599,
+   "reasoning_tail": " I'll trust expression.\n\nActually maybe block bodies in Aleph require braces and `return`; but with indentation style, expression last.\n\nLet me consider adding a helper `sum_apples_oranges` unnecessary.\n\nAnother thought: maybe instead of arrays, `split` returns an iterator or string. Hmm.\n\nI'll finalize.\n\nActually, let me reconsider one more time whether to use `parse_int` vs `to_i64`. The type is `i64`, and function naming in such a language might be `to_i64`. I'll keep `to_i64`.\n\nGiven the total uncertainty, maybe I should write the solution using a helper that avoids conversion by leveraging the fact that the input examples are simple and maybe `split` returns strings; parse needed anyway.\n\nOK final.\n\nBut hold on — maybe I can hedge by writing the body with both a `let` and a `return`, and using builtins with the most generic names. No hedging possible.\n\nI'll produce the single block.",
+   "code": "fn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let parts = split s \" \"\n let apples = to_i64 parts[0]\n let oranges = to_i64 parts[4]\n n - apples - oranges\n"
   }
  },
  "queue": [
