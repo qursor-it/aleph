@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:04:50+00:00",
+ "at": "2026-12-07T15:10:12+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 89,
+  "done": 99,
   "total": 156,
-  "first_pass": 81,
-  "final_pass": 85,
+  "first_pass": 91,
+  "final_pass": 95,
   "last": {
-   "problem": "HumanEval_55_fib",
+   "problem": "HumanEval_46_fib4",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 175,
-   "reasoning_tail": "The task: complete the fib function. Header, doc, ex lines given. Add body and helper functions if needed (each with at least one ex line).\n\nSimple body: `if < n 2 n + fib - n 1 fib - n 2`.\n\nNeed to follow canonical form. Let me just write it.\n\nOne space indent for fn body lines. Doc line indented one space. ex lines indented one space. Body line indented one space.\n\nShould I add helper? Not necessary. Just body.\n\nLet me output:\n\n```\nfn fib n:i64 -> i64\n doc \"Return n-th Fibonacci number.\"\n ex fib 10 = 55\n ex fib 1 = 1\n ex fib 8 = 21\n if < n 2 n + fib - n 1 fib - n 2\n```\n\nThat's it.",
-   "code": "fn fib n:i64 -> i64\n doc \"Return n-th Fibonacci number.\"\n ex fib 10 = 55\n ex fib 1 = 1\n ex fib 8 = 21\n if < n 2 n + fib - n 1 fib - n 2\n"
+   "reasoning_tokens": 3646,
+   "reasoning_tail": "`if`. Fine.\n\nBut subtle: In spec body \"one result E\", and `if c E` is allowed as statement (return E if c) maybe there is early-return `if` statement, but our if is expression. Good.\n\nPotential alternative with let to avoid huge .d fold parse:\n\n```\n let r fold lam s i fib4step s fib4state 0 0 2 0 range 4 + n 1\n .d r\n```\nBut then n<4 condition? Could use early return statement:\n```\n if < n 4 if == n 2 2 0\n let r ...\n .d r\n```\nSpec says body `if c E` (return E if c)* before let. That would be natural: `if < n 2 0` etc. But examples not show. Safer expression.\n\nCould define another helper `fib4from n`? no.\n\nNeed ensure `+ n 1` parse as second arg of range: `range 4 + n 1` yes because range arity 2. Good.\n\nCheck if fold over empty for n? n<4 only. n=4 range 4 5. fine. Negative n? fib4 maybe n nonnegative expected. If n negative, n<4 true, == n 2 false, returns 0. fine.\n\nNow final only block.",
+   "code": "type fib4state a:i64 b:i64 c:i64 d:i64\n\nfn fib4step s:fib4state -> fib4state\n ex fib4step fib4state 0 0 2 0 = fib4state 0 2 0 2\n fib4state .b s .c s .d s + + .b s .c s + .d s .a s\n\nfn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n if < n 4 if == n 2 2 0 .d fold lam s i fib4step s fib4state 0 0 2 0 range 4 + n 1\n"
   }
  },
  "queue": [
