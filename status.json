@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T11:21:57+00:00",
+ "at": "2026-12-07T11:27:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-123"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "aleph",
+  "spec": "llms.txt",
+  "rep": "2",
+  "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
+  "done": 33,
+  "total": 30,
+  "first_pass": 28,
+  "final_pass": 32,
+  "last": {
+   "problem": "HumanEval_4_mean_absolute_deviation",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 1780,
+   "reasoning_tail": " second is `numbers`. Good.\n\nNeed maybe use `neg`? no.\n\nLet's ensure no integer division: `tof len xs` f64, fold f64. Good.\n\nCould test average [1,2,3,4] -> fold 10.0 / 4.0 = 2.5. Ex equality exact 2.5. Good.\n\nPotential issue with `ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0`: computed average of [1.5 .5 .5 1.5] = 4.0/4=1.0 exact. Good.\n\nNeed keep doc exactly. Answer only code block. Fine.\n\nBut let's deeply consider if `fold` with a lambda whose body is `+ a x` and initial 0.0 will type infer B as f64 and A as f64. The list xs is list f64. Yes.\n\nCould there be a conflict because builtin `map` has function `(A->B),list A->list B`; our lambda `lam x abs - x m` uses m from outer let. Closures? `lam` only for higher-order arg; can it capture outer variables? Presumably yes. Spec says `lam x.. E`; examples use `filter lam i > else at xs i 0 t ...` captures xs and t. So yes.\n\nNeed answer.",
+   "code": "fn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m average numbers\n average map lam x abs - x m numbers\nfn average xs:list f64 -> f64\n ex average [1.0 2.0 3.0 4.0] = 2.5\n / fold lam a x + a x 0.0 xs tof len xs\n"
+  }
+ },
  "queue": [
   {
    "id": "T-123",
@@ -87,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler task iteration: pick and implement next TASKS.md item",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T11:18:02+00:00",
-   "thinking": "Full check green. Need the count of tests. Let me get the summary lines from the test run. I can rerun quickly with the same compiled binary; but I only tailed. Let me count from output if saved? It wasn't saved. I can run again and capture the \"test result:\" lines. But \"one cargo test at a time\" — fine, sequential. It took only maybe ~1-2 min? Actually unknown. Let me run and grep test result lines with timeout. Or count from earlier PROGRESS: 419 passed. Let me verify with a quick run capturing summary only.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | grep -E \"^test result:\" | awk '{p+=$4} END {print \"passed:\", p}'; ",
+   "updated": "2026-12-07T11:24:20+00:00",
+   "thinking": "Tree is green (419 tests). Next unchecked non-blocked task is T-123 (E6 run), already partially done by the aborted iteration: aleph-batch rep1, aleph-fresh rep1+6/30 rep2, python arms reps1-2. I'll resume the remaining sessions with the same parameters.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; export ALEPH=$PWD/target/debug/aleph; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang alep",
    "files_changed": 4
   }
  ]
