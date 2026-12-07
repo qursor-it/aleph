@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T01:38:13+00:00",
+ "at": "2026-12-07T01:43:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 29,
+  "done": 31,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_29_filter_by_prefix",
+   "problem": "HumanEval_31_is_prime",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 9417,
-   "reasoning_tail": " `filter` may be called with predicate first. To hedge slightly, could write `filter (fn s -> startswith s prefix) strings`. Ugh. Pick one.\n\nData-first: The language defines `filterbyprefix strings prefix`; the doc \"Filter an input list...\" Usually the standard library in such agent-oriented languages is designed for chaining: `strings |> filter predicate`. But pipe not shown.\n\nThink about Rust iterator: `iter.filter(pred)`. Data first (method). Claude wrote the spec/compiler, and might model list ops as functions with data first: `map xs f`, `filter xs f`, `fold xs init f`. That's plausible for a simple language, and easier type checking? Not really.\n\nIn many small functional languages designed for LLM generation, e.g., \"DSPy\"? no.\n\nI'll go data-first.\n\nActually, let me reconsider the signature `starts_with` in doc phrase \"start with\" — maybe builtin `startswith` exactly. Fine.\n\nOutput.",
-   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter strings (fn s -> startswith s prefix)\n"
+   "reasoning_tokens": 2204,
+   "reasoning_tail": "e → true. Good.\n\nIndentation: body lines maybe need to be indented. I'll indent body by two spaces to be safe? If the grammar uses indentation blocks, indenting is right; if it uses a leading `=`... unclear. Given `doc` and `ex` are at column 0 and body follows, I'd guess body lines are indented (like Python). Hmm, but the header lines being at column 0 and the body indented is the natural design.\n\nActually, alternate possibility: body introduced by `=`, i.e.:\n\n```\nfn isprime n:i64 -> bool\n doc \"...\"\n ex ...\n = if n < 2 then false else ...\n```\n\nHmm. The prompt says \"Keep its header, doc and ex lines; add the body\". Typically in these synthesized tasks the expected completion is like F#/ML where body follows with indentation.\n\nI'll go with 2-space indentation of body under the fn. And keep helper at top level column 0.\n\nAlso `mod` might be `%`. I'll use `%`.\n\nFinal answer only code block.",
+   "code": "fn isprime n:i64 -> bool\n doc \"Return true if a given number is prime, and false otherwise.\"\n ex isprime 6 = false\n ex isprime 101 = true\n ex isprime 11 = true\n ex isprime 13441 = true\n ex isprime 61 = true\n ex isprime 4 = false\n ex isprime 1 = false\n  if n < 2 then false\n  else if n == 2 then true\n  else if n % 2 == 0 then false\n  else nodivisor n 3\n\nfn nodivisor n:i64 d:i64 -> bool\n doc \"Return true when no odd d' in [d, sqrt n] divides n.\"\n ex nodivisor 97 3 = true\n ex nodivisor 91 3 = false\n ex nodivisor 9 3 = false\n ex nodivisor 25 6 = true\n ex nodivisor 49 3 = false\n  if d * d > n then true\n  else if n % d == 0 then false\n  else nodivisor n (d + 2)\n"
   }
  },
  "queue": [
