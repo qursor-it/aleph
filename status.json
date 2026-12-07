@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T05:48:19+00:00",
+ "at": "2026-12-07T05:53:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 104,
+  "done": 105,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_108_count_nums",
+   "problem": "HumanEval_109_move_one_ball",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 11056,
-   "reasoning_tail": "ngle-line.\n\n`digits_abs`:\n```\n  if n > 0 then (n % 10) + digits_abs (n / 10) else 0\n```\n`leading`:\n```\n  if n > 9 then leading (n / 10) else n\n```\n`digit_sum`:\n```\n  if n < 0 then digits_abs (0 - n) - 2 * leading (0 - n) else digits_abs n\n```\n\nNow ex for helper digit_sum: `ex digit_sum -123 = 4`, `ex digit_sum 123 = 6`, `ex digit_sum 0 = 0`.\n\n`digits_abs` ex: `ex digits_abs 123 = 6`, `ex digits_abs 0 = 0`.\n\n`leading` ex: `ex leading 123 = 1`, `ex leading 0 = 0`.\n\nPotential parsing of `2 * leading` fine.\n\nOne concern: In `countnums`, `head arr` when empty is guarded by if; languages may evaluate lazily (if is lazy) so fine.\n\nI'll answer only the code block.\n\nBut maybe I should use `first`/`rest` instead. Eh.\n\nLet me also reconsider the possibility that list literal elements are separated by spaces and negative literals. Good.\n\nCould there be built-in `sum_digits`? Not rely.\n\nFinal answer.",
-   "code": "fn countnums arr:list i64 -> i64\n  doc \"Write a function countnums which takes an array of integers and returns\\nthe number of elements which has a sum of digits > 0.\\nIf a number is negative, then its first signed digit will be negative:\\ne.g. -123 has signed digits -1, 2, and 3.\"\n  ex countnums empty i64 = 0\n  ex countnums [-1 11 -11] = 1\n  ex countnums [1 1 2] = 3\n  if is_empty arr then 0 else (if digit_sum (head arr) > 0 then 1 else 0) + countnums (tail arr)\n\nfn digit_sum n:i64 -> i64\n  doc \"Sum of the signed decimal digits of n: the leading digit keeps the sign of n.\"\n  ex digit_sum 123 = 6\n  ex digit_sum -123 = 4\n  ex digit_sum 0 = 0\n  if n < 0 then digits_abs (0 - n) - 2 * leading (0 - n) else digits_abs n\n\nfn digits_abs n:i64 -> i64\n  doc \"Sum of the decimal digits of a non-negative integer.\"\n  ex digits_abs 123 = 6\n  ex digits_abs 0 = 0\n  if n > 0 then (n % 10) + digits_abs (n / 10) else 0\n\nfn leading n:i64 -> i64\n  doc \"Most significant decimal digit of a non-negative integer.\"\n  ex leading 123 = 1\n  ex leading 0 = 0\n  if n > 9 then leading (n / 10) else n\n"
+   "reasoning_tokens": 25449,
+   "reasoning_tail": "eration: The language might use `nil`/`cons` rather than `[]`/`::`. But list literal uses `[]`, so empty pattern `[]` likely. Cons maybe `[x, ...xs]`? Since list literal uses spaces, maybe no commas. Could be `[x, ..rest]`? Hmm. The language is custom; the spec would define. `::` is a common choice.\n\nMaybe we can avoid cons pattern by using pattern `[x, xs...]`? No.\n\nCould use list indexing in match? no.\n\nOkay final.\n\nWait, the user says \"Answer with the complete code in one ```aleph block and nothing else.\" We must not include explanation. Final answer exactly code block.\n\nLet's ensure no `_` in identifiers. `walktail`, `start`, `desc`, `prev`. Good.\n\nDoc string for main must be exact. I'll copy. Note the original doc has `\\\"` in prompt because JSON; in code use `\"`. The string contains `\\n` escapes. Ensure the `\\n` sequences are literal backslash-n in the code block. Yes.\n\nLet's write.",
+   "code": "fn walktail xs:list i64 prev:i64 start:i64 desc:i64 -> bool\n doc \"Walk the tail, counting cyclic descents.\"\n ex walktail [] 1 1 0 = true\n match xs with | [] -> if prev > start then desc + 1 <= 1 else desc <= 1 | y :: ys -> if prev > y then walktail ys y start (desc + 1) else walktail ys y start desc\n\nfn moveoneball arr:list i64 -> bool\n doc \"We have an array 'arr' of N integers arr[1], arr[2], ..., arr[N].The\\nnumbers in the array will be randomly ordered. Your task is to determine if\\nit is possible to get an array sorted in non-decreasing order by performing\\nthe following operation on the given array:\\n    You are allowed to perform right shift operation any number of times.\\n\\nOne right shift operation means shifting all elements of the array by one\\nposition in the right direction. The last element of the array will be moved to\\nthe starting position in the array i.e. 0th index.\\n\\nIf it is possible to obtain the sorted array by performing the above operation\\nthen return True else return False.\\nIf the given array is empty then return True.\\n\\nNote: The given list is guaranteed to have unique elements.\\n\\nFor Example:\\n\\nExplanation: By performin 2 right shift operations, non"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler: single task per autonomous run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T05:34:00+00:00",
-   "thinking": "30 min elapsed, 98 lines → 11 new sessions in 15 min ~ 82s/session now (faster). 58 remain. At ~90-120s → ~1.5-2h. Good. Let me continue. Sleep 900 again.",
+   "updated": "2026-12-07T05:49:04+00:00",
+   "thinking": "45 min, 104 lines. 11 more in 15 min. 52 remain. ~90-120s each. Keep going. Sleep 900.",
    "last_tool": "bash: sleep 900; echo \"lines: $(grep -c . experiments/results/EXP-005-nocard-r1-rounds1.jsonl)\"; tail -2 .agent-tmp/t117-resume.log; ps -o pid,etime -p 1768709 2>/dev/null || echo gone",
    "files_changed": 1
   }
