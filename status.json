@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:45:47+00:00",
+ "at": "2026-12-07T19:50:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 91,
+  "done": 102,
   "total": 156,
-  "first_pass": 82,
-  "final_pass": 89,
+  "first_pass": 92,
+  "final_pass": 99,
   "last": {
-   "problem": "HumanEval_94_skjkasdkd",
+   "problem": "HumanEval_106_f",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 18068,
-   "reasoning_tail": "=0, negative same. Good.\n\nNow, perhaps `and` in Aleph requires both arguments to be bool; `>= n 2` bool; if expression bool. fine.\n\nPotential issue: The `if` expression's branches must same type. In isprime, inner if branches `false` and `not hasdiv...` both bool. Outer if branches `true` and inner if bool. fine.\n\nNow, `hasdiv` body nested if branches: outer true false, false inner if; inner branches true and recursive bool. All bool. fine.\n\nNow, `digitsum` if branches: true `n` i64, false `+ ...` i64. fine.\n\nNow, main body returns i64. fine.\n\nI think final.\n\nBut let's consider one more subtle point: In Aleph, `let` inferred; no `let` needed. The expression body might need to be on one space indent. Our body lines start with one space. ex lines also one space. Good. Top-level `fn` at col 0. No blank lines. Good.\n\nNow, does `doc` line count as body line with one space? yes.\n\nLet's output.",
-   "code": "fn skjkasdkd lst:list i64 -> i64\n doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"\n ex skjkasdkd [0 3 2 1 3 5 7 4 5 5 5 2 181 32 4 32 3 2 32 324 4 3] = 10\n ex skjkasdkd [1 0 1 8 2 4597 2 1 3 40 1 2 1 2 4 2 5 1] = 25\n ex skjkasdkd [1 3 1 32 5107 34 83278 109 163 23 2323 32 30 1 9 3] = 13\n ex skjkasdkd [0 724 32 71 99 32 6 0 5 91 83 0 5 6] = 11\n ex skjkasdkd [0 81 12 3 1 21] = 3\n ex skjkasdkd [0 8 1 2 1 7] = 7\n digitsum fold lam acc x if > x acc x acc 0 filter @isprime lst\nfn isprime n:i64 -> bool\n ex isprime 1 = false\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 4 = false\n ex isprime 181 = true\n and >= n 2 if == n 2 true if == 0 % n 2 false not hasdiv n 3\nfn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 7 3 = false\n ex hasdiv 9 3 = true\n ex hasdiv 25 3 = true\n if > * d d n false if == 0 % n d true hasdiv n + d 2\nfn digitsum n:i64 -> i64\n ex digitsum 0 = 0\n ex digitsum 181 = 10\n if < n 10 n + % n 10 digitsum / n 10\n"
+   "reasoning_tokens": 3274,
+   "reasoning_tail": "ex value 4 = 24\n if == 0 % i 2 fact i sumto i\n\nfn f n:i64 -> list i64\n doc \"...\"\n ex f 5 = [1 2 6 24 15]\n if <= n 0 empty i64 map @value range 1 + n 1\n\nCheck `value 1`: condition `== 0 % 1 2` => `% 1 2` = 1, `== 0 1` false -> sumto 1 = 1. Good.\n\nOne thing: In Aleph, `%` maybe `%` takes i64 and i64; yes.\n\nPotential issue negative n and `if <= n 0` may be checked at compile? dynamic. Good.\n\nNow, does `empty i64` need to be `empty i64` exactly? Yes.\n\nWould `map @value range 1 + n 1` require parentheses due to `if` false branch? The `if` parser consumes condition then two expressions. The true expression `empty i64` ends after type. The false expression extends to end of body. It should parse `map @value range 1 + n 1`. Good.\n\nCould there be an ambiguity where `range 1 + n 1` is parsed as `range 1 (+ n 1)`; yes.\n\nNow final answer only code block. Ensure doc exact. Use escapes. Let's produce.",
+   "code": "fn fact i:i64 -> i64\n ex fact 4 = 24\n fold lam a x * a x 1 range 1 + i 1\n\nfn sumto i:i64 -> i64\n ex sumto 5 = 15\n fold lam a x + a x 0 range 1 + i 1\n\nfn value i:i64 -> i64\n ex value 1 = 1\n ex value 4 = 24\n if == 0 % i 2 fact i sumto i\n\nfn f n:i64 -> list i64\n doc \"Implement the function f that takes n as a parameter,\\nand returns a list of size n, such that the value of the element at index i is the factorial of i if i is even\\nor the sum of numbers from 1 to i otherwise.\\ni starts from 1.\\nthe factorial of i is the multiplication of the numbers from 1 to i (1 * 2 * ... * i).\\nExample:\"\n ex f 5 = [1 2 6 24 15]\n if <= n 0 empty i64 map @value range 1 + n 1\n"
   }
  },
  "queue": [
