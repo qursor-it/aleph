@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:53:07+00:00",
+ "at": "2026-12-07T14:58:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 77,
+  "done": 80,
   "total": 156,
-  "first_pass": 72,
-  "final_pass": 75,
+  "first_pass": 74,
+  "final_pass": 78,
   "last": {
-   "problem": "HumanEval_43_pairs_sum_to_zero",
+   "problem": "HumanEval_46_fib4",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5423,
-   "reasoning_tail": "satisfied.\n\nOne more thought: The `if` line in `hassum` has nested `if` but no parentheses. Is prefix expression parsing unambiguous? Yes, arity-driven. However, `if >= j len xs false if ...` could parse `if` cond `>= j len xs false if ...`? `>=` arity 2, so cond consumes `j` and `len xs` (len arity 1). Then false. Good.\n\nPotential issue: `== + else at xs i 0 else at xs j 0 0` — `==` second arg `0`. But `0` could be consumed by `+`? `+` already has two args: `else at xs i 0` and `else at xs j 0`. So `0` remains for `==`. Good.\n\nPotential issue: `hassum xs i + j 1`: `hassum` takes xs, i, then `+ j 1`. Good.\n\nPotential issue: In `anypair`, `hassum xs i + i 1` uses i both. Good.\n\nPotential issue: `if >= i len xs false if hassum xs i + i 1 true anypair xs + i 1` - after `hassum` cond, then true, else anypair. Good.\n\nCould we simplify to `if or cond1 cond2 true ...`? Not needed.\n\nLet's final.",
-   "code": "fn hassum xs:list i64 i:i64 j:i64 -> bool\n ex hassum [1 -1] 0 1 = true\n if >= j len xs false if == + else at xs i 0 else at xs j 0 0 true hassum xs i + j 1\nfn anypair xs:list i64 i:i64 -> bool\n ex anypair [1 -1] 0 = true\n if >= i len xs false if hassum xs i + i 1 true anypair xs + i 1\nfn pairssumtozero l:list i64 -> bool\n doc \"pairssumtozero takes a list of integers as an input.\\nit returns True if there are two distinct elements in the list that sum to zero, and False otherwise.\"\n ex pairssumtozero [1 3 5 0] = false\n ex pairssumtozero [1 3 -2 1] = false\n ex pairssumtozero [1 2 3 7] = false\n ex pairssumtozero [2 4 -5 3 5 7] = true\n ex pairssumtozero [1] = false\n anypair l 0\n"
+   "reasoning_tokens": 5801,
+   "reasoning_tail": "F2..F5 (F2=2,F3=0,F4=2,F5=4). Good.\n\nMaybe ex for fib4 5 should evaluate starting initial [0 0 2 0], range 0 2 -> k=0,1 two steps -> [2 0 2 4] last 4. yes.\nfib4 6: 3 steps -> [0 2 4 8] last 8. yes.\nfib4 7: 4 steps -> [2 4 8 14] last 14. yes.\n\nNow one more subtle thing: `if < n 2 0 if < n 3 2 if < n 4 0 nth ...` The second `if`'s condition `< n 3` and then 2. For n=2, returns 2. For n=1 first true. For n=0 first true. For n=3 second false -> third condition `< n 4` true -> 0. Good.\n\nCould even handle n=3 in computed path with range 0 0 empty and nth [0 0 2 0] 3 = 0, but we branch anyway.\n\nNeed maybe include `ex fib4 0 = 0`? They only said keep given ex; we can add? \"Keep its header, doc and ex lines\" maybe don't add to same function? Could add but not necessary. They gave 5,6,7. Helper ex enough. Don't add extra.\n\nNow final in one block. Ensure no trailing explanation.\n\nLet's craft final.",
+   "code": "fn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n if < n 2 0 if < n 3 2 if < n 4 0 nth fold lam s k fib4step s [0 0 2 0] range 0 - n 3 3\n\nfn fib4step s:list i64 -> list i64\n ex fib4step [0 0 2 0] = [0 2 0 2]\n ex fib4step [0 2 0 2] = [2 0 2 4]\n push slice s 1 4 sum s\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T14:37:06+00:00",
-   "thinking": "45 sessions at ~26 min → 30 more in 15.5 min, ~1.9/min. 156 total ≈ 82 min. Continue polling every 20 min.",
+   "updated": "2026-12-07T14:57:21+00:00",
+   "thinking": "80 sessions at ~46 min. Another ~57 min. Poll 20 min.",
    "last_tool": "bash: sleep 1200; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; tail -2 .agent-tmp/t109.log; wc -l experiments/results/EXP-002-full-base-r2.jsonl",
    "files_changed": 1
   }
