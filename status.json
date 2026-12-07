@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T12:29:17+00:00",
+ "at": "2026-12-07T12:32:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 75,
+  "done": 78,
   "total": 30,
-  "first_pass": 67,
-  "final_pass": 74,
+  "first_pass": 70,
+  "final_pass": 77,
   "last": {
-   "problem": "HumanEval_78_hex_key",
+   "problem": "HumanEval_90_next_smallest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2028,
-   "reasoning_tail": " be a subtle issue: `contains \"2357BD\" c` counts if c is e.g. \"23\" as substring, but c is single char. Fine.\n\nCould use `contains \"2357BD\" c` but note `contains` signature `contains str,str->bool`; arguments haystack, needle. The reference examples? `contains \"abc\" \"b\"` = true. So correct.\n\nThus final:\n```\nfn hexkey num:str -> i64\n doc \"...\"\n ex ...\n len filter lam c contains \"2357BD\" c split num \"\"\n```\nNeed ensure `len` of filtered list. `filter` returns list str. `len` returns i64. Good.\n\nWait parse `len filter lam c contains \"2357BD\" c split num \"\"`: `len` consumes one arg. That arg is `filter ...`. Filter consumes lambda and `split num \"\"`. Good.\n\nCould there be an issue with `T005`: binder `c` may not reuse a param/local/fn/ctor/builtin name. `c` not builtin. Good.\n\nNeed keep ex line `ex hexkey \"AB\" = 1` etc. Note expected output i64; int literal. Good.\n\nLet's final code block only.",
-   "code": "fn hexkey num:str -> i64\n doc \"You have been tasked to write a function that receives\\na hexadecimal number as a string and counts the number of hexadecimal\\ndigits that are primes (prime number, or a prime, is a natural number\\ngreater than 1 that is not a product of two smaller natural numbers).\\nHexadecimal digits are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F.\\nPrime numbers are 2, 3, 5, 7, 11, 13, 17,...\\nSo you have to determine a number of the following digits: 2, 3, 5, 7,\\nB (=decimal 11), D (=decimal 13).\\nNote: you may assume the input is always correct or empty string,\\nand symbols A,B,C,D,E,F are always uppercase.\\nExamples:\"\n ex hexkey \"AB\" = 1\n ex hexkey \"1077E\" = 2\n ex hexkey \"ABED1A33\" = 4\n ex hexkey \"123456789ABCDEF0\" = 6\n ex hexkey \"2020\" = 2\n len filter lam c contains \"2357BD\" c split num \"\"\n"
+   "reasoning_tokens": 353,
+   "reasoning_tail": "Need handle list with <2 distinct values -> none.\n\nAleph has `uniq list T->list T (T primitive)`, `sort`, `at list T,i64->opt T`. Could do `at sort uniq lst 1`. That returns opt i64. For empty/one unique -> `at` out of range -> none. Perfect. Need ensure `uniq` then sort or sort then uniq; `uniq` probably removes duplicates preserving? Either. `sort uniq lst` then `at ... 1`. Since `at` negative/oob -> none. Good.\n\nBody: `at sort uniq lst 1`? Parse `at` arity 2: first `sort uniq lst`, second `1`. `sort` arg `uniq lst`. Good. Type: `uniq list i64 -> list i64`, sort -> list i64, at list i64,i64 -> opt i64. Perfect.\n\nNeed keep header/doc/ex. No helper. Answer code block only. Check [1 1]: uniq -> [1], sort -> [1], at 1 -> none i64 (expected given as `none i64` in ex). The ex `ex nextsmallest [1 1] = none i64`. Good.\n\nPotential issue: `uniq` requires T primitive, i64 yes. Good.\n\nNeed output.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n at sort uniq lst 1\n"
   }
  },
  "queue": [
