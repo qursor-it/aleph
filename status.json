@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:44:18+00:00",
+ "at": "2026-12-07T09:49:20+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 25,
+  "done": 26,
   "total": 30,
-  "first_pass": 24,
-  "final_pass": 24,
+  "first_pass": 25,
+  "final_pass": 25,
   "last": {
-   "problem": "HumanEval_127_intersection",
+   "problem": "HumanEval_129_minPath",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2054,
-   "reasoning_tail": "ld doc preserve escaped newlines exactly. Need output complete code one block. No explanation.\n\nNeed maybe type name `tup0` fields a,b. \"Keep its header, doc and ex lines\" includes header `fn intersection...`. Include type line. Helpers before or after? Aleph order free. Canonical maybe use before? Fine.\n\nNeed ensure `ex` lines for helpers only before result. Example fn pick ex then body. Good.\n\nNeed think about whether `if` condition `< span 0` with span possibly negative. Good.\n\nPotential hidden issue: `if < span 0 \"NO\" if isprime span \"YES\" \"NO\"` nesting: In Aleph no parens, arity determines. Third arg of outer if is `if isprime span \"YES\" \"NO\"`. isprime takes one. Fine.\n\nPotential issue `intersection` doc says length prime. Sample (1,2),(2,3): intersection length 0; NO. Good.\n\nCould use `max` / `min` builtins but note function `max T,T->T` generic? yes.\n\nNeed produce only code block.",
-   "code": "type tup0 a:i64 b:i64\n\nfn divides d:i64 n:i64 -> bool\n ex divides 3 9 = true\n ex divides 2 9 = false\n == % n d 0\n\nfn primefrom d:i64 n:i64 -> bool\n ex primefrom 3 9 = false\n ex primefrom 3 11 = true\n if > * d d n true if divides d n false primefrom + d 1 n\n\nfn isprime n:i64 -> bool\n ex isprime 1 = false\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 4 = false\n if < n 2 false if == n 2 true if divides 2 n false primefrom 3 n\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] sample"
+   "reasoning_tokens": 21409,
+   "reasoning_tail": "xpression. The parser must know lambda body extent. It likely uses expression parsing as above. Good.\n\nNow, let's consider if `if` branches `1` and `m` types i64. Good.\n\nNow, maybe `%` operator precedence: `== % i 2 0` parses as `== (% i 2) 0`. Good.\n\nNow, final answer.\n\nWait, there is a subtlety: In Aleph, `if` is a keyword and also a function-like expression. The syntax for `if` in expressions is `if c a b`. In our lambda body `if == % i 2 0 1 m`, the condition is `== % i 2 0`, true branch `1`, false branch `m`. Good.\n\nNow, let's maybe consider using `% i 2` with negative i? i from range 0 k nonnegative. Good.\n\nNow, final.\n\nBut let's also think: Could there be an issue with `findrow` when r is beyond grid because 1 not found? Not in valid input. Good.\n\nNow, maybe the test harness also checks that no function is named `minpath` builtin? No.\n\nNow, output code. Ensure no Markdown outside.",
+   "code": "fn findrow grid:list list i64 r:i64 -> list i64\n ex findrow [[2 1] [3 4]] 0 = [0 1]\n ex findrow [[2 3] [4 1]] 0 = [1 1]\n let found index nth grid r 1\n if has found [r else found 0] findrow grid + r 1\nfn findone grid:list list i64 -> list i64\n ex findone [[2 1] [3 4]] = [0 1]\n findrow grid 0\nfn minnb grid:list list i64 r:i64 c:i64 -> i64\n ex minnb [[1 2] [3 4]] 0 0 = 2\n let n len grid\n let up if > r 0 nth nth grid - r 1 c + * n n 1\n let down if < r - n 1 nth nth grid + r 1 c + * n n 1\n let left if > c 0 nth nth grid r - c 1 + * n n 1\n let right if < c - n 1 nth nth grid r + c 1 + * n n 1\n min min min up down left right\nfn minpath grid:list list i64 k:i64 -> list i64\n doc \"Given a grid with N rows and N columns (N >= 2) and a positive integer k,\\neach cell of the grid contains a value. Every integer in the range [1, N * N]\\ninclusive appears exactly once on the cells of the grid.\\n\\nYou have to find the minimum path of length k in the grid. You can start\\nfrom any cell, and in each step you can move to any of the neighbor cells,\\nin other words, you can go to cells which share an edge with you current\\ncell.\\nPlease note that a path of length k means visiting exactly k cells (not\\nne"
   }
  },
  "queue": [
