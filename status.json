@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T11:56:37+00:00",
+ "at": "2026-12-07T12:01:49+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 50,
+  "done": 53,
   "total": 30,
-  "first_pass": 48,
-  "final_pass": 49,
+  "first_pass": 50,
+  "final_pass": 52,
   "last": {
-   "problem": "HumanEval_101_words_string",
+   "problem": "HumanEval_123_get_odd_collatz",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1647,
-   "reasoning_tail": "add helper to be safe? No.\n\nWait, `let parts split s \",\"` let inferred. Then fold uses `parts`.\n\nLet's think deeply about parsing the lambda body with `cat acc fields p`. `cat` arity 2, so `cat acc fields p`? How does parser handle nested application with no parens? Arity from signature. `cat` takes 2 args, so `cat acc fields`? Actually application is prefix with known arity, so `cat acc (fields p)` likely. But `cat acc fields p` could parse as `cat acc fields p` = cat applied to `acc` and `fields p`? Need examine grammar style: Example `print show map @inc [1 2 3]` parses as `print (show (map @inc [1 2 3]))`. `do print show sort [3 1 2]` etc. Thus `cat acc fields p` parses as `cat acc (fields p)` because `cat` arity 2. Good.\n\nBut wait `cat` receives `acc` and `fields p`. Yes.\n\nNow one concern: `fields` splits on whitespace including newlines/tabs? Fine.\n\nLet's produce.\n\nOnly code block.",
-   "code": "fn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n let parts split s \",\"\n fold lam acc p cat acc fields p empty str parts\n"
+   "reasoning_tokens": 2690,
+   "reasoning_tail": " improved with `uniq` before filter? Not needed.\n\nLet's think about edge cases: n=1: collatz 1 -> [1], filter odd (1) -> [1], uniq -> [1], sort -> [1]. Good. n=2: [2,1], filter odd -> [1], sort [1]. Good. n=3: [3,10,5,16,8,4,2,1] -> odd [3,5,1] sort [1,3,5]. Good.\n\nCould there be integer overflow for large n? Not relevant.\n\nNow, is the name `collatz` maybe conflicting with builtin? No.\n\nOne concern: Aleph T005 says binder names may not reuse a param/local/fn/ctor/builtin name. Helper `collatz` uses param n. getoddcollatz uses param n too, no local conflict across functions. Fine.\n\nOne concern: Top-level item order and function body lines: \"Col 0 = item; one space = fn body line.\" Our helper body line starts one space. ex lines also one space. Good. Blank line okay.\n\nThe answer must be one ```aleph block and nothing else. So final only code.\n\nNeed ensure no trailing prose.\n\nLet's produce.",
+   "code": "fn collatz n:i64 -> list i64\n ex collatz 1 = [1]\n ex collatz 5 = [5 16 8 4 2 1]\n if == n 1 [n] cat [n] collatz if == % n 2 0 / n 2 + * n 3 1\n\nfn getoddcollatz n:i64 -> list i64\n doc \"Given a positive integer n, return a sorted list that has the odd numbers in collatz sequence.\\n\\nThe Collatz conjecture is a conjecture in mathematics that concerns a sequence defined\\nas follows: start with any positive integer n. Then each term is obtained from the\\nprevious term as follows: if the previous term is even, the next term is one half of\\nthe previous term. If the previous term is odd, the next term is 3 times the previous\\nterm plus 1. The conjecture is that no matter what value of n, the sequence will always reach 1.\\n\\nNote:\\n    1. Collatz(1) is [1].\\n    2. returned list sorted in increasing order.\\n\\nFor example:\\ngetoddcollatz(5) returns [1, 5] # The collatz sequence for 5 is [5, 16, 8, 4, 2, 1], so the odd numbers are only 1, and 5.\"\n ex getoddcollatz 5 = [1 5]\n sort uniq filter lam x != % x 2 0 collatz n\n"
   }
  },
  "queue": [
