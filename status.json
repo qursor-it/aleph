@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:53:16+00:00",
+ "at": "2026-12-07T15:58:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 153,
+  "done": 161,
   "total": 156,
-  "first_pass": 138,
-  "final_pass": 148,
+  "first_pass": 146,
+  "final_pass": 156,
   "last": {
-   "problem": "HumanEval_83_starts_one_ends",
+   "problem": "HumanEval_87_get_row",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5374,
-   "reasoning_tail": "rts with 1, ends with 1. Count = 1. Yes.\n\nCould there be \"n-digit positive integers\" where leading zeros? no.\n\nLet's maybe derive alternative formula if \"start or end with 1\" and n=2: 10,11,...19 =10; 21,31,41,51,61,71,81,91 =8 more? Wait ending with 1 but not starting with 1 among 2-digit: 21,31,41,51,61,71,81,91 =8? Also 11 is start too. Earlier I said 9 ending with 1: 11,21,...91. Intersection one (11), so union 10+9-1=18. Yes.\n\nFor n=3: ending with 1: first digit 1..9 (9) * middle 0..9 (10) =90. Starting with 1: 100 numbers 100-199. Intersection start=1 and end=1: middle 0..9 =10. Union 100+90-10=180. Formula. Good.\n\nNeed maybe use `ex startsoneends 4 = 1800`? Not necessary. At least one ex line per helper. Original function no ex perhaps should add maybe 3. Could adding doc and ex line accept? Yes.\n\nNeed output only code block. No explanation. Ensure no trailing text.\n\nLet's answer.",
-   "code": "fn pow10 k:i64 -> i64\n ex pow10 0 = 1\n ex pow10 3 = 1000\n fold lam a x * a 10 1 range 0 k\n\nfn startsoneends n:i64 -> i64\n doc \"Given a positive integer n, return the count of the numbers of n-digit\\npositive integers that start or end with 1.\"\n ex startsoneends 1 = 1\n ex startsoneends 2 = 18\n ex startsoneends 3 = 180\n if == n 1 1 * 18 pow10 - n 2\n"
+   "reasoning_tokens": 10146,
+   "reasoning_tail": "er doesn't need order. If canonical order sorts by name globally: getrow then rowcoords okay. If it sorts by kind and then declaration order, okay. If it sorts helper functions before main? Not know. `getrow` not main. Fine.\n\nWhat if canonical order requires all `type` first, then `fn` sorted? We have type first. Good.\n\nNow, maybe helper ex line should not use `rowcoords` itself because ex sides see globals only, and function under definition is global. Example ex lines call the function itself (`ex inc 1 = 2`, `ex fib 0 = 0`), so self-call allowed. Good.\n\nPotential issue `rev map lam c tup0 r c filter lam j == nth xs j x range 0 len xs` uses `rev` on possibly empty list of tup0. Fine.\n\nLet's maybe include `ex rowcoords 0 [1 2 1] 5 = empty tup0` as second? Not needed. One ex enough. But maybe a single example with r=1 and x=1 tests both descending and coordinate. Good.\n\nNow final answer.",
+   "code": "type tup0 a:i64 b:i64\nfn getrow lst:list list i64 x:i64 -> list tup0\n doc \"You are given a 2 dimensional data, as a nested lists,\\nwhich is similar to matrix, however, unlike matrices,\\neach row may contain a different number of columns.\\nGiven lst, and integer x, find integers x in the list,\\nand return list of tuples, [(x1, y1), (x2, y2) ...] such that\\neach tuple is a coordinate - (row, columns), starting with 0.\\nSort coordinates initially by rows in ascending order.\\nAlso, sort coordinates of the row by columns in descending order.\\n\\nExamples:\"\n ex getrow [[1 2 3 4 5 6] [1 2 3 4 1 6] [1 2 3 4 5 1]] 1 = [tup0 0 0 tup0 1 4 tup0 1 0 tup0 2 5 tup0 2 0]\n ex getrow empty list i64 1 = empty tup0\n ex getrow [empty i64 [1] [1 2 3]] 3 = [tup0 2 2]\n fold lam acc ri cat acc rowcoords ri nth lst ri x empty tup0 range 0 len lst\nfn rowcoords r:i64 xs:list i64 x:i64 -> list tup0\n ex rowcoords 1 [1 2 1] 1 = [tup0 1 2 tup0 1 0]\n rev map lam c tup0 r c filter lam j == nth xs j x range 0 len xs\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T15:45:33+00:00",
-   "thinking": "145 at ~93 min. 11 left. Poll 8 min.",
-   "last_tool": "bash: sleep 480; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; tail -3 .agent-tmp/t109.log; wc -l experiments/results/EXP-002-full-base-r2.jsonl",
+   "updated": "2026-12-07T15:58:58+00:00",
+   "thinking": "153 at ~101 min. 3 left, maybe 5 min. Poll 5 min.",
+   "last_tool": "bash: sleep 300; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; tail -4 .agent-tmp/t109.log; wc -l experiments/results/EXP-002-full-base-r2.jsonl",
    "files_changed": 1
   }
  ]
