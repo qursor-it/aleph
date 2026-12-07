@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T13:27:01+00:00",
+ "at": "2026-12-07T13:32:04+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -11,22 +11,22 @@
  },
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
+  "lang": "python",
   "spec": "llms.txt",
   "rep": "3",
-  "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 86,
+  "out": "experiments/results/EXP-002-e6-python-batch.jsonl",
+  "done": 63,
   "total": 30,
-  "first_pass": 78,
-  "final_pass": 85,
+  "first_pass": 62,
+  "final_pass": 62,
   "last": {
-   "problem": "HumanEval_129_minPath",
+   "problem": "HumanEval_4_mean_absolute_deviation",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 28773,
-   "reasoning_tail": "e checked, `ex len cand [[1 2] [3 4]] 0 0 1 0 = 1` maybe `cand` returns a list of list i64 with one element. `len` returns 1. Good.\n`ex len neigh ... = 2` at (0,0) in 2x2. Neighbors: (1,0)=3, (0,1)=2. `cand` order: up invalid, down (1,0), left invalid, right (0,1). Two elements. Good.\n`ex len rowcells ... = 2`: row 0 of 2x2 has 2 cells. Good.\n`ex len cells ... = 4`. Good.\n\nNow, maybe `map lam c ... range 0 len grid` with `len grid` = 2 for 2x2. Good.\n\nNow, perhaps `empty list i64` should be `empty list i64` in `cand` but the result type is `list list i64`; yes.\n\nNow, final.\n\nWait, one more important Aleph syntax: `doc` must be immediately after function header? Yes. Helpers have `ex` immediately after header. That's fine. But do helper functions require a `doc`? No.\n\nNow, top-level order: `fn val`, `fn cand`, ... `fn minpath`. The original `fn minpath` header is kept. Good.\n\nLet's final.",
-   "code": "fn val p:list i64 -> i64\n ex val [2 3 7] = 7\n nth p 2\nfn cand grid:list list i64 r:i64 c:i64 dr:i64 dc:i64 -> list list i64\n ex len cand [[1 2] [3 4]] 0 0 1 0 = 1\n let nr + r dr\n let nc + c dc\n let rokin and >= nr 0 < nr len grid\n let cokin and >= nc 0 < nc len grid\n if and rokin cokin [[nr nc nth nth grid nr nc]] empty list i64\nfn neigh grid:list list i64 r:i64 c:i64 -> list list i64\n ex len neigh [[1 2] [3 4]] 0 0 = 2\n cat cat cat cand grid r c -1 0 cand grid r c 1 0 cand grid r c 0 -1 cand grid r c 0 1\nfn best grid:list list i64 r:i64 c:i64 -> list i64\n ex nth best [[1 2] [3 4]] 0 0 2 = 2\n nth sortby @val neigh grid r c 0\nfn rowcells grid:list list i64 r:i64 -> list list i64\n ex len rowcells [[1 2] [3 4]] 0 = 2\n map lam c [r c nth nth grid r c] range 0 len grid\nfn cells grid:list list i64 -> list list i64\n ex len cells [[1 2] [3 4]] = 4\n fold lam acc r cat acc rowcells grid r empty list i64 range 0 len grid\nfn start grid:list list i64 -> list i64\n ex nth start [[2 1] [3 4]] 2 = 1\n nth sortby @val cells grid 0\nfn advance grid:list list i64 st:list i64 j:i64 -> list i64\n ex nth advance [[1 2] [3 4]] [0 0 1] 0 2 = 2\n let nxt best grid nth st 0 nth st 1\n let acc cat [nth nxt 2] slic"
+   "reasoning_tokens": 0,
+   "reasoning_tail": "",
+   "code": "from typing import List\n\n\ndef mean_absolute_deviation(numbers: List[float]) -> float:\n    \"\"\" For a given list of input numbers, calculate Mean Absolute Deviation\n    around the mean of this dataset.\n    Mean Absolute Deviation is the average absolute difference between each\n    element and a centerpoint (mean in this case):\n    MAD = average | x - x_mean |\n    >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n    1.0\n    \"\"\"\n    mean = sum(numbers) / len(numbers)\n    return sum(abs(x - mean) for x in numbers) / len(numbers)\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler task iteration: pick and implement next TASKS.md item",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T12:46:30+00:00",
+   "updated": "2026-12-07T13:30:45+00:00",
    "thinking": "Time 12:17 UTC. aleph-batch complete (90 lines). Next aleph-fresh rep3.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; export ALEPH=$PWD/target/debug/aleph; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang alep",
+   "last_tool": "bash: date -u; export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; export ALEPH=$PWD/target/debug/aleph; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --",
    "files_changed": 4
   }
  ]
