@@ -1,7 +1,7 @@
 ---
 id: E6
 title: One card, many problems in the same conversation
-status: building
+status: promoted
 branch: agent/loop-parens
 ---
 
@@ -44,3 +44,5 @@ Aleph batch reasoning by position in the conversation (median session reasoning,
 The only final failure in both Aleph arms is `HumanEval_39_prime_fib` rep 1, which is why the final-pass difference is exactly 0. Per-rep pass@1 drifts: aleph batch 25/30, 27/30, 29/30; aleph fresh 28/30, 25/30, 29/30; python batch 30/30, 29/30, 28/30; python fresh 30/30, 30/30, 30/30.
 
 **Criteria checked.** The card's rule: abandon if billed cost per solved in Aleph does not fall by at least 15%, or problems solved within five rounds drop by more than 3 points. Billed cost per solved fell 38.2% with a 95% interval of -48.4% to -24.8%, and final pass is equal (89/90 both), so the card's own abandon criterion does not fire. The exploration README's promotion gate is different: promote to 156 x 3 only if tokens/solved (raw input + output + reasoning) fall by more than 15%; they rose 147.8% because the growing conversation is re-read every turn, even though cached input is priced at almost nothing. The two rules point in opposite directions here; status, promotion and any follow-up are left to the orchestrator.
+
+**Promoted (orchestrator, 7 Dec 2026).** Numbers re-checked from the four logs. Aleph, batch of 10 against fresh, billed USD per solved: $0.00316 against $0.00512, ratio 0.618, paired bootstrap over the 30 problems [0.515, 0.751]; solved within five rounds 89/90 in both arms. Both parts of the abandon rule are passed. Raw tokens per solved rise 148%, because later turns re-read the conversation from the cache, which is billed at 0.003 USD/M; this run is promoted on billed cost under the README rule of 5 Dec, and the disagreement stays on record. Python falls by about the same share (ratio 0.526), so the batch makes both languages cheaper and does not narrow Aleph's gap: Aleph/Python per solved is 6.4x in batch and 5.5x fresh. Confirmation: T-125, all 156 problems, one rep, the four arms.
