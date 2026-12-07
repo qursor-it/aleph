@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T06:07:36+00:00",
+ "at": "2026-12-07T06:12:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 110,
+  "done": 111,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_114_minSubArraySum",
+   "problem": "HumanEval_115_max_fill",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 3978,
-   "reasoning_tail": "ping the smallest sum ending at the previous\nposition (cur) and the smallest sum seen so far (best).\"\n  ex go [-1 -2 -3] 1 -1 -1 = -6\n  ex go [5] 1 5 5 = 5\n  if i >= len nums then\n    best\n  else\n    let x = nums[i]\n    let cur2 = if cur < x then cur + x else x\n    let best2 = if cur2 < best then cur2 else best\n    go nums (i + 1) cur2 best2\n```\n\nWait `cur2 = if cur < x then cur + x else x` — that's min(cur+x, x)? If cur < x, cur+x could be > x if x positive... e.g. cur=1, x=5 → cur+x=6 > 5, but condition cur < x true picks 6, wrong. I need `if cur + x < x then cur + x else x`. Or use cur < 0: if cur < 0 then cur + x else x — that's correct for min Kadane: extend only if cur negative. cur=1,x=5 → 5. cur=-1,x=5 → 4? min subarray ending at x: min(5, -1+5=4)=4 yes. Good, condition `cur < 0` works because cur+x < x iff cur<0. Use that.\n\nSo `let cur2 = if cur < 0 then cur + x else x`.\n\nFinal.",
-   "code": "fn minsubarraysum nums:list i64 -> i64\n  doc \"Given an array of integers nums, find the minimum sum of any non-empty sub-array\nof nums.\nExample\"\n  ex minsubarraysum [2 3 4 1 2 4] = 1\n  ex minsubarraysum [-1 -2 -3] = -6\n  go nums 1 nums[0] nums[0]\n\nfn go nums:list i64 i:i64 cur:i64 best:i64 -> i64\n  doc \"Scan nums from index i, keeping cur as the minimum sum of a sub-array ending\nat the previous position and best as the minimum sum seen so far.\"\n  ex go [-1 -2 -3] 1 -1 -1 = -6\n  ex go [5] 1 5 5 = 5\n  if i >= len nums then\n    best\n  else\n    let x = nums[i]\n    let cur2 = if cur < 0 then cur + x else x\n    let best2 = if cur2 < best then cur2 else best\n    go nums (i + 1) cur2 best2\n"
+   "reasoning_tokens": 21411,
+   "reasoning_tail": "h row with` then arms at 4. Final.\n\nCould add an ex for rowwater `ex rowwater [1 1 1 1] = 4` etc. At least one. Two is fine.\n\nPotential issue: The helper's doc/ex are also source; the prompt says each helper with at least one ex. Yes.\n\nShould the helper be named `rowwater` or `water`? `rowwater` clear. Function names lower-case no underscores; okay. Maybe Aleph requires snake_case? Unknown. `rowwater` single word safe.\n\nPotential issue: `rowwater` might conflict with reserved word? no.\n\nNow, if the language uses `list i64` as a type and pattern `x :: rest`, fine.\n\nLet's also consider using `fold`/sum might be built-in; but no.\n\nCould we implement `rowwater` via a helper that doesn't use match but uses `for`? no.\n\nI think finalize.\n\nBut the instruction \"Answer with the complete code in one ```aleph block and nothing else.\" We must not include explanation. Good.\n\nLet's produce final block.",
+   "code": "fn rowwater row:list i64 -> i64\n  doc \"Total number of water units in one well.\"\n  ex rowwater [0 0 1 0] = 1\n  ex rowwater [] = 0\n  match row with\n    | [] -> 0\n    | x :: rest -> x + rowwater rest\n\nfn maxfill grid:list list i64 capacity:i64 -> i64\n  doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n  ex maxfill [[0 0 1 0] [0 1 0 0] [1 1 1 1]] 1 = 6\n  ex maxfill [[0 0 1 1] [0 0 0 0] [1 1 1 1] [0 1 1 1]] 2 = 5\n  ex maxfill [[0 0 0] [0 0 0]] 5 = 0\n  match grid with\n    | [] -> 0\n    | row :: rest -> (rowwater row + capacity - 1) / capacity + maxfill rest capacity\n"
   }
  },
  "queue": [
