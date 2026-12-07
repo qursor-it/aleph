@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T12:49:36+00:00",
+ "at": "2026-12-07T12:54:38+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 61,
+  "done": 65,
   "total": 30,
-  "first_pass": 54,
-  "final_pass": 60,
+  "first_pass": 58,
+  "final_pass": 64,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_29_filter_by_prefix",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2980,
-   "reasoning_tail": "der `i` fine. But `let s` maybe conflicts with function param `numbers`, no. threshold no.\n\nOne more nuance: `if < len s 2 false > len filter ...` Could parser see `if` condition `< len s 2` then result `false` then `>` expression. Since `false` is literal, okay. But `if` has arity from signature `if c a b` 3. It parses condition using expression with arity. `< len s 2`: `<` arity 2, first `len s`, second 2. Then condition done. Then false. Then `>` expression. Good.\n\nCould `>` expression be parsed as part of condition because `<` might consume more? `<` exactly 2 args; second 2 complete. No.\n\nI think good.\n\nBut let's not rush; perhaps Aleph has no local `let` inside function with same name as global? fine.\n\nAlternative simpler with `map2`? no.\n\nCould also define helper `fn adjacentclose sorted:list f64 t:f64 -> bool` with ex line, then hascloseelements calls. But no need.\n\nLet's answer.",
-   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n let s sort numbers\n if < len s 2 false > len filter lam i < abs - nth s i nth s + i 1 threshold range 0 - len s 1 0\n"
+   "reasoning_tokens": 937,
+   "reasoning_tail": "d the body and any helper functions (each with at least one ex line)\" means if helpers, each needs ex.\n\nLet's write:\n\n```\nfn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n```\n\nWait T005: binder `s` cannot reuse param/local/fn/ctor/builtin name. No `s` param. `strings` not same. `s` is not builtin. Good. However is `s` used as the lambda binder anywhere? Fine.\n\nBut careful: name `strings` vs binder `s` distinct. `starts s prefix`: prefix param captured. Good.\n\nCould use `lam x`. Either.\n\nOne subtlety: Is `prefix` a builtin? No. Fine.\n\nAnother subtlety: lambdas no `try`. Not needed.\n\nAnswer with complete code in one ```aleph block and nothing else.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
   }
  },
  "queue": [
