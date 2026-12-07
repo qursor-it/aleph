@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T07:53:52+00:00",
+ "at": "2026-12-07T07:56:55+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 140,
+  "done": 142,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_146_specialFilter",
+   "problem": "HumanEval_149_sorted_list_sum",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 22772,
-   "reasoning_tail": "the language's `::` operator is right-associative, fine. In patterns, `x :: rest` matches a list with head x and tail rest. Good.\n\nWould `x :: rest` require parentheses in a pattern after `|`? OCaml: `| x :: rest ->` valid. Good.\n\nWhat if the language's list cons is `x : rest` and `::` is a type annotation? In Haskell/OCaml, `::` cons; `:` sometimes type. Since type annotations use `:`, cons likely `::`. Good.\n\nNow, maybe `match` arms use `=>`; can't know. Use `->` because header uses `->`. If the language uses `=>` for match, inconsistent but possible. Most custom languages with `->` return type might still use `=>` for match (Rust). But Rust uses `=>` and braces; no braces here. OCaml uses `->`. Since no braces, OCaml-like. Good.\n\nCould the language use `case ... of`? The prompt likely reference. Unknown. We choose match.\n\nLet's finalize with the code. Ensure only code block, no intro.",
-   "code": "fn specialfilter nums:list i64 -> i64\n  doc \"Write a function that takes an array of numbers as input and returns\\nthe number of elements in the array that are greater than 10 and both\\nfirst and last digits of a number are odd (1, 3, 5, 7, 9).\\nFor example:\"\n  ex specialfilter [15 -73 14 -15] = 1\n  ex specialfilter [33 -2 -3 45 21 109] = 2\n  match nums with\n    | [] -> 0\n    | x :: rest ->\n        if is_special x then\n          1 + specialfilter rest\n        else\n          specialfilter rest\n\nfn is_special n:i64 -> bool\n  doc \"True when n is greater than 10 and both its first and last digits are odd.\"\n  ex is_special 15 = true\n  ex is_special 14 = false\n  if n > 10 then\n    if is_odd_digit (first_digit n) then\n      is_odd_digit (last_digit n)\n    else\n      false\n  else\n    false\n\nfn is_odd_digit d:i64 -> bool\n  doc \"True when d is one of the odd decimal digits.\"\n  ex is_odd_digit 7 = true\n  ex is_odd_digit 4 = false\n  match d with\n    | 1 -> true\n    | 3 -> true\n    | 5 -> true\n    | 7 -> true\n    | 9 -> true\n    | _ -> false\n\nfn first_digit n:i64 -> i64\n  doc \"Return the most significant decimal digit of a positive number.\"\n  ex first_digit 15 = 1\n  if n < 10 then n else first_"
+   "reasoning_tokens": 3770,
+   "reasoning_tail": "fn sort_words lst:list str -> list str\n doc \"Sort words by length, then alphabetically.\"\n ex sort_words([\"bb\", \"a\", \"cc\"]) == [\"a\", \"bb\", \"cc\"]\n match lst\n  [] -> []\n  w :: rest -> insert_word(w, sort_words(rest))\n\nfn insert_word w:str sorted:list str -> list str\n doc \"Insert a word into an already sorted list.\"\n ex insert_word(\"bb\", [\"a\", \"ccc\"]) == [\"a\", \"bb\", \"ccc\"]\n match sorted\n  [] -> [w]\n  h :: t ->\n   if word_before(w, h) then w :: sorted else h :: insert_word(w, t)\n\nfn word_before a:str b:str -> bool\n doc \"True when a comes before b: shorter first, then alphabetically.\"\n ex word_before(\"a\", \"bb\") == true\n ex word_before(\"bb\", \"aa\") == true\n if len(a) < len(b) then true\n else if len(a) > len(b) then false\n else a <= b\n```\n\nThat's my answer. Only code block.\n\nBut wait — \"Answer with the complete code in one ```aleph block and nothing else.\" So output just the block.\n\nI'll do that.",
+   "code": "fn sortedlistsum lst:list str -> list str\n doc \"Write a function that accepts a list of strings as a parameter,\\ndeletes the strings that have odd lengths from it,\\nand returns the resulted list with a sorted order,\\nThe list is always a list of strings and never an array of numbers,\\nand it may contain duplicates.\\nThe order of the list should be ascending by length of each word, and you\\nshould return the list sorted by that rule.\\nIf two words have the same length, sort the list alphabetically.\\nThe function should return a list of strings in sorted order.\\nYou may assume that all words will have the same length.\\nFor example:\"\n ex sortedlistsum([\"aa\", \"a\", \"aaa\"]) == [\"aa\"]\n ex sortedlistsum([\"ab\", \"a\", \"aaa\", \"cd\"]) == [\"ab\", \"cd\"]\n sort_words(keep_even(lst))\n\nfn keep_even lst:list str -> list str\n doc \"Keep only the words whose length is even.\"\n ex keep_even([\"a\", \"bb\", \"ccc\"]) == [\"bb\"]\n match lst\n  [] -> []\n  w :: rest ->\n   if len(w) % 2 == 0 then w :: keep_even(rest) else keep_even(rest)\n\nfn sort_words lst:list str -> list str\n doc \"Sort words by length, then alphabetically.\"\n ex sort_words([\"bb\", \"a\", \"cc\"]) == [\"a\", \"bb\", \"cc\"]\n match lst\n  [] -> []\n  w :: rest -> inser"
   }
  },
  "queue": [
