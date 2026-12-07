@@ -1,11 +1,11 @@
 {
- "at": "2026-12-07T17:54:20+00:00",
+ "at": "2026-12-07T18:03:38+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-07T15:02:32+01:00",
-   "commit": "bench: keep batch-resume chunk positions unique"
+   "at": "2026-12-07T19:03:33+01:00",
+   "commit": "stashed leftovers of an aborted iteration"
   },
   "current_task": "T-125"
  },
