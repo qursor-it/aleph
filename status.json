@@ -1,39 +1,16 @@
 {
- "at": "2026-12-07T08:35:25+00:00",
+ "at": "2026-12-07T08:40:28+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-07T05:54:45+01:00",
-   "commit": "bench: E2 second-surface run, surface vs base"
+   "at": "2026-12-07T09:40:19+01:00",
+   "commit": "loop: finish C0 no-card control, all 156"
   },
-  "current_task": "T-117"
+  "current_task": "T-123"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "experiments/devprobe/llms-none.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 1,
-  "final_pass": 1,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "no-compile",
-   "final": "no-compile",
-   "rounds": 1,
-   "reasoning_tokens": 25292,
-   "reasoning_tail": "ay.\n\nNow final answer only code block. Ensure the doc string is exactly preserved with escaped newline sequences? In the prompt, the doc line is `doc \\\"...\\n...\\\"`, i.e., the source contains backslash-n escapes inside a double-quoted string. We should output `doc \"You are given a string s.\\nif ...\"` with literal `\\n` sequences, not actual newlines. In a code block, if we write actual newlines inside the string, it changes. We'll write `\\n` as backslash-n. But in the final answer, the JSON? We just output text. Need ensure backslashes are single. Use `\\n` exactly.\n\nAlso the quote escapes in prompt are just formatting; output normal `\"`.\n\nLet's craft final carefully.\n\nPotential issue: The doc string in the prompt has `\\\"` around it because it was JSON-escaped. We output normal quotes.\n\nFinal:\n\n```aleph\nfn solve s:str -> str\n doc \"...\"\n ex ...\n ...\n```\n\nUse one space indent.\n\nLet's produce.",
-   "code": "fn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n if has_letter s 0 (len s) then swap_letters s 0 (len s) else reverse_str s ((len s) - 1)\n\nfn has_letter s:str i:int n:int -> bool\n ex has_letter \"1234\" 0 4 = false\n ex has_letter \"ab\" 0 2 = true\n if i >= n then false else (if is_letter_code (ord s[i]) then true else (has_letter s (i + 1) n))\n\nfn is_letter_code c:int -> bool\n ex is_letter_code 65 = true\n ex is_letter_code 49 = false\n if c >= 65 then (if c <= 90 then true else (if c >= 97 then c <= 122 else false)) else false\n\nfn is_upper_code c:int -> bool\n ex is_upper_code 65 = true\n ex is_upper_code 97 = false\n if c >= 65 then c <= 90 else false\n\nfn is_lower_code c:int -> bool\n ex is_lower_code 97 = true\n ex is_lower_code 65 = false\n if c >= 97 then c <= 122 else false\n\nfn swap_code c:int -> int\n ex swap_code 97 = 65\n ex swap_code 65 = 97\n ex swap_code 49 = 49\n if is_upper_code c then c + "
-  }
- },
+ "run": null,
  "queue": [
-  {
-   "id": "T-117",
-   "text": "RESUME (orchestrator, 7 Dec 04:40 UTC: hold lifted, the weekly quota reset on 7 Dec and the owner had already chosen `--rounds 1`; finish th"
-  },
   {
    "id": "T-123",
    "text": "E6 run (card `experiments/explore/E6-one-card-many-problems.md`), after T-115 completes: the 30 sampled problems with `--batch 10` and with "
@@ -61,9 +38,18 @@
   {
    "id": "T-119",
    "text": "C2 bare feedback, Python: same as T-118 with `--lang python`, logs `EXP-005-bare-python-r{1,2,3}.jsonl`. Last task of C2: the difference-in-"
+  },
+  {
+   "id": "T-120",
+   "text": "C1 second and third model: for each model named in EXP-005 (Amendments: `opencode-go/qwen3.8-max`, `opencode-go/kimi-k3`, `opencode-go/claud"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-07T09:40:13+01:00",
+   "author": "opencode",
+   "subject": "loop: finish C0 no-card control, all 156"
+  },
   {
    "at": "2026-12-07T06:36:46+01:00",
    "author": "Claude",
@@ -88,16 +74,11 @@
    "at": "2026-12-07T01:18:31+01:00",
    "author": "Claude",
    "subject": "loop: hold T-117 until the owner sizes it"
-  },
-  {
-   "at": "2026-12-05T22:15:42+01:00",
-   "author": "Claude",
-   "subject": "loop: renumber the E6 run task (T-118 was taken by EXP-005)"
   }
  ],
  "last_report": {
-  "file": "2026-12-07T04-49-T-115.md",
-  "title": "T-115 E2 second surface run (EXP-002) — done"
+  "file": "2026-12-07T08-40-T-117.md",
+  "title": "T-117 C0 no-card control (EXP-005) — done (156/156)"
  },
  "workers": [
   {
@@ -106,10 +87,10 @@
    "exploration": null,
    "title": "Aleph compiler: single task per autonomous run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T08:34:39+00:00",
-   "thinking": "3h31m, 154 lines. 2 remain (`162_string_to_md5`, `163_generate_integers`). Timeout at ~08:37:50. Only ~3 min left of timeout. 2 sessions won't finish. The timeout will kill it. Let me wait ~200s to see timeout hit, then report with 154/156. Actually 162 is the one that historically returned empty answers (T-116 fix now records error rather than aborting), so it may be slow/retry. Let me wait 200s.\n\nActually rather than wait for timeout, I can just let timeout kill it. Let me sleep 210s and check final state.",
-   "last_tool": "bash: sleep 210; echo \"lines: $(grep -c . experiments/results/EXP-005-nocard-r1-rounds1.jsonl)\"; tail -3 .agent-tmp/t117-resume.log; ps -o pid,etime -p 1768709 2>/dev/null || echo gone; date -u",
-   "files_changed": 1
+   "updated": "2026-12-07T08:40:19+00:00",
+   "thinking": "T-117 — done. Finished the EXP-005 C0 no-card control: all 156/156 sessions, pass@1 1/156 (0.64%), the one pass `HumanEval_23_strlen`, 154 no-compile, $2.20 total; log, inbox report, PROGRESS, blog committed as `0ad4b7b` after a green fmt/clippy/test.\nNext: EXP-005 paper runs behind T-117 (T-118/T-119 C2 bare feedback, then T-120 C1 second/third model, then C3), with the orchestrator applying the \"stop if H5.1 fails\" clause.",
+   "last_tool": "bash: git status --short; echo \"clean check done\"",
+   "files_changed": 0
   }
  ]
 }
