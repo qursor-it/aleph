@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T22:11:22+00:00",
+ "at": "2026-12-07T22:16:34+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T21:58:14+00:00",
-   "thinking": "6 sessions tonight. But the task allows partial: \"the runner skips done sessions, so a cut run resumes with the same command\". T-128 doesn't have the explicit \"commit partial log\" clause like T-109, but general practice: if cut short, commit partial and leave task open. T-125 note says the same for T-117. T-128 says one command wrapped in timeout 13000; runner skips done. So partial is acceptable if needed.\n\nCould we mitigate service stalls? The harness has timeout=900 per opencode call. Reducing it is a code change not in this task. Not now.\n\nLet me keep polling. The run's timeout ends at 21:03:15 + 13000s = 00:39:55 UTC. Decide later if worth starting a second resume session? One task per run; can't run longer than timeout? The task says wrap in timeout 13000. If it ends partial, commit partial and leave task open; next iteration resumes. That's the protocol.\n\nLet me poll every 15 min.",
-   "last_tool": "bash: sleep 900; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -2 .agent-tmp/t128-aleph-fresh.log; stat -c '%y' experiments/results/EXP-002-e",
+   "updated": "2026-12-07T22:14:04+00:00",
+   "thinking": "At 22:14, 36 records, last write 22:07:41 UTC (7 min ago). Current session stuck again maybe. Rate: from 24 (21:41:38) to 36 (22:07:41) = 12 sessions in 26 min = 2.2 min/session including the stuck one. Overall 36 sessions in 71 min = 1.97 min/session. If hangs continue at this rate, 120 remaining ≈ 4h → won't finish within timeout (ends 00:40, 2.43h left). We'd finish ~90-110 sessions.\n\nLet's keep going. Maybe the hangs are decreasing. Poll again 15 min.",
+   "last_tool": "bash: sleep 900; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log; stat -c '%y' experiments/results/EXP-002-e",
    "files_changed": 1
   }
  ]
