@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:15:10+00:00",
+ "at": "2026-12-07T19:20:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 58,
+  "done": 66,
   "total": 156,
-  "first_pass": 53,
-  "final_pass": 57,
+  "first_pass": 61,
+  "final_pass": 65,
   "last": {
-   "problem": "HumanEval_61_correct_bracketing",
+   "problem": "HumanEval_69_search",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 201,
-   "reasoning_tail": "We need same as prior bracket but parentheses. We already have solution with step comparing \"<\". Adapt to \"(\" and \")\". Need keep header doc ex. Include helper step with ex lines. Could reuse exactly but strings \"(\" \")\".\n\nNeed careful doc escaping: `doc \"brackets is a string of \\\"(\\\" and \\\")\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"`\n\nHelper step:\nfn step d:i64 c:str -> i64\n ex step 0 \"(\" = 1\n ex step 0 \")\" = -1\n ex step 1 \")\" = 0\n ex step -1 \"(\" = -1\n if == c \"(\" if < d 0 d + d 1 if < d 1 -1 - d 1\n\nSame sentinel. Then body `== fold @step 0 split brackets \"\" 0`.\n\nNeed consider `)` char string. Fine.\n\nNo issue.\n\nAnswer only code.",
-   "code": "fn step d:i64 c:str -> i64\n ex step 0 \"(\" = 1\n ex step 0 \")\" = -1\n ex step 1 \")\" = 0\n ex step -1 \"(\" = -1\n if == c \"(\" if < d 0 d + d 1 if < d 1 -1 - d 1\n\nfn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"(\\\" and \\\")\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"(\" = false\n ex correctbracketing \"()\" = true\n ex correctbracketing \"(()())\" = true\n ex correctbracketing \")(()\" = false\n == fold @step 0 split brackets \"\" 0\n"
+   "reasoning_tokens": 2469,
+   "reasoning_tail": "` and `ex freq 5 [] = 0`? List empty allowed? Helper not specified. One enough. But ex sides see globals only, helper calls okay. `ex freq 2 [1 2 2] = 2`. Fine.\n\nNeed ensure no helper name `freq` conflicts with a local `cand` etc. no.\n\nShould we use `sort` on candidates and `at ... last` or `max` via fold? `at` safe. Good.\n\nNow consider if candidates include values not distinct? cand derived from uniq so distinct. Good.\n\nNow final answer only code block.\n\nDouble-check `else at sorted - len sorted 1 -1`: Is `else` allowed as final result expression? Yes examples `else o 0`, `else float \"x\" 0.0`. Good. It returns i64.\n\nPotential ambiguity: `at sorted - len sorted 1 -1` = at sorted (- (len sorted) 1) default? Wait `at` arity 2, so `at sorted - len sorted 1` is at sorted (- (len sorted) 1). Then `else ... -1`. Good. If sorted empty, index -1, at negative -> none, else -1. Good.\n\nLet's final.",
+   "code": "fn freq v:i64 xs:list i64 -> i64\n ex freq 2 [1 2 2] = 2\n len filter lam y == y v xs\nfn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n let cand filter lam v >= freq v lst v uniq lst\n let sorted sort cand\n else at sorted - len sorted 1 -1\n"
   }
  },
  "queue": [
