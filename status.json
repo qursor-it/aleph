@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:34:38+00:00",
+ "at": "2026-12-07T14:40:09+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 40,
+  "done": 53,
   "total": 156,
-  "first_pass": 37,
-  "final_pass": 40,
+  "first_pass": 49,
+  "final_pass": 52,
   "last": {
-   "problem": "HumanEval_19_sort_numbers",
+   "problem": "HumanEval_28_concatenate",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2613,
-   "reasoning_tail": "e\" 5 if == w \"six\" 6 if == w \"seven\" 7 if == w \"eight\" 8 9\n```\n\nCheck `if == w \"zero\" 0`: condition `== w \"zero\"` then 0, else next. Good.\n\nCould add `ex sortnumbers \"nine zero\" = \"zero nine\"`? User says keep its ex lines; can add? \"Keep its header, doc and ex lines\" means at least keep existing. Adding extra ex line maybe allowed. But maybe not necessary. We can add to sortnumbers? Not required. It says helper each at least one. We have.\n\nPotential hidden test might pass empty string? fields \"\" -> []? `join [] \" \"` -> \"\"? Good. sortby on empty list fine. Input could be \"zero\" -> wordnum zero 0. Fine.\n\nWait: Does `sortby` handle equal numeric values? Words unique mapping anyway.\n\nNeed ensure function names not colliding with type/builtin: wordnum okay.\n\nOne concern: `sortby` takes `(A->T),list A->list A`; use `@wordnum`; but wordnum is user fn, non-generic. Fine.\n\nLet's output code only.",
-   "code": "fn sortnumbers numbers:str -> str\n doc \"Input is a space-delimited string of numberals from 'zero' to 'nine'.\\nValid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\\nReturn the string with numbers sorted from smallest to largest\"\n ex sortnumbers \"three one five\" = \"one three five\"\n join sortby @wordnum fields numbers \" \"\n\nfn wordnum w:str -> i64\n ex wordnum \"zero\" = 0\n ex wordnum \"nine\" = 9\n if == w \"zero\" 0 if == w \"one\" 1 if == w \"two\" 2 if == w \"three\" 3 if == w \"four\" 4 if == w \"five\" 5 if == w \"six\" 6 if == w \"seven\" 7 if == w \"eight\" 8 9\n"
+   "reasoning_tokens": 270,
+   "reasoning_tail": ". We need fold with cat maybe. `fold (B,A->B),B,list A->B`; cat str str. Can do `fold lam acc s cat acc s \"\" strings`. But `fold` generic B and A; lambda binder names. Need check T005: binders may not reuse a param/local/fn/ctor/builtin name. `strings` param, lambda `acc s`; `s` fine, `acc` fine. `cat` builtin. Maybe no helper needed. Must keep header doc and ex lines, add body. Body `fold lam a s cat a s \"\" strings`. Need ensure empty list okay. `fold` typing B inferred from initial \"\" str, A str from list str. Fine.\n\nCould also define helper `append`. But no need. They say \"add the body and any helper functions (each with at least one ex line)\". Only body.\n\nNeed one aleph block and nothing else. Include original lines. Maybe `fold lam acc s cat acc s \"\" strings`.\n\nLet's ensure canonical uses one space. Body line starts one space. Ex lines one space. doc one space. Header col0.\n\nAnswer.",
+   "code": "fn concatenate strings:list str -> str\n doc \"Concatenate list of strings into a single string\"\n ex concatenate empty str = \"\"\n ex concatenate [\"a\" \"b\" \"c\"] = \"abc\"\n fold lam acc s cat acc s \"\" strings\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T14:21:42+00:00",
-   "thinking": "15 sessions in ~10.5 minutes → ~1.4 sessions/min? Wait, 15 sessions in 10 min = ~42 s/session, so 156 sessions ≈ 110 min. Good, faster than rep1 (3h7m). Maybe because model/prompt caching. Total maybe ~2h. Continue polling every ~15-20 min.\n\nLet me sleep 900 and check.",
-   "last_tool": "bash: sleep 900; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; tail -2 .agent-tmp/t109.log; wc -l experiments/results/EXP-002-full-base-r2.jsonl",
+   "updated": "2026-12-07T14:37:06+00:00",
+   "thinking": "45 sessions at ~26 min → 30 more in 15.5 min, ~1.9/min. 156 total ≈ 82 min. Continue polling every 20 min.",
+   "last_tool": "bash: sleep 1200; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; tail -2 .agent-tmp/t109.log; wc -l experiments/results/EXP-002-full-base-r2.jsonl",
    "files_changed": 1
   }
  ]
