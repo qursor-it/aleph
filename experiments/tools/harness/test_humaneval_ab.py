@@ -394,5 +394,52 @@ class HumanEvalABTest(unittest.TestCase):
         self.assertIn("complete reference", backend.messages[2])
         self.assertEqual([(r["chunk"], r["position"], r["batch"]) for r in recs], [(0, 0, 2), (0, 1, 2), (1, 0, 2)])
 
+    def _resume_with_old_records(self, old, names, answers):
+        import argparse
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp, "log.jsonl")
+            out.write_text("\n".join(json.dumps(r) for r in old) + "\n")
+            answer_file = pathlib.Path(tmp, "a.json")
+            answer_file.write_text(json.dumps(answers))
+            backend = h.FakeBackend(str(answer_file))
+            make, h.make_backend = h.make_backend, lambda spec, wd: backend
+            try:
+                h.cmd_run(argparse.Namespace(model="fake:x", lang="aleph", out=str(out),
+                                             rep=1, rounds=1, only=",".join(names), limit=None,
+                                             llms=None, overhead=0, feedback="full", batch=2))
+            finally:
+                h.make_backend = make
+            recs = [json.loads(l) for l in out.read_text().splitlines()]
+        return recs, backend
+
+    def test_batch_resume_mid_chunk_gives_the_restarted_chunk_a_fresh_id(self):
+        probs = h.problems()[:4]
+        names = [p["name"] for p in probs]
+        old = [{"name": names[0], "lang": "aleph", "rep": 1, "chunk": 0, "position": 0}]
+        recs, backend = self._resume_with_old_records(old, names, ["no code"] * 3)
+        self.assertEqual(len(recs), 4)
+        self.assertEqual(len({(r["chunk"], r["position"]) for r in recs}), 4)
+        restarted = recs[1:]
+        self.assertTrue(restarted[0].get("chunk_restarted"))
+        self.assertEqual((restarted[0]["chunk"], restarted[0]["position"]), (2, 0))
+        self.assertNotIn("chunk_restarted", recs[0])
+        # the restarted chunk is a new conversation, so it gets the card again
+        self.assertEqual(backend.starts, 2)
+        self.assertIn("complete reference", backend.messages[0])
+        self.assertIn("complete reference", backend.messages[1])
+        self.assertTrue(backend.messages[2].startswith("Next problem"))
+
+    def test_batch_resume_at_a_chunk_boundary_keeps_natural_chunk_ids(self):
+        probs = h.problems()[:4]
+        names = [p["name"] for p in probs]
+        old = [{"name": names[0], "lang": "aleph", "rep": 1, "chunk": 0, "position": 0},
+               {"name": names[1], "lang": "aleph", "rep": 1, "chunk": 0, "position": 1}]
+        recs, backend = self._resume_with_old_records(old, names, ["no code"] * 2)
+        self.assertEqual([(r["chunk"], r["position"]) for r in recs[2:]], [(1, 0), (1, 1)])
+        self.assertTrue(all("chunk_restarted" not in r for r in recs))
+        self.assertEqual(backend.starts, 1)
+        self.assertIn("complete reference", backend.messages[0])
+        self.assertTrue(backend.messages[1].startswith("Next problem"))
+
 if __name__ == "__main__":
     unittest.main()

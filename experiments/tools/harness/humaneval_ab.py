@@ -441,8 +441,12 @@ def cmd_run(a):
     else:
         llms_path = SURFACE_LLMS if a.lang == "surface" else LLMS
     done = set()
+    logged_chunks = {}
     if out.exists():
-        done = {(r["name"], r["lang"], r["rep"]) for r in map(json.loads, out.open())}
+        for r in map(json.loads, out.open()):
+            done.add((r["name"], r["lang"], r["rep"]))
+            if "chunk" in r:
+                logged_chunks.setdefault((r["lang"], r["rep"]), set()).add(r["chunk"])
     backend = make_backend(a.model, REPO / ".agent-tmp" / "exp002-oc")
     probs = problems()
     if a.only:
@@ -460,12 +464,27 @@ def cmd_run(a):
     batch = getattr(a, "batch", 1) or 1
     if batch > 1:
         meta["batch"] = batch  # absent in older logs means one problem per session
-    position, chunk = 0, -1
+    natural_max = (len(probs) - 1) // batch if probs and batch > 1 else 0
+    position, natural_chunk, chunk, restarted = 0, -1, -1, False
     for i, prob in enumerate(probs):
         if (prob["name"], a.lang, a.rep) in done:
             continue
-        if batch > 1 and i // batch != chunk:
-            chunk, position = i // batch, 0  # a new conversation every `batch` problems
+        if batch > 1:
+            natural = i // batch
+            if natural != natural_chunk:
+                natural_chunk, restarted = natural, False
+                seen = logged_chunks.setdefault((a.lang, a.rep), set())
+                if natural in seen:
+                    # Resuming a chunk in the middle: its earlier problems stay in the
+                    # conversation we cannot replay, so the rest gets a fresh chunk id
+                    # instead of overlapping its positions. Ids stay clear of every
+                    # natural id of this run, and the record says the chunk restarted.
+                    chunk = max(seen | {natural_max}) + 1
+                    seen.add(chunk)
+                    restarted = True
+                else:
+                    chunk = natural
+                position = 0  # a new conversation every `batch` problems
         rounds = session(backend, a.lang, prob, a.rounds, llms_path=llms_path, feedback=feedback,
                          continue_session=batch > 1 and position > 0)
         rec = {"exp": "EXP-002", "bench": "humaneval", "name": prob["name"], "task_id": prob["task_id"],
@@ -475,6 +494,8 @@ def cmd_run(a):
             rec["error"] = rounds[-1]["error"]
         if batch > 1:
             rec["chunk"], rec["position"] = chunk, position
+            if restarted:
+                rec["chunk_restarted"] = True
             position += 1
         with out.open("a") as f:
             f.write(json.dumps(rec) + "\n")
