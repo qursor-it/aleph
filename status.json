@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T21:57:30+00:00",
+ "at": "2026-12-07T21:58:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 24,
+  "done": 25,
   "total": 156,
-  "first_pass": 20,
-  "final_pass": 24,
+  "first_pass": 21,
+  "final_pass": 25,
   "last": {
-   "problem": "HumanEval_24_largest_divisor",
+   "problem": "HumanEval_25_factorize",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2547,
-   "reasoning_tail": "t element? Here B i64. Good.\n\nNeed maybe add helper to avoid huge range? We can implement with recursive from 2 to n? no.\n\nMaybe better: use `range 2 n` (exclude 1), fold initial 1. Filter. For n <=2 returns 1. Same but one less element. Use range 2 n. For n=15 divisors [3,5] => 5. For n=4 [2] =>2. For n=2 empty =>1. For n=1 empty=>1. Good.\n\nSo body:\n fold lam a x max a x 1 filter lam d == 0 % n d range 2 n\nThis is efficient enough.\n\nLet's ensure `range 2 n` half-open. yes.\n\nCould there be issue `filter lam d == 0 % n d range 2 n`: parser maybe considers `==` body and then `range` as argument to `%`? No, `%` arity 2: `% n d`; range is not consumed because `==` expression complete. Then filter's list arg range 2 n. Good.\n\nNo helper ex needed.\n\nI think answer. But instructions say \"Answer with the complete code in one ```aleph block and nothing else.\" So no explanation.\n\nLet's just output.",
-   "code": "fn largestdivisor n:i64 -> i64\n doc \"For a given number n, find the largest number that divides n evenly, smaller than n\"\n ex largestdivisor 15 = 5\n fold lam a x max a x 1 filter lam d == 0 % n d range 2 n\n"
+   "reasoning_tokens": 4308,
+   "reasoning_tail": "e conflicts with `factorize`? Unique names only, prefix okay. No.\n\nPotential subtle parse: In Aleph, function application is by arity, and operators are prefix. `factor n + d 1` may parse as `factor n (+ d 1)`. But maybe parser sees `factor` arity 2, first arg `n`, second arg `+ d 1`, yes. Could use explicit let to be safe:\n let e + d 1\n factor n e\nBut body of helper: let r, if, let e, result. That is okay. This removes any ambiguity:\nfn factor n:i64 d:i64 -> i64\n ex factor 8 2 = 2\n ex factor 35 2 = 5\n let r % n d\n if == r 0 d\n let e + d 1\n factor n e\nThis is clear. Does body allow let after if guard? Yes.\n\nCould even use:\n if == % n d 0 d\n factor n + d 1\nBut let e clearer.\n\nNeed body result `factor n e` and helper recursion.\n\nPotential issue: each let introduces local, no reuse. r, e distinct. Good.\n\nNow final with 2 spaces? Indentation one space. Doc line one space. Good.\n\nLet's final.",
+   "code": "fn factorize n:i64 -> list i64\n doc \"Return list of prime factors of given integer in the order from smallest to largest.\\nEach of the factors should be listed number of times corresponding to how many times it appeares in factorization.\\nInput number should be equal to the product of all factors\"\n ex factorize 8 = [2 2 2]\n ex factorize 25 = [5 5]\n ex factorize 70 = [2 5 7]\n if <= n 1 []\n let d factor n 2\n let m / n d\n cat [d] factorize m\nfn factor n:i64 d:i64 -> i64\n ex factor 8 2 = 2\n ex factor 35 2 = 5\n let r % n d\n if == r 0 d\n let e + d 1\n factor n e\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T21:37:18+00:00",
-   "thinking": "At 21:37, 20 records: 12 sessions in 9.4 min ≈ 47s/session. Remaining 136 × 47s ≈ 1.8h → finish ~23:25 UTC, well within timeout. Good.\n\nContinue polling. I'll use fewer interactions: sleep 900 (15 min) per poll. Tool timeout 950000. While idle, nothing else to do. Maybe use time to draft the report structure mentally.\n\nPoll 21:52.",
-   "last_tool": "bash: sleep 900; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log",
+   "updated": "2026-12-07T21:58:14+00:00",
+   "thinking": "Only 24 at 21:52: 4 sessions in 15.6 min = 3.9 min/session. Slowdown again. Maybe a stuck session (timeout 900 + retries). Check whether process alive, last record wall, and mtime. The sleep seems to have taken 15 min + overhead (timestamps show 21:52:46, sleep 900 from ~21:37 = 21:52; okay).\n\nLet me inspect last records and current activity. Since the log line HumanEval_24 was written at some point, check mtime and current time.",
+   "last_tool": "bash: cd <percorso> && date -u; stat -c '%y' experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; python3 - <<'EOF'\nimport json\nrows=[json.loads(l) for l in open('experiments/results/EX",
    "files_changed": 1
   }
  ]
