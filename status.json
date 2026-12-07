@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T12:06:56+00:00",
+ "at": "2026-12-07T12:12:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 55,
+  "done": 57,
   "total": 30,
-  "first_pass": 50,
-  "final_pass": 54,
+  "first_pass": 51,
+  "final_pass": 56,
   "last": {
-   "problem": "HumanEval_127_intersection",
-   "first": "wrong",
+   "problem": "HumanEval_151_double_the_difference",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 4454,
-   "reasoning_tail": ". Ensure function order exactly. Also type first.\n\nNeed helper ex lines each at least one. Keep ex.\n\nPotential canonical details: order of `let` lines? Canonical preserved `let lo` then `let hi` (not sorted). Fine.\n\nNeed doc string in canonical escaped. We include same.\n\nLet's produce only corrected code.\n\nLet's double-check function isprime:\n```\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 1 = false\n ex isprime 9 = false\n if < n 2 false\n not hasfactor 2 n\n```\nCanonical likely same.\n\nIntersection ex -3,-1 and -5,5 -> lo -3 hi -1 length 2, isprime 2:\n<2 false; hasfactor 2 2: if > *2 2 =4>2 true false; not false true -> YES. good.\n\nNeed ensure no F001 from ordering. Exactly diagnostic canonical. Let's replicate canonical string order and content. Note canonical has `fn hasfactor` before `fn intersection` before `fn isdiv` before `fn isprime`. Yes.\n\nLet's output one code block.",
-   "code": "type tup0 a:i64 b:i64\nfn hasfactor d:i64 n:i64 -> bool\n ex hasfactor 2 9 = true\n ex hasfactor 5 7 = false\n if > * d d n false\n if isdiv d n true\n hasfactor + d 1 n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let lo max .a interval1 .a interval2\n let hi min .b interval1 .b interval2\n if > lo hi \"NO\"\n if isprime - hi lo \"YES\"\n \"NO\"\nfn isdiv d:i"
+   "rounds": 1,
+   "reasoning_tokens": 5081,
+   "reasoning_tail": "xpression `and and and ... == % n 2 1`; then then-branch `* n n`; else `0`. Good.\n\nCould we simplify by early if and avoid 4-conj? Not needed.\n\nOne concern: `%` lexes with comment? No.\n\nOne hidden problem: `show` of f64 10.0 is \"10.0\", split -> [\"10\",\"0\"], int \"10\". Good.\n\nSquares can overflow i64 for large ints -> trap R001; expected? Not specified. Hidden maybe no overflow.\n\nPotential hidden: input `[1.5]` should 0; works frac \"5\" false.\n\nInput `[1.0 2.0]` sum 1. Good.\n\nInput `[-3.0]` ignore => 0. Our contrib -3.0: x>=0 false but n=-3, frac 0, n%2 = -1 (Rust) not 1, but conjunction includes false. `and` short-circuit left-to-right: len true, frac true, x>=0 false => stops? Then result 0. Fine. If `and` evaluates all? no.\n\nNeed maybe check `and` type bool. `>= x 0.0` returns bool.\n\nCould maybe use `int whole` on empty string if at returns none; whole \"\" -> err -> n 0. Fine.\n\nNow answer.",
+   "code": "fn contrib x:f64 -> i64\n ex contrib 3.0 = 9\n ex contrib 2.0 = 0\n ex contrib 2.5 = 0\n ex contrib -1.0 = 0\n let s show x\n let parts split s \".\"\n let whole else at parts 0 \"\"\n let frac else at parts 1 \"\"\n let n else int whole 0\n if and and and == len parts 2 == frac \"0\" >= x 0.0 == % n 2 1 * n n 0\n\nfn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n fold lam acc x + acc contrib x 0 lst\n"
   }
  },
  "queue": [
