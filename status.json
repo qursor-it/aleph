@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T22:41:27+00:00",
+ "at": "2026-12-07T22:44:36+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 59,
+  "done": 64,
   "total": 156,
-  "first_pass": 51,
-  "final_pass": 58,
+  "first_pass": 56,
+  "final_pass": 63,
   "last": {
-   "problem": "HumanEval_62_derivative",
+   "problem": "HumanEval_67_fruit_distribution",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2037,
-   "reasoning_tail": "else` which takes 2 args `at xs i` and `0`. Then map second arg `range 1 len xs`. Good.\n\nOne nuance: `else` keyword also used in a construct, but \"else e d\" and `if c a b`; in body `if ... empty i64 map lam i * i else at xs i 0 range...`. The `else` inside lam is not the if's else (Aleph has no if-else keyword). Fine.\n\nPotential issue with T005: `i` binder in lam maybe local name is allowed even if not reused. There is a param `i` in dcoef if helper; no. No collision.\n\nCould use `x` binder. Use `i`.\n\nNeed mention no helpers. Answer code only.\n\nConsider doc string escapes: keep exactly as given with `\\n`. In code block, should preserve backslashes. The prompt doc:\n doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"\nKeep.\n\nShould we maybe canonical order: doc then ex then body. yes.\n\nLet's final.",
-   "code": "fn derivative xs:list i64 -> list i64\n doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"\n ex derivative [3 1 2 4 5] = [1 4 12 20]\n ex derivative [1 2 3] = [2 6]\n if < len xs 2 empty i64 map lam i * i else at xs i 0 range 1 len xs\n"
+   "reasoning_tokens": 2372,
+   "reasoning_tail": "4` params `s`, `n`. Local lets `xs`, `a`, `o`, `rest`. Not reuse. Helper `numpart` parameter `s` okay? Each function scope separate? T005 says params/lets/binders may not reuse a param/local/fn/ctor/builtin name. Does helper parameter `s` conflict with fruitdistribution param? No, separate scope. But there is a global function named fruitdistribution; not `s`. Fine.\n\nCould use `numpart` inside `ex`? no.\n\nLet's verify expected outputs:\n\"5 apples and 6 oranges\" fields: [\"5\",\"apples\",\"and\",\"6\",\"oranges\"]; nth index 0 = \"5\"; index 3 = \"6\"; n 19; rest 19-5=14; 14-6=8. Good.\n\"0...\" 3 -0 -1 =2.\n\"2...\" 100-2-3=95.\n\"100...\" 120-100-1=19.\n\nNeed maybe `let xs fields s` but `fields` is builtin name. T005: let may not reuse builtin name; `xs` fine. `let a` might conflict with builtin `at`? No, `a` not builtin. `let o` not. `rest` not.\n\nNow code block with aleph.\n\nNeed no explanation. Final only code.",
+   "code": "fn numpart s:str -> i64\n ex numpart \"5\" = 5\n ex numpart \"x\" = 0\n else int s 0\n\nfn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let xs fields s\n let a numpart nth xs 0\n let o numpart nth xs 3\n let rest - n a\n - rest o\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T22:29:18+00:00",
-   "thinking": "22:29; 44 records; last write 22:27:45 UTC (1.4 min ago). 8 sessions in 15 min = 1.9 min/session. Continue. Rate may be limited by occasional 15-min hangs.\n\nElapsed 86 min, 44 done. Remaining 112 at ~1.7-1.9 min = 3.2-3.5h. Timeout remaining: from 22:29 to 00:40 = 2.18h. Expect ~70 more → ~114/156. Partial, then resume next iteration. Fine; that's allowed.\n\nCould I extend beyond timeout 13000? Task explicitly says wrap in timeout 13000. Must not. We'll commit partial and leave T-128 open. Next iteration resumes.\n\nWait — but the run may finish more if hangs stop. Keep polling.",
+   "updated": "2026-12-07T22:44:31+00:00",
+   "thinking": "22:44; 64 records; last write 22:43:56. 20 sessions in 15.3 min = 46s/session! Great, speed recovered. If it continues at ~50s, remaining 92 → 77 min → finish ~00:01 UTC, within timeout. Keep polling.",
    "last_tool": "bash: sleep 900; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log; stat -c '%y' experiments/results/EXP-002-e",
    "files_changed": 1
   }
