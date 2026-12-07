@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T23:06:30+00:00",
+ "at": "2026-12-07T23:11:36+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 83,
+  "done": 88,
   "total": 156,
-  "first_pass": 73,
-  "final_pass": 82,
+  "first_pass": 77,
+  "final_pass": 87,
   "last": {
-   "problem": "HumanEval_86_anti_shuffle",
+   "problem": "HumanEval_91_is_bored",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2654,
-   "reasoning_tail": "\" = \"ehllo\"\n join sort split w \"\" \"\"\n```\n\nNeed be careful doc string contains \"For example:\" preceded by `\\n\\n`? The prompt doc:\ndoc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\nSo keep same.\n\nPotential issue in Aleph, doc must be exactly one doc before ex/body. Fine.\n\nPotential issue helper `sortword` might be considered a ctor? No.\n\nOne more thought: The function `antishuffle` body uses `split s \" \"` which for a string with multiple spaces yields empty words. Sorting empty word with `split \"\" \"\"` returns []; join [] \"\" -> \"\". So preserving. Good.\n\nNeed only one code block. Let's answer.",
-   "code": "fn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join map @sortword split s \" \" \" \"\nfn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n join sort split w \"\" \"\"\n"
+   "reasoning_tokens": 9308,
+   "reasoning_tail": " -> [\"a\",\"b\",\"c!d\"]\nc = split (join b \"!\") \"!\" -> join -> \"a!b!c!d\"; split \"!\" -> [\"a\",\"b\",\"c\",\"d\"]. yes.\n\nWhat about original \"a?b.c!d\": a = [\"a?b\",\"c!d\"]; join \"?\" -> \"a?b?c!d\"; split \"?\" -> [\"a\",\"b\",\"c!d\"]; join \"!\" -> \"a!b!c!d\"; split -> [\"a\",\"b\",\"c\",\"d\"]. yes.\n\nNow, a subtlety: `join` expects list str,str. If `a` has one element with original \"?\", join returns original; okay.\n\nMaybe `join` behavior with empty list? `split \"\" \".\"` maybe [] or [\"\"]? Spec `split \"a,b,c\" \",\"`. It says `split s \"\"` -> Unicode chars (`split \"\" \"\"` -> `[]`). For split \"\" \".\" maybe `[\"\"]`? Not sure. If empty string, our sentences returns whatever. Then begins on empty false. Fine.\n\nNow, potential issue: We use `fields` builtin to split sentence into words. The spec says `fields str->list str (split on whitespace)`. Good.\n\nCould write `== else at fields trim s 0 \"\" \"I\"` avoid let. But let okay.\n\nLet's final.",
+   "code": "fn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n sum map lam x if begins x 1 0 sentences s\n\nfn sentences s:str -> list str\n ex sentences \"a.b?c!d\" = [\"a\" \"b\" \"c\" \"d\"]\n let a split s \".\"\n let b split join a \"?\" \"?\"\n let c split join b \"!\" \"!\"\n c\n\nfn begins s:str -> bool\n ex begins \"I am bored\" = true\n ex begins \"It is fine\" = false\n let w else at fields trim s 0 \"\"\n == w \"I\"\n"
   }
  },
  "queue": [
