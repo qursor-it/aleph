@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T23:30:11+00:00",
+ "at": "2026-12-07T23:35:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 106,
+  "done": 111,
   "total": 156,
-  "first_pass": 94,
-  "final_pass": 104,
+  "first_pass": 98,
+  "final_pass": 109,
   "last": {
-   "problem": "HumanEval_110_exchange",
-   "first": "pass",
+   "problem": "HumanEval_115_max_fill",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 904,
-   "reasoning_tail": "l/fn/ctor/builtin name. Local binder `x` inside lam, fine. `odds`, `evens` unique, not builtin. Good.\n\nDoc lines: keep exactly as given. The doc has escaped quotes \\\"YES\\\" etc. Keep.\n\nOne concern: ex lines see globals only, effects -> hermetic. No effects. Fine.\n\nDoes the doc require non-empty lists but we don't need to handle empty specially.\n\nOrder of items: helpers can be before exchange. Let's output.\n\nCheck `%` usage with no parens: `% x 2` where x is binder. Fine.\n\nPotential issue: `filter lam x != 0 % x 2 xs` — lam body extends until? `lam x.. E` with 1 binder. The body is an expression; arity parsing means it consumes just enough. `!= 0 % x 2` complete expression, then `xs` is next arg to filter. Should parse. Ambiguity: could `% x 2 xs`? No, `%` takes 2 args: x and 2; then xs is next. Good, by arity.\n\nSimilarly `len filter ... xs` — len takes 1 arg: filter ... xs. Good.\n\nOutput.",
-   "code": "fn odds xs:list i64 -> i64\n ex odds [1 2 3 5] = 3\n ex odds [2 4 6] = 0\n len filter lam x != 0 % x 2 xs\n\nfn evens xs:list i64 -> i64\n ex evens [1 2 3 4] = 2\n ex evens [1 3 5] = 0\n len filter lam x == 0 % x 2 xs\n\nfn exchange lst1:list i64 lst2:list i64 -> str\n doc \"In this problem, you will implement a function that takes two lists of numbers,\\nand determines whether it is possible to perform an exchange of elements\\nbetween them to make lst1 a list of only even numbers.\\nThere is no limit on the number of exchanged elements between lst1 and lst2.\\nIf it is possible to exchange elements between the lst1 and lst2 to make\\nall the elements of lst1 to be even, return \\\"YES\\\".\\nOtherwise, return \\\"NO\\\".\\nFor example:\\nIt is assumed that the input lists will be non-empty.\"\n ex exchange [1 2 3 4] [1 2 3 4] = \"YES\"\n ex exchange [1 2 3 4] [1 5 3 4] = \"NO\"\n if <= odds lst1 evens lst2 \"YES\" \"NO\"\n"
+   "rounds": 2,
+   "reasoning_tokens": 1647,
+   "reasoning_tail": "ete corrected code\". Need all good. Ensure no string spans lines. Let's formulate:\n\nfn rowfills...\n...\nfn maxfill...\n doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n ex...\n result\n\nCheck `*` inside string allowed (outside only printable ascii, inside any). Fine.\n\nPotential issue `->` inside doc string. Fine.\n\nAny `\"` inside? no.\n\nNow answer only block.",
+   "code": "fn rowfills row:list i64 capacity:i64 -> i64\n ex rowfills [1 0 1] 2 = 1\n ex rowfills [1 1 1] 2 = 2\n let n sum row\n if == n 0 0 / + n - capacity 1 capacity\nfn maxfill grid:list list i64 capacity:i64 -> i64\n doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n ex maxfill [[0 0 1 0] [0 1 0 0] [1 1 1 1]] 1 = 6\n ex maxfill [[0 0 1 1] [0 0 0 0] [1 1 1 1] [0 1 1 1]] 2 = 5\n ex maxfill [[0 0 0] [0 0 0]] 5 = 0\n fold lam acc row + acc rowfills row capacity 0 grid\n"
   }
  },
  "queue": [
@@ -107,7 +107,7 @@
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
    "updated": "2026-12-07T23:30:10+00:00",
-   "thinking": "23:14; 90 records; last 23:13:23. 15 in 15.5 min = 62s/session. Remaining 66 × ~65s ≈ 72 min → 00:26. Within 00:40! Good. Keep polling.",
+   "thinking": "23:30; 106 records; last 23:29:25. 16 in 15 min = 56s/session. Remaining 50 × ~60s = 50 min → ~00:20. Good. Poll.",
    "last_tool": "bash: sleep 900; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log; stat -c '%y' experiments/results/EXP-002-e",
    "files_changed": 1
   }
