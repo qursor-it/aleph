@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:12:56+00:00",
+ "at": "2026-12-07T14:18:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 2,
+  "done": 8,
   "total": 156,
-  "first_pass": 2,
-  "final_pass": 2,
+  "first_pass": 7,
+  "final_pass": 8,
   "last": {
-   "problem": "HumanEval_0_has_close_elements",
+   "problem": "HumanEval_4_mean_absolute_deviation",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2292,
-   "reasoning_tail": "est [] maybe fine. But `nth xs 0` would trap if len<2, so need guard first. Could place guard then lets, including rest, then if. That's clear:\n\nif < len xs 2 false\nlet a nth xs 0\nlet b nth xs 1\nlet rest slice xs 1 len xs\nif < abs - b a t true closepair rest t\n\nThis works: if condition false (len>=2), continue. Aleph if c E form returns E if c; as statement. Body `if c false` if false, continues. Yes.\n\nBut `let rest slice xs 1 len xs`: slice list T,i64,i64->list T. Good.\n\nCould use `let d abs - b a` then `if < d t true closepair rest t`. More readable:\n\nlet d abs - b a\n\nNo issue. Let's write with d.\n\nNeed maybe no \"let\" name same as builtin/params. a,b,d,rest okay.\n\nOne concern: T005 says params/lets/binders may not reuse a param/local/fn/ctor/builtin name. Our helper function name `closepair` not used as local. main params numbers threshold. No conflict.\n\nCould `main`? no.\n\nLet's final.",
-   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n closepair sort numbers threshold\n\nfn closepair xs:list f64 t:f64 -> bool\n ex closepair [1.0 2.0] 1.5 = true\n ex closepair [1.0 3.0] 1.5 = false\n if < len xs 2 false\n let a nth xs 0\n let b nth xs 1\n let d abs - b a\n let rest slice xs 1 len xs\n if < d t true closepair rest t\n"
+   "reasoning_tokens": 7401,
+   "reasoning_tail": "slash-n inside string. Keep exactly. In code block, we should preserve as given: `doc \"For a given list...\\naround...\"`. Yes.\n\nCheck the function body line for target after let: one space indent. Good.\n\nPotential issue T005: Helper `mean` has lambda binder `x`; target has let `m` and lambda binder `x`; separate functions so fine.\n\nPotential issue canonical form: f64 `0.0`. Good.\n\nPotential issue use of `if` as final expression with condition `== len xs 0`, true 0.0, false division. Yes.\n\nPotential issue division by `tof len xs` if empty avoided by if.\n\nPotential issue in mean helper, `fold lam a x + a x 0.0 xs`: `fold` type B inferred f64. Good.\n\nCould use `sum` but only i64. No.\n\nLet's also think of hidden tests maybe use very large list, but fine.\n\nOne nuance: Mean absolute deviation is average absolute difference from mean. For list [1 2 3 4], 1.0. Good.\n\nNow, final answer only block.",
+   "code": "fn mean xs:list f64 -> f64\n ex mean [1.0 3.0] = 2.0\n if == len xs 0 0.0 / fold lam a x + a x 0.0 xs tof len xs\n\nfn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m mean numbers\n if == len numbers 0 0.0 / fold lam a x + a abs - x m 0.0 numbers tof len numbers\n"
   }
  },
  "queue": [
