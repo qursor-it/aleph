@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T12:54:38+00:00",
+ "at": "2026-12-07T12:59:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 65,
+  "done": 66,
   "total": 30,
-  "first_pass": 58,
-  "final_pass": 64,
+  "first_pass": 59,
+  "final_pass": 65,
   "last": {
-   "problem": "HumanEval_29_filter_by_prefix",
+   "problem": "HumanEval_39_prime_fib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 937,
-   "reasoning_tail": "d the body and any helper functions (each with at least one ex line)\" means if helpers, each needs ex.\n\nLet's write:\n\n```\nfn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n```\n\nWait T005: binder `s` cannot reuse param/local/fn/ctor/builtin name. No `s` param. `strings` not same. `s` is not builtin. Good. However is `s` used as the lambda binder anywhere? Fine.\n\nBut careful: name `strings` vs binder `s` distinct. `starts s prefix`: prefix param captured. Good.\n\nCould use `lam x`. Either.\n\nOne subtlety: Is `prefix` a builtin? No. Fine.\n\nAnother subtlety: lambdas no `try`. Not needed.\n\nAnswer with complete code in one ```aleph block and nothing else.",
-   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
+   "reasoning_tokens": 15394,
+   "reasoning_tail": "5, 49/5=9, 5>9 false; no; next 7, 49/7=7, 7>7 false; 49%7=0. Good. For n=121: d=11, 121/11=11, 11>11 false. Good. For a prime p, when d reaches first divisor > sqrt(p), `d > p/d` true. Since d only checks 1,5 mod 6, the first d > sqrt might be a composite, but still condition triggers; all factors below checked. Good.\n\nNow, one possible issue: `>` and `/` are both operators; parse of `> d / n d` as `d > (n/d)` correct due to prefix. There is no infix. Good.\n\nNow, final.\n\nWait, we should consider if `if == n 2 true` and `if == n 3 true` lines are considered 3-ary if with else missing? Line-based conditional. Fine.\n\nCould reduce `isprime` to:\n```\n if < n 2 false\n if == % n 2 0 == n 2\n if == % n 3 0 == n 3\n primefrom n 5 2\n```\nBut current is clearer.\n\nNow, maybe the language doesn't allow `if` conditional return lines that return a literal `false` after ex? It does.\n\nAll good.\n\nLet's final.",
+   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n if < n 1 0\n scan n 2 3\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n if < n 2 false\n if == n 2 true\n if == n 3 true\n if == % n 2 0 false\n if == % n 3 0 false\n primefrom n 5 2\nfn primefrom n:i64 d:i64 step:i64 -> bool\n ex primefrom 5 5 2 = true\n ex primefrom 49 5 2 = false\n if > d / n d true\n if == % n d 0 false\n primefrom n + d step - 6 step\nfn scan need:i64 a:i64 b:i64 -> i64\n ex scan 1 2 3 = 2\n ex scan 2 2 3 = 3\n if and isprime a == need 1 a\n if isprime a scan - need 1 b + a b\n scan need b + a b\n"
   }
  },
  "queue": [
