@@ -1,20 +1,16 @@
 {
- "at": "2026-12-07T13:58:28+00:00",
+ "at": "2026-12-07T14:03:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-07T14:49:13+01:00",
-   "commit": "bench: E6 one-card-many-problems run"
+   "at": "2026-12-07T15:02:32+01:00",
+   "commit": "bench: keep batch-resume chunk positions unique"
   },
-  "current_task": "T-124"
+  "current_task": "T-109"
  },
  "run": null,
  "queue": [
-  {
-   "id": "T-124",
-   "text": "`humaneval_ab.py --batch` resume: if a rep is interrupted mid-chunk, the rerun skips the done problems, starts a new conversation at `positi"
-  },
   {
    "id": "T-109",
    "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 2: all 156 problems (no `--only`"
@@ -42,9 +38,18 @@
   {
    "id": "T-120",
    "text": "C1 second and third model: for each model named in EXP-005 (Amendments: `opencode-go/qwen3.8-max`, `opencode-go/kimi-k3`, `opencode-go/claud"
+  },
+  {
+   "id": "T-121",
+   "text": "C3 harder suite, DeepSeek: `python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-07T15:02:29+01:00",
+   "author": "opencode",
+   "subject": "bench: keep batch-resume chunk positions unique"
+  },
   {
    "at": "2026-12-07T14:49:07+01:00",
    "author": "opencode",
@@ -69,11 +74,6 @@
    "at": "2026-12-07T05:54:39+01:00",
    "author": "opencode",
    "subject": "bench: E2 second-surface run, surface vs base"
-  },
-  {
-   "at": "2026-12-07T05:37:05+01:00",
-   "author": "Claude",
-   "subject": "loop: lift the T-117 hold, resume the 69 remaining sessions"
   }
  ],
  "last_report": {
@@ -85,12 +85,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler loop task run",
+   "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T13:57:55+00:00",
-   "thinking": "Now full Rust check again after no Rust changes — but rules say run full check before commit. Rust unchanged; still quick to run fmt/clippy/test? Test takes a couple minutes maybe. AGENTS.md says before every commit run all three. Let's run them (fmt and clippy fast, test one at a time). We already ran them at start; no Rust change since. But rule is before every commit. Run fmt/clippy/test with timeout. Actually cargo test took some time earlier but under 30 min. Let's do.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | grep -E \"^test result\" | awk '{s+=$4} END {print \"passed:\", s}'",
-   "files_changed": 2
+   "updated": "2026-12-07T14:03:27+00:00",
+   "thinking": "vious runs: T-107 full base r1 took how long? Let me check PROGRESS for T-107 details. Actually, I should first run the full check (step 4) since the crate exists. Then build compiler if target/debug/aleph missing (probably exists but may be stale; compiler unchanged since 0313712 per T-123).\n\nAlso step 4: run cargo fmt, clippy, test. Let me check git status and recent log first.\n\nNote also the special instruction: \"Before step 4, build the compiler if `target/debug/aleph` is missing: experiment runners need it.\"\n\nLet me check state. Also check .agent-tmp maybe contains prior work. Let's run checks in parallel: git status, cargo fmt check, clippy (one at a time to avoid load?). The machine has 2 cores; instructions say only one cargo test at a time, and heavy builds one at a time. So run sequentially: cargo fmt --all --check (fast), clippy, test.\n\nLet me first look at git status and log.",
+   "last_tool": "bash: date -u; ls experiments/results/ | tail -30; ls inbox/ | tail -10",
+   "files_changed": 0
   }
  ]
 }
