@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:12:39+00:00",
+ "at": "2026-12-07T02:17:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 43,
+  "done": 46,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
+   "problem": "HumanEval_48_is_palindrome",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 2153,
-   "reasoning_tail": "Actually, hold on. Let me reconsider: maybe Aleph's conversion functions are named like `to_float`... I really can't know. Given the prompt says the complete reference is \"between the lines\" but the lines are empty, this is a broken prompt; any reasonable answer is fine.\n\nFinal:\n\n```aleph\nfn trianglearea a:i64 h:i64 -> f64\n  doc \"Given length of a side and high return area for a triangle.\"\n  ex trianglearea 5 3 = 7.5\n  (a as f64 * h as f64) / 2.0\n```\n\nPrecedence concern: `a as f64 * h as f64` — in Rust this is `(a as f64) * (h as f64)`. Fine.\n\nBut if application precedence is odd... okay.\n\nAlternatively write with parens: `((a as f64) * (h as f64)) / 2.0`. Clearer. I'll do that.\n\nWait, also `2.0` literal f64.\n\nShould I include helper with ex? Not needed.\n\nOne more consideration: maybe division in Aleph requires function syntax? No, operators exist presumably.\n\nOutput only the code block.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n  doc \"Given length of a side and high return area for a triangle.\"\n  ex trianglearea 5 3 = 7.5\n  ((a as f64) * (h as f64)) / 2.0\n"
+   "reasoning_tokens": 11257,
+   "reasoning_tail": "ove the main function, altering expected layout. Could put helper after; parser likely resolves later. To be safe with single-pass, define helper before main but then main's header isn't first. Usually okay. But task expects code block; order not critical. However \"Keep its header, doc and ex lines; add the body and any helper functions\" suggests body then helpers after. I'll put helper after. If single-pass, maybe forward references allowed (needed for mutual recursion). Likely okay.\n\nCould avoid helper entirely with while to avoid forward ref. But recursion main calling helper after might fail in single-pass. A parser/checker likely collects functions first. Fine.\n\nAlternatively define helper before and main after; still keeps header/doc/ex lines. I'll put helper before? The user asked complete function below, maybe grader checks first function is ispalindrome. Keep main first.\n\nFinal.",
+   "code": "fn ispalindrome text:str -> bool\n doc \"Checks if given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n{\n  ispal_range text 0 (len(text) - 1)\n}\n\nfn ispal_range text:str lo:int hi:int -> bool\n doc \"Checks whether text[lo..hi] is a palindrome\"\n ex ispal_range \"aba\" 0 2 = true\n ex ispal_range \"zbcd\" 0 3 = false\n{\n  if lo >= hi {\n    true\n  } else {\n    if text[lo] == text[hi] {\n      ispal_range text (lo + 1) (hi - 1)\n    } else {\n      false\n    }\n  }\n}\n"
   }
  },
  "queue": [
