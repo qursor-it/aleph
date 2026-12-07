@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:29:08+00:00",
+ "at": "2026-12-07T14:34:38+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 25,
+  "done": 40,
   "total": 156,
-  "first_pass": 23,
-  "final_pass": 25,
+  "first_pass": 37,
+  "final_pass": 40,
   "last": {
-   "problem": "HumanEval_12_longest",
+   "problem": "HumanEval_19_sort_numbers",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2114,
-   "reasoning_tail": "rison to avoid nested if? No.\n\nLet's double-check Aleph syntax around `fold`: `fold (B,A->B),B,list A->B`, lambda `lam a x E` where a accumulator, x item. So `fold lam acc s ... none str strings`.\n\nPotential issue: `none str` as expression is allowed (type arg). Good.\n\nPotential issue: `if` first branch inner `if` expression may be confused because `if` condition expression `> len s len else acc \"\"`; inner `else` has 2 args `acc` and `\"\"`; then `some s` next branch. Good.\n\nLet's maybe test mentally with examples:\n- empty str: fold init none. result none.\n- [\"a\" \"b\" \"c\"]: init none; s=a -> has none false -> some a. s=b -> has true; > len b 1 len else some a \"\" => len \"b\"=1 > len \"a\"=1 false -> acc some a. s=c same. result some a.\n- [\"a\" \"bb\" \"ccc\"]: -> some a then bb: 2>1 -> some bb; ccc: 3>2 -> some ccc.\n\nFine.\n\nNeed \"complete code\" only block. Could include only function. Let's produce.",
-   "code": "fn longest strings:list str -> opt str\n doc \"Out of list of strings, return the longest one. Return the first one in case of multiple\\nstrings of the same length. Return None in case the input list is empty.\"\n ex longest empty str = none str\n ex longest [\"a\" \"b\" \"c\"] = some \"a\"\n ex longest [\"a\" \"bb\" \"ccc\"] = some \"ccc\"\n fold lam acc s if has acc if > len s len else acc \"\" some s acc some s none str strings\n"
+   "reasoning_tokens": 2613,
+   "reasoning_tail": "e\" 5 if == w \"six\" 6 if == w \"seven\" 7 if == w \"eight\" 8 9\n```\n\nCheck `if == w \"zero\" 0`: condition `== w \"zero\"` then 0, else next. Good.\n\nCould add `ex sortnumbers \"nine zero\" = \"zero nine\"`? User says keep its ex lines; can add? \"Keep its header, doc and ex lines\" means at least keep existing. Adding extra ex line maybe allowed. But maybe not necessary. We can add to sortnumbers? Not required. It says helper each at least one. We have.\n\nPotential hidden test might pass empty string? fields \"\" -> []? `join [] \" \"` -> \"\"? Good. sortby on empty list fine. Input could be \"zero\" -> wordnum zero 0. Fine.\n\nWait: Does `sortby` handle equal numeric values? Words unique mapping anyway.\n\nNeed ensure function names not colliding with type/builtin: wordnum okay.\n\nOne concern: `sortby` takes `(A->T),list A->list A`; use `@wordnum`; but wordnum is user fn, non-generic. Fine.\n\nLet's output code only.",
+   "code": "fn sortnumbers numbers:str -> str\n doc \"Input is a space-delimited string of numberals from 'zero' to 'nine'.\\nValid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\\nReturn the string with numbers sorted from smallest to largest\"\n ex sortnumbers \"three one five\" = \"one three five\"\n join sortby @wordnum fields numbers \" \"\n\nfn wordnum w:str -> i64\n ex wordnum \"zero\" = 0\n ex wordnum \"nine\" = 9\n if == w \"zero\" 0 if == w \"one\" 1 if == w \"two\" 2 if == w \"three\" 3 if == w \"four\" 4 if == w \"five\" 5 if == w \"six\" 6 if == w \"seven\" 7 if == w \"eight\" 8 9\n"
   }
  },
  "queue": [
