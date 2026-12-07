@@ -4,3 +4,4 @@ compiler/target/
 *.o
 .agent-tmp/
 __pycache__/
+experiments/results/*.lock

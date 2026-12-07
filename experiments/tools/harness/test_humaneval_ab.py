@@ -7,6 +7,8 @@ import hashlib
 import io
 import json
 import pathlib
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -440,6 +442,47 @@ class HumanEvalABTest(unittest.TestCase):
         self.assertEqual(backend.starts, 1)
         self.assertIn("complete reference", backend.messages[0])
         self.assertTrue(backend.messages[1].startswith("Next problem"))
+
+    def test_second_runner_on_the_same_log_stops_before_any_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp, "log.jsonl")
+            held = h.lock_output(out)
+            try:
+                proc = subprocess.run(
+                    [sys.executable, str(h.HERE / "humaneval_ab.py"), "run",
+                     "--model", "fake:unused.json", "--lang", "aleph", "--out", str(out),
+                     "--rounds", "1", "--overhead", "0", "--limit", "1"],
+                    capture_output=True, text=True, timeout=120)
+            finally:
+                h.unlock_output(held)
+            self.assertEqual(proc.returncode, 1, proc.stderr)
+            self.assertIn("another runner holds", proc.stderr)
+            self.assertIn("log.jsonl.lock", proc.stderr)
+            self.assertFalse(out.exists())
+
+    def test_lock_is_released_when_the_run_ends(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp, "log.jsonl")
+
+            class Backend:
+                def start(self):
+                    pass
+
+                def send(self, message):
+                    return "", {"steps": 1}
+
+            saved = (h.make_backend, h.problems, h.git_head, h.time.sleep)
+            h.make_backend = lambda spec, wd: Backend()
+            h.problems = lambda: [self.prob]
+            h.git_head = lambda: "deadbeef"
+            h.time.sleep = lambda s: None
+            try:
+                h.cmd_run(argparse.Namespace(out=str(out), llms=None, model="fake:x", lang="aleph",
+                                             rep=1, rounds=1, only=None, limit=None, overhead=0))
+            finally:
+                h.make_backend, h.problems, h.git_head, h.time.sleep = saved
+            held = h.lock_output(out)
+            h.unlock_output(held)
 
 if __name__ == "__main__":
     unittest.main()

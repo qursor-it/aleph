@@ -1311,3 +1311,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: `python3 -m unittest test_humaneval_ab` 25 passed (2 new: mid-chunk resume, boundary resume), `test_harness` 9 passed; cargo fmt `--check` clean, clippy `-D warnings` clean, `cargo test --all` 419 passed. No compiler change.
 - decisions: no ADR, no spec/compiler change (harness-only fix). No inbox report: no numbers, no decision needed.
 - next: the first non-blocked task is now T-109 (P2 confirmation, base rep 2); T-118/T-119 (C2 bare feedback) follow in TASKS order.
+
+## 2026-12-07T18:22 T-126 done (autonoma)
+- `humaneval_ab.py run` now takes an exclusive non-blocking `fcntl.flock` on `<out>.lock` before calibration, holds it for the whole arm and releases it when `cmd_run` returns; a second runner on the same `--out` exits 1 with `another runner holds <out>.lock; refusing to write <out>` before any model call. `cmd_run` is now a thin wrapper around `_run_arm`; module docstring and `.gitignore` (`experiments/results/*.lock`) updated.
+- tests: `python3 -m unittest test_humaneval_ab` 27 passed (2 new: subprocess refusal, lock released after a successful run), `test_harness` 9 passed; cargo fmt `--check` clean, clippy `-D warnings` clean, `cargo test --all` exit 0 (no Rust change).
+- context: this session found a T-109 tail runner already active on `experiments/results/EXP-002-full-base-r2.jsonl` in this worktree, so under AGENTS.md "one run at a time" it did not start T-125 or a T-109 run and took the queued T-126 instead. The tail runner exited during the session: the log now has 156 unique (name, rep 2) plus 82 duplicate pairs (81 agree on final; exception `HumanEval_24_largest_divisor`, pass then wrong); the report (first record per pair) is the next cheap step.
+- decisions: no ADR, no spec/compiler change (harness fix). Inbox `inbox/2026-12-07T18-22-T-126.md`; blog `blog/2026-12-07-1822-due-scrittori-un-registro.md`.
+- next: T-109 report from the completed log (offline), then T-125 (E6, 156 problems, four arms) or T-127 (same lock in `harness.py`, queued before T-121/T-122).

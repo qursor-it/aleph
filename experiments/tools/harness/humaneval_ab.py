@@ -13,14 +13,17 @@ One session per problem: the model answers, the visible check runs (Aleph:
 compile and the prompt's doctests), its output
 is fed back, up to --rounds. The session stops at the first answer that
 passes the visible check. Hidden tests only score each round; the model never
-sees them. Problems: the 156 of humaneval-aleph.jsonl, Python from the
-original HumanEval (python/HumanEval.jsonl.gz) for the same task ids.
+sees them. A run holds an exclusive `<out>.lock`; a second runner on the same
+`--out` stops before its first model call. Problems: the 156 of
+humaneval-aleph.jsonl, Python from the original HumanEval
+(python/HumanEval.jsonl.gz) for the same task ids.
 
 Backends: opencode:<provider/model> runs `opencode run` with a tool-less agent
 (no API key in this process); fake:<answers.json> replays answers (tests).
 Python 3 standard library only.
 """
 import argparse
+import fcntl
 import gzip
 import hashlib
 import json
@@ -434,8 +437,39 @@ def log_overhead(records):
     return values.pop() if values else 0
 
 
+def lock_output(out):
+    """Exclusive lock on <out>.lock so two runners never append to one log (T-126).
+
+    A run holds it until it returns; a second run on the same --out stops
+    before its first model call instead of interleaving sessions.
+    """
+    lock_path = pathlib.Path(str(out) + ".lock")
+    handle = lock_path.open("a")
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        raise SystemExit(f"another runner holds {lock_path}; refusing to write {out}")
+    return handle
+
+
+def unlock_output(handle):
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    finally:
+        handle.close()
+
+
 def cmd_run(a):
     out = pathlib.Path(a.out)
+    lock = lock_output(out)
+    try:
+        _run_arm(a, out)
+    finally:
+        unlock_output(lock)
+
+
+def _run_arm(a, out):
     if a.llms:
         llms_path = pathlib.Path(a.llms)
     else:
