@@ -1,10 +1,10 @@
 {
- "at": "2026-12-07T18:16:19+00:00",
+ "at": "2026-12-07T18:21:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-07T19:03:33+01:00",
+   "at": "2026-12-07T19:19:21+01:00",
    "commit": "stashed leftovers of an aborted iteration"
   },
   "current_task": "T-125"
@@ -20,8 +20,8 @@
    "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 2: all 156 problems (no `--only`"
   },
   {
-   "id": "T-126",
-   "text": "`humaneval_ab.py run`: refuse to start if another runner holds the same `--out` (an `fcntl.flock` on `<out>.lock`, released at exit), with a"
+   "id": "T-127",
+   "text": "same output lock as T-126 for `harness.py run` and `run-suite` (`fcntl.flock` on `<out>.lock`, released at exit), with offline tests; T-121/"
   },
   {
    "id": "T-110",
@@ -46,6 +46,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-07T19:18:46+01:00",
+   "author": "opencode",
+   "subject": "bench: lock a run's output against a second runner"
+  },
+  {
    "at": "2026-12-07T18:28:43+01:00",
    "author": "Claude",
    "subject": "loop: flag duplicate T-109 records, queue a runner lock"
@@ -69,16 +74,11 @@
    "at": "2026-12-07T10:31:11+01:00",
    "author": "Claude",
    "subject": "loop: worker runs DeepSeek v4.1 flash at effort max"
-  },
-  {
-   "at": "2026-12-07T09:40:13+01:00",
-   "author": "opencode",
-   "subject": "loop: finish C0 no-card control, all 156"
   }
  ],
  "last_report": {
-  "file": "2026-12-07T13-47-T-123.md",
-  "title": "T-123 E6 one card, many problems — done"
+  "file": "2026-12-07T18-22-T-126.md",
+  "title": "T-126 lock a run's `--out` against a second runner — done"
  },
  "workers": [
   {
@@ -87,10 +87,10 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T18:16:12+00:00",
-   "thinking": "All 27 humaneval tests pass (25 before + 2 new), 9 harness tests pass. There's a ResourceWarning about unclosed file — probably from the FakeBackend json.load(open(path)) which predates this change, or from my lock? Let me check. The warning appeared in the tail. It could be `lock_path.open(\"a\")` handle left open? No, both tests close. `FakeBackend` uses `json.load(open(path))` — that leaks a file handle, existing. Let me confirm the warning source using `python3 -W error::ResourceWarning`? Maybe not worth it; but if my new subprocess test's parent lock handle leaks on failure... The test passed. Let me quickly see the warning with tracemalloc. Actually, the warning count may have existed before. Not critical, but let me check to ensure my code doesn't leak.\n\nRun `python3 -X tracemalloc -m unittest test_humaneval_ab 2>&1 | grep -A5 ResourceWarning | head -20`.",
-   "last_tool": "bash: timeout 300 python3 -X tracemalloc -m unittest test_humaneval_ab 2>&1 | grep -B2 -A8 \"ResourceWarning\" | head -40",
-   "files_changed": 3
+   "updated": "2026-12-07T18:21:18+00:00",
+   "thinking": "atch, T-130 = python fresh, and mark T-125 done for its arm. The final analysis task (bootstrap, inbox) would be T-131. That's a clear structure.\n\nBut hmm, is it legitimate to reinterpret the orchestrator's task? AGENTS says \"A run must fit in one iteration (4 hours at most)... split bigger runs into several tasks.\" Yes.\n\nAlternatively, run aleph batch now, then if time remains (<1h) also run the two python arms? No — one task per run; better keep clean.\n\nHold on, maybe I should reconsider whether aleph batch 156 can finish in 4h. Median wall 37.8s per session in batch, but sessions may involve multiple rounds; T-123 total 148 min for 174 sessions = 51s. With batch of 10, later problems in a chunk have the whole conversation re-read; wall may grow. The 37.8 s median wall is for the whole session (sum of rounds? let me check how wall is recorded). Let me search the harness for wall usage.",
+   "last_tool": "bash: cd <percorso> && cat .agent-tmp/t123-python-fresh-r2.log; echo ===; ls -la .agent-tmp/ | grep t123",
+   "files_changed": 1
   }
  ]
 }
