@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T11:32:06+00:00",
+ "at": "2026-12-07T11:34:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 42,
+  "done": 46,
   "total": 30,
-  "first_pass": 37,
-  "final_pass": 41,
+  "first_pass": 40,
+  "final_pass": 45,
   "last": {
-   "problem": "HumanEval_63_fibfib",
+   "problem": "HumanEval_86_anti_shuffle",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1560,
-   "reasoning_tail": ", does the parser allow `+` prefix in list element position? Yes, expressions.\n\nHmm, but potential ambiguity: after second element `nth s 2`, the next token is `+` which begins third element. Fine.\n\nAlso for the main body: `if < n 3 nth [0 0 1] n nth fold ... 2`. The `if` takes c, a, b. c = `< n 3`. a = `nth [0 0 1] n`. b = `nth fold @step [0 0 1] range 3 + n 1 2`. Parsing b: nth arity 2, arg1 = `fold @step [0 0 1] range 3 + n 1`, arg2 = `2`. fold arity 3: @step, [0 0 1], `range 3 + n 1`. Good.\n\nBut does `if` inside need parens? No parens in language.\n\nType inference: fold B inferred from init list i64, fine. step returns list i64.\n\nEx run: examples hermetic, no effects. @step fine.\n\nOne more: `doc` string contains newlines escaped \\n — keep exactly as given. I'll reproduce.\n\nShould I worry that ex fibfib 1 = 0: body `if < 1 3 nth [0 0 1] 1 ...` -> nth [0 0 1] 1 = 0. Good.\n\nWrite answer.",
-   "code": "fn fibfib n:i64 -> i64\n doc \"The FibFib number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfibfib(0) == 0\\nfibfib(1) == 0\\nfibfib(2) == 1\\nfibfib(n) == fibfib(n-1) + fibfib(n-2) + fibfib(n-3).\\nPlease write a function to efficiently compute the n-th element of the fibfib number sequence.\"\n ex fibfib 1 = 0\n ex fibfib 5 = 4\n ex fibfib 8 = 24\n if < n 3 nth [0 0 1] n nth fold @fibstep [0 0 1] range 3 + n 1 2\nfn fibstep s:list i64 x:i64 -> list i64\n ex fibstep [0 0 1] 3 = [0 1 1]\n [nth s 1 nth s 2 + + nth s 0 nth s 1 nth s 2]\n"
+   "reasoning_tokens": 599,
+   "reasoning_tail": "k \"Hello World!!!\": split -> [\"Hello\",\"World!!!\"]. Hello sorted: H,e,l,l,o ASCII: 'H'=72, 'e'=101, l=108, l, o=111 -> \"Hello\". World!!! chars: '!'=33 x3, 'W'=87, d=100, l=108, o=111, r=114 -> \"!!!Wdlor\". Yes matches. Join with \" \" -> \"Hello !!!Wdlor\". \n\n\"Hi\" -> H=72,i=105 -> \"Hi\". \"hello\" -> ehllo.\n\nNeed helper with ex line. Use @sortword in map.\n\nBut careful: `map @sortword split s \" \"` — map arity 2: fn, list = split s \" \". Then join arg1 = map..., arg2 = \" \". Expression: `join map @sortword split s \" \" \" \"`. Parsing: join: arg1 = `map @sortword split s \" \"`, arg2 = `\" \"`. map: arg1 @sortword, arg2 `split s \" \"`. Good.\n\nSort strings compares lexicographically; for single ASCII chars by codepoint, yes matches ascii.\n\nEdge: split s \" \" for leading/trailing spaces gives empty strings preserved? split semantics: `split \"a,b,\" \",\"` -> [\"a\",\"b\",\"\"], likely. Then join restores. Good.\n\nAnswer.",
+   "code": "fn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join map @sortword split s \" \" \" \"\nfn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n ex sortword \"Hello\" = \"Hello\"\n join sort split w \"\" \"\"\n"
   }
  },
  "queue": [
