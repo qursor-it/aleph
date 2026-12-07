@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T12:32:19+00:00",
+ "at": "2026-12-07T12:37:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 78,
+  "done": 82,
   "total": 30,
-  "first_pass": 70,
-  "final_pass": 77,
+  "first_pass": 73,
+  "final_pass": 81,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
+   "problem": "HumanEval_119_match_parens",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 353,
-   "reasoning_tail": "Need handle list with <2 distinct values -> none.\n\nAleph has `uniq list T->list T (T primitive)`, `sort`, `at list T,i64->opt T`. Could do `at sort uniq lst 1`. That returns opt i64. For empty/one unique -> `at` out of range -> none. Perfect. Need ensure `uniq` then sort or sort then uniq; `uniq` probably removes duplicates preserving? Either. `sort uniq lst` then `at ... 1`. Since `at` negative/oob -> none. Good.\n\nBody: `at sort uniq lst 1`? Parse `at` arity 2: first `sort uniq lst`, second `1`. `sort` arg `uniq lst`. Good. Type: `uniq list i64 -> list i64`, sort -> list i64, at list i64,i64 -> opt i64. Perfect.\n\nNeed keep header/doc/ex. No helper. Answer code block only. Check [1 1]: uniq -> [1], sort -> [1], at 1 -> none i64 (expected given as `none i64` in ex). The ex `ex nextsmallest [1 1] = none i64`. Good.\n\nPotential issue: `uniq` requires T primitive, i64 yes. Good.\n\nNeed output.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n at sort uniq lst 1\n"
+   "reasoning_tokens": 2786,
+   "reasoning_tail": " args `len xs` and `0` -> yes.\n2 `== d 0`\n3 starts `if ...`.\n\nInner if condition `== else at xs 0 \"\" \"(\"`:\n`==` args first `else at xs 0 \"\"` and second `\"(\"`. `else` args `at xs 0` and `\"\"`. `at` args xs, 0. Good.\nInner then `balanced slice xs 1 len xs + d 1`: balanced args `slice xs 1 len xs` and `+ d 1`. Good.\nInner else starts `if == else ... \")\" and ... false`. Good.\n\nPotential ambiguity: `balanced slice xs 1 len xs + d 1` could parse `balanced (slice xs 1 (len xs)) (+ d 1)` because arities. Yes.\n\nPotential issue with `and > d 0 balanced ...`: `and` args: `> d 0` and `balanced ...`. Good.\n\nNow, one more concern: In `matchparens`, `let a else at lst 0 \"\"` then `let b else at lst 1 \"\"`. The `else` is a keyword? Yes builtin-ish keyword. The syntax `let a else at lst 0 \"\"` should be okay. Could alternatively use helper `first`. No need.\n\nNeed output only code block.\n\nLet's produce final.",
+   "code": "fn balanced xs:list str d:i64 -> bool\n ex balanced [\"(\" \")\"] 0 = true\n ex balanced [\")\" \"(\"] 0 = false\n ex balanced [\"(\" \"(\" \")\"] 0 = false\n if == len xs 0 == d 0 if == else at xs 0 \"\" \"(\" balanced slice xs 1 len xs + d 1 if == else at xs 0 \"\" \")\" and > d 0 balanced slice xs 1 len xs - d 1 false\n\nfn good s:str -> bool\n ex good \"()()\" = true\n ex good \"())(\" = false\n balanced split s \"\" 0\n\nfn matchparens lst:list str -> str\n doc \"You are given a list of two strings, both strings consist of open\\nparentheses '(' or close parentheses ')' only.\\nYour job is to check if it is possible to concatenate the two strings in\\nsome order, that the resulting string will be good.\\nA string S is considered to be good if and only if all parentheses in S\\nare balanced. For example: the string '(())()' is good, while the string\\n'())' is not.\\nReturn 'Yes' if there's a way to make a good string, and return 'No' otherwise.\\n\\nExamples:\"\n ex matchparens [\"()(\" \")\"] = \"Yes\"\n ex matchparens [\")\" \")\"] = \"No\"\n let a else at lst 0 \"\"\n let b else at lst 1 \"\"\n if or good cat a b good cat b a \"Yes\" \"No\"\n"
   }
  },
  "queue": [
