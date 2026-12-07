@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T01:01:48+00:00",
+ "at": "2026-12-07T01:06:51+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 10,
+  "done": 13,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_9_rolling_max",
+   "problem": "HumanEval_12_longest",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 9420,
-   "reasoning_tail": "eader line continuation. But no.\n\nI'll finalize with the code above, in one aleph block, nothing else.\n\nWait — the instruction: \"Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" So the main body goes directly after the ex line. Helpers each need ex. Done.\n\nOne more nuance: \"add the body\" singular; could be that the body must be a single expression. Mine is `match ...`. Good.\n\nLet me make sure blank lines between functions are acceptable (likely). Yes.\n\nAlso, maybe the language requires function declarations to end with something. Unknown.\n\nI'll output.\n\nActually, let me reconsider naming: `rollingmax_from` maybe conflicts nothing. `larger` fine.\n\nShould helper `larger` be defined before use? In most languages no.\n\nFinal check of the helper ex: `ex rollingmax_from [2 3 2 3 4 2] 1 = [2 3 3 3 4 4]`. Correct.\n\nOutput code block only.",
-   "code": "fn rollingmax numbers:list i64 -> list i64\n doc \"From a given list of integers, generate a list of rolling maximum element found until given moment\\nin the sequence.\"\n ex rollingmax [1 2 3 2 3 4 2] = [1 2 3 3 3 4 4]\n match numbers\n  [] -> []\n  x :: xs -> x :: rollingmax_from xs x\n\nfn rollingmax_from numbers:list i64 best:i64 -> list i64\n doc \"Rolling maxima of the remaining numbers, continuing from the largest value best seen so far.\"\n ex rollingmax_from [2 3 2 3 4 2] 1 = [2 3 3 3 4 4]\n match numbers\n  [] -> []\n  x :: xs -> (larger x best) :: rollingmax_from xs (larger x best)\n\nfn larger a:i64 b:i64 -> i64\n doc \"Returns the larger of two integers.\"\n ex larger 1 2 = 2\n if a > b then a else b\n"
+   "reasoning_tokens": 11660,
+   "reasoning_tail": " on lists.\n\nI'll go with patterns; it feels more \"spec-like\" given constructors `some`, `none`, `empty`.\n\nMaybe the empty list expression `empty str` suggests the empty-list pattern is `empty`? Like in expressions you write `empty str` to supply type, but in patterns you'd write `empty`. And non-empty pattern maybe `[s ...rest]`. Hmm.\n\nIf I use a guard with `len strings == 0` instead of empty pattern, then only need to destructure non-empty. Could avoid by using `head`/`tail` after guard. But still need option match.\n\nCould define everything with `if` and builtins `len`, `nth`:\n```\nlet go i:int best:opt str -> opt str\n```\nNo.\n\nOkay, final decision: ML-style `[]` and `s :: rest`, `match`, `|`, `->`, `if then else`. This is the most internally consistent guess.\n\nWait, one more consideration: maybe the language uses `->` for match arms as well as function types, which is fine.\n\nI'll output.",
+   "code": "fn longest strings:list str -> opt str\n doc \"Out of list of strings, return the longest one. Return the first one in case of multiple\nstrings of the same length. Return None in case the input list is empty.\"\n ex longest empty str = none str\n ex longest [\"a\" \"b\" \"c\"] = some \"a\"\n ex longest [\"a\" \"bb\" \"ccc\"] = some \"ccc\"\n go strings (none str)\n\nfn better current:opt str candidate:str -> opt str\n doc \"Keep the longer of current and candidate, preferring current on a tie.\"\n ex better (none str) \"a\" = some \"a\"\n ex better (some \"aaa\") \"bb\" = some \"aaa\"\n ex better (some \"ab\") \"cd\" = some \"ab\"\n match current\n  | none -> some candidate\n  | some old -> if len candidate > len old then some candidate else current\n\nfn go strings:list str best:opt str -> opt str\n doc \"Walk the list, keeping the longest string seen so far.\"\n ex go empty str (none str) = none str\n ex go [\"a\" \"bb\"] (none str) = some \"bb\"\n match strings\n  | [] -> best\n  | s :: rest -> go rest (better best s)\n"
   }
  },
  "queue": [
