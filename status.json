@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:43:32+00:00",
+ "at": "2026-12-07T14:47:51+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 62,
+  "done": 70,
   "total": 156,
-  "first_pass": 58,
-  "final_pass": 61,
+  "first_pass": 66,
+  "final_pass": 69,
   "last": {
-   "problem": "HumanEval_33_sort_third",
+   "problem": "HumanEval_35_max_element",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5265,
-   "reasoning_tail": " p idxs\nlet vs sort picked\nmap lam i if == 0 % i 3 getthird vs i nth l i range 0 len l\n\nT005: `picked` no conflict. Fine.\n\nBut hold on: `filter lam x == 0 % x 3 range 0 len l` — the lambda body `== 0 % x 3` then `range 0 len l` as filter's second arg. Parsing: `lam x` body is E; how does parser know where lambda body ends? Via arity: `==` takes 2 args: `0` and `% x 3`; `%` takes 2: x, 3. Then lam is done, and `range` starts next arg of filter. This requires arity-driven parse, which spec says \"No parens; arity from signatures/ctors/builtins.\" So yes.\n\nPotential ambiguity: `filter lam x == 0 % x 3 range 0 len l`: after `lam x`, the body is the next expression `== 0 % x 3`. Since `==` eats 2 args and `%` eats 2, body ends. Then filter gets `range 0 len l`. Good. Similar patterns in examples: `filter lam i > else at xs i 0 t range 0 len xs`. Yes exactly. Good.\n\nFinal answer only code block.",
-   "code": "fn getthird s:list i64 i:i64 -> i64\n ex getthird [9 8 7] 3 = 8\n nth s / i 3\nfn sortthird l:list i64 -> list i64\n doc \"This function takes a list l and returns a list l' such that\\nl' is identical to l in the indicies that are not divisible by three, while its values at the indicies that are divisible by three are equal\\nto the values of the corresponding indicies of l, but sorted.\"\n ex sortthird [1 2 3] = [1 2 3]\n ex sortthird [5 6 3 4 8 9 2] = [2 6 3 4 8 9 5]\n let idxs filter lam x == 0 % x 3 range 0 len l\n let picked map lam p nth l p idxs\n let vs sort picked\n map lam i if == 0 % i 3 getthird vs i nth l i range 0 len l\n"
+   "reasoning_tokens": 1369,
+   "reasoning_tail": "fold`. Good.\n\nWould this be considered \"body\" with no helper? yes.\n\nBut maybe simpler without empty handling. We can include.\n\nWait, `len` works on list. For empty list, fold over `slice l 1 len l` maybe slice empty list returns [] fine. Return nth l 0 only if nonempty. So no trap for empty.\n\nBut semantics of max on list with all negative okay.\n\nNeed possibly \"fold lam a x max a x nth l 0 slice l 1 len l\" parse. `fold` arity 3: arg1 `lam a x max a x`, arg2 `nth l 0`, arg3 `slice l 1 len l`. The lam body `max a x`: max takes 2 args, done. Good. But `nth l 0` is seed. Fine.\n\nWould `nth l 0` for one-element list returns first; fold over empty returns seed. Good.\n\nAnswer just code. Ensure no markdown besides code block. The instruction \"Answer with the complete code in one ```aleph block and nothing else.\" So output only block.\n\nNeed maybe `doc` line order after signature. yes.\n\nLet's final.",
+   "code": "fn maxelement l:list i64 -> i64\n doc \"Return maximum element in the list.\"\n ex maxelement [1 2 3] = 3\n ex maxelement [5 3 -5 2 -3 3 9 0 123 1 -10] = 123\n if == len l 0 0 fold lam a x max a x nth l 0 slice l 1 len l\n"
   }
  },
  "queue": [
