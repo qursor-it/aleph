@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:28:05+00:00",
+ "at": "2026-12-07T09:29:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 9,
+  "done": 11,
   "total": 30,
-  "first_pass": 8,
-  "final_pass": 8,
+  "first_pass": 10,
+  "final_pass": 10,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
+   "problem": "HumanEval_60_sum_to_n",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 505,
-   "reasoning_tail": "d helper? We can just body. Yet maybe they want helper functions if used; not necessary. Complete code one block only. Need ensure no extra. Should we add a helper `halve`? Not needed. Keep minimal. But requirement \"Keep its header, doc and ex lines\" - keep exact lines. Add body.\n\nCheck `ex trianglearea 5 3 = 7.5` expected f64. Computation: `* tof a tof h` = 15.0 / 2.0 = 7.5. Good.\n\nPotential issue: Aleph parser no parens, operator arity 2. Function application left-associative? `* tof a tof h` parse as `* (tof a) (tof h)` because arity from signatures: tof 1, * 2. Standard prefix. Good.\n\nCould use `tof * a h`? `* a h` i64 then tof = 15.0; / 2.0. That is simpler: `/ tof * a h 2.0`. Both valid. But multiplication overflow? Given i64 maybe. tof each avoids overflow before conversion? Actually `tof * a h` can overflow. Better `* tof a tof h`. Area of triangle. Good.\n\nAnswer only code block.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
+   "reasoning_tokens": 404,
+   "reasoning_tail": "t nested no parens: `if < n 1 0 + n sumton - n 1`. If n<=1, return n if n=1 -> 1; if n=0 -> 0? n could negative, sum should probably 0. Simpler: `if < n 1 0 + n sumton - n 1`. For n=1 -> 1. For n=0 -> 0. Good.\n\nNeed keep header doc ex lines. Add helper functions each with at least one ex line—optional. No helper needed.\n\nEnsure no parens needed. `+ n sumton - n 1` parses: `+` arity 2: n and `sumton - n 1`? Application grammar: `sumton - n 1` means sumton applied to `- n 1`? Since arity known, `sumton` takes 1 arg, expression `- n 1`. Fine.\n\nBody line indented one space per spec: one space = fn body line. Each body line starts with one space. So:\n\n```\nfn sumton n:i64 -> i64\n doc \"...\"\n ex ...\n if < n 1 0 + n sumton - n 1\n```\n\nPotential T005 / ambiguity: local names not issue. Use no parens.\n\nCheck `if` is expression with condition `< n 1`, then 0 else `+ n sumton - n 1`.\n\nCode block only.",
+   "code": "fn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n if < n 1 0 + n sumton - n 1\n"
   }
  },
  "queue": [
