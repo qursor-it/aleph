@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:23:02+00:00",
+ "at": "2026-12-07T09:28:05+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 3,
+  "done": 9,
   "total": 30,
-  "first_pass": 3,
-  "final_pass": 3,
+  "first_pass": 8,
+  "final_pass": 8,
   "last": {
-   "problem": "HumanEval_4_mean_absolute_deviation",
+   "problem": "HumanEval_45_triangle_area",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1755,
-   "reasoning_tail": "type/variant names unique, not builtin/type\". `mean` is not builtin. `sumf` okay. `absdev` not needed.\n\nLet's examine expression `abs - x m`: abs has signature T->T. `- x m` same numeric. Good.\n\nCould also calculate absolute deviations via filter? no.\n\nNeed maybe `mean` division: `/ sumf xs tof len xs`. `/` first `sumf xs`, second `tof len xs`. Good.\n\nNeed ensure `tof` only i64->f64. len xs type i64. Good.\n\nPotential T005: binders in lambda cannot reuse a param/local/fn/ctor/builtin name. In target body, let `m`, lambda binders `a x`. Are `a` or `x` builtin? no. But helper `sumf` has lambda `a x`. Fine. `mean` etc.\n\nT005 says params/lets/binders may not reuse a param/local/fn/ctor/builtin name. Is local `m` conflicting with helper param? no. Is `total` not used elsewhere. Good.\n\nNeed maybe `ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0` existing exactly. Keep.\n\nOutput only code block.",
-   "code": "fn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n let m mean numbers\n let total fold lam a x + a abs - x m 0.0 numbers\n / total tof len numbers\nfn sumf xs:list f64 -> f64\n ex sumf [1.0 2.0 3.0] = 6.0\n fold lam a x + a x 0.0 xs\nfn mean xs:list f64 -> f64\n ex mean [1.0 2.0 3.0] = 2.0\n / sumf xs tof len xs\n"
+   "reasoning_tokens": 505,
+   "reasoning_tail": "d helper? We can just body. Yet maybe they want helper functions if used; not necessary. Complete code one block only. Need ensure no extra. Should we add a helper `halve`? Not needed. Keep minimal. But requirement \"Keep its header, doc and ex lines\" - keep exact lines. Add body.\n\nCheck `ex trianglearea 5 3 = 7.5` expected f64. Computation: `* tof a tof h` = 15.0 / 2.0 = 7.5. Good.\n\nPotential issue: Aleph parser no parens, operator arity 2. Function application left-associative? `* tof a tof h` parse as `* (tof a) (tof h)` because arity from signatures: tof 1, * 2. Standard prefix. Good.\n\nCould use `tof * a h`? `* a h` i64 then tof = 15.0; / 2.0. That is simpler: `/ tof * a h 2.0`. Both valid. But multiplication overflow? Given i64 maybe. tof each avoids overflow before conversion? Actually `tof * a h` can overflow. Better `* tof a tof h`. Area of triangle. Good.\n\nAnswer only code block.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
   }
  },
  "queue": [
