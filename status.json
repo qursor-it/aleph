@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:09:51+00:00",
+ "at": "2026-12-07T09:11:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 23,
+  "done": 24,
   "total": 30,
   "first_pass": 20,
-  "final_pass": 22,
+  "final_pass": 23,
   "last": {
-   "problem": "HumanEval_123_get_odd_collatz",
-   "first": "pass",
+   "problem": "HumanEval_124_valid_date",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 3793,
-   "reasoning_tail": ".\n\nNow, one subtlety: In `cat [n] collatzodds + * n 3 1`, the second arg to cat is `collatzodds + * n 3 1`. `collatzodds` arity1 consumes `+ * n 3 1`. `+` arity2 consumes `* n 3` and `1`. Good. So `3*n+1`. But `* n 3` is n*3. Good.\n\nNow, if n odd and n>1, `3n+1` is even, but we don't care. Good.\n\nNow, let's think about memory/performance: Building list recursively with cat [n] each odd; cat list maybe O(length) but fine.\n\nAlternative accumulator to avoid repeated concatenation, but not needed.\n\nNow, final answer. Need include exact doc. I'll produce code. Ensure no extra text.\n\nLet's maybe verify with ex `collatzodds 5 = [5 1]`: At n=5, base false, even false, returns `cat [5] collatzodds 16`. collatzodds 16: even -> collatzodds 8 -> 4 -> 2 -> 1 -> [1]. So cat [5] [1] = [5 1]. Good. Sort [5 1] -> [1 5]. Matches.\n\nNow, possible issue: `sort` may compare i64 numerically. yes.\n\nNow, answer.",
-   "code": "fn collatzodds n:i64 -> list i64\n ex collatzodds 5 = [5 1]\n ex collatzodds 1 = [1]\n if == n 1 [1] if == % n 2 0 collatzodds / n 2 cat [n] collatzodds + * n 3 1\n\nfn getoddcollatz n:i64 -> list i64\n doc \"Given a positive integer n, return a sorted list that has the odd numbers in collatz sequence.\\n\\nThe Collatz conjecture is a conjecture in mathematics that concerns a sequence defined\\nas follows: start with any positive integer n. Then each term is obtained from the\\nprevious term as follows: if the previous term is even, the next term is one half of\\nthe previous term. If the previous term is odd, the next term is 3 times the previous\\nterm plus 1. The conjecture is that no matter what value of n, the sequence will always reach 1.\\n\\nNote:\\n    1. Collatz(1) is [1].\\n    2. returned list sorted in increasing order.\\n\\nFor example:\\ngetoddcollatz(5) returns [1, 5] # The collatz sequence for 5 is [5, 16, 8, 4, 2, 1], so the odd numbers are only 1, and 5.\"\n ex getoddcollatz 5 = [1 5]\n sort collatzodds n\n"
+   "rounds": 2,
+   "reasoning_tokens": 10613,
+   "reasoning_tail": "ypo: dayok signature `ms:str ds:str`. In body use `ms` and `ds`. Good.\nEx line `ex dayok \"01\" \"31\" = true`; second `ex dayok \"02\" \"30\" = false`. Good.\n\nNow, canonical order sorting by name: `dayok`, `digits`, `maxday`, `monthok`, `validdate`. But lexicographic: \"dayok\" < \"digits\" because 'a' < 'i'. \"digits\" < \"maxday\", \"maxday\" < \"monthok\" because 'a' vs 'o' at second char? \"maxday\" m a, \"monthok\" m o, yes. \"monthok\" < \"validdate\". Good.\n\nNow, could F001 also want `validdate` doc/ex lines to remain exactly as before? Yes.\n\nLet's produce final code in one aleph block. Ensure no blank lines between functions. However, code readability aside. Need maybe blank line between functions is non-canonical. Remove.\n\nOne more thought: The canonical output in error has no blank lines, but maybe it's just JSON string missing blank lines due to how canonical is generated; we should match.\n\nLet's final.",
+   "code": "fn dayok ms:str ds:str -> bool\n ex dayok \"01\" \"31\" = true\n ex dayok \"02\" \"30\" = false\n and digits ms 2 and digits ds 2 and >= else int ds 0 1 <= else int ds 0 maxday else int ms 0\nfn digits s:str n:i64 -> bool\n ex digits \"03\" 2 = true\n ex digits \"3\" 2 = false\n and == len s n isok int s\nfn maxday m:i64 -> i64\n ex maxday 1 = 31\n ex maxday 2 = 29\n if == m 2 29 if or == m 4 or == m 6 or == m 9 == m 11 30 31\nfn monthok s:str -> bool\n ex monthok \"01\" = true\n ex monthok \"15\" = false\n and digits s 2 and >= else int s 0 1 <= else int s 0 12\nfn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date should be in the format: mm-dd-yyyy\"\n ex validdate \"03-11-2000\" = true\n ex va"
   }
  },
  "queue": [
