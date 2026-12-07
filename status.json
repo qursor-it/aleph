@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T18:58:45+00:00",
+ "at": "2026-12-07T19:03:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 31,
+  "done": 38,
   "total": 156,
-  "first_pass": 28,
-  "final_pass": 31,
+  "first_pass": 35,
+  "final_pass": 38,
   "last": {
-   "problem": "HumanEval_31_is_prime",
-   "first": "wrong",
+   "problem": "HumanEval_40_triples_sum_to_zero",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 6785,
-   "reasoning_tail": "e. Ensure canonical exactly no blank line. Our previous had blank line causing F001. The canonical string shows no blank line. So remove blank line.\n\nFix final body `not hasdiv n 3`. But check guard logic: If isprime 11, guards pass, result `not hasdiv 11 3` = not false = true. Good. For 9, not hasdiv 9 3 = not true = false. Good. For 2, guard true returns true. For 1 false. For 0 false.\n\nNeed maybe hasdiv helper returns false for n<2? only called with n>=3. Fine.\n\nCanonical maybe `not hasdiv n 3` printed as `not hasdiv n 3`. Good.\n\nNeed ensure no blank lines. Answer code only. Also maybe doc/ex order canonical: helper first fine; canonical output already started hasdiv. We should mimic exactly with `not`.\n\nCould alternatively change helper to `nodiv` with `if > d / n d true` etc. But minimal change.\n\nNeed consider whether canonical form requires no trailing spaces. Fine.\n\nLet's produce.",
-   "code": "fn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 9 3 = true\n ex hasdiv 9 2 = false\n if > d / n d false\n if == 0 % n d true\n hasdiv n + d 2\nfn isprime n:i64 -> bool\n doc \"Return true if a given number is prime, and false otherwise.\"\n ex isprime 6 = false\n ex isprime 101 = true\n ex isprime 11 = true\n ex isprime 13441 = true\n ex isprime 61 = true\n ex isprime 4 = false\n ex isprime 1 = false\n if < n 2 false\n if == n 2 true\n if == 0 % n 2 false\n not hasdiv n 3\n"
+   "rounds": 1,
+   "reasoning_tokens": 6613,
+   "reasoning_tail": " block. Let's write:\n\n```aleph\nfn scan l:list i64 i:i64 j:i64 k:i64 -> bool\n ex scan [-2 1 1 3] 0 1 3 = true\n if >= j k false\n let s + + nth l i nth l j nth l k\n if == 0 s true\n if < s 0 scan l i + j 1 k\n scan l i j - k 1\nfn tryi l:list i64 i:i64 -> bool\n ex tryi [-2 1 1 3] 0 = true\n if >= i - len l 2 false\n if scan l i + i 1 - len l 1 true\n tryi l + i 1\nfn triplessumtozero l:list i64 -> bool\n doc \"...\"\n ex ...\n tryi sort l 0\n```\n\nNo blank lines. Check doc string exactly includes newline escape. Yes.\n\nOne thought: T005 says params/lets/binders may not reuse a param/local/fn/ctor/builtin name. Our scan parameter `s`? No, let s local. Fine. `i`, `j`, `k`, `l` params not builtins. Function name `scan` not builtin. `tryi` no.\n\nPotential issue `let s` local may not be allowed to shadow? Not shadow.\n\nNow maybe canonical form prefers `let s + + nth l i nth l j nth l k` line. Fine.\n\nLet's final.",
+   "code": "fn scan l:list i64 i:i64 j:i64 k:i64 -> bool\n ex scan [-2 1 1 3] 0 1 3 = true\n if >= j k false\n let s + + nth l i nth l j nth l k\n if == 0 s true\n if < s 0 scan l i + j 1 k\n scan l i j - k 1\nfn tryi l:list i64 i:i64 -> bool\n ex tryi [-2 1 1 3] 0 = true\n if >= i - len l 2 false\n if scan l i + i 1 - len l 1 true\n tryi l + i 1\nfn triplessumtozero l:list i64 -> bool\n doc \"triplessumtozero takes a list of integers as an input.\\nit returns True if there are three distinct elements in the list that\\nsum to zero, and False otherwise.\"\n ex triplessumtozero [1 3 5 0] = false\n ex triplessumtozero [1 3 -2 1] = true\n ex triplessumtozero [1 2 3 7] = false\n ex triplessumtozero [2 4 -5 3 9 7] = true\n ex triplessumtozero [1] = false\n tryi sort l 0\n"
   }
  },
  "queue": [
