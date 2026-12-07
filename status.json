@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T18:06:48+00:00",
+ "at": "2026-12-07T18:11:05+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-125"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "2",
-  "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 237,
-  "total": 156,
-  "first_pass": 210,
-  "final_pass": 229,
-  "last": {
-   "problem": "HumanEval_162_string_to_md5",
-   "first": "error",
-   "final": "error",
-   "rounds": 1,
-   "reasoning_tokens": 32000,
-   "reasoning_tail": "",
-   "code": ""
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-125",
