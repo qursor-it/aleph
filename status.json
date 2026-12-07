@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:09:19+00:00",
+ "at": "2026-12-07T03:14:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 68,
+  "done": 70,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_71_triangle_area",
+   "problem": "HumanEval_73_smallest_change",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 3375,
-   "reasoning_tail": ".\n\nAlternatively use `round` builtin. I'll define round2 with `floor (x * 100.0 + 0.5) / 100.0`, assuming floor returns f64. If floor returns i64 (like Rust f64::floor returns f64), fine.\n\nCurried application: `floor (x * 100.0 + 0.5) / 100.0` — precedence: function application binds tighter, so `(floor (...)) / 100.0`. Good.\n\nisvalid precedence: `a + b > c && a + c > b && b + c > a`. Usually `+` tighter than `>`, `>` tighter than `&&`. Good.\n\nMaybe parentheses safer: `(a + b > c) && (a + c > b) && (b + c > a)`.\n\nIn body, condition `if isvalid a b c { ... } else { ... }` — parse of `isvalid a b c {` could confuse block with argument? In Haskell-like, braces after application ambiguous. Usually newline/indent resolves. Safer: `if (isvalid a b c) { ... }`. But `(isvalid a b c)` is same. Fine.\n\nLet me write.\n\nAlso the header lines indentation none, body braces.\n\nHelpers before main.\n\nFinal.",
-   "code": "fn isvalid a:i64 b:i64 c:i64 -> bool\n ex isvalid 3 4 5 = true\n ex isvalid 1 2 10 = false\n ex isvalid 1 1 1 = true\n{\n  (a + b > c) && (a + c > b) && (b + c > a)\n}\n\nfn round2 x:f64 -> f64\n ex round2 6.0 = 6.0\n ex round2 2.345 = 2.35\n ex round2 0.001 = 0.0\n{\n  floor (x * 100.0 + 0.5) / 100.0\n}\n\nfn trianglearea a:i64 b:i64 c:i64 -> f64\n doc \"Given the lengths of the three sides of a triangle. Return the area of\nthe triangle rounded to 2 decimal points if the three sides form a valid triangle.\nOtherwise return -1\nThree sides make a valid triangle when the sum of any two sides is greater\nthan the third side.\nExample:\"\n ex trianglearea 3 4 5 = 6.0\n ex trianglearea 1 2 10 = -1.0\n{\n  if isvalid a b c {\n    let x = a as f64\n    let y = b as f64\n    let z = c as f64\n    let s = (x + y + z) / 2.0\n    round2 (sqrt (s * (s - x) * (s - y) * (s - z)))\n  } else {\n    -1.0\n  }\n}\n"
+   "reasoning_tokens": 9284,
+   "reasoning_tail": " at same indentation as `match`, yes.\n\nNested match:\n```\n  | x :: xr ->\n      match ys with\n      | [] -> 0\n      | y :: yr ->\n          (if x = y then 0 else 1) + count_mismatches xr yr\n```\nIn ML, after `->` expression can be on next line indented. Good.\n\nCould the parser dislike `(if ...)` parentheses around if expression? Many languages allow parenthesized expr. If not, extra parentheses usually okay. To be safe, remove parentheses: `if x = y then 0 else 1 + count_mismatches xr yr` would parse as `if ... then 0 else (1 + ...)` due precedence, wrong. So parentheses needed, or use `let`:\n```\n          let mismatch = if x = y then 0 else 1\n          mismatch + count_mismatches xr yr\n```\nBut let syntax unknown. Parentheses likely valid.\n\nWhat if `if` is not an expression but statement? Then fail anyway.\n\nOne more alternative: Use `match x = y with | true -> 0 | false -> 1`? no.\n\nOk final.",
+   "code": "fn reverse_acc acc:list i64 xs:list i64 -> list i64\n  ex reverse_acc [] [1 2 3] = [3 2 1]\n  match xs with\n  | [] -> acc\n  | x :: rest -> reverse_acc (x :: acc) rest\n\nfn count_mismatches xs:list i64 ys:list i64 -> i64\n  ex count_mismatches [1 2] [1 3] = 1\n  match xs with\n  | [] -> 0\n  | x :: xr ->\n      match ys with\n      | [] -> 0\n      | y :: yr ->\n          (if x = y then 0 else 1) + count_mismatches xr yr\n\nfn smallestchange arr:list i64 -> i64\n  doc \"Given an array arr of integers, find the minimum number of elements that\\nneed to be changed to make the array palindromic. A palindromic array is an array that\\nis read the same backwards and forwards. In one change, you can change one element to any other element.\\n\\nFor example:\"\n  ex smallestchange [1 2 3 5 4 7 9 6] = 4\n  ex smallestchange [1 2 3 4 3 2 2] = 1\n  ex smallestchange [1 2 3 2 1] = 0\n  count_mismatches arr (reverse_acc [] arr) / 2\n"
   }
  },
  "queue": [
