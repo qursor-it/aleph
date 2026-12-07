@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T11:47:20+00:00",
+ "at": "2026-12-07T11:52:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 39,
+  "done": 43,
   "total": 30,
-  "first_pass": 37,
-  "final_pass": 38,
+  "first_pass": 41,
+  "final_pass": 42,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
+   "problem": "HumanEval_72_will_it_fly",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 542,
-   "reasoning_tail": "(tof h)) 2.0` likely. `* tof a tof h` indeed * takes two args: `tof a` and `tof h`, since tof unary. Good.\n\nCould also `tof / * a h 2` but / i64 -> i64 truncates, not correct. So above.\n\nNeed ensure ex line: existing `ex trianglearea 5 3 = 7.5`. Body.\n\nShould we add helper? No need. But requirement \"any helper functions (each with at least one ex line)\" means if we add, include ex. We won't.\n\nNeed answer complete code in one aleph block and nothing else. Let's verify syntax spacing: canonical doc line \" doc ...\" one space. ex lines \" ex ...\". Body line \" / * tof a tof h 2.0\".\n\nPotential issue: `tof` generic? signature i64->f64. Fine. `*` f64 f64. `/` f64 f64 -> f64.\n\nCheck evaluation: a=5 h=3 -> tof 5=5.0, tof 3=3.0, * =15.0, /2.0=7.5. Good.\n\nNeed maybe `f64` division operator same numeric. Yes.\n\nOne concern: Function body <=1 doc, ex+, let/do/if*, one result E. Fine.\n\nAnswer only block.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
+   "reasoning_tokens": 6455,
+   "reasoning_tail": "+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"`\n\nNote \"it's\" apostrophe. Good.\n\nNow, should the body be `and == show q show rev q <= sum q w` or perhaps `and == show q show rev q and <= sum q w true`? No, `and` takes two args: first is `==...`, second is `<=...`. Good.\n\nLet me think of Aleph parse: operators are prefix notation with no parentheses. The parser likely uses signatures/arity to parse expressions. For a top-level body final expression `and == show q show rev q <= sum q w`, how does it know where first arg of `and` ends? It parses `==` with 2 args; first arg `show q` (show arity 1), second arg `show rev q` (show arity 1). Then first arg of and complete. Then second arg `<=` with 2 args, `sum q` and `w`. Works.\n\nAny possibility `show` is generic and its arity known 1. yes.\n\nI'll answer that.",
+   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and == show q show rev q <= sum q w\n"
   }
  },
  "queue": [
