@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T01:08:53+00:00",
+ "at": "2026-12-07T01:13:56+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 14,
+  "done": 16,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_13_greatest_common_divisor",
+   "problem": "HumanEval_15_string_sequence",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 5712,
-   "reasoning_tail": "syntax `ex f 3 5 = 1` also uses `=`. Reusing `=` for body would be consistent: `= expr` is \"function equals\". I lean slightly toward the bare indented body because the prompt says \"add the body\" and ex lines already carry `=`, plus the header uses `->` not `=`.\n\nHmm, actually if the language were expression-body, the typical signature is `fn f a:i64 -> i64 = expr` (like Rust-ish/Gleam-ish). But here doc/ex in between suggests separate block. \n\nLet me think about `check.rs` and `interp.rs`: tests `NAME.aph` with expected stdout. `ex` lines might be executed by an `aleph test`? Hmm.\n\nI'll finalize with bare indented expression using `if then else`.\n\nShould the body line be indented with one space or two? The prompt continuation lines use one space. Use one space consistently. Actually to be safe, maybe use one space (same as doc/ex) since that's what's shown.\n\nFinal answer code block only.",
-   "code": "fn greatestcommondivisor a:i64 b:i64 -> i64\n doc \"Return a greatest common divisor of two integers a and b\"\n ex greatestcommondivisor 3 5 = 1\n ex greatestcommondivisor 25 15 = 5\n if b == 0 then a else greatestcommondivisor b (a % b)\n"
+   "reasoning_tokens": 9696,
+   "reasoning_tail": "body? The given lines had one space. To \"keep its header, doc and ex lines\", I'll copy exactly with one leading space. Body then one leading space too? If indentation-sensitive, doc/ex at one space and body at one space would make body appear as an annotation-level line, possibly wrong; body might need greater indentation than annotations. But annotations are also inside the function. Hmm.\n\nIn the prompt, lines:\n```\nfn stringsequence n:i64 -> str\n doc \\\"...\\\"\n ex stringsequence 0 = \\\"0\\\"\n ex stringsequence 5 = \\\"0 1 2 3 4 5\\\"\n```\nExactly one space. Maybe formatting collapsed 2 spaces to 1 in the user message? It shows literal `\\n doc` with one space. Keep one.\n\nFor body, I'll use two spaces to distinguish from annotations? That's ugly. Maybe all function contents are indented one level; annotations and body same. Then one space for body. I'll use one space for consistency.\n\nFinal answer.",
+   "code": "fn stringsequence n:i64 -> str\n doc \"Return a string containing space-delimited numbers starting from 0 upto n inclusive.\"\n ex stringsequence 0 = \"0\"\n ex stringsequence 5 = \"0 1 2 3 4 5\"\n if n = 0 then \"0\" else stringsequence (n - 1) + \" \" + to_str n\n"
   }
  },
  "queue": [
