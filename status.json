@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T04:18:11+00:00",
+ "at": "2026-12-07T04:23:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-117"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "aleph",
+  "spec": "llms.txt",
+  "rep": "3",
+  "out": "experiments/results/EXP-002-e2-base.jsonl",
+  "done": 73,
+  "total": 30,
+  "first_pass": 65,
+  "final_pass": 72,
+  "last": {
+   "problem": "HumanEval_72_will_it_fly",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 2015,
+   "reasoning_tail": "g begins `show rev q`; show arity 1 consumes `rev q`; then returns. It won't consume `<=` because show done. So okay.\n\nCould add `let` to be safe? If we write:\n```\n let balanced == show q show rev q\n let total sum q\n and balanced <= total w\n```\nThis is clearer and avoids ambiguity. Aleph body allows `let` lines, then result. `let` inferred. This is valid. Need ensure `let` name not conflict with builtin/params: balanced, total okay (total maybe no builtin; builtins list doesn't include total, okay). Then result `and balanced <= total w`. This is robust. Let's use body with let lines. But `let balanced == show q show rev q`: let inferred bool. `let total sum q`: i64. Then `and balanced <= total w`. Good. Does `let` line syntax allow expression after name? yes examples `let text try read ...`, `let n try plus ...`, `let p shift ...`. So yes.\n\nNeed maybe doc is huge; okay.\n\nFinal code only.",
+   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n let balanced == show q show rev q\n let total sum q\n and balanced <= total w\n"
+  }
+ },
  "queue": [
   {
    "id": "T-117",
@@ -87,10 +106,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T04:17:59+00:00",
-   "thinking": "thon harness tests that count? The full check is cargo only. The task says \"full check (cargo fmt, clippy, test)\". Green.\n\nLet me look at the git status more: `.agent-tmp/` is gitignored. Working tree clean.\n\nOK here's another angle: The prompt says \"If anything is red, your task this run is to make it green.\" It's green, so proceed. \"Otherwise pick the first unchecked task in TASKS.md that is not BLOCKED.\" So the instruction is unambiguous: T-115.\n\nI'll respect the quota hold but still make progress. The most defensible: read the E2 card and T-115 requirements, verify the offline tooling is ready (run surface tests, harness tests offline), then attempt the run with a bounded scope that fits, committing partial logs. But quota...\n\nActually, you know what, let me check whether there's a quota/credits file or a recent note about quota being restored. Let me grep PROGRESS/inbox for \"quota\".",
-   "last_tool": "bash: cd <percorso> && grep -rniE \"quota\" PROGRESS.md inbox/ TASKS.md | tail -20",
-   "files_changed": 0
+   "updated": "2026-12-07T04:20:26+00:00",
+   "thinking": " make progress incrementally, I could run in chunks: e.g., limit 10 sessions at a time with timeout 1800, then continue. But the runner doesn't have a \"max sessions\" option besides --limit which slices the problem list (not remaining). Actually --limit N takes first N problems of the (filtered) list; combined with done-skipping, it would still skip done and run up to N remaining? No: probs = probs[:N] then skip done. If first N are already done, it runs 0. Not good for chunking.\n\nI'll just run the whole 23 with a 90-min timeout. If it exceeds, partial is committed and resumable.\n\nLet me start. I'll capture output to the log and also show tail.\n\nActually, one concern: the harness `session` does 5 rounds per problem and hidden scoring. 23 problems. Fine.\n\nLet me also make sure the opencode backend config dir `.agent-tmp/exp002-oc` is set up. It was used before; should be fine.\n\nLet me run.",
+   "last_tool": "bash: cd <percorso> && date -u && ONLY=$(paste -sd, experiments/devprobe/sample30.txt) && timeout 5400 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/",
+   "files_changed": 1
   }
  ]
 }
