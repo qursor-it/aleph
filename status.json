@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T23:00:19+00:00",
+ "at": "2026-12-07T23:05:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 76,
+  "done": 83,
   "total": 156,
-  "first_pass": 67,
-  "final_pass": 75,
+  "first_pass": 73,
+  "final_pass": 82,
   "last": {
-   "problem": "HumanEval_79_decimal_to_binary",
+   "problem": "HumanEval_86_anti_shuffle",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1714,
-   "reasoning_tail": "xample `print show above cat [5 1] map lam x * x 3 [3] 4` parse maybe above (cat [5 1] (map lam... [3])) 4? Hmm. But nested cats common.\n\nAlternative avoid ambiguity: `cat \"db\" cat tobinary decimal \"db\"`? That also nested. We can also compute `let`? For body no need.\n\nLet's ensure no leading spaces for fn line? Source col 0 item, one space fn body line. We'll have `fn tobinary` at col 0, body one space. Good. Blank lines fine.\n\nOne concern: ex lines for helper must be hermetic, no effects. yes.\n\nCould add decimaltobinary 0 ex maybe helpful but user said keep ex lines; can add? \"Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" Could add ex but not necessary. Maybe adding `ex decimaltobinary 0 = \"db0db\"`? Not in required. Keep only given to avoid altering? It says keep, adding might be okay. We'll keep exactly.\n\nNeed complete code.",
-   "code": "fn tobinary n:i64 -> str\n ex tobinary 0 = \"0\"\n ex tobinary 15 = \"1111\"\n if < n 2 show n cat tobinary / n 2 show % n 2\n\nfn decimaltobinary decimal:i64 -> str\n doc \"You will be given a number in decimal form and your task is to convert it to\\nbinary format. The function should return a string, with each character representing a binary\\nnumber. Each character in the string will be '0' or '1'.\\n\\nThere will be an extra couple of characters 'db' at the beginning and at the end of the string.\\nThe extra characters are there to help with the format.\\n\\nExamples:\"\n ex decimaltobinary 15 = \"db1111db\"\n ex decimaltobinary 32 = \"db100000db\"\n cat cat \"db\" tobinary decimal \"db\"\n"
+   "reasoning_tokens": 2654,
+   "reasoning_tail": "\" = \"ehllo\"\n join sort split w \"\" \"\"\n```\n\nNeed be careful doc string contains \"For example:\" preceded by `\\n\\n`? The prompt doc:\ndoc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\nSo keep same.\n\nPotential issue in Aleph, doc must be exactly one doc before ex/body. Fine.\n\nPotential issue helper `sortword` might be considered a ctor? No.\n\nOne more thought: The function `antishuffle` body uses `split s \" \"` which for a string with multiple spaces yields empty words. Sorting empty word with `split \"\" \"\"` returns []; join [] \"\" -> \"\". So preserving. Good.\n\nNeed only one code block. Let's answer.",
+   "code": "fn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join map @sortword split s \" \" \" \"\nfn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n join sort split w \"\" \"\"\n"
   }
  },
  "queue": [
