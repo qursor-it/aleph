@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T21:36:05+00:00",
+ "at": "2026-12-07T21:38:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 18,
+  "done": 20,
   "total": 156,
-  "first_pass": 14,
-  "final_pass": 18,
+  "first_pass": 16,
+  "final_pass": 20,
   "last": {
-   "problem": "HumanEval_17_parse_music",
+   "problem": "HumanEval_19_sort_numbers",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4545,
-   "reasoning_tail": "ing \" \"` rather than fields? Consider hidden tests: possibly input \"o o| .|\" only. If there are multiple spaces, fields robust. If note tokens can contain spaces? no. fields safe. `fields` treats tabs/newlines as separators too, likely okay. If there are trailing spaces, split would produce empty token and wrong; fields avoids. So fields best.\n\nPotential hidden test might have note \"o|\" etc. Good.\n\nNow could the helper be named \"noteToBeats\"? ident lowercase only, so notevalue okay.\n\nLet's ensure no non-ASCII. All ASCII.\n\nOne more thought: In Aleph, `map @notevalue fields musicstring` - is `fields` partially applied? No, it will consume musicstring. Good.\n\nLet's now output code block only.\n\nBut wait, do we need to include ex for helper *and* parsemusic ex. yes.\n\nMaybe because task says \"add any helper functions (each with at least one ex line)\" if we add helper we comply.\n\nLet's produce.",
-   "code": "fn notevalue note:str -> i64\n ex notevalue \"o\" = 4\n ex notevalue \"o|\" = 2\n ex notevalue \".|\" = 1\n if == note \"o\" 4 if == note \"o|\" 2 1\n\nfn parsemusic musicstring:str -> list i64\n doc \"Input to this function is a string representing musical notes in a special ASCII format.\\nYour task is to parse this string and return list of integers corresponding to how many beats does each\\nnot last.\\n\\nHere is a legend:\\n'o' - whole note, lasts four beats\\n'o|' - half note, lasts two beats\\n'.|' - quater note, lasts one beat\"\n ex parsemusic \"o o| .| o| o| .| .| .| .| o o\" = [4 2 1 2 2 1 1 1 1 4 4]\n map @notevalue fields musicstring\n"
+   "reasoning_tokens": 2645,
+   "reasoning_tail": "returns list i64, okay.\n\nPotential semantic issue: `fields` builtin accepts str -> list str. Good.\n\nWhat about `val` if chain default 9, but if input \"zero\" etc. Good.\n\nCould use `else`? no.\n\nNeed each helper has at least one ex. Add ex lines before body. For `val`, maybe `ex val \"three\" = 3`; for word `ex word 3 = \"three\"`. They are check-clean. The doc line from original has newline escapes and apostrophes. Good.\n\nLet's output code only.\n\nWait, maybe the expected solution wants sorting words by numeric value but the input string might have repeated words. Sorting numbers and mapping back works with duplicates. Good.\n\nPotential issue: function names not reused. `sortnumbers` body references `val` and `word` defined after. In Aleph, can a function call one defined later? likely yes. Example main uses up defined earlier? Actually main after up. But order free declared. Good.\n\nLet's final.",
+   "code": "fn sortnumbers numbers:str -> str\n doc \"Input is a space-delimited string of numberals from 'zero' to 'nine'.\\nValid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\\nReturn the string with numbers sorted from smallest to largest\"\n ex sortnumbers \"three one five\" = \"one three five\"\n join map @word sort map @val fields numbers \" \"\n\nfn val w:str -> i64\n ex val \"three\" = 3\n if == w \"zero\" 0 if == w \"one\" 1 if == w \"two\" 2 if == w \"three\" 3 if == w \"four\" 4 if == w \"five\" 5 if == w \"six\" 6 if == w \"seven\" 7 if == w \"eight\" 8 9\n\nfn word n:i64 -> str\n ex word 3 = \"three\"\n if == n 0 \"zero\" if == n 1 \"one\" if == n 2 \"two\" if == n 3 \"three\" if == n 4 \"four\" if == n 5 \"five\" if == n 6 \"six\" if == n 7 \"seven\" if == n 8 \"eight\" \"nine\"\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T21:27:57+00:00",
-   "thinking": "ng × ~55s ≈ 2.26h; plus slow tail. ETA ~23:45-00:00 UTC. timeout 13000 ends 00:40 UTC. Should fit, maybe.\n\nGood. Continue polling. I'll check every ~10 min. Meanwhile, I might prepare the analysis script for the inbox (offline, uses only log). That's part of T-128's report, fine.\n\nLet me write the analysis script to /tmp (not repo) since it's a one-off. Actually, previous sessions may have similar scripts. For reproducibility, I could add to .agent-tmp (gitignored). But no need to commit. I'll compute after run with inline Python.\n\nPoll with sleep 600. To avoid shell termination message noise, set timeout slightly above sleep (e.g., sleep 540, timeout 560000). The metadata noise isn't a problem.\n\nActually, an important consideration: while waiting, should I do the inbox report skeleton? Fine later.\n\nLet me poll efficiently: one call with sleep 540 then stats. Repeat ~12 times until done.",
-   "last_tool": "bash: sleep 540; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log",
+   "updated": "2026-12-07T21:37:18+00:00",
+   "thinking": "At 21:37, 20 records: 12 sessions in 9.4 min ≈ 47s/session. Remaining 136 × 47s ≈ 1.8h → finish ~23:25 UTC, well within timeout. Good.\n\nContinue polling. I'll use fewer interactions: sleep 900 (15 min) per poll. Tool timeout 950000. While idle, nothing else to do. Maybe use time to draft the report structure mentally.\n\nPoll 21:52.",
+   "last_tool": "bash: sleep 900; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log",
    "files_changed": 1
   }
  ]
