@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T08:50:35+00:00",
+ "at": "2026-12-07T08:51:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 2,
+  "done": 5,
   "total": 30,
-  "first_pass": 2,
-  "final_pass": 2,
+  "first_pass": 5,
+  "final_pass": 5,
   "last": {
-   "problem": "HumanEval_2_truncate_number",
+   "problem": "HumanEval_29_filter_by_prefix",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3798,
-   "reasoning_tail": "art of the number.\"\n ex truncatenumber 3.5 = 0.5\n let whole tof else int nth split show number \".\" 0 0\n - number whole\n```\n\nNeed ensure `let whole` expression type: `tof else int ... 0`. `else` default 0 is i64; `tof` i64->f64. Good.\n\nLet's verify top-level parsing of `let whole tof else int nth split show number \".\" 0 0`:\n- `let` name `whole`, expression starts `tof`.\n- `tof` unary consumes `else ...` entire? `else` binary: first operand `int ...`, second `0`.\n- `int` unary consumes `nth ...`.\n- `nth` binary: first `split show number \".\"`, second `0`.\n- `split` binary: first `show number`, second `\".\"`.\nYes.\n\nThen `- number whole`.\n\nBut is `whole` allowed as local? yes.\n\nPotential issue: `int` of string with leading plus? Not.\n\nWhat about `show` for 3.5 produces `\"3.5\"`. Good.\n\nAlternatively could use `nth split show number \".\" 0` and `else` default. Good.\n\nNo helper. Answer only block.",
-   "code": "fn truncatenumber number:f64 -> f64\n doc \"Given a positive floating point number, it can be decomposed into\\nand integer part (largest integer smaller than given number) and decimals\\n(leftover part always smaller than 1).\\n\\nReturn the decimal part of the number.\"\n ex truncatenumber 3.5 = 0.5\n let whole tof else int nth split show number \".\" 0 0\n - number whole\n"
+   "reasoning_tokens": 115,
+   "reasoning_tail": "Need implement filterbyprefix list str prefix -> list str. Use filter lam s starts s prefix strings. No helper needed. Need check ex `filterbyprefix empty str \"a\" = empty str`. `empty str` is typed empty list. Function param strings:list str. `filter lam s starts s prefix strings`. starts builtin str,str->bool. Works.\n\nNo helper. But \"each with at least one ex line\" only if helper. Body just result.\n\nT005: lambda binder `s` fine. None.\n\nAnswer code only block.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
   }
  },
  "queue": [
