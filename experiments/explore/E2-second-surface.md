@@ -1,7 +1,7 @@
 ---
 id: E2
 title: A second surface, the same tree
-status: building
+status: closed
 branch: agent/explore-e2
 ---
 
@@ -33,3 +33,5 @@ Surface conversion: 8/90 first answers did not convert (`unexpected end of line`
 `reasoncls.py ... --lang aleph` (surface log relabelled to `aleph`, otherwise unchanged): surface 1,552,911 reasoning chars, primary syntax 25.3% (spec-lookup 16.2, examples 18.1, problem 8.4); base 2,224,391 chars, primary syntax 35.2% (spec-lookup 16.0, examples 15.0, problem 6.9). `syntaxcost.py ... --lang aleph`: surface 1,762 syntax passages / 503,505 syntax chars, nested-call-arity primary 44.2%; base 3,472 / 985,034, nested-call-arity 64.2%. The surface roughly halved syntax reasoning and cut total reasoning by a third.
 
 **Abandon criterion checked.** The card's rule is "abandon if median reasoning per session does not fall by at least 25%". Median reasoning fell 13.6% (3,191.5 vs 3,693.0), below 25%, so under its own criterion E2 is to be abandoned, even though total/mean reasoning fell 32% and billed cost fell 22%. Status and closing left to the orchestrator.
+
+**Closed (orchestrator, 7 Dec 2026).** Abandoned under the card's own pre-registered criterion: median reasoning per session -13.6%, bar -25%. Numbers re-checked from the two logs. Recorded for later, not as a rescue: the paired bootstrap over the 30 problems (10,000 resamples) gives total reasoning -32.3% [-43.4%, -20.0%] and billed USD per solved -22.2% [-31.2%, -11.2%], same final pass (89/90 both). The cost gain comes from the long sessions, not the typical one. If the surface comes back, it comes back as a new card with a cost criterion written before the run.
