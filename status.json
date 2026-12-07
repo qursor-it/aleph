@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:34:12+00:00",
+ "at": "2026-12-07T09:39:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 15,
+  "done": 21,
   "total": 30,
-  "first_pass": 14,
-  "final_pass": 14,
+  "first_pass": 20,
+  "final_pass": 20,
   "last": {
-   "problem": "HumanEval_78_hex_key",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1139,
-   "reasoning_tail": "A->bool),list A. `lam c contains ... c` one binder. Then len. Good.\n\nCheck `contains` treats bytes but digits ASCII. Fine.\n\nPotential issue `lam c` binder name c may conflict with type? no. c is ident. T005 no reuse. Fine.\n\nCould use helper but not needed. They may want any helper functions if added. No helper.\n\nNeed ensure doc string exactly includes newlines escaped. We'll use same. Answer only block. \n\nNeed consider if `filter` lambda expression body extends until list arg; `filter lam c contains \"2357BD\" c split num \"\"` parses as filter (lam c (contains \"2357BD\" c)) (split num \"\"). Lambda body likely one expression; okay. No parens. Good.\n\nCould there be ambiguity of `split num \"\"` as part of lam body? Arity: lam 1 binder, body expression. Since `contains` arity 2, `contains \"2357BD\" c` complete. Then next expression begins with `split` builtin, so body ends. Yes.\n\nLet's craft exact.",
-   "code": "fn hexkey num:str -> i64\n doc \"You have been tasked to write a function that receives\\na hexadecimal number as a string and counts the number of hexadecimal\\ndigits that are primes (prime number, or a prime, is a natural number\\ngreater than 1 that is not a product of two smaller natural numbers).\\nHexadecimal digits are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E, F.\\nPrime numbers are 2, 3, 5, 7, 11, 13, 17,...\\nSo you have to determine a number of the following digits: 2, 3, 5, 7,\\nB (=decimal 11), D (=decimal 13).\\nNote: you may assume the input is always correct or empty string,\\nand symbols A,B,C,D,E,F are always uppercase.\\nExamples:\"\n ex hexkey \"AB\" = 1\n ex hexkey \"1077E\" = 2\n ex hexkey \"ABED1A33\" = 4\n ex hexkey \"123456789ABCDEF0\" = 6\n ex hexkey \"2020\" = 2\n len filter lam c contains \"2357BD\" c split num \"\"\n"
+   "reasoning_tokens": 4580,
+   "reasoning_tail": "descends only, never > n-2, so i+1 always <= n-1. At i=0 guard. Good.\n\nPotential overflow none.\n\nLet's output.\n\nWait: Does Aleph allow `ex` line in helper `closest` with list literal and no type context? Function param expects list str so okay.\n\nOne subtlety: `ex closest [\"q\" \"u\" \"i\" \"c\" \"k\"] 3 = \"\"` — `\"\"` empty string type str. fine.\n\nDoc line: In prompt it's `doc \"You are given ... \\n...\"` etc. Need preserve exactly, including line breaks as `\\n` escapes. We'll include one line with all. Let's copy text:\n\n\"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n\nYes.\n\nNow final code only.",
+   "code": "fn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n closest cs - len cs 2\nfn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"E\" = true\n ex isvowel \"g\" = false\n contains \"aeiouAEIOU\" c\nfn iscons c:str -> bool\n ex iscons \"b\" = true\n ex iscons \"A\" = false\n ex iscons \"Z\" = true\n and not isvowel c contains \"bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ\" c\nfn closest cs:list str i:i64 -> str\n ex closest [\"y\" \"o\" \"g\" \"u\" \"r\" \"t\"] 4 = \"u\"\n ex closest [\"q\" \"u\" \"i\" \"c\" \"k\"] 3 = \"\"\n let n len cs\n if or < i 1 >= + i 1 n \"\" if and iscons nth cs - i 1 and isvowel nth cs i iscons nth cs + i 1 nth cs i closest cs - i 1\n"
   }
  },
  "queue": [
