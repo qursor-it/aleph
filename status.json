@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T05:22:00+00:00",
+ "at": "2026-12-07T05:27:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 93,
+  "done": 95,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_96_count_up_to",
+   "problem": "HumanEval_98_count_upper",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 751,
-   "reasoning_tail": "f i >= n then empty i64\n   else if isprime i then cons i (countupto_from (i + 1) n)\n   else countupto_from (i + 1) n\n```\n\nAnd isprime with helper:\n\n```\nfn isprime n:i64 -> bool\n doc \"True if n is prime.\"\n ex isprime 2 = true\n ex isprime 4 = false\n = if n < 2 then false else nodivisors 2 n\n\nfn nodivisors d:i64 n:i64 -> bool\n doc \"True if no d in [2, sqrt n] divides n.\"\n ex nodivisors 2 9 = false\n ex nodivisors 2 7 = true\n = if d * d > n then true\n   else if n % d == 0 then false\n   else nodivisors (d + 1) n\n```\n\nThe `%` might be `mod`. In many hypothetical languages `%` works. Alternatively use `rem`. I'll use `%`.\n\nAlso maybe function body uses `=`. Given `ex f x = y` uses `=`, defining with `=` seems plausible. Some languages use `{ ... }`. Hmm.\n\nFormat: keep header, doc and ex lines. I'll output doc/ex lines exactly as given.\n\nI'll keep it concise and consistent. Output only the block.",
-   "code": "fn countupto n:i64 -> list i64\n doc \"Implement a function that takes an non-negative integer and returns an array of the first n\\nintegers that are prime numbers and less than n.\\nfor example:\"\n ex countupto 5 = [2 3]\n ex countupto 11 = [2 3 5 7]\n ex countupto 0 = empty i64\n ex countupto 20 = [2 3 5 7 11 13 17 19]\n ex countupto 1 = empty i64\n ex countupto 18 = [2 3 5 7 11 13 17]\n = collect 2 n\n\nfn collect i:i64 n:i64 -> list i64\n doc \"Collect the primes in [i, n) in ascending order.\"\n ex collect 2 5 = [2 3]\n ex collect 4 4 = empty i64\n = if i >= n then empty i64\n   else if isprime i then cons i (collect (i + 1) n)\n   else collect (i + 1) n\n\nfn isprime n:i64 -> bool\n doc \"True when n is a prime number.\"\n ex isprime 2 = true\n ex isprime 15 = false\n = if n < 2 then false else nofactor 2 n\n\nfn nofactor d:i64 n:i64 -> bool\n doc \"True when no integer in [d, sqrt n] divides n.\"\n ex nofactor 2 7 = true\n ex nofactor 2 9 = false\n = if d * d > n then true\n   else if n % d == 0 then false\n   else nofactor (d + 1) n\n"
+   "reasoning_tokens": 2403,
+   "reasoning_tail": "So body with one leading space.\n\nLet me write with one-space indent matching.\n\nAlso boolean operators maybe `&&`/`||`. I'll use `and`/`or`—unknown. I'll use `&&` and `||`? Hmm. I'll pick `&&`/`||` as more conventional? But `and`/`or` reads better. No info.\n\nI'll go with `and`/`or`, and equality `==`.\n\nFinal answer only code block.\n\nActually, reconsider: maybe simpler to avoid helper index recursion and use a fold/loop. But recursion defined fine.\n\nI'll produce it.\n\nLet me make the helper doc/ex lines correct:\n- isuppervowel \"A\" = true, \"b\" = false.\n- countupperfrom \"aBCdEf\" 0 0 = 1: correct (index0 a no,1 B no,2 C no,3 d no,4 E yes,5 f no) = 1.\n- countupperfrom \"dBBE\" 0 0 = 0. I wrote 3 previously; fix to 0.\n\nGood.\n\nAlso possible that Aleph requires `else if` instead of nested else/if. I'll use `else if` chain maybe cleaner. But unknown parser. I'll use nested else with if.\n\nWrite final.",
+   "code": "fn isuppervowel c:str -> bool\n doc \"Returns true when c is an uppercase vowel.\"\n ex isuppervowel \"A\" = true\n ex isuppervowel \"b\" = false\n c == \"A\" or c == \"E\" or c == \"I\" or c == \"O\" or c == \"U\"\n\nfn countupperfrom s:str i:i64 acc:i64 -> i64\n doc \"Counts uppercase vowels at even indices of s, starting at index i.\"\n ex countupperfrom \"aBCdEf\" 0 0 = 1\n ex countupperfrom \"dBBE\" 0 0 = 0\n if i >= len s\n  acc\n else\n  if i % 2 == 0 and isuppervowel s[i]\n   countupperfrom s (i + 1) (acc + 1)\n  else\n   countupperfrom s (i + 1) acc\n\nfn countupper s:str -> i64\n doc \"Given a string s, count the number of uppercase vowels in even indices.\\n\\nFor example:\"\n ex countupper \"aBCdEf\" = 1\n ex countupper \"abcdefg\" = 0\n ex countupper \"dBBE\" = 0\n countupperfrom s 0 0\n"
   }
  },
  "queue": [
