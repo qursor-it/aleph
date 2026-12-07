@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T12:21:10+00:00",
+ "at": "2026-12-07T12:24:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 65,
+  "done": 71,
   "total": 30,
-  "first_pass": 57,
-  "final_pass": 64,
+  "first_pass": 63,
+  "final_pass": 70,
   "last": {
-   "problem": "HumanEval_29_filter_by_prefix",
+   "problem": "HumanEval_60_sum_to_n",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 277,
-   "reasoning_tail": " list str\n doc ...\n ex ...\n ex ...\n filter lam s starts s prefix strings\n\nNeed helper? Not necessary. But \"add the body and any helper functions (each with at least one ex line)\" — if no helper, fine. But maybe need helper? No.\n\nCheck T005: binder s not reuse param/local/fn/ctor/builtin. Param strings, prefix; binder s. `s` not builtin. Good.\n\nExpression: `filter lam s starts s prefix strings` parses filter (lam s (starts s prefix)) strings. Good.\n\nEx `filterbyprefix empty str \"a\" = empty str`. `empty str` is list str. Good. `empty` builtin with type argument. In function call, `filterbyprefix empty str \"a\"` parse: first arg `empty str`, second `\"a\"`. Good.\n\nSecond ex expected [\"abc\" \"array\"]. filter preserves order. Good.\n\nNo helper needed. Answer only code block.\n\nNeed keep header, doc, ex lines exactly. We'll reproduce.\n\nPotential issue: `starts` signature str,str->bool. Good.\n\nFinal.",
-   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
+   "reasoning_tokens": 726,
+   "reasoning_tail": "ompt line appears ` doc` maybe one space due formatting. In code block we should use one space for body lines. They want keep lines. We'll output:\n\n```aleph\nfn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n / * n + n 1 2\n```\n\nIs `ex sumton 100 = 5050` valid under i64. yes.\n\nBut could multiplication overflow for huge n; no concern. Could recursive be more idiomatic and handle? Formula is O(1), but if negative? Sum from 1 to n for n=0 = 0; formula 0. If n negative, e.g -5 gives 10? Formula -5*-4/2=10, maybe not intended. But examples only positive. Maybe sumton could be tested n=0 hidden. Formula yields 0 good. Hidden might test n=2,3. Fine.\n\nCould there be type issue with integer division order? `/ * n + n 1 2` is clear.\n\nNeed one aleph block only, nothing else.",
+   "code": "fn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n / * n + n 1 2\n"
   }
  },
  "queue": [
