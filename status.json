@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T18:49:29+00:00",
+ "at": "2026-12-07T18:54:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 18,
+  "done": 24,
   "total": 156,
-  "first_pass": 16,
-  "final_pass": 18,
+  "first_pass": 22,
+  "final_pass": 24,
   "last": {
-   "problem": "HumanEval_17_parse_music",
+   "problem": "HumanEval_24_largest_divisor",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 229,
-   "reasoning_tail": "We need parse tokens separated by spaces. Tokens \"o\", \"o|\", \".|\". Need map to beats. Input example. Could use split musicstring \" \" then map lam token: if == token \"o\" 4 if == token \"o|\" 2 1? Actually \".|\" ->1. But maybe other cases? legend only. Use if. Need handle \"o\" maybe \"o|\"? Good.\nBody:\nmap lam t if == t \"o\" 4 if == t \"o|\" 2 1 split musicstring \" \"\nNeed ensure spaces maybe multiple? Probably single. Could use fields musicstring -> splits whitespace, more robust. `fields str->list str (split on whitespace)` yes. Use fields instead of split. Body:\nmap lam t if == t \"o\" 4 if == t \"o|\" 2 1 fields musicstring\nThis yields list i64. Good.\nNo helper.\n\nCheck ex: \"o o| .| o|...\" tokens -> [4,2,1,...]. good.\n\nOutput code block only.",
-   "code": "fn parsemusic musicstring:str -> list i64\n doc \"Input to this function is a string representing musical notes in a special ASCII format.\\nYour task is to parse this string and return list of integers corresponding to how many beats does each\\nnot last.\\n\\nHere is a legend:\\n'o' - whole note, lasts four beats\\n'o|' - half note, lasts two beats\\n'.|' - quater note, lasts one beat\"\n ex parsemusic \"o o| .| o| o| .| .| .| .| o o\" = [4 2 1 2 2 1 1 1 1 4 4]\n map lam t if == t \"o\" 4 if == t \"o|\" 2 1 fields musicstring\n"
+   "reasoning_tokens": 4042,
+   "reasoning_tail": "arly for composite with factor > sqrt? The smallest factor of composite n is <= sqrt(n). If no factor found up to sqrt, n is prime. Condition at d where d > n/d means d^2 > n; then any factor >= d would have quotient < d, and smaller factors already checked, so prime. Good.\n\nNow final code block.\n\nNeed keep doc/ex lines. Use `\\n` in doc as before. The original doc: `doc \\\"For a given number n, find the largest number that divides n evenly, smaller than n\\\"`. Single line, no newline. Good.\n\nAnswer only block.\n\nDouble-check syntax: `let f mindiv n 2` allowed before result `/ n f`. Body: doc, ex, if guard, let, result. Good.\n\nCould there be a T005 issue: helper param `n` same as main param `n`? Different functions. Fine.\n\nPotential issue: `mindiv` ex line for 13: `ex mindiv 13 2 = 13`. Recursion: d=2,3,4 -> returns 13. Good.\n\nPotential issue: Ex line `ex mindiv 15 2 = 3`. Good.\n\nNow answer.",
+   "code": "fn mindiv n:i64 d:i64 -> i64\n ex mindiv 15 2 = 3\n ex mindiv 13 2 = 13\n if > d / n d n\n if == % n d 0 d\n mindiv n + d 1\nfn largestdivisor n:i64 -> i64\n doc \"For a given number n, find the largest number that divides n evenly, smaller than n\"\n ex largestdivisor 15 = 5\n if < n 2 1\n let f mindiv n 2\n / n f\n"
   }
  },
  "queue": [
