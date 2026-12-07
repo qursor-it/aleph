@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T21:29:45+00:00",
+ "at": "2026-12-07T21:34:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 10,
+  "done": 17,
   "total": 156,
-  "first_pass": 7,
-  "final_pass": 10,
+  "first_pass": 13,
+  "final_pass": 17,
   "last": {
-   "problem": "HumanEval_9_rolling_max",
-   "first": "no-compile",
+   "problem": "HumanEval_16_count_distinct_characters",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 5893,
-   "reasoning_tail": "ent max. Also T001 fix says some mx. Indeed. Need also canonical form order: type, bump, rollingmax, step (alphabetical? Canonical order sorted by item name? It put type acc then bump, rollingmax, step: functions sorted? Yes bump, rollingmax, step alphabetical. Our previous order bump, step, rollingmax not canonical. Need output canonical as specified: type acc, fn bump, fn rollingmax, fn step. But rollingmax references step defined later; okay likely globals. Need complete corrected code. Keep helper ex. Step body acc some mx push .out a mx.\n\nNeed ensure `some mx` expected opt i64. Yes.\n\nLet's output exactly canonical from diagnostic with fix:\n\ntype acc...\nfn bump...\n ex...\n max else cur x x\nfn rollingmax...\n doc...\n ex...\n if...\nfn step...\n ex...\n ex...\n let mx...\n acc some mx push .out a mx\n\nNeed check if `some mx` infer opt i64 from acc field. Yes.\n\nNo other issues. Answer code only.",
-   "code": "type acc m:opt i64 out:list i64\nfn bump cur:opt i64 x:i64 -> i64\n ex bump none i64 5 = 5\n ex bump some 3 2 = 3\n max else cur x x\nfn rollingmax numbers:list i64 -> list i64\n doc \"From a given list of integers, generate a list of rolling maximum element found until given moment\\nin the sequence.\"\n ex rollingmax [1 2 3 2 3 4 2] = [1 2 3 3 3 4 4]\n if == len numbers 0 empty i64 .out fold @step acc none i64 empty i64 numbers\nfn step a:acc x:i64 -> acc\n ex .out step acc none i64 empty i64 5 = [5]\n ex .out step acc some 3 [3] 2 = [3 3]\n let mx bump .m a x\n acc some mx push .out a mx\n"
+   "rounds": 1,
+   "reasoning_tokens": 1885,
+   "reasoning_tail": "ode. No case conversion Unicode builtins. Can't.\n\nWhat if string contains uppercase and lowercase where lower same. Good.\n\nCould handling empty string: `split \"\" \"\"` -> [] then map -> [], uniq [] type from list str, len 0. Good.\n\nPotential E001? Body has no ex? We keep ex. `doc` <=1. Good.\n\nNeed maybe `ex countdistinctcharacters \"\" = 0` optional. But user said keep its header, doc and ex lines; we can add extra ex? It says keep its header, doc and ex lines; add body and helper functions (each with at least one ex line). Could add extra ex lines? Maybe \"keep\" not prohibit additional. But safest keep exactly given. Yet adding `ex ... \"\" = 0` might be okay. But instructions \"Keep its header, doc and ex lines\" means preserve them. Additional ex okay? Not necessary. Let's only keep given to avoid risk.\n\nCould there be a T005 issue: binder `c` not reused. Fine.\n\nLet's produce final only block.",
+   "code": "fn countdistinctcharacters string:str -> i64\n doc \"Given a string, find out how many distinct characters (regardless of case) does it consist of\"\n ex countdistinctcharacters \"xyzXYZ\" = 3\n ex countdistinctcharacters \"Jerry\" = 4\n len uniq map lam c lower c split string \"\"\n"
   }
  },
  "queue": [
