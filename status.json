@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T22:22:50+00:00",
+ "at": "2026-12-07T22:27:56+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 40,
+  "done": 44,
   "total": 156,
-  "first_pass": 34,
-  "final_pass": 40,
+  "first_pass": 38,
+  "final_pass": 44,
   "last": {
-   "problem": "HumanEval_42_incr_list",
+   "problem": "HumanEval_46_fib4",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 372,
-   "reasoning_tail": "der `x`, okay neither `l`? x not conflict. But body uses `map lam x + x 1 l`. Arity parse: map lam x + x 1 l likely map (lam x (+ x 1)) l. Should be okay. Need keep header/doc/ex. Return list.\n\nCould use `map lam x + x 1 l`. Let's ensure indentation: one space body line. Header `fn incrlist l:list i64 -> list i64`, doc line one space, ex lines one space, body one space. Answer only block.\n\nPotential issue lambda body `+ x 1` consumes arguments; `map` arity two: fn, list. Parsing `map lam x + x 1 l`: lambda body extends until? Syntax says `lam x.. E`, probably lambda expression body is a single expression E, and E = `+ x 1`, leaving `l` as second argument to map. This is in examples `map @inc [1 2 3]`, `filter lam x > x 0 [-1 0 2]`, `map lam x * x 3 [3] 4` yes exactly. So correct.\n\nCould optionally helper inc. But helper would need unique name not builtin. Not needed.\n\nNeed no extra text.",
-   "code": "fn incrlist l:list i64 -> list i64\n doc \"Return list with elements incremented by 1.\"\n ex incrlist [1 2 3] = [2 3 4]\n ex incrlist [5 3 5 2 3 3 9 0 123] = [6 4 6 3 4 4 10 1 124]\n map lam x + x 1 l\n"
+   "reasoning_tokens": 17304,
+   "reasoning_tail": " 3=4. Good.\n\nAll good.\n\nNow, could `range 4 max + n 1 4` for n=0 produce range 4 4 which is empty. Yes.\n\nWhat about `max` with `+ n 1` when n is i64; no overflow unless n = max i64, then + overflows R001. But not relevant.\n\nNow, is `nth s 3` safe when s length 4? Yes.\n\nNow, the answer should be in one ```aleph block. Let's finalize.\n\nBut let's consider if the language requires a blank line between functions or items? No. Single function, fine.\n\nLet's also consider if the `doc` string has a trailing period and two spaces before \"Do not use recursion.\" Keep exactly: `... sequence.  Do not use recursion.\"` Yes.\n\nNow, maybe the `ex` lines expect exact spacing. Keep.\n\nNow, let's reflect on the instruction \"Add the body and any helper functions (each with at least one ex line).\" If we don't add helper, fine. The body is added. We keep doc and ex lines. Good.\n\nNow, final answer only code block.",
+   "code": "fn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n let s fold lam acc i push slice acc 1 4 + + + nth acc 3 nth acc 2 nth acc 1 nth acc 0 [0 0 2 0] range 4 max + n 1 4\n if < n 3 if == n 2 2 0 nth s 3\n"
   }
  },
  "queue": [
