@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T16:17:25+00:00",
+ "at": "2026-12-07T16:22:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 171,
+  "done": 174,
   "total": 156,
-  "first_pass": 153,
-  "final_pass": 165,
+  "first_pass": 154,
+  "final_pass": 168,
   "last": {
-   "problem": "HumanEval_92_any_int",
+   "problem": "HumanEval_95_check_dict_case",
    "first": "no-compile",
-   "final": "wrong",
-   "rounds": 2,
-   "reasoning_tokens": 5036,
-   "reasoning_tail": "z` (allint arity 3), then `anyeq x y z` (3), else `false`. Good. No ambiguity? The parser sees `if`, then parses first arg `allint x y z`, second `anyeq x y z`, third `false`. Good.\n\nHowever concern with `if isint x if isint y isint z false false`: Outer if cond `isint x`, then arg begins `if`, nested with cond `isint y`, then `isint z`, else false; outer else false. Fine.\n\nNeed ensure original examples with false etc.\n\nLet's also consider simpler: use single helper `anyint` with `if` and inline isint checks maybe. But three isint checks nested in condition? Could do `if isint x if isint y if isint z ... false false false` but then sum check nested. Helpers okay.\n\nShould we avoid `allint` name maybe builtin? no.\n\nLine P002 at col2 maybe not due `and` chain? Could be specifically `and and isint x isint y isint z` where parser got inner 3. Our fix eliminates.\n\nLet's output only code block.",
-   "code": "fn isint v:f64 -> bool\n ex isint 5.0 = true\n ex isint 3.6 = false\n ex isint -2.0 = true\n let parts split show v \".\"\n let n else int nth parts 0 1\n == v tof n\n\nfn allint x:f64 y:f64 z:f64 -> bool\n ex allint 1.0 2.0 3.0 = true\n ex allint 1.0 2.5 3.0 = false\n if isint x if isint y isint z false false\n\nfn anyeq x:f64 y:f64 z:f64 -> bool\n ex anyeq 5.0 2.0 7.0 = true\n ex anyeq 3.0 2.0 2.0 = false\n if == + x y z true if == + y z x true == + x z y\n\nfn anyint x:f64 y:f64 z:f64 -> bool\n doc \"Create a function that takes 3 numbers.\\nReturns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\\nReturns false in any other cases.\\n\\nExamples\"\n ex anyint 5.0 2.0 7.0 = true\n ex anyint 3.0 2.0 2.0 = false\n ex anyint 3.0 -2.0 1.0 = true\n ex anyint 3.6 -2.2 2.0 = false\n if allint x y z anyeq x y z false\n"
+   "final": "pass",
+   "rounds": 3,
+   "reasoning_tokens": 8761,
+   "reasoning_tail": "l via `fmt`; output sorted. Make sure no extra blank lines? Canonical maybe no blank lines. We'll output exactly.\n\nOne concern: canonical may sort top-level items and maybe strip doc? It kept doc. Good.\n\nPotential issue canonical output uses literal `\\n` inside doc; in our code block, we need type backslash n, not actual newline. We'll do.\n\nLet's produce:\n\n```\nfn allkeys d:dict str str lowercase:bool -> bool\n ex allkeys dict str str true = true\n ex allkeys put dict str str \"a\" \"x\" true = true\n if lowercase fold lam a k and a islowerkey k true keys d fold lam a k and a isupperkey k true keys d\nfn checkdictcase...\n...\n```\n\nWait note allkeys false branch still upper. In checkdictcase body, `allkeys dictx false` checks upper, `allkeys dictx true` checks lower; or true if either. fine.\n\nBut do examples in checkdictcase pass? yes.\n\nNeed maybe canonical might reorder `dictx`? no.\n\nLet's output.",
+   "code": "fn allkeys d:dict str str lowercase:bool -> bool\n ex allkeys dict str str true = true\n ex allkeys put dict str str \"a\" \"x\" true = true\n if lowercase fold lam a k and a islowerkey k true keys d fold lam a k and a isupperkey k true keys d\nfn checkdictcase dictx:dict str str -> bool\n doc \"Given a dictionary, return True if all keys are strings in lower\\ncase or all keys are strings in upper case, else return False.\\nThe function should return False is the given dictionary is empty.\\nExamples:\"\n ex checkdictcase put put dict str str \"a\" \"apple\" \"b\" \"banana\" = true\n ex checkdictcase put put put dict str str \"a\" \"apple\" \"A\" \"banana\" \"B\" \"banana\" = false\n ex checkdictcase put put put dict str str \"Name\" \"John\" \"Age\" \"36\" \"City\" \"Houston\" = false\n ex checkdictcase put put dict str str \"STATE\" \"NC\" \"ZIP\" \"12345\" = true\n and > size dictx 0 or allkeys dictx false allkeys dictx true\nfn islowerkey k:str -> bool\n ex islowerkey \"abc\" = true\n ex islowerkey \"123\" = false\n and == lower k k != upper k k\nfn isupperkey k:str -> bool\n ex isupperkey \"ABC\" = true\n ex isupperkey \"123\" = false\n and == upper k k != lower k k\n"
   }
  },
  "queue": [
