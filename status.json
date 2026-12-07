@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T17:13:53+00:00",
+ "at": "2026-12-07T17:17:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 211,
+  "done": 216,
   "total": 156,
-  "first_pass": 186,
-  "final_pass": 204,
+  "first_pass": 191,
+  "final_pass": 209,
   "last": {
-   "problem": "HumanEval_134_check_if_last_char_is_a_letter",
+   "problem": "HumanEval_140_fix_spaces",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3804,
-   "reasoning_tail": "`. Since `>=` arity 2, consumes o and 65. Good. `or` consumes two `and` expressions. Good.\n\nMaybe output should not include explanation. Just code.\n\nLet's ensure there is no issue with `doc` line placement: body <=1 doc. Good.\n\nOne possible requirement \"Complete the function below. Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" Could the function body must be after ex lines. yes.\n\nWould hidden test runner maybe check exact header? okay.\n\nLet's maybe optimize using `ends`? no.\n\nWe should consider `let last nth cs - n 1` binding gets last char. `let o else ord last 0`. If last char string is empty impossible. Good.\n\nPotential issue: `if not alpha false` uses `not` on bool; alpha bool. fine.\n\nPotential F001 canonical issue not relevant.\n\nShould we use `==` on strings? yes primitive. Good.\n\nNo need helper.\n\nLet's answer only block.",
-   "code": "fn checkiflastcharisaletter txt:str -> bool\n doc \"Create a function that returns True if the last character\\nof a given string is an alphabetical character and is not\\na part of a word, and False otherwise.\\nNote: \\\"word\\\" is a group of characters separated by space.\\n\\nExamples:\"\n ex checkiflastcharisaletter \"apple pie\" = false\n ex checkiflastcharisaletter \"apple pi e\" = true\n ex checkiflastcharisaletter \"apple pi e \" = false\n ex checkiflastcharisaletter \"\" = false\n let cs split txt \"\"\n let n len cs\n if == n 0 false\n let last nth cs - n 1\n let o else ord last 0\n let alpha or and >= o 65 <= o 90 and >= o 97 <= o 122\n if not alpha false\n if == n 1 true\n == nth cs - n 2 \" \"\n"
+   "reasoning_tokens": 13152,
+   "reasoning_tail": " likely to compile? Both. Nested if has more chance of parser ambiguity? Maybe fine. But could confuse because after `if` true branch, else is a nested if. Arity-driven, okay. But longer. Simplicity is usually better. `repeat` 0 standard. I'll keep simple.\n\nWait, but there is another issue: `repeat \"_\" .run s` if run=0 works, but what if `.run s` negative? Never. Fine.\n\nLet's maybe check if `repeat` with 0 is perhaps trap R001? no.\n\nI think final answer.\n\nWait, let me think about whether `fold` is allowed to use a user function with record type as accumulator. Builtins generic, user fns not generic but signature concrete sp,str->sp. fold B=sp. Fine.\n\nCould there be a restriction that `fold` initial and list B type infer and user fn not generic; okay.\n\nOne more subtle point: In Aleph, `@f` fnref is only allowed as higher-order arg, and the function `stepsp` has 2 params. Good.\n\nNow final.",
+   "code": "type sp out:str run:i64\n\nfn flushsp s:sp -> str\n ex flushsp sp \"a\" 1 = \"a_\"\n ex flushsp sp \"a\" 3 = \"a-\"\n if > .run s 2 cat .out s \"-\" cat .out s repeat \"_\" .run s\n\nfn stepsp s:sp c:str -> sp\n ex .run stepsp sp \"a\" 1 \" \" = 2\n ex .out stepsp sp \"a\" 1 \"b\" = \"a_b\"\n if == c \" \" sp .out s + .run s 1 sp cat flushsp s c 0\n\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n flushsp fold @stepsp sp \"\" 0 split text \"\"\n"
   }
  },
  "queue": [
