@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T01:16:58+00:00",
+ "at": "2026-12-07T01:22:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 17,
+  "done": 20,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_16_count_distinct_characters",
+   "problem": "HumanEval_19_sort_numbers",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 12209,
-   "reasoning_tail": "i64 -> i64 = ...`. No.\n\nI'll finalize.\n\nActually, let me reconsider builtin names one final time. Could I write the code using *only* `len`, `at`, `lower`, `if`, comparison, arithmetic? Yes. If any name is off, fail. Perhaps the spec names are `string_len`, `string_char_at`, `string_lower`. The hint: type is `str`, not `string`, so likely `str_len`. Hmm.\n\nWait, main parameter is named `string` with type `str`. That's a user-chosen name (from HumanEval \"string\"). So type `str` short. Builtins might be `str.len` as methods? In prefix no-paren, maybe `len str`. I'll stay with `len`, `at`, `lower`.\n\nCould avoid `lower` by comparing both cases: `== (at s j) (at s i) || == (at s j) (upper (at s i))` etc. Then need `upper` and `lower` anyway. Or compare codepoints and normalize manually. No.\n\nCould avoid `at` by using `chars` and lists; no.\n\nLet's provide the answer. Ensure one code block only.",
-   "code": "fn countdistinctcharacters string:str -> i64\n doc \"Given a string, find out how many distinct characters (regardless of case) does it consist of\"\n ex countdistinctcharacters \"xyzXYZ\" = 3\n ex countdistinctcharacters \"Jerry\" = 4\n count_from 0 lower string\n\nfn count_from i:i64 s:str -> i64\n doc \"Count the characters of s from position i onward that do not occur earlier in s\"\n ex count_from 0 \"xyzxyz\" = 3\n ex count_from 3 \"xyzxyz\" = 0\n if >= i len s then 0\n else + add_char s i count_from + i 1 s\n\nfn add_char s:str i:i64 -> i64\n doc \"Return 1 if s[i] does not occur before position i, otherwise 0\"\n ex add_char \"xyzxyz\" 0 = 1\n ex add_char \"xyzxyz\" 3 = 0\n if seen_before s i 0 then 0 else 1\n\nfn seen_before s:str i:i64 j:i64 -> bool\n doc \"Return true if s[j] equals s[i] for some j before i\"\n ex seen_before \"xyzxyz\" 3 0 = true\n ex seen_before \"jerry\" 4 0 = false\n if >= j i then false\n else if == at s j at s i then true\n else seen_before s i + j 1\n"
+   "reasoning_tokens": 14204,
+   "reasoning_tail": "l backslash-n (Aleph likely interprets escapes in strings). Yes.\n\nNow, is `numberals` typo preserved? Yes.\n\nAlso keep ex line `ex sortnumbers \"three one five\" = \"one three five\"`.\n\nOne concern: in the original prompt, the doc/ex lines are indented by one space. Body should also be one space. Helpers similarly.\n\nLet me produce.\n\nHold on—one more possibility: maybe function application requires commas/parens like `countword(numbers, \"zero\")`, and the ex line `ex sortnumbers \"three one five\"` is the ex-assert grammar, not call grammar. But since ex grammar likely uses a call expression, juxtaposition is likely.\n\nAlso maybe ex lines are `ex <call> == <value>`? Prompt shows `=`, use `=`.\n\nFinal code below.\n\nActually, let me reconsider whether to use `replace` with 3 args; maybe the builtin is `replace s from to`. Fine.\n\nLet me also consider adding a `doc` to helpers is okay.\n\nLet me write it.",
+   "code": "fn countword s:str w:str -> int\n doc \"Count how many times the word w occurs in the space-delimited string s.\"\n ex countword \"one two one\" \"one\" = 2\n let t = replace s w \"\"\n if t == s then 0 else (len s - len t) / len w + countword t w\n\nfn appendword acc:str w:str -> str\n doc \"Append word w to acc, separating them with one space when acc is not empty.\"\n ex appendword \"one\" \"two\" = \"one two\"\n if len acc == 0 then w else acc + \" \" + w\n\nfn repeatword acc:str w:str n:int -> str\n doc \"Append the word w to acc n times.\"\n ex repeatword \"\" \"one\" 2 = \"one one\"\n if n == 0 then acc else repeatword (appendword acc w) w (n - 1)\n\nfn sortnumbers numbers:str -> str\n doc \"Input is a space-delimited string of numberals from 'zero' to 'nine'.\\nValid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\\nReturn the string with numbers sorted from smallest to largest\"\n ex sortnumbers \"three one five\" = \"one three five\"\n let a0 = repeatword \"\" \"zero\" (countword numbers \"zero\")\n let a1 = repeatword a0 \"one\" (countword numbers \"one\")\n let a2 = repeatword a1 \"two\" (countword numbers \"two\")\n let a3 = repeatword a2 \"three\" (countword numbers \"three\")\n let a4 = repeatw"
   }
  },
  "queue": [
