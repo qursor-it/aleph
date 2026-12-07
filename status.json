@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:52:05+00:00",
+ "at": "2026-12-07T02:54:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 62,
+  "done": 63,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_65_circular_shift",
+   "problem": "HumanEval_66_digitSum",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 19989,
-   "reasoning_tail": "uiltin `int_to_str`? no underscores implies `inttostr`. Not likely.\n\nI'll stick with `str`.\n\nWhat about `len` vs `length`? `len` is common. Could be `size`. Hmm. `len` likely.\n\n`substr` vs `slice`: `substr` is common for strings. Good.\n\n`concat` vs `join`: `concat` likely.\n\nCould the language's string indexing be `s[i]` and slicing `s[a..b]`? Then no builtins. But `substr` is simpler for a minimal runtime. Hard.\n\nMaybe the `tlon` runtime builtins in C have exact names like `aleph_len`, `aleph_concat`, etc. The Aleph surface names could be `len`, `concat`. Good.\n\nLet's final.\n\nWait, the prompt says \"Its complete reference is between the lines.\" The lines are \"-----\" and \"-----\". Maybe the reference should have been inside but is empty. Could be that the delimiters are literal and the reference is empty, meaning we must infer. Fine.\n\nLet's ensure code block is tagged `aleph`. Nothing else.",
-   "code": "fn circularshift x:i64 shift:i64 -> str\n doc \"Circular shift the digits of the integer x, shift the digits right by shift\\nand return the result as a string.\\nIf shift > number of digits, return digits reversed.\"\n ex circularshift 12 1 = \"21\"\n ex circularshift 12 2 = \"12\"\n if shift > len (str x) then reversestring (str x) else concat (substr (str x) (len (str x) - shift) shift) (substr (str x) 0 (len (str x) - shift))\n\nfn reversestring s:str -> str\n doc \"Reverse the characters of a string.\"\n ex reversestring \"abc\" = \"cba\"\n if len s <= 1 then s else concat (reversestring (substr s 1 (len s - 1))) (substr s 0 1)\n"
+   "reasoning_tokens": 8593,
+   "reasoning_tail": "(i + 1) (acc + s[i])\n   else\n    sum_from s (i + 1) acc\n  else\n   sum_from s (i + 1) acc\n```\n\nThis is my answer. But is `fn` allowed nested/multiple? Yes helper functions allowed.\n\nOne concern: `len s` — maybe `len(s)`. If juxtaposition is real, `len s`. I'll go with juxtaposition to match `ex` style.\n\nAnother concern: `i64` literal 65 compared with `s[i]` maybe type mismatch; but likely index returns i64.\n\nAlternatively use char literal `'A'`; if `s[i]` returns `str` char. But comparing str to i64... I'll keep numeric per task.\n\nCould use `code` builtin? no.\n\nGiven the instructions \"Answer with the complete code in one aleph block and nothing else,\" output only block.\n\nI'll also preserve the doc exactly? The doc given has an odd apostrophe: \"upper characters only'\\nASCII codes.\" I'll keep exactly as provided (with the stray `'`). In the code, escape `\\n` and quotes.\n\nLet me write final.",
+   "code": "fn digitsum s:str -> i64\n doc \"Task\\nWrite a function that takes a string as input and returns the sum of the upper characters only'\\nASCII codes.\\n\\nExamples:\"\n ex digitsum \"\" = 0\n ex digitsum \"abAB\" = 131\n ex digitsum \"abcCd\" = 67\n ex digitsum \"helloE\" = 69\n ex digitsum \"woArBld\" = 131\n ex digitsum \"aAaaaXa\" = 153\n sum_upper_from s 0 0\n\nfn sum_upper_from s:str i:i64 acc:i64 -> i64\n doc \"Sum the ASCII codes of the uppercase letters in s from index i onward.\"\n ex sum_upper_from \"\" 0 0 = 0\n ex sum_upper_from \"abAB\" 0 0 = 131\n if i >= len s\n  acc\n else\n  if s[i] >= 65\n   if s[i] <= 90\n    sum_upper_from s (i + 1) (acc + s[i])\n   else\n    sum_upper_from s (i + 1) acc\n  else\n   sum_upper_from s (i + 1) acc\n"
   }
  },
  "queue": [
