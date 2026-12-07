@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T22:54:57+00:00",
+ "at": "2026-12-07T23:00:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 69,
+  "done": 76,
   "total": 156,
-  "first_pass": 60,
-  "final_pass": 68,
+  "first_pass": 67,
+  "final_pass": 75,
   "last": {
-   "problem": "HumanEval_72_will_it_fly",
+   "problem": "HumanEval_79_decimal_to_binary",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2379,
-   "reasoning_tail": "arens; arity from signatures. Operators are prefix. `<= sum q w` is straightforward. `and pal q 0 - len q 1 <= sum q w`: `and` first arg is `pal q 0 - len q 1`, second `<= sum q w`. Since `pal` arity 3, its third arg is `- len q 1`. `-` arity 2, first `len q`, second `1`. So okay.\n\nCould `pal q 0 - len q 1` be parsed as `pal q 0 (- (len q) 1)` yes.\n\nI think fine. But let's consider if `if` nested in pal body: `if >= i j true if eqat q i j pal q + i 1 - j 1 false`. Outer if's else is nested if. Nested if cond `eqat q i j`; then `pal q + i 1 - j 1`; else `false`. `pal` arity 3: q, `+ i 1`, `- j 1`. Good. No ambiguity.\n\nNeed maybe use `and` in willitfly; and short-circuits so sum only if pal true. Sum of list always safe.\n\nOne possible issue: Builtin `sum` takes `list i64` yes.\n\nNeed answer only code block. Ensure no markdown besides block. Could use no trailing explanation.\n\nLet's produce.",
-   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and pal q 0 - len q 1 <= sum q w\n\nfn eqat q:list i64 i:i64 j:i64 -> bool\n ex eqat [1 2 1] 0 2 = true\n ex eqat [1 2 3] 0 2 = false\n == else at q i 0 else at q j 0\n\nfn pal q:list i64 i:i64 j:i64 -> bool\n ex pal [1 2] 0 1 = false\n ex pal [3 2 3] 0 2 = true\n ex pal [3] 0 0 = true\n ex pal [] 0 -1 = true\n if >= i j true if eqat q i j pal q + i 1 - j 1 false\n"
+   "reasoning_tokens": 1714,
+   "reasoning_tail": "xample `print show above cat [5 1] map lam x * x 3 [3] 4` parse maybe above (cat [5 1] (map lam... [3])) 4? Hmm. But nested cats common.\n\nAlternative avoid ambiguity: `cat \"db\" cat tobinary decimal \"db\"`? That also nested. We can also compute `let`? For body no need.\n\nLet's ensure no leading spaces for fn line? Source col 0 item, one space fn body line. We'll have `fn tobinary` at col 0, body one space. Good. Blank lines fine.\n\nOne concern: ex lines for helper must be hermetic, no effects. yes.\n\nCould add decimaltobinary 0 ex maybe helpful but user said keep ex lines; can add? \"Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" Could add ex but not necessary. Maybe adding `ex decimaltobinary 0 = \"db0db\"`? Not in required. Keep only given to avoid altering? It says keep, adding might be okay. We'll keep exactly.\n\nNeed complete code.",
+   "code": "fn tobinary n:i64 -> str\n ex tobinary 0 = \"0\"\n ex tobinary 15 = \"1111\"\n if < n 2 show n cat tobinary / n 2 show % n 2\n\nfn decimaltobinary decimal:i64 -> str\n doc \"You will be given a number in decimal form and your task is to convert it to\\nbinary format. The function should return a string, with each character representing a binary\\nnumber. Each character in the string will be '0' or '1'.\\n\\nThere will be an extra couple of characters 'db' at the beginning and at the end of the string.\\nThe extra characters are there to help with the format.\\n\\nExamples:\"\n ex decimaltobinary 15 = \"db1111db\"\n ex decimaltobinary 32 = \"db100000db\"\n cat cat \"db\" tobinary decimal \"db\"\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T22:44:31+00:00",
-   "thinking": "22:44; 64 records; last write 22:43:56. 20 sessions in 15.3 min = 46s/session! Great, speed recovered. If it continues at ~50s, remaining 92 → 77 min → finish ~00:01 UTC, within timeout. Keep polling.",
+   "updated": "2026-12-07T22:59:47+00:00",
+   "thinking": "22:59; 75 records, last 22:59:32. 11 sessions in 15 min = 82s/session (one slow?). Rate now ~1.4 min/session. Remaining 81; 81×1.4 = 113 min → 00:52, past 00:40. Or if faster, maybe. Keep going; partial likely but hopefully 100+ done.\n\nPoll again.",
    "last_tool": "bash: sleep 900; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log; stat -c '%y' experiments/results/EXP-002-e",
    "files_changed": 1
   }
