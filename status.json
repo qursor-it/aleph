@@ -1,7 +1,7 @@
 {
- "at": "2026-12-07T11:03:36+00:00",
+ "at": "2026-12-07T11:11:43+00:00",
  "loop": {
-  "alive": true,
+  "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
    "at": "2026-12-07T09:40:19+01:00",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-123"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "2",
-  "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 36,
-  "total": 30,
-  "first_pass": 34,
-  "final_pass": 35,
-  "last": {
-   "problem": "HumanEval_39_prime_fib",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 13396,
-   "reasoning_tail": "` doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"`\nYes.\n\nNow produce final.\n\nBut before final, maybe consider if `pscan` early body if line `if not isprime a pscan n b + a b` has `a` as fd? no.\n\nCould there be an ambiguity: `if not isprime a pscan n b + a b` condition might parse as `not isprime a` (not takes 1, isprime takes 1, a), result `pscan n b + a b` (pscan takes 3). Good.\n\nNow, is `not` a keyword with arity 1. Yes.\n\nOne more concern: The task says \"Complete the function below. Keep its header, doc and ex lines\". It might be evaluated by replacing/compiling only our answer. If helper functions are placed before primefib, ex lines of primefib call global functions, fine. But perhaps they expect all code in one block with no other text. yes.\n\nLet's final with code.\n\nWait, maybe need an ex line for `isprime 13 = true`? We have 2, okay.\n\nLet's final.",
-   "code": "fn wheel n:i64 d:i64 -> bool\n ex wheel 25 5 = true\n ex wheel 19 5 = false\n if > * d d n false\n if == % n d 0 true\n if == % n + d 2 0 true\n wheel n + d 6\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 4 = false\n ex isprime 9 = false\n if < n 2 false\n if == n 2 true\n if == n 3 true\n if == % n 2 0 false\n if == % n 3 0 false\n not wheel n 5\n\nfn pscan n:i64 a:i64 b:i64 -> i64\n ex pscan 1 2 3 = 2\n ex pscan 4 2 3 = 13\n if not isprime a pscan n b + a b\n if == n 1 a\n pscan - n 1 b + a b\n\nfn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n pscan n 2 3\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-123",
