@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:11:54+00:00",
+ "at": "2026-12-07T09:16:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 24,
+  "done": 27,
   "total": 30,
-  "first_pass": 20,
-  "final_pass": 23,
+  "first_pass": 22,
+  "final_pass": 26,
   "last": {
-   "problem": "HumanEval_124_valid_date",
-   "first": "no-compile",
+   "problem": "HumanEval_151_double_the_difference",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 10613,
-   "reasoning_tail": "ypo: dayok signature `ms:str ds:str`. In body use `ms` and `ds`. Good.\nEx line `ex dayok \"01\" \"31\" = true`; second `ex dayok \"02\" \"30\" = false`. Good.\n\nNow, canonical order sorting by name: `dayok`, `digits`, `maxday`, `monthok`, `validdate`. But lexicographic: \"dayok\" < \"digits\" because 'a' < 'i'. \"digits\" < \"maxday\", \"maxday\" < \"monthok\" because 'a' vs 'o' at second char? \"maxday\" m a, \"monthok\" m o, yes. \"monthok\" < \"validdate\". Good.\n\nNow, could F001 also want `validdate` doc/ex lines to remain exactly as before? Yes.\n\nLet's produce final code in one aleph block. Ensure no blank lines between functions. However, code readability aside. Need maybe blank line between functions is non-canonical. Remove.\n\nOne more thought: The canonical output in error has no blank lines, but maybe it's just JSON string missing blank lines due to how canonical is generated; we should match.\n\nLet's final.",
-   "code": "fn dayok ms:str ds:str -> bool\n ex dayok \"01\" \"31\" = true\n ex dayok \"02\" \"30\" = false\n and digits ms 2 and digits ds 2 and >= else int ds 0 1 <= else int ds 0 maxday else int ms 0\nfn digits s:str n:i64 -> bool\n ex digits \"03\" 2 = true\n ex digits \"3\" 2 = false\n and == len s n isok int s\nfn maxday m:i64 -> i64\n ex maxday 1 = 31\n ex maxday 2 = 29\n if == m 2 29 if or == m 4 or == m 6 or == m 9 == m 11 30 31\nfn monthok s:str -> bool\n ex monthok \"01\" = true\n ex monthok \"15\" = false\n and digits s 2 and >= else int s 0 1 <= else int s 0 12\nfn validdate date:str -> bool\n doc \"You have to write a function which validates a given date string and\\nreturns True if the date is valid otherwise False.\\nThe date is valid if all of the following rules are satisfied:\\n1. The date string is not empty.\\n2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\\n3. The months should not be less than 1 or higher than 12.\\n4. The date should be in the format: mm-dd-yyyy\"\n ex validdate \"03-11-2000\" = true\n ex va"
+   "rounds": 1,
+   "reasoning_tokens": 3778,
+   "reasoning_tail": "pty: `map @val []` -> []; `sum []` -> 0. Good. But type of empty list? lst type list f64, map returns list i64. `sum` expects list i64. Empty list type inferred from map signature? The input is typed from parameter, so fine. Good.\n\nNow, potential issue: `sum map @val lst` parse. `sum` arity1 arg `map @val lst`; map arity2 first `@val` fnref, second `lst`. Good. But `@val` function takes f64 -> i64; map expects A->B, list A. A=f64 B=i64. Good.\n\nNow, canonical order: Should helper `val` come before `doublethedifference` because it's a dependency? Canonical sorts alphabetically, so no. In prior error canonical sorted alphabetically even dependencies. So `doublethedifference` (d) before `val` (v). Good.\n\nLet's output.\n\nWait, one more thought: F001 canonical might also require functions sorted alphabetically and no blank lines; we have no blank lines. Good.\n\nNow, final answer code block only.",
+   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n sum map @val lst\nfn val x:f64 -> i64\n ex val 3.0 = 9\n ex val 2.0 = 0\n ex val -1.0 = 0\n let n else int nth split show x \".\" 0 0\n if and == tof n x and >= n 0 == % n 2 1 * n n 0\n"
   }
  },
  "queue": [
