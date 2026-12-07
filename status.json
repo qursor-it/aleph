@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T07:56:55+00:00",
+ "at": "2026-12-07T08:01:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 142,
+  "done": 144,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_149_sorted_list_sum",
+   "problem": "HumanEval_151_double_the_difference",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 3770,
-   "reasoning_tail": "fn sort_words lst:list str -> list str\n doc \"Sort words by length, then alphabetically.\"\n ex sort_words([\"bb\", \"a\", \"cc\"]) == [\"a\", \"bb\", \"cc\"]\n match lst\n  [] -> []\n  w :: rest -> insert_word(w, sort_words(rest))\n\nfn insert_word w:str sorted:list str -> list str\n doc \"Insert a word into an already sorted list.\"\n ex insert_word(\"bb\", [\"a\", \"ccc\"]) == [\"a\", \"bb\", \"ccc\"]\n match sorted\n  [] -> [w]\n  h :: t ->\n   if word_before(w, h) then w :: sorted else h :: insert_word(w, t)\n\nfn word_before a:str b:str -> bool\n doc \"True when a comes before b: shorter first, then alphabetically.\"\n ex word_before(\"a\", \"bb\") == true\n ex word_before(\"bb\", \"aa\") == true\n if len(a) < len(b) then true\n else if len(a) > len(b) then false\n else a <= b\n```\n\nThat's my answer. Only code block.\n\nBut wait — \"Answer with the complete code in one ```aleph block and nothing else.\" So output just the block.\n\nI'll do that.",
-   "code": "fn sortedlistsum lst:list str -> list str\n doc \"Write a function that accepts a list of strings as a parameter,\\ndeletes the strings that have odd lengths from it,\\nand returns the resulted list with a sorted order,\\nThe list is always a list of strings and never an array of numbers,\\nand it may contain duplicates.\\nThe order of the list should be ascending by length of each word, and you\\nshould return the list sorted by that rule.\\nIf two words have the same length, sort the list alphabetically.\\nThe function should return a list of strings in sorted order.\\nYou may assume that all words will have the same length.\\nFor example:\"\n ex sortedlistsum([\"aa\", \"a\", \"aaa\"]) == [\"aa\"]\n ex sortedlistsum([\"ab\", \"a\", \"aaa\", \"cd\"]) == [\"ab\", \"cd\"]\n sort_words(keep_even(lst))\n\nfn keep_even lst:list str -> list str\n doc \"Keep only the words whose length is even.\"\n ex keep_even([\"a\", \"bb\", \"ccc\"]) == [\"bb\"]\n match lst\n  [] -> []\n  w :: rest ->\n   if len(w) % 2 == 0 then w :: keep_even(rest) else keep_even(rest)\n\nfn sort_words lst:list str -> list str\n doc \"Sort words by length, then alphabetically.\"\n ex sort_words([\"bb\", \"a\", \"cc\"]) == [\"a\", \"bb\", \"cc\"]\n match lst\n  [] -> []\n  w :: rest -> inser"
+   "reasoning_tokens": 21224,
+   "reasoning_tail": "d `len`/index instead, which might be more universally supported? E.g.:\n\n```\nfn helper lst:list f64 i:i64 acc:i64 -> i64\n doc \"...\"\n ex helper [1.0 3.0] 0 0 = 10\n if i >= len lst then acc\n else\n   let x:f64 = lst[i] in\n   ...\n```\n\nBut `len`, indexing, `let ... in` are also guesses.\n\nMatch is at least a single coherent guess.\n\nLet me finalize. I'll output the code.\n\nActually, maybe I should include the body in a more \"obvious\" way using a `for` loop, because if the language is imperative, this is likely, and if it's functional, maybe it supports `for` as an expression? No.\n\nDecision made: functional match.\n\nLet me write the final answer carefully.\n\nOne more detail: the helper's ex line `ex doublethedifferencehelper [1.0 3.0 2.0 0.0] 0 = 10` — the function takes two args, juxtaposed. Fine.\n\nAlso, maybe `doc` strings use single quotes? Given double quotes, keep.\n\nOutput only the code block.",
+   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n doublethedifferencehelper lst 0\n\nfn doublethedifferencehelper lst:list f64 acc:i64 -> i64\n doc \"Add to acc the squares of the positive odd integers in lst.\"\n ex doublethedifferencehelper [1.0 3.0 2.0 0.0] 0 = 10\n ex doublethedifferencehelper [-1.0 -2.0 0.0] 0 = 0\n ex doublethedifferencehelper [] 5 = 5\n match lst with\n | [] -> acc\n | x :: rest -> if x > 0.0 && x == ((x as i64) as f64) && (x as i64) % 2 == 1 then doublethedifferencehelper rest (acc + (x as i64) * (x as i64)) else doublethedifferencehelper rest acc\n"
   }
  },
  "queue": [
