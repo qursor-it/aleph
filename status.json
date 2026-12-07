@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:16:57+00:00",
+ "at": "2026-12-07T09:22:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -14,19 +14,19 @@
   "lang": "aleph",
   "spec": "llms.txt",
   "rep": "1",
-  "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 27,
+  "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
+  "done": 1,
   "total": 30,
-  "first_pass": 22,
-  "final_pass": 26,
+  "first_pass": 1,
+  "final_pass": 1,
   "last": {
-   "problem": "HumanEval_151_double_the_difference",
+   "problem": "HumanEval_0_has_close_elements",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3778,
-   "reasoning_tail": "pty: `map @val []` -> []; `sum []` -> 0. Good. But type of empty list? lst type list f64, map returns list i64. `sum` expects list i64. Empty list type inferred from map signature? The input is typed from parameter, so fine. Good.\n\nNow, potential issue: `sum map @val lst` parse. `sum` arity1 arg `map @val lst`; map arity2 first `@val` fnref, second `lst`. Good. But `@val` function takes f64 -> i64; map expects A->B, list A. A=f64 B=i64. Good.\n\nNow, canonical order: Should helper `val` come before `doublethedifference` because it's a dependency? Canonical sorts alphabetically, so no. In prior error canonical sorted alphabetically even dependencies. So `doublethedifference` (d) before `val` (v). Good.\n\nLet's output.\n\nWait, one more thought: F001 canonical might also require functions sorted alphabetically and no blank lines; we have no blank lines. Good.\n\nNow, final answer code block only.",
-   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n sum map @val lst\nfn val x:f64 -> i64\n ex val 3.0 = 9\n ex val 2.0 = 0\n ex val -1.0 = 0\n let n else int nth split show x \".\" 0 0\n if and == tof n x and >= n 0 == % n 2 1 * n n 0\n"
+   "reasoning_tokens": 4986,
+   "reasoning_tail": "`than\\ngiven`, yes literal backslash n in string. Keep.\n\nKeep ex lines. Body. Answer only block.\n\nBut let's think further: Could hidden test expect no helper? fine.\n\nPotential issue with `if < len s 2 false > len filter ...`: Aleph canonical maybe `if` condition must be bool; yes. But `false` result and `>` result both bool. Good.\n\nCould there be a subtle issue with `filter lam i ... range 0 - len s 1` where `range` takes (i64, i64); `- len s 1` = len-1. Good. If len=2, range 0 1 -> [0]; `nth s + i 1` where i=0 -> nth s 1. Good. If len=3, range 0 2 -> [0 1], checks 0-1,1-2. Good.\n\nMaybe `filter` over list i64 with lambda `lam i < ...` returns list i64; `len` counts matches. Good.\n\nWhat about threshold exact .3 in ex with f64 2.8 vs 3.0: Binary f64 difference may be 0.20000000000000018 < 0.3 true. Good. 2.0 vs 2.8 diff .8 false. Fine.\n\nNeed maybe sort's stability irrelevant.\n\nLet's final.",
+   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n let s sort numbers\n if < len s 2 false > len filter lam i < - nth s + i 1 nth s i threshold range 0 - len s 1 0\n"
   }
  },
  "queue": [
@@ -106,10 +106,10 @@
    "exploration": null,
    "title": "Aleph compiler: one task per autonomous run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T08:47:59+00:00",
-   "thinking": "s are simple. I'll compute S=$(paste -sd, experiments/devprobe/sample30.txt). Use `paste` — allowed? The tool guidance says avoid cat/head/etc for reading, but this is command substitution for an argument; acceptable. Alternatively python to join. Let me use `--only \"$(tr '\\n' ',' < experiments/devprobe/sample30.txt | sed 's/,$//')\"`. Simpler: `--only \"$(paste -sd, experiments/devprobe/sample30.txt)\"`.\n\nLet me run group 1: aleph batch rep1. Shell timeout 4000s, bash tool timeout 4100000ms. But if it takes close to an hour, tool call blocks. That's fine.\n\nActually, I want to limit risk: if the batch mode has a bug, it might loop/hang. Set `timeout 3600`. Log to a file too: `.agent-tmp/t123-aleph-batch-r1.log`. Let me run and tail.\n\nBefore that, let me reconsider: the bash tool default timeout is 120s; I'll set timeout=3700000 (61min) for a 3600s shell timeout. Good.\n\nLet me start group 1.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; mkdir -p .agent-tmp; S=$(paste -sd, experiments/devprobe/sample30.txt); echo \"SAMPLE=$S\"; nohup true; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model openc",
-   "files_changed": 1
+   "updated": "2026-12-07T09:18:04+00:00",
+   "thinking": "Group 1 done at ~09:18 (started ~08:47, so ~30 min for 30 problems in 3 conversations). Good. first pass 25/30, final 29/30. Batch is working (3 chunks of 10 positions).\n\nNow group 2: aleph fresh rep1, same card, --batch 1. Out EXP-002-e6-aleph-fresh.jsonl. Run with timeout 3600.\n\nThen python batch rep1, python fresh rep1. Let me run group 2.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; S=$(paste -sd, experiments/devprobe/sample30.txt); timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --",
+   "files_changed": 2
   }
  ]
 }
