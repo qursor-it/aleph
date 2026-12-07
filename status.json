@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T06:05:31+00:00",
+ "at": "2026-12-07T06:06:34+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 109,
+  "done": 110,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_113_odd_count",
+   "problem": "HumanEval_114_minSubArraySum",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 15720,
-   "reasoning_tail": "s sequences of bytes and have `char` type. The type syntax uses `str` not `string`; maybe `char` exists. But the input is `list str`; chars could be `list str` (length-1 strings), simpler. A toy language often avoids separate char type. We'll assume.\n\nCould define `oddcount_isdigit c:char` and use character literals `'1'`, but the prompt's reference absent. Hmm.\n\nMaybe `chars` is named `str_chars` and returns `list int` (Unicode codepoints). No.\n\nOkay.\n\nMaybe instead of `filter`/`len`, use `replace` somehow if chars unavailable. But no.\n\nWe should maybe mention in final? User said code only. No.\n\nI think final with the above. But let's see if we can use a different strategy: Write code that is valid if `str` itself is a list of characters? No.\n\nPotential hidden constraint: \"Answer with the complete code in one ```aleph block and nothing else.\" So final must be code block.\n\nLet's produce.",
-   "code": "fn oddcount lst:list str -> list str\n doc \"Given a list of strings, where each string consists of only digits, return a list.\\nEach element i of the output should be \\\"the number of odd elements in the\\nstring i of the input.\\\" where all the i's should be replaced by the number\\nof odd digits in the i'th string of the input.\"\n ex oddcount [\"1234567\"] = [\"the number of odd elements 4n the str4ng 4 of the 4nput.\"]\n ex oddcount [\"3\" \"11111111\"] = [\"the number of odd elements 1n the str1ng 1 of the 1nput.\" \"the number of odd elements 8n the str8ng 8 of the 8nput.\"]\n map oddcount_line lst\n\nfn oddcount_line s:str -> str\n ex oddcount_line \"1234567\" = \"the number of odd elements 4n the str4ng 4 of the 4nput.\"\n \"the number of odd elements \" ++ oddcount_intstr (oddcount_digits s) ++ \"n the str\" ++ oddcount_intstr (oddcount_digits s) ++ \"ng \" ++ oddcount_intstr (oddcount_digits s) ++ \" of the \" ++ oddcount_intstr (oddcount_digits s) ++ \"nput.\"\n\nfn oddcount_digits s:str -> int\n ex oddcount_digits \"1234567\" = 4\n len (filter oddcount_isdigit (chars s))\n\nfn oddcount_isdigit c:str -> bool\n ex oddcount_isdigit \"3\" = true\n c == \"1\" || c == \"3\" || c == \"5\" || c == \"7\" || c == \"9\"\n\nfn oddcount_intstr "
+   "reasoning_tokens": 3978,
+   "reasoning_tail": "ping the smallest sum ending at the previous\nposition (cur) and the smallest sum seen so far (best).\"\n  ex go [-1 -2 -3] 1 -1 -1 = -6\n  ex go [5] 1 5 5 = 5\n  if i >= len nums then\n    best\n  else\n    let x = nums[i]\n    let cur2 = if cur < x then cur + x else x\n    let best2 = if cur2 < best then cur2 else best\n    go nums (i + 1) cur2 best2\n```\n\nWait `cur2 = if cur < x then cur + x else x` — that's min(cur+x, x)? If cur < x, cur+x could be > x if x positive... e.g. cur=1, x=5 → cur+x=6 > 5, but condition cur < x true picks 6, wrong. I need `if cur + x < x then cur + x else x`. Or use cur < 0: if cur < 0 then cur + x else x — that's correct for min Kadane: extend only if cur negative. cur=1,x=5 → 5. cur=-1,x=5 → 4? min subarray ending at x: min(5, -1+5=4)=4 yes. Good, condition `cur < 0` works because cur+x < x iff cur<0. Use that.\n\nSo `let cur2 = if cur < 0 then cur + x else x`.\n\nFinal.",
+   "code": "fn minsubarraysum nums:list i64 -> i64\n  doc \"Given an array of integers nums, find the minimum sum of any non-empty sub-array\nof nums.\nExample\"\n  ex minsubarraysum [2 3 4 1 2 4] = 1\n  ex minsubarraysum [-1 -2 -3] = -6\n  go nums 1 nums[0] nums[0]\n\nfn go nums:list i64 i:i64 cur:i64 best:i64 -> i64\n  doc \"Scan nums from index i, keeping cur as the minimum sum of a sub-array ending\nat the previous position and best as the minimum sum seen so far.\"\n  ex go [-1 -2 -3] 1 -1 -1 = -6\n  ex go [5] 1 5 5 = 5\n  if i >= len nums then\n    best\n  else\n    let x = nums[i]\n    let cur2 = if cur < 0 then cur + x else x\n    let best2 = if cur2 < best then cur2 else best\n    go nums (i + 1) cur2 best2\n"
   }
  },
  "queue": [
