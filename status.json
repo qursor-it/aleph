@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:50:47+00:00",
+ "at": "2026-12-07T03:55:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 84,
+  "done": 85,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_87_get_row",
+   "problem": "HumanEval_88_sort_array",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 20048,
-   "reasoning_tail": "uage-level names could be `push`, `pop`, `len`, `get`. Fine.\n\nOne concern: The function `getrow_rows` computes `(len (lst[r]) - 1)` even when row empty; -1 handled. Good.\n\nNow, is `>=` valid or should it be `>=`? yes.\n\nLet's finalize.\n\nBut before final, maybe consider that the language may not support function application with grouped expression as argument without commas; `getrow_rows lst x (r + 1) (...)` is fine.\n\nWhat about helper `getrow_row` call inside parenthesized: `(getrow_row (lst[r]) x r (len (lst[r]) - 1) acc)` fine.\n\nMaybe the parser treats `-` as unary? fine.\n\nLet's also ensure `empty tup0` in ex helper for acc: signature `acc:list tup0`; `empty tup0` returns list tup0. Good.\n\nOne risk: The doc line is long and contains escaped quotes? The source uses `\\n` escapes; in markdown code block, `\\n` remains literal backslash-n. Correct for Aleph string literal.\n\nLet's now output.",
-   "code": "type tup0 a:i64 b:i64\n\nfn getrow lst:list list i64 x:i64 -> list tup0\n doc \"You are given a 2 dimensional data, as a nested lists,\\nwhich is similar to matrix, however, unlike matrices,\\neach row may contain a different number of columns.\\nGiven lst, and integer x, find integers x in the list,\\nand return list of tuples, [(x1, y1), (x2, y2) ...] such that\\neach tuple is a coordinate - (row, columns), starting with 0.\\nSort coordinates initially by rows in ascending order.\\nAlso, sort coordinates of the row by columns in descending order.\\n\\nExamples:\"\n ex getrow [[1 2 3 4 5 6] [1 2 3 4 1 6] [1 2 3 4 5 1]] 1 = [tup0 0 0 tup0 1 4 tup0 1 0 tup0 2 5 tup0 2 0]\n ex getrow empty list i64 1 = empty tup0\n ex getrow [empty i64 [1] [1 2 3]] 3 = [tup0 2 2]\n getrow_rows lst x 0 (empty tup0)\n\nfn getrow_rows lst:list list i64 x:i64 r:i64 acc:list tup0 -> list tup0\n ex getrow_rows [empty i64 [1 2 3]] 3 0 (empty tup0) = [tup0 1 2]\n if r >= len lst then\n  acc\n else\n  getrow_rows lst x (r + 1) (getrow_row (lst[r]) x r (len (lst[r]) - 1) acc)\n\nfn getrow_row row:list i64 x:i64 r:i64 c:i64 acc:list tup0 -> list tup0\n ex getrow_row [1 2 1] 1 0 2 (empty tup0) = [tup0 0 2 tup0 0 0]\n if c < 0 then\n  acc\n el"
+   "reasoning_tokens": 27165,
+   "reasoning_tail": "ast_or`. Let's write with 2-space indentation for body, 4 for arms. Could the parser require **exactly one expression** after annotations; `match` is one expression. Good.\n\nLet's also ensure the doc string is exactly as given:\n```\n  doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n```\nWe can reproduce with `\\n` escapes inside one line or actual line breaks? The prompt shows `doc \\\"...` with `\\n` escape sequences, so use one line with `\\n`. Good.\n\nLet's output.\n\nWait, user said \"Answer with the complete code in one ```aleph block and nothing else.\" So final no explanation. Ensure code block only.",
+   "code": "fn sortarray array:list i64 -> list i64\n  doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n  ex sortarray empty i64 = empty i64\n  ex sortarray [5] = [5]\n  ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n  ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n  match array\n    | x :: rest => if 0 < (x + last_or array 0) % 2 then sort_up array else sort_down array\n    | _ => empty i64\n\nfn last_or array:list i64 fallback:i64 -> i64\n  ex last_or [1 2 3] 0 = 3\n  match array\n    | x :: rest => last_or rest x\n    | _ => fallback\n\nfn insert_up x:i64 xs:list i64 -> list i64\n  ex insert_up 2 [1 3] = [1 2 3]\n  match xs\n    | y :: ys => if x <= y then x :: xs else y :: insert_up x ys\n    | _ => [x]\n\nfn sort_up xs:list i64 -> list i64\n  ex sort_up [2 4 1] = [1 2 4]\n  match xs\n    | x :: rest => insert_up x (sort_up rest)\n    | _ => empty i64\n\nfn insert_down x:i64 xs:list i64 -> list i64\n  ex insert_down 2 [3 1] = "
   }
  },
  "queue": [
