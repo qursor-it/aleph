@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T07:04:15+00:00",
+ "at": "2026-12-07T07:06:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 127,
+  "done": 128,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_132_is_nested",
+   "problem": "HumanEval_133_sum_squares",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 5568,
-   "reasoning_tail": "state 1), ... '[' at pos9 -> state2, subsequent '[' stays2, final ']' ->3. end state3, false. Good.\n\n\"[[]][[\": '['->1,'['->2,']'->3,']'->4,'['->4,'['->4 => true. good.\n\n\"[][]\": [ ->1, ] ->1, [ ->2, ] ->3 => false. good.\n\n\"[[][]]\": [1,[2,]3,[2,]3,]4 true. good.\n\nOrder of ifs: state 1 and ch \"[\" returns 2. state 0 and \"[\" returns 1. fine.\n\nNote for state 2 with ch \"[\" should stay 2; no if matches until `return state`. But state 1 check first: state==1 false. Good.\n\nCould merge but fine.\n\nNow final answer: one ```aleph block, nothing else. Keep header/doc/ex exactly. I'll use 1-space indentation for top-level body inside fn, matching doc/ex. Helper body also 1 space. Nested inside if: 2 spaces? Actually if at 1 space, its body at 2 spaces.\n\nWait main `for` body at 2 spaces.\n\nLet's write.\n\nBut is `return` inside `if` at 2 spaces followed by more ifs at 1 space consistent? yes.\n\nI'll produce.",
-   "code": "fn isnested string:str -> bool\n doc \"Create a function that takes a string as input which contains only square brackets.\\nThe function should return True if and only if there is a valid subsequence of brackets\\nwhere at least one bracket in the subsequence is nested.\"\n ex isnested \"[[]]\" = true\n ex isnested \"[]]]]]]][[[[[]\" = false\n ex isnested \"[][]\" = false\n ex isnested \"[]\" = false\n ex isnested \"[[][]]\" = true\n ex isnested \"[[]][[\" = true\n let state = 0\n for ch in string\n  state = next_state(state, ch)\n return state == 4\n\nfn next_state state:int ch:str -> int\n doc \"Advance the greedy match for the nested subsequence '[[' followed by ']]'.\"\n ex next_state 0 \"[\" = 1\n ex next_state 0 \"]\" = 0\n ex next_state 1 \"[\" = 2\n ex next_state 1 \"]\" = 1\n ex next_state 2 \"[\" = 2\n ex next_state 2 \"]\" = 3\n ex next_state 3 \"[\" = 3\n ex next_state 3 \"]\" = 4\n ex next_state 4 \"[\" = 4\n ex next_state 4 \"]\" = 4\n if state == 0 and ch == \"[\"\n  return 1\n if state == 1 and ch == \"[\"\n  return 2\n if state == 2 and ch == \"]\"\n  return 3\n if state == 3 and ch == \"]\"\n  return 4\n return state\n"
+   "reasoning_tokens": 7372,
+   "reasoning_tail": " matters. Could be `ex sumsquares([1.4, 2.4, 3.4]) -> 29`. Unknown.\n\nI'll use `ex expr == value`, most natural.\n\nActually, maybe \"ex\" lines are just example calls and expected output in a doc-test style: `ex sumsquares [1.4, 2.4, 3.4] == 29`. Fine.\n\nLet me finalize.\n\nOne more consideration: `len` might be `length`. Which is more likely? In a minimal language, `len` common. `nth` maybe `get`. I'll choose `len` and `nth` as they read well.\n\nCould avoid `nth` by using list pattern matching in helper, but decided against.\n\nAlternative body using `for x in lst`, which avoids index/nth and only needs `ceil` and mutable total:\n\n```\nfn sumsquares lst:list f64 -> i64\n ...\n sum_each lst 0\n\nfn sum_each lst:list f64 acc:i64 -> i64\n ex ...\n if len lst == 0 then acc\n else\n  let x = ceil (head lst)\n  sum_each (tail lst) (acc + x * x)\n```\n\nStill needs head/tail.\n\nFine, keep len/nth.\n\nLet me write final.",
+   "code": "fn sumsquares lst:list f64 -> i64\n doc \"You are given a list of numbers.\\nYou need to return the sum of squared numbers in the given list,\\nround each element in the list to the upper int(Ceiling) first.\\nExamples:\"\n ex sumsquares [1.4, 2.4, 3.4] == 29\n ex sumsquares [-1.4, -2.4, -3.4] == 14\n ex sumsquares [] == 0\n sum_squares_from lst 0\n\nfn sum_squares_from lst:list f64 i:i64 -> i64\n ex sum_squares_from [1.4, 2.4, 3.4] 0 == 29\n ex sum_squares_from [1.4, 2.4, 3.4] 3 == 0\n ex sum_squares_from [] 0 == 0\n if i >= len lst then\n  0\n else\n  let c = ceil (nth lst i)\n  c * c + sum_squares_from lst (i + 1)\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler: single task per autonomous run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T06:49:20+00:00",
-   "thinking": "1h45m, 122 lines. 4 in 15min. 34 remain. This is slow. At this pace 34*3.75min ≈ 2.1h more → total ~3h45m, right at the limit. Let me keep going. Sleep 900.",
+   "updated": "2026-12-07T07:04:24+00:00",
+   "thinking": "2h, 127 lines. 5 in 15min. 29 remain. ~1h45m more if 3.75min. Total ~3h45m. The timeout 13000s (3.61h) may cut it before completion. But 29 remaining at ~3min = 87min → finish at ~3.5h. Close. Let me continue. Sleep 900.",
    "last_tool": "bash: sleep 900; echo \"lines: $(grep -c . experiments/results/EXP-005-nocard-r1-rounds1.jsonl)\"; tail -2 .agent-tmp/t117-resume.log; ps -o pid,etime -p 1768709 2>/dev/null || echo gone",
    "files_changed": 1
   }
