@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:47:02+00:00",
+ "at": "2026-12-07T02:52:05+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 61,
+  "done": 62,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_64_vowels_count",
+   "problem": "HumanEval_65_circular_shift",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 16851,
-   "reasoning_tail": "aybe define helper before main but the given function still present. The user didn't demand order. However, if their checker extracts the first function as the answer? It likely compiles whole. No.\n\nMaybe place helper after main but use an inner helper? no.\n\nI think main first is more natural for \"complete the function below\". We'll do that.\n\nOne more idea to handle forward reference: We can define `count_vowels` before main and still keep the main header. That reduces risk with sequential interpreter. Let's put helper before main. The final code then starts with helper, not the provided function. Is that acceptable? \"Complete the function below\" perhaps yes. If they diff expected? no. I'll put helper after main because it's more aligned. Ugh.\n\nWe can define helper *inside* main via local recursion? If language supports `let rec`, no.\n\nI'll trust hoisting. Main first.\n\nLet's write final.",
-   "code": "fn vowelscount s:str -> i64\n doc \"Write a function vowelscount which takes a string representing\\na word as input and returns the number of vowels in the string.\\nVowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also a\\nvowel, but only when it is at the end of the given word.\\n\\nExample:\"\n ex vowelscount \"abcde\" = 2\n ex vowelscount \"ACEDY\" = 3\n{\n  count_vowels s 0\n}\n\nfn count_vowels s:str i:i64 -> i64\n doc \"Counts the vowels in s from index i to the end.\"\n ex count_vowels \"abcde\" 0 = 2\n ex count_vowels \"ACEDY\" 0 = 3\n{\n  if i == len(s) {\n    0\n  } else {\n    if s[i] == 'a' || s[i] == 'e' || s[i] == 'i' || s[i] == 'o' || s[i] == 'u' || s[i] == 'A' || s[i] == 'E' || s[i] == 'I' || s[i] == 'O' || s[i] == 'U' || ((s[i] == 'y' || s[i] == 'Y') && i + 1 == len(s)) {\n      (count_vowels s (i + 1)) + 1\n    } else {\n      count_vowels s (i + 1)\n    }\n  }\n}\n"
+   "reasoning_tokens": 19989,
+   "reasoning_tail": "uiltin `int_to_str`? no underscores implies `inttostr`. Not likely.\n\nI'll stick with `str`.\n\nWhat about `len` vs `length`? `len` is common. Could be `size`. Hmm. `len` likely.\n\n`substr` vs `slice`: `substr` is common for strings. Good.\n\n`concat` vs `join`: `concat` likely.\n\nCould the language's string indexing be `s[i]` and slicing `s[a..b]`? Then no builtins. But `substr` is simpler for a minimal runtime. Hard.\n\nMaybe the `tlon` runtime builtins in C have exact names like `aleph_len`, `aleph_concat`, etc. The Aleph surface names could be `len`, `concat`. Good.\n\nLet's final.\n\nWait, the prompt says \"Its complete reference is between the lines.\" The lines are \"-----\" and \"-----\". Maybe the reference should have been inside but is empty. Could be that the delimiters are literal and the reference is empty, meaning we must infer. Fine.\n\nLet's ensure code block is tagged `aleph`. Nothing else.",
+   "code": "fn circularshift x:i64 shift:i64 -> str\n doc \"Circular shift the digits of the integer x, shift the digits right by shift\\nand return the result as a string.\\nIf shift > number of digits, return digits reversed.\"\n ex circularshift 12 1 = \"21\"\n ex circularshift 12 2 = \"12\"\n if shift > len (str x) then reversestring (str x) else concat (substr (str x) (len (str x) - shift) shift) (substr (str x) 0 (len (str x) - shift))\n\nfn reversestring s:str -> str\n doc \"Reverse the characters of a string.\"\n ex reversestring \"abc\" = \"cba\"\n if len s <= 1 then s else concat (reversestring (substr s 1 (len s - 1))) (substr s 0 1)\n"
   }
  },
  "queue": [
