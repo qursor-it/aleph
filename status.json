@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:59:33+00:00",
+ "at": "2026-12-07T15:04:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 82,
+  "done": 89,
   "total": 156,
-  "first_pass": 75,
-  "final_pass": 79,
+  "first_pass": 81,
+  "final_pass": 85,
   "last": {
-   "problem": "HumanEval_48_is_palindrome",
+   "problem": "HumanEval_55_fib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 471,
-   "reasoning_tail": "\"\")) \"\"` indeed. No parens needed. So body one line.\n\nBut may concern F? canonical indentation one space. `doc` line one leading space. `ex` lines one leading space. Body one space. Good.\n\nDo we need helper? Not necessary. But instruction says \"and any helper functions (each with at least one ex line)\" only if helpers. No helpers.\n\nCould there be issue comparing strings `==` valid. Yes.\n\nShould we use `rev` list str: yes generic. `split` is builtin.\n\nNeed answer code only in aleph block and nothing else. Ensure doc and ex lines preserved exactly. Body line.\n\nLet's test mentally:\nsplit text \"\" -> Unicode chars. Semantics `split s \"\"` -> Unicode chars; split \"\" \"\" -> []. rev -> reversed; join with \"\" reconstruct string. == text. Good.\n\nOne subtlety: `split s \"\"` might require s nonempty? stated split \"\" \"\" -> []. Fine.\n\nCould also implement using reverse but this is enough.\n\nLet's produce.",
-   "code": "fn ispalindrome text:str -> bool\n doc \"Checks if given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n == text join rev split text \"\" \"\"\n"
+   "reasoning_tokens": 175,
+   "reasoning_tail": "The task: complete the fib function. Header, doc, ex lines given. Add body and helper functions if needed (each with at least one ex line).\n\nSimple body: `if < n 2 n + fib - n 1 fib - n 2`.\n\nNeed to follow canonical form. Let me just write it.\n\nOne space indent for fn body lines. Doc line indented one space. ex lines indented one space. Body line indented one space.\n\nShould I add helper? Not necessary. Just body.\n\nLet me output:\n\n```\nfn fib n:i64 -> i64\n doc \"Return n-th Fibonacci number.\"\n ex fib 10 = 55\n ex fib 1 = 1\n ex fib 8 = 21\n if < n 2 n + fib - n 1 fib - n 2\n```\n\nThat's it.",
+   "code": "fn fib n:i64 -> i64\n doc \"Return n-th Fibonacci number.\"\n ex fib 10 = 55\n ex fib 1 = 1\n ex fib 8 = 21\n if < n 2 n + fib - n 1 fib - n 2\n"
   }
  },
  "queue": [
