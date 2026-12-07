@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T13:21:58+00:00",
+ "at": "2026-12-07T13:27:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 85,
+  "done": 86,
   "total": 30,
-  "first_pass": 77,
-  "final_pass": 84,
+  "first_pass": 78,
+  "final_pass": 85,
   "last": {
-   "problem": "HumanEval_127_intersection",
+   "problem": "HumanEval_129_minPath",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 14644,
-   "reasoning_tail": "nit str\n do print ...\n do print ...\n let n try plus ok 41\n do print ...\n ok nil\nThere `let` after `do`. So mixed order allowed. Thus ifs before lets okay. But does `if c E` return early? Yes. So our isprime works.\n\nTo be extra safe, we can place `let r` after checks as needed. Fine.\n\nCould avoid ifs before lets by defining `isprime` with nested if returning computed expression? e.g.\nfn isprime n:i64 -> bool\n ex ...\n if < n 2 false\n if == n 2 true\n if == 0 % n 2 false\n let r ...\n ...\nIt's fine.\n\nNow, if `if c E` returns E if c, then after false the lets execute. Yes.\n\nCould there be an issue with `if == 0 % n 2 false` when n negative? We already returned for n<2, so n>=2. Fine. Actually function returns false for n<2, so if n negative, stops. Good.\n\nLet's produce final.\n\nNeed maybe code block tag `aleph`. Yes.\n\nI will not include any comments. Ensure exact doc line. Let's write carefully.",
-   "code": "type tup0 a:i64 b:i64\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let s max .a interval1 .a interval2\n let e min .b interval1 .b interval2\n if > s e \"NO\"\n if isprime - e s \"YES\"\n \"NO\"\n\nfn isprime n:i64 -> bool\n ex isprime -3 = false\n ex isprime 0 = false\n ex isprime 1 = false\n ex isprime 2 = true\n ex isprime 3 = true\n ex isprime 4 = false\n e"
+   "reasoning_tokens": 28773,
+   "reasoning_tail": "e checked, `ex len cand [[1 2] [3 4]] 0 0 1 0 = 1` maybe `cand` returns a list of list i64 with one element. `len` returns 1. Good.\n`ex len neigh ... = 2` at (0,0) in 2x2. Neighbors: (1,0)=3, (0,1)=2. `cand` order: up invalid, down (1,0), left invalid, right (0,1). Two elements. Good.\n`ex len rowcells ... = 2`: row 0 of 2x2 has 2 cells. Good.\n`ex len cells ... = 4`. Good.\n\nNow, maybe `map lam c ... range 0 len grid` with `len grid` = 2 for 2x2. Good.\n\nNow, perhaps `empty list i64` should be `empty list i64` in `cand` but the result type is `list list i64`; yes.\n\nNow, final.\n\nWait, one more important Aleph syntax: `doc` must be immediately after function header? Yes. Helpers have `ex` immediately after header. That's fine. But do helper functions require a `doc`? No.\n\nNow, top-level order: `fn val`, `fn cand`, ... `fn minpath`. The original `fn minpath` header is kept. Good.\n\nLet's final.",
+   "code": "fn val p:list i64 -> i64\n ex val [2 3 7] = 7\n nth p 2\nfn cand grid:list list i64 r:i64 c:i64 dr:i64 dc:i64 -> list list i64\n ex len cand [[1 2] [3 4]] 0 0 1 0 = 1\n let nr + r dr\n let nc + c dc\n let rokin and >= nr 0 < nr len grid\n let cokin and >= nc 0 < nc len grid\n if and rokin cokin [[nr nc nth nth grid nr nc]] empty list i64\nfn neigh grid:list list i64 r:i64 c:i64 -> list list i64\n ex len neigh [[1 2] [3 4]] 0 0 = 2\n cat cat cat cand grid r c -1 0 cand grid r c 1 0 cand grid r c 0 -1 cand grid r c 0 1\nfn best grid:list list i64 r:i64 c:i64 -> list i64\n ex nth best [[1 2] [3 4]] 0 0 2 = 2\n nth sortby @val neigh grid r c 0\nfn rowcells grid:list list i64 r:i64 -> list list i64\n ex len rowcells [[1 2] [3 4]] 0 = 2\n map lam c [r c nth nth grid r c] range 0 len grid\nfn cells grid:list list i64 -> list list i64\n ex len cells [[1 2] [3 4]] = 4\n fold lam acc r cat acc rowcells grid r empty list i64 range 0 len grid\nfn start grid:list list i64 -> list i64\n ex nth start [[2 1] [3 4]] 2 = 1\n nth sortby @val cells grid 0\nfn advance grid:list list i64 st:list i64 j:i64 -> list i64\n ex nth advance [[1 2] [3 4]] [0 0 1] 0 2 = 2\n let nxt best grid nth st 0 nth st 1\n let acc cat [nth nxt 2] slic"
   }
  },
  "queue": [
