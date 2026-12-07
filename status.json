@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T11:42:16+00:00",
+ "at": "2026-12-07T11:47:20+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -14,19 +14,19 @@
   "lang": "aleph",
   "spec": "llms.txt",
   "rep": "2",
-  "out": "experiments/results/EXP-002-e6-aleph-batch.jsonl",
-  "done": 56,
+  "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
+  "done": 39,
   "total": 30,
-  "first_pass": 48,
-  "final_pass": 55,
+  "first_pass": 37,
+  "final_pass": 38,
   "last": {
-   "problem": "HumanEval_129_minPath",
+   "problem": "HumanEval_45_triangle_area",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 9955,
-   "reasoning_tail": " = range(1,k). Good.\n\nNow `.path res` result.\n\nNow, minpath body has lines: doc, ex, lets, result. Multiple lets allowed. Good.\n\nPotential issue: `let r / s n` and `let c % s n` — variable `c` local, but also `.c` field accessor used elsewhere. In minpath, we don't use `.c`. Fine.\n\nLet me double-check `nth filter ... 0` parse with the lambda body that ends with 1 then `range`. As analyzed, good.\n\nNow, I realize `== nth nth grid / i n % i n 1` — the final `1` is arg2 of ==. But what if parser interprets the `1` as part of `% i n 1`? `%` arity 2, so `% i n` complete; next `1` is at same level, belongs to ==. Good.\n\nNow final answer.\n\nAlso double check: `st cat .path s [ nth nth grid .r b .c b ] .r b .c b`. st arity 3: arg1 = cat ... ; arg2 = `.r b`; arg3 = `.c b`. cat arity 2: `.path s` and list. Good. After cat ends at `]`, then `.r b` st arg2. Good.\n\nEverything consistent.\n\nI'll produce.",
-   "code": "type pt r:i64 c:i64\ntype st path:list i64 r:i64 c:i64\nfn minpt grid:list list i64 n:i64 r:i64 c:i64 -> pt\n ex minpt [[1 2 3] [4 5 6] [7 8 9]] 3 0 0 = pt 0 1\n ex minpt [[1 2 3] [4 5 6] [7 8 9]] 3 1 1 = pt 0 1\n let cs filter lam p and and >= .r p 0 < .r p n and >= .c p 0 < .c p n [pt - r 1 c pt + r 1 c pt r - c 1 pt r + c 1]\n nth sortby lam p nth nth grid .r p .c p cs 0\nfn advance grid:list list i64 n:i64 s:st -> st\n ex advance [[1 2 3] [4 5 6] [7 8 9]] 3 st [1] 0 0 = st [1 2] 0 1\n let b minpt grid n .r s .c s\n st cat .path s [ nth nth grid .r b .c b ] .r b .c b\nfn minpath grid:list list i64 k:i64 -> list i64\n doc \"Given a grid with N rows and N columns (N >= 2) and a positive integer k,\\neach cell of the grid contains a value. Every integer in the range [1, N * N]\\ninclusive appears exactly once on the cells of the grid.\\n\\nYou have to find the minimum path of length k in the grid. You can start\\nfrom any cell, and in each step you can move to any of the neighbor cells,\\nin other words, you can go to cells which share an edge with you current\\ncell.\\nPlease note that a path of length k means visiting exactly k cells (not\\nnecessarily distinct).\\nYou CANNOT go off the grid.\\nA path A"
+   "reasoning_tokens": 542,
+   "reasoning_tail": "(tof h)) 2.0` likely. `* tof a tof h` indeed * takes two args: `tof a` and `tof h`, since tof unary. Good.\n\nCould also `tof / * a h 2` but / i64 -> i64 truncates, not correct. So above.\n\nNeed ensure ex line: existing `ex trianglearea 5 3 = 7.5`. Body.\n\nShould we add helper? No need. But requirement \"any helper functions (each with at least one ex line)\" means if we add, include ex. We won't.\n\nNeed answer complete code in one aleph block and nothing else. Let's verify syntax spacing: canonical doc line \" doc ...\" one space. ex lines \" ex ...\". Body line \" / * tof a tof h 2.0\".\n\nPotential issue: `tof` generic? signature i64->f64. Fine. `*` f64 f64. `/` f64 f64 -> f64.\n\nCheck evaluation: a=5 h=3 -> tof 5=5.0, tof 3=3.0, * =15.0, /2.0=7.5. Good.\n\nNeed maybe `f64` division operator same numeric. Yes.\n\nOne concern: Function body <=1 doc, ex+, let/do/if*, one result E. Fine.\n\nAnswer only block.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler task iteration: pick and implement next TASKS.md item",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T11:24:20+00:00",
-   "thinking": "Tree is green (419 tests). Next unchecked non-blocked task is T-123 (E6 run), already partially done by the aborted iteration: aleph-batch rep1, aleph-fresh rep1+6/30 rep2, python arms reps1-2. I'll resume the remaining sessions with the same parameters.",
+   "updated": "2026-12-07T11:44:24+00:00",
+   "thinking": "aleph-batch rep2 done, 60 lines now. Next aleph-fresh rep2 remaining 24. But careful: the harness resume bug for fresh (batch=1) is fine: continue_session false. Run with --rep 2, no --batch, same out file.",
    "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; export ALEPH=$PWD/target/debug/aleph; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang alep",
    "files_changed": 4
   }
