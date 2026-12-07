@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T10:13:41+00:00",
+ "at": "2026-12-07T10:18:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -11,22 +11,22 @@
  },
  "run": {
   "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "python",
+  "lang": "aleph",
   "spec": "llms.txt",
   "rep": "2",
-  "out": "experiments/results/EXP-002-e6-python-batch.jsonl",
-  "done": 48,
+  "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
+  "done": 31,
   "total": 30,
-  "first_pass": 48,
-  "final_pass": 48,
+  "first_pass": 29,
+  "final_pass": 30,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
+   "problem": "HumanEval_0_has_close_elements",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 26,
-   "reasoning_tail": "Need distinct elements, second smallest distinct. [1,1] -> None. Use sorted(set(lst)) and index 1.",
-   "code": "from typing import List\nfrom typing import Optional\n\ndef next_smallest(lst: List[int]) -> Optional[int]:\n    \"\"\"\n    You are given a list of integers.\n    Write a function next_smallest() that returns the 2nd smallest element of the list.\n    Return None if there is no such element.\n    >>> next_smallest([1, 2, 3, 4, 5])\n    2\n    >>> next_smallest([5, 1, 4, 3, 2])\n    2\n    >>> next_smallest([])\n    None\n    >>> next_smallest([1, 1])\n    None\n    \"\"\"\n    unique = sorted(set(lst))\n    return unique[1] if len(unique) >= 2 else None\n"
+   "reasoning_tokens": 2971,
+   "reasoning_tail": " - nth xs i nth xs + i 1 t true\n adjacent xs t + i 1\n```\n\nWill `sort numbers` parse as sort one arg list. Yes.\n\nWait function body order: `let` then `do`/`if c E` return E if c, then one result. `if >= ... false` as conditional early return? Body <=1 doc, ex+, let/do/if c E (return E if c)*, one result E. So `if c false` returns false if true. Then subsequent lines. Good.\n\nBut `if < ... true` returns true. Then result. Good.\n\nNeed maybe helper names unique and not builtin. adjacent unique. `t` param okay. `xs` okay.\n\nPotential issue T005: binders may not reuse global fn/ctor/builtin name. `adjacent` not builtin. `i` okay. `t` okay. `xs` okay. `numbers` etc okay. `threshold` okay.\n\nPotential issue variable named `t` in helper and `threshold` main no conflict across functions. Fine.\n\nPotential issue `doc` string contains actual newline escaped as `\\n`. We'll include exactly.\n\nLet's answer.",
+   "code": "fn hascloseelements numbers:list f64 threshold:f64 -> bool\n doc \"Check if in given list of numbers, are any two numbers closer to each other than\\ngiven threshold.\"\n ex hascloseelements [1.0 2.0 3.0] 0.5 = false\n ex hascloseelements [1.0 2.8 3.0 4.0 5.0 2.0] 0.3 = true\n adjacent sort numbers threshold 0\n\nfn adjacent xs:list f64 t:f64 i:i64 -> bool\n ex adjacent [1.0 2.0] 1.5 0 = true\n ex adjacent [1.0 2.0] 0.5 0 = false\n if >= + i 1 len xs false\n if < abs - nth xs i nth xs + i 1 t true\n adjacent xs t + i 1\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler: one task per autonomous run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T10:10:27+00:00",
-   "thinking": "Rep1 complete at 10:03 UTC. Total ~1h15m. I have time budget for more reps. Task wants 3 reps alternating. Let me continue with rep2, alternating order (python fresh, python batch, aleph fresh, aleph batch) to respect \"alternating arms per rep\". Actually the point of alternating is to balance time-of-day effects; I'll reverse order for rep2.\n\nRun rep2 python fresh, python batch, aleph fresh, aleph batch.\n\nLet me do python fresh rep2.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; S=$(paste -sd, experiments/devprobe/sample30.txt); timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang python -",
+   "updated": "2026-12-07T10:17:45+00:00",
+   "thinking": "Now aleph fresh rep2, then aleph batch rep2. These take ~30min each. Let me run aleph fresh rep2.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; S=$(paste -sd, experiments/devprobe/sample30.txt); timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --",
    "files_changed": 4
   }
  ]
