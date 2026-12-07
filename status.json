@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T13:40:13+00:00",
+ "at": "2026-12-07T13:45:16+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-123"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "python",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-002-e6-python-fresh.jsonl",
-  "done": 73,
-  "total": 30,
-  "first_pass": 73,
-  "final_pass": 73,
-  "last": {
-   "problem": "HumanEval_72_will_it_fly",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 68,
-   "reasoning_tail": "The user wants the complete code in one python block and nothing else. Straightforward.\n\n```python\nfrom typing import List\n\ndef will_it_fly(q: List[int], w: int) -> bool:\n    '''...'''\n    return q == q[::-1] and sum(q) <= w\n```\n\nAnswer only the code block.",
-   "code": "from typing import List\n\ndef will_it_fly(q: List[int], w: int) -> bool:\n    '''\n    Write a function that returns True if the object q will fly, and False otherwise.\n    The object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\n\n    Example:\n    >>> will_it_fly([1, 2], 5) \n    False \n    # 1+2 is less than the maximum possible weight, but it's unbalanced.\n\n    >>> will_it_fly([3, 2, 3], 1)\n    False\n    # it's balanced, but 3+2+3 is more than the maximum possible weight.\n\n    >>> will_it_fly([3, 2, 3], 9)\n    True\n    # 3+2+3 is less than the maximum possible weight, and it's balanced.\n\n    >>> will_it_fly([3], 5)\n    True\n    # 3 is less than the maximum possible weight, and it's balanced.\n    '''\n    return q == q[::-1] and sum(q) <= w\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-123",
@@ -106,9 +87,9 @@
    "exploration": null,
    "title": "Aleph compiler task iteration: pick and implement next TASKS.md item",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T13:37:15+00:00",
-   "thinking": "Interesting: time jumped from 12:17 to 13:31 — aleph-fresh rep3 took ~70 min (30 sessions × 140 s). Now python-batch r3 done. Remaining: python-fresh rep3. Then analysis.\n\nRun it.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$HOME/.local/bin:$PATH\"; export ALEPH=$PWD/target/debug/aleph; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang pyth",
+   "updated": "2026-12-07T13:45:02+00:00",
+   "thinking": "te.\n\nAlso, the arm-level median reasoning ratio 0.577: batch median 2090 vs fresh 3622. That's a real drop, but with tokens/solved up 148%. The cost drop is the headline.\n\nAlso check: batch first-round pass@1 81/90 vs fresh 82/90; final both 89/90. Good.\n\nLet me compute difficulty-normalized position ratios and also cost by position (not needed). Also, for the report, compute the median reasoning per position for aleph-batch and the fresh baseline overall.\n\nLet me also compute the \"tokens per solved\" split: net input vs output+reasoning. Because tokens/solved +148% is driven by net input (2.55M vs 0.63M). Output+reasoning: batch 343,918 vs fresh 536,534 (lower). So \"tokens per solved (raw input + output + reasoning)\" rises because of cached context; the billed cost falls because cached input is cheap. Report both components.\n\nLet me compute normalized position ratios and component table.",
+   "last_tool": "bash: python3 - <<'EOF'\nimport json, collections, statistics\ndef load(a): return [json.loads(l) for l in open(f\"experiments/results/EXP-002-e6-{a}.jsonl\")]\ndef sess_reason(r): return sum(rd[\"usage\"].get(\"reasoning\",0) for rd i",
    "files_changed": 4
   }
  ]
