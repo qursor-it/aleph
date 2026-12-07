@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T16:22:42+00:00",
+ "at": "2026-12-07T16:28:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 174,
+  "done": 177,
   "total": 156,
-  "first_pass": 154,
-  "final_pass": 168,
+  "first_pass": 156,
+  "final_pass": 171,
   "last": {
-   "problem": "HumanEval_95_check_dict_case",
+   "problem": "HumanEval_98_count_upper",
    "first": "no-compile",
    "final": "pass",
-   "rounds": 3,
-   "reasoning_tokens": 8761,
-   "reasoning_tail": "l via `fmt`; output sorted. Make sure no extra blank lines? Canonical maybe no blank lines. We'll output exactly.\n\nOne concern: canonical may sort top-level items and maybe strip doc? It kept doc. Good.\n\nPotential issue canonical output uses literal `\\n` inside doc; in our code block, we need type backslash n, not actual newline. We'll do.\n\nLet's produce:\n\n```\nfn allkeys d:dict str str lowercase:bool -> bool\n ex allkeys dict str str true = true\n ex allkeys put dict str str \"a\" \"x\" true = true\n if lowercase fold lam a k and a islowerkey k true keys d fold lam a k and a isupperkey k true keys d\nfn checkdictcase...\n...\n```\n\nWait note allkeys false branch still upper. In checkdictcase body, `allkeys dictx false` checks upper, `allkeys dictx true` checks lower; or true if either. fine.\n\nBut do examples in checkdictcase pass? yes.\n\nNeed maybe canonical might reorder `dictx`? no.\n\nLet's output.",
-   "code": "fn allkeys d:dict str str lowercase:bool -> bool\n ex allkeys dict str str true = true\n ex allkeys put dict str str \"a\" \"x\" true = true\n if lowercase fold lam a k and a islowerkey k true keys d fold lam a k and a isupperkey k true keys d\nfn checkdictcase dictx:dict str str -> bool\n doc \"Given a dictionary, return True if all keys are strings in lower\\ncase or all keys are strings in upper case, else return False.\\nThe function should return False is the given dictionary is empty.\\nExamples:\"\n ex checkdictcase put put dict str str \"a\" \"apple\" \"b\" \"banana\" = true\n ex checkdictcase put put put dict str str \"a\" \"apple\" \"A\" \"banana\" \"B\" \"banana\" = false\n ex checkdictcase put put put dict str str \"Name\" \"John\" \"Age\" \"36\" \"City\" \"Houston\" = false\n ex checkdictcase put put dict str str \"STATE\" \"NC\" \"ZIP\" \"12345\" = true\n and > size dictx 0 or allkeys dictx false allkeys dictx true\nfn islowerkey k:str -> bool\n ex islowerkey \"abc\" = true\n ex islowerkey \"123\" = false\n and == lower k k != upper k k\nfn isupperkey k:str -> bool\n ex isupperkey \"ABC\" = true\n ex isupperkey \"123\" = false\n and == upper k k != lower k k\n"
+   "rounds": 2,
+   "reasoning_tokens": 4757,
+   "reasoning_tail": "en xs\n  + cu xs n if and == % i 2 0 vowel c 1 0\n  0\n\nOne-line: `if < i len xs + cu xs n if and == % i 2 0 vowel c 1 0 0`\n\nParse: outer if cond `< i len xs`; then `+ cu xs n if ... 1 0`: + arg1 = cu xs n, arg2 = inner if (cond, 1, 0). Then outer else 0. This is simpler. Let's check: inner if cond `and == % i 2 0 vowel c`, branches 1 and 0. + recurses n plus 1/0. Good.\n\nSo body:\nlet c else at xs i \"\"\nlet n + i 1\nif < i len xs + cu xs n if and == % i 2 0 vowel c 1 0 0\n\nCould even avoid let c by using `vowel else at xs i \"\"`. `and == % i 2 0 vowel else at xs i \"\"` parse: vowel arity1 arg = else at xs i \"\" (else arity2: at xs i, \"\"). Fine. Then lets only n. But keep c for clarity.\n\nNow line `let n + i 1` fine.\n\nUse `if` as final expression. Let's output.\n\nNeed maybe helper cu should have ex lines satisfying at least one. Good.\n\nCheck `% i 2` uses i; i i64. Fine.\n\nFinal answer only code block.",
+   "code": "fn vowel c:str -> bool\n ex vowel \"A\" = true\n ex vowel \"B\" = false\n contains \"AEIOU\" c\nfn cu xs:list str i:i64 -> i64\n ex cu [\"A\" \"b\"] 0 = 1\n ex cu [\"A\" \"b\"] 1 = 0\n let c else at xs i \"\"\n let n + i 1\n if < i len xs + cu xs n if and == % i 2 0 vowel c 1 0 0\nfn countupper s:str -> i64\n doc \"Given a string s, count the number of uppercase vowels in even indices.\\n\\nFor example:\"\n ex countupper \"aBCdEf\" = 1\n ex countupper \"abcdefg\" = 0\n ex countupper \"dBBE\" = 0\n cu split s \"\" 0\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T16:08:47+00:00",
-   "thinking": "The duplicate process is gone; the tracked harness continues alone. Waiting for the remaining sessions.",
-   "last_tool": "bash: sleep 900; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; python3 - <<'EOF'\nimport json\np='experiments/results/EXP-002-full-base-r2.jsonl'\nrecs=[json.loads(l) for l in open(p)]\n",
+   "updated": "2026-12-07T16:24:22+00:00",
+   "thinking": "94 unique at ~17:03? Wait, timeout remaining: started 14:05, 13000s → 17:42. At 16:17 (after 15 min from 16:02) we have 94 unique. To reach 156: 62 more at ~2/min (single process now) → ~31 min → ~16:48. Good, well within timeout.\n\nLet me poll 12 min.",
+   "last_tool": "bash: sleep 720; PID=$(cat .agent-tmp/t109.pid); kill -0 \"$PID\" 2>/dev/null && echo alive || echo stopped; python3 - <<'EOF'\nimport json\np='experiments/results/EXP-002-full-base-r2.jsonl'\nrecs=[json.loads(l) for l in open(p)]\n",
    "files_changed": 1
   }
  ]
