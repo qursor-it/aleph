@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T21:24:25+00:00",
+ "at": "2026-12-07T21:29:45+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 4,
+  "done": 10,
   "total": 156,
-  "first_pass": 2,
-  "final_pass": 4,
+  "first_pass": 7,
+  "final_pass": 10,
   "last": {
-   "problem": "HumanEval_3_below_zero",
-   "first": "pass",
+   "problem": "HumanEval_9_rolling_max",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 7972,
-   "reasoning_tail": "Good.\n\nPotential issue: The final line begins with `if`, parser might parse it as early-return if it doesn't know whether third arg belongs. But arity 3 fixed, so it will parse third. Fine.\n\nLet's think if nested `if` as third arg with no parentheses could be ambiguous with early-return `if c E` in body context. The parser sees `if` token and knows if expression has arity 3. It parses three expressions. The body grammar probably treats `if` with only 2 expressions as early return. So with third expression present, it's full. Good.\n\nCould there be an issue with `ex belowzeroat [1 2 -4 5] 0 0 = true` because helper has 3 params, ex syntax `ex E = E` where E is an expression. `belowzeroat [1 2 -4 5] 0 0` is a call. Good.\n\nNow, maybe the evaluator requires no type declarations but functions only. We comply.\n\nLet's produce final. Ensure code block only. Use `aleph` language tag. Nothing else.",
-   "code": "fn belowzero operations:list i64 -> bool\n doc \"You're given a list of deposit and withdrawal operations on a bank account that starts with\\nzero balance. Your task is to detect if at any point the balance of account fallls below zero, and\\nat that point function should return True. Otherwise it should return False.\"\n ex belowzero [1 2 3] = false\n ex belowzero [1 2 -4 5] = true\n belowzeroat operations 0 0\nfn belowzeroat operations:list i64 i:i64 balance:i64 -> bool\n ex belowzeroat [1 2 -4 5] 0 0 = true\n ex belowzeroat [1 2 3] 0 0 = false\n if >= i len operations false if < + balance nth operations i 0 true belowzeroat operations + i 1 + balance nth operations i\n"
+   "rounds": 2,
+   "reasoning_tokens": 5893,
+   "reasoning_tail": "ent max. Also T001 fix says some mx. Indeed. Need also canonical form order: type, bump, rollingmax, step (alphabetical? Canonical order sorted by item name? It put type acc then bump, rollingmax, step: functions sorted? Yes bump, rollingmax, step alphabetical. Our previous order bump, step, rollingmax not canonical. Need output canonical as specified: type acc, fn bump, fn rollingmax, fn step. But rollingmax references step defined later; okay likely globals. Need complete corrected code. Keep helper ex. Step body acc some mx push .out a mx.\n\nNeed ensure `some mx` expected opt i64. Yes.\n\nLet's output exactly canonical from diagnostic with fix:\n\ntype acc...\nfn bump...\n ex...\n max else cur x x\nfn rollingmax...\n doc...\n ex...\n if...\nfn step...\n ex...\n ex...\n let mx...\n acc some mx push .out a mx\n\nNeed check if `some mx` infer opt i64 from acc field. Yes.\n\nNo other issues. Answer code only.",
+   "code": "type acc m:opt i64 out:list i64\nfn bump cur:opt i64 x:i64 -> i64\n ex bump none i64 5 = 5\n ex bump some 3 2 = 3\n max else cur x x\nfn rollingmax numbers:list i64 -> list i64\n doc \"From a given list of integers, generate a list of rolling maximum element found until given moment\\nin the sequence.\"\n ex rollingmax [1 2 3 2 3 4 2] = [1 2 3 3 3 4 4]\n if == len numbers 0 empty i64 .out fold @step acc none i64 empty i64 numbers\nfn step a:acc x:i64 -> acc\n ex .out step acc none i64 empty i64 5 = [5]\n ex .out step acc some 3 [3] 2 = [3 3]\n let mx bump .m a x\n acc some mx push .out a mx\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T21:21:32+00:00",
-   "thinking": "The `_send_once` uses `run_cmd(..., timeout=900)` = 15 min per opencode call. So a hung call can take 15 min then fail, and retries 30+60+120+240s plus more calls. It's been 18 min elapsed; session 3's first call may have hit the 900s timeout at ~21:19 (16 min after start of that call ~21:06). Then it sleeps 30s, retries... So we could see it recover or take long.\n\nThis is a service hiccup. AGENTS: \"If the model service fails 3 times in a row, stop the run, report it in the inbox and end the session.\" Retries within the backend count. Let's watch. If BackendError raised, the arm stops entirely (exit code 2?); a resume restarts. The timeout 13000 wrapper continues until the process exits.\n\nWait a bit more and inspect. If the same failure repeats, stop run and report. Let me wait ~6 min and check log/records.",
-   "last_tool": "bash: sleep 360; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -4 .agent-tmp/t128-aleph-fresh.log; ps -o pid,etime,pcpu,args -C python3 | gre",
+   "updated": "2026-12-07T21:27:57+00:00",
+   "thinking": "ng × ~55s ≈ 2.26h; plus slow tail. ETA ~23:45-00:00 UTC. timeout 13000 ends 00:40 UTC. Should fit, maybe.\n\nGood. Continue polling. I'll check every ~10 min. Meanwhile, I might prepare the analysis script for the inbox (offline, uses only log). That's part of T-128's report, fine.\n\nLet me write the analysis script to /tmp (not repo) since it's a one-off. Actually, previous sessions may have similar scripts. For reproducibility, I could add to .agent-tmp (gitignored). But no need to commit. I'll compute after run with inline Python.\n\nPoll with sleep 600. To avoid shell termination message noise, set timeout slightly above sleep (e.g., sleep 540, timeout 560000). The metadata noise isn't a problem.\n\nActually, an important consideration: while waiting, should I do the inbox report skeleton? Fine later.\n\nLet me poll efficiently: one call with sleep 540 then stats. Repeat ~12 times until done.",
+   "last_tool": "bash: sleep 540; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log",
    "files_changed": 1
   }
  ]
