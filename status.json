@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T19:35:29+00:00",
+ "at": "2026-12-07T19:40:35+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 81,
+  "done": 88,
   "total": 156,
-  "first_pass": 74,
-  "final_pass": 80,
+  "first_pass": 81,
+  "final_pass": 87,
   "last": {
-   "problem": "HumanEval_84_solve",
+   "problem": "HumanEval_91_is_bored",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3637,
-   "reasoning_tail": "50 = \"110\"\n ex solve 147 = \"1100\"\n tobin digitsum n\n\nfn digitsum n:i64 -> i64\n ex digitsum 1000 = 1\n ex digitsum 150 = 6\n ex digitsum 147 = 12\n if < n 10 n + % n 10 digitsum / n 10\n\nfn tobin n:i64 -> str\n ex tobin 0 = \"0\"\n ex tobin 1 = \"1\"\n ex tobin 6 = \"110\"\n ex tobin 12 = \"1100\"\n if < n 2 show n cat tobin / n 2 show % n 2\n```\n\nNeed ensure body of solve line has exactly one leading space. Yes in block.\n\nCould helper forward reference issue. If concerned, put helpers before solve. Let's reason from Aleph spec: \"Items ... fn ...\" and names unique. Most compilers collect items first. But maybe parser checks in order. There's no statement about order dependence. \"Layout/order free\" explicitly in §1: \"Layout/order free (`aleph fmt` canonicalizes).\" So order free. Great. Hence solve first okay.\n\nAny issue with `tobin` ex 0? original says positive N but helper can handle 0. Fine.\n\nLet's final.",
-   "code": "fn solve n:i64 -> str\n doc \"Given a positive integer N, return the total sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\n ex solve 1000 = \"1\"\n ex solve 150 = \"110\"\n ex solve 147 = \"1100\"\n tobin digitsum n\n\nfn digitsum n:i64 -> i64\n ex digitsum 1000 = 1\n ex digitsum 150 = 6\n ex digitsum 147 = 12\n if < n 10 n + % n 10 digitsum / n 10\n\nfn tobin n:i64 -> str\n ex tobin 0 = \"0\"\n ex tobin 1 = \"1\"\n ex tobin 6 = \"110\"\n ex tobin 12 = \"1100\"\n if < n 2 show n cat tobin / n 2 show % n 2\n"
+   "reasoning_tokens": 5076,
+   "reasoning_tail": "tial hidden test \"I\" -> split -> [\"I\"] -> startsi true -> 1. Good.\n\"i am\" lowercase -> false, likely.\n\"Hi I am\" -> sentence starts \"Hi\" -> false even though contains I. Our fields first \"Hi\" false. Good.\n\nNow, maybe definition \"starts with the word I\" could mean sentence after delimiter, but leading spaces maybe considered? We handle trim via fields.\n\nNow final answer.\n\nBut let's revisit parsing `== else at fields sentence 0 \"\" \"I\"`:\n`==` arity 2.\nFirst arg: `else at fields sentence 0 \"\"`.\n`else` arity 2.\nFirst arg: `at fields sentence 0`.\n`at` arity 2.\nFirst arg: `fields sentence` (fields arity 1)\nSecond: `0`.\nThen else second `\"\"`.\nSecond arg of ==: `\"I\"`.\nYes.\n\nNow, could parser interpret `\"\" \"I\"` weird? First string literal `\"\"` then `\"I\"`. Good.\n\nPotential issue: `else` default type must match opt T = str. `\"\"` str. Good.\n\nPotential issue: `at` index 0 on list str. Good.\n\nNow final.",
+   "code": "fn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n len filter @startsi sentences s\n\nfn sentences s:str -> list str\n ex sentences \"Hi. I am? You\" = [\"Hi\" \" I am\" \" You\"]\n flatten map lam p split p \"!\" flatten map lam q split q \"?\" split s \".\"\n\nfn flatten xs:list list str -> list str\n ex flatten [[\"a\" \"b\"] [\"c\"]] = [\"a\" \"b\" \"c\"]\n fold lam acc ys cat acc ys empty str xs\n\nfn startsi sentence:str -> bool\n ex startsi \"I love\" = true\n ex startsi \"Hello\" = false\n ex startsi \" I am\" = true\n == else at fields sentence 0 \"\" \"I\"\n"
   }
  },
  "queue": [
