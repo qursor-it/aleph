@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T15:10:12+00:00",
+ "at": "2026-12-07T15:13:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 99,
+  "done": 109,
   "total": 156,
-  "first_pass": 91,
-  "final_pass": 95,
+  "first_pass": 100,
+  "final_pass": 104,
   "last": {
-   "problem": "HumanEval_46_fib4",
+   "problem": "HumanEval_52_below_threshold",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3646,
-   "reasoning_tail": "`if`. Fine.\n\nBut subtle: In spec body \"one result E\", and `if c E` is allowed as statement (return E if c) maybe there is early-return `if` statement, but our if is expression. Good.\n\nPotential alternative with let to avoid huge .d fold parse:\n\n```\n let r fold lam s i fib4step s fib4state 0 0 2 0 range 4 + n 1\n .d r\n```\nBut then n<4 condition? Could use early return statement:\n```\n if < n 4 if == n 2 2 0\n let r ...\n .d r\n```\nSpec says body `if c E` (return E if c)* before let. That would be natural: `if < n 2 0` etc. But examples not show. Safer expression.\n\nCould define another helper `fib4from n`? no.\n\nNeed ensure `+ n 1` parse as second arg of range: `range 4 + n 1` yes because range arity 2. Good.\n\nCheck if fold over empty for n? n<4 only. n=4 range 4 5. fine. Negative n? fib4 maybe n nonnegative expected. If n negative, n<4 true, == n 2 false, returns 0. fine.\n\nNow final only block.",
-   "code": "type fib4state a:i64 b:i64 c:i64 d:i64\n\nfn fib4step s:fib4state -> fib4state\n ex fib4step fib4state 0 0 2 0 = fib4state 0 2 0 2\n fib4state .b s .c s .d s + + .b s .c s + .d s .a s\n\nfn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n if < n 4 if == n 2 2 0 .d fold lam s i fib4step s fib4state 0 0 2 0 range 4 + n 1\n"
+   "reasoning_tokens": 629,
+   "reasoning_tail": "y >= threshold\". yes.\n\nPotential issue `bel owthreshold`? Named belowthreshold valid ident. Type list i64 syntax yes. doc and ex.\n\nCould just answer code. Need one ```aleph block. No helper. Let's verify ex: [1 2 4 10] t100, filter x<100 keeps 4, len=4 equals 4 true. Second [1 20 4 10] t5, keeps 1,4 len2 vs 4 false.\n\nNeed maybe preserve body canonical order? Header then body. Since ex lines after doc. Code:\n\nfn belowthreshold l:list i64 t:i64 -> bool\n doc \"Return True if all numbers in the list l are below threshold t.\"\n ex belowthreshold [1 2 4 10] 100 = true\n ex belowthreshold [1 20 4 10] 5 = false\n == len l len filter lam x < x t l\n\nCheck Aleph syntax for lambda: `lam x < x t` yes. body `== len l len filter lam x < x t l`. Could there be ambiguity: `filter` arg lambda `lam x < x t` and list l. Fine.\n\nBut test expected? They want complete function. Keep header/doc/ex. Answer only code.",
+   "code": "fn belowthreshold l:list i64 t:i64 -> bool\n doc \"Return True if all numbers in the list l are below threshold t.\"\n ex belowthreshold [1 2 4 10] 100 = true\n ex belowthreshold [1 20 4 10] 5 = false\n == len l len filter lam x < x t l\n"
   }
  },
  "queue": [
