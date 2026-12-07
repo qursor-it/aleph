@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:27:49+00:00",
+ "at": "2026-12-07T02:32:51+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 51,
+  "done": 53,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_54_same_chars",
+   "problem": "HumanEval_56_correct_bracketing",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 12286,
-   "reasoning_tail": "tten `{}` and `set` only constructor. Is there a `Set` type? Unknown.\n\nMaybe body could be:\n```\n  chars s0 == chars s1\n```\nNo, duplicates.\n\nCould the exs be satisfied by `set` literal:\n```\n  {s0} == {s1}\n```\nNo.\n\nMaybe Aleph uses `unique s0 == unique s1` where `unique` returns a **set-like string sorted**? unlikely.\n\nI will answer with set(chars). Let's possibly write helper functions that define `set`? No.\n\nWait: Maybe standard library has `distinct` that returns a **set** or unique list. In Python, set. Hmm.\n\nLet's maybe include `set` and `chars` with parentheses. Function calls are juxtaposition, so `set (chars s0)` is correct. In ex, no parentheses around multiple args, but one arg can be parenthesized. Good.\n\nCould we use infix `==` on sets. yes.\n\nOne concern: If `chars` returns `[char]` not `[str]`, the helper type not relevant. Samechars signature remains.\n\nFinal answer code only.",
-   "code": "fn samechars s0:str s1:str -> bool\n  doc \"Check if two words have the same characters.\"\n  ex samechars \"eabcdzzzz\" \"dddzzzzzzzddeddabc\" = true\n  ex samechars \"abcd\" \"dddddddabc\" = true\n  ex samechars \"dddddddabc\" \"abcd\" = true\n  ex samechars \"eabcd\" \"dddddddabc\" = false\n  ex samechars \"abcd\" \"dddddddabce\" = false\n  ex samechars \"eabcdzzzz\" \"dddzzzzzzzddddabc\" = false\n  set (chars s0) == set (chars s1)\n"
+   "reasoning_tokens": 6694,
+   "reasoning_tail": " might be a syntax error in strict parsers requiring a space? Most hand-written parsers just parse terms; `(` starts an atom, so `f(x)` works. So `len(brackets)` is safe-ish and more conventional. But then `correctbracketing_from(brackets, ...)` with commas? Unknown. Use juxtaposition there.\n\nI'll use `len(brackets)`.\n\nHmm, but if `len` is a keyword/builtin, maybe `len brackets`. I can't resolve. I'll use `len(brackets)` since it reads naturally as a call.\n\nAlso, does the language support indexing `brackets[i]`? If not, alternative: use builtins `first`/`rest` or `chars`. No way to know.\n\nLet me think: A language for AI agents, statically typed, designed simple — likely has string indexing? Perhaps strings are sequences of chars, indexing builtin. I'll trust.\n\nOne more possibility: The reference could specify that all functions are total and recursion okay.\n\nFinal answer only code block.",
+   "code": "fn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"<\\\" and \\\">\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"<\" = false\n ex correctbracketing \"<>\" = true\n ex correctbracketing \"<<><>>\" = true\n ex correctbracketing \"><>\" = false\n  correctbracketing_from brackets 0 0\n\nfn correctbracketing_from brackets:str i:int depth:int -> bool\n doc \"Checks the remaining brackets from index i with the running depth.\"\n ex correctbracketing_from \">\" 0 0 = false\n ex correctbracketing_from \"<>\" 0 0 = true\n  if depth < 0\n    false\n  else\n    if i >= len(brackets)\n      depth == 0\n    else\n      if brackets[i] == \"<\"\n        correctbracketing_from brackets (i + 1) (depth + 1)\n      else\n        correctbracketing_from brackets (i + 1) (depth - 1)\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task run",
    "model": "deepseek-v4.1-flash-high",
-   "updated": "2026-12-07T01:33:51+00:00",
-   "thinking": "ified. Next iteration would see it. Acceptable but not ideal.\n\nAlternative safer plan: stop the run at a reasonable checkpoint (say ~50 sessions, ~2h), commit partial + progress/inbox. That guarantees a clean commit and forwards progress. But owner wanted max progress.\n\nLet me weigh the explicit instruction: \"wrap in `timeout 13000`; if the run does not finish in one iteration, commit the partial log with a PROGRESS note and resume with the same command next iteration.\" This suggests: launch it with timeout, and when the iteration ends (either run done or timeout), commit partial. I'll let it run to the timeout. The \"one iteration\" is presumably a long autonomous window.\n\nI'll continue monitoring in ~45-min chunks until process ends. Let me proceed.\n\nActually, to be efficient with tool calls: do a monitor loop of ~55 min (sleep 120 × 27). Tool timeout 3400000. Then repeat.\n\nLet me do it.",
+   "updated": "2026-12-07T02:28:06+00:00",
+   "thinking": "At 2:01:06, 51 sessions. Rate improved: 24 sessions in 54 min → 2.25 min/session. Still ~5.8h total. Timeout at 3.6h (~216 min) → we might reach ~90 sessions.\n\nContinue. ~1.5h until timeout. Let me keep monitoring.",
    "last_tool": "bash: for i in $(seq 1 27); do if kill -0 1471372 2>/dev/null; then sleep 120; else echo \"process ended\"; break; fi; done; echo \"--- lines ---\"; wc -l experiments/results/EXP-005-nocard-r1-rounds1.jsonl 2>/dev/null; echo \"--- ",
    "files_changed": 1
   }
