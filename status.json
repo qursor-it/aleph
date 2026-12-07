@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T07:21:29+00:00",
+ "at": "2026-12-07T07:26:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 133,
+  "done": 134,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_139_special_factorial",
+   "problem": "HumanEval_140_fix_spaces",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 5177,
-   "reasoning_tail": " specialfactorial n:i64 -> i64\n doc \"...\"\n ex specialfactorial 4 = 288\n if n <= 1 then 1 else factorial n * specialfactorial (n - 1)\n\nfn factorial n:i64 -> i64\n doc \"Returns n! for n >= 0.\"\n ex factorial 0 = 1\n ex factorial 5 = 120\n if n <= 1 then 1 else n * factorial (n - 1)\n```\n\nThat's complete code. Ensure doc string exactly as given including escaped quotes? The prompt has doc \\\"...\\\". In code block, use `\"` with `\\n`. Good.\n\nPotential issue: the body line is at same indentation as doc/ex, so parser may think it's another annotation? If body is distinguished by no keyword, likely fine because it's an expression. Could need indentation deeper? Given doc/ex at one space, body at one space is consistent with \"block lines at one indent\". Could body be at zero indentation? Hmm. Actually maybe doc/ex are *members* of the function block, and body is also a member. Same indent.\n\nI'll answer.",
-   "code": "fn specialfactorial n:i64 -> i64\n doc \"The Brazilian factorial is defined as:\\nbrazilian_factorial(n) = n! * (n-1)! * (n-2)! * ... * 1!\\nwhere n > 0\\n\\nFor example:\\n\\nThe function will receive an integer as input and should return the special\\nfactorial of this integer.\"\n ex specialfactorial 4 = 288\n if n <= 1 then 1 else factorial n * specialfactorial (n - 1)\n\nfn factorial n:i64 -> i64\n doc \"Returns n! for n >= 0.\"\n ex factorial 0 = 1\n ex factorial 5 = 120\n if n <= 1 then 1 else n * factorial (n - 1)\n"
+   "reasoning_tokens": 22707,
+   "reasoning_tail": "d also add a `doc`/`ex` to `fixspaces_block` that includes full suffix. Good.\n\nLet's ensure no `else if`; nested. Good.\n\nPotential issue: The `if` expressions in `fixspaces_repl` could be simplified to `if n > 2 then \"-\" else (if n == 2 then \"__\" else \"_\")`; we use nested indentation. Fine.\n\nFinal answer in one aleph block and nothing else.\n\nLet's maybe include a helper `fixspaces_char`? No.\n\nI worry about `len` builtin; perhaps `length`. Could we design to avoid `len` by using a sentinel call? We could define a helper `is_empty` using `text == \"\"`, but still need end-of-string. We could use pattern `text[i]` with a bounds check and maybe `text[i] == \"\"`? No. Need length.\n\nCould use `text.size` if method. No.\n\nLet's maybe use `strlen text`? The type `str` suggests `str_len` maybe. Which is most likely in a language spec? The builtin could be `len`. Common in pseudocode. Keep.\n\nNow final.",
+   "code": "fn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n fixspaces_from text 0\n\nfn fixspaces_from text:str i:int -> str\n doc \"Return the fixed form of text starting at index i.\"\n ex fixspaces_from \"Example\" 0 = \"Example\"\n ex fixspaces_from \"a b\" 0 = \"a_b\"\n if i >= len text then\n  \"\"\n else\n  if text[i] == \" \" then\n   fixspaces_block text i (i + 1)\n  else\n   text[i] + fixspaces_from text (i + 1)\n\nfn fixspaces_block text:str start:int i:int -> str\n doc \"Consume the run of spaces beginning at start; i is the next index to inspect.\"\n ex fixspaces_block \" Example\" 0 1 = \"_Example\"\n ex fixspaces_block \"   x\" 0 1 = \"-x\"\n if i < len text then\n  if text[i] == \" \" then\n   fixspaces_block text start (i + 1)\n  else\n   fixspaces_repl (i - start) + fixspaces_from text i\n else\n  fixspaces_repl (i - start)\n\nfn fixspaces_repl n:int -> str\n doc \"Replace a run of n spaces: one or two become underscores, "
   }
  },
  "queue": [
