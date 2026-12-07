@@ -1,19 +1,31 @@
 {
- "at": "2026-12-07T20:48:22+00:00",
+ "at": "2026-12-07T20:53:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-07T19:19:21+01:00",
-   "commit": "stashed leftovers of an aborted iteration"
+   "at": "2026-12-07T21:51:32+01:00",
+   "commit": "bench: E6 confirmation, 156-problem aleph batch arm"
   },
-  "current_task": "T-125"
+  "current_task": "T-128"
  },
  "run": null,
  "queue": [
   {
-   "id": "T-125",
-   "text": "E6 confirmation on all 156 problems: one rep, four arms, same model and card as T-123 (`opencode:opencode-go/deepseek-v4.1-flash`, `llms.txt"
+   "id": "T-128",
+   "text": "E6 confirmation, aleph fresh arm (split from T-125): all 156 problems x aleph x `--rep 1` x `--batch 1`, `opencode:opencode-go/deepseek-v4.1"
+  },
+  {
+   "id": "T-129",
+   "text": "E6 confirmation, python batch arm (split from T-125): all 156 problems x `--lang python` x `--rep 1` x `--batch 10`, same model and `--overh"
+  },
+  {
+   "id": "T-130",
+   "text": "E6 confirmation, python fresh arm (split from T-125): all 156 problems x `--lang python` x `--rep 1` x `--batch 1`, same model and `--overhe"
+  },
+  {
+   "id": "T-131",
+   "text": "E6 confirmation report on the four T-125 logs: per arm n, pass@1, final, rounds, median reasoning, tokens/solved and billed USD/solved; batc"
   },
   {
    "id": "T-109",
@@ -30,21 +42,14 @@
   {
    "id": "T-111",
    "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 3: all 156 problems (no `--only`"
-  },
-  {
-   "id": "T-112",
-   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm parens, rep 3: all 156 problems (no `--onl"
-  },
-  {
-   "id": "T-118",
-   "text": "C2 bare feedback, Aleph: 156 x aleph x reps 1-3, `--feedback bare`, plain `llms.txt`, DeepSeek, logs `experiments/results/EXP-005-bare-aleph"
-  },
-  {
-   "id": "T-119",
-   "text": "C2 bare feedback, Python: same as T-118 with `--lang python`, logs `EXP-005-bare-python-r{1,2,3}.jsonl`. Last task of C2: the difference-in-"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-07T21:51:28+01:00",
+   "author": "opencode",
+   "subject": "bench: E6 confirmation, 156-problem aleph batch arm"
+  },
   {
    "at": "2026-12-07T19:18:46+01:00",
    "author": "opencode",
@@ -69,28 +74,23 @@
    "at": "2026-12-07T14:49:07+01:00",
    "author": "opencode",
    "subject": "bench: E6 one-card-many-problems run"
-  },
-  {
-   "at": "2026-12-07T10:31:11+01:00",
-   "author": "Claude",
-   "subject": "loop: worker runs DeepSeek v4.1 flash at effort max"
   }
  ],
  "last_report": {
-  "file": "2026-12-07T18-22-T-126.md",
-  "title": "T-126 lock a run's `--out` against a second runner — done"
+  "file": "2026-12-07T20-50-T-125.md",
+  "title": "T-125 E6 confirmation — partial (aleph batch arm done, 1/4)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous Aleph compiler task iteration",
+   "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T20:48:16+00:00",
-   "thinking": "Launching the aleph batch-of-10 arm, all 156 problems, one rep (wrapped in `timeout 13000`).",
-   "last_tool": "bash: cd <percorso> && date -u > .agent-tmp/t125-aleph-batch.start && timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash",
-   "files_changed": 2
+   "updated": "2026-12-07T20:53:18+00:00",
+   "thinking": "The loop wrapper is running me; build log includes my own commands (loop wrapper logs into loop/logs). So this build-6 log is my session. Fine. Cargo at <percorso> but not in PATH. Use full path or export PATH.\n\nNow run the checks with PATH set. cargo fmt --all, clippy, test. Note: cargo test with timeout 1800. Also this is in a worktree: Cargo target shared? target/ is inside worktree (exists). Fine.\n\nLet me run fmt and clippy.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -25",
+   "files_changed": 0
   }
  ]
 }
