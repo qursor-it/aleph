@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T20:33:08+00:00",
+ "at": "2026-12-07T20:38:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-batch.jsonl",
-  "done": 144,
+  "done": 152,
   "total": 156,
-  "first_pass": 130,
-  "final_pass": 139,
+  "first_pass": 138,
+  "final_pass": 147,
   "last": {
-   "problem": "HumanEval_151_double_the_difference",
+   "problem": "HumanEval_159_eat",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5248,
-   "reasoning_tail": ".0` parse. In prefix, `not` arity1, `>=` arity2. `not >= v 0.0` => not (v >= 0.0). Good.\n`if not ends s \".0\" 0` => if not (ends s \".0\") then 0. Good.\n\nNow potential issue: The helper function body has `if` statements after a `let`, then another `let`, then if, then result. Grammar allows `let`/`do`/`if c E` repeated. Good.\n\nPotential issue: In `let x else r 0`, the local `x` might shadow or conflict with something? T005 prohibits reusing a param/local/fn/ctor/builtin name. `x` is not used elsewhere in this function. Fine.\n\nPotential issue: Ex lines inside helper use `oddsquare -3.0` syntax: negative float literal `-3.0` allowed (`-?[0-9]+\\.[0-9]+`). Good.\n\nPotential issue: Ex lines call helper before its definition? They're within helper. Fine.\n\nNow final.\n\nWait, maybe `show` for f64 is `{:?}` but `show` signature T primitive, list of primitive or json. f64 primitive. Good.\n\nLet's final.",
-   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n sum map @oddsquare lst\n\nfn oddsquare v:f64 -> i64\n ex oddsquare 3.0 = 9\n ex oddsquare 2.0 = 0\n ex oddsquare 1.5 = 0\n ex oddsquare -3.0 = 0\n let s show v\n if not >= v 0.0 0\n if not ends s \".0\" 0\n let r int nth split s \".\" 0\n if not isok r 0\n let x else r 0\n if == 0 % x 2 0\n * x x\n"
+   "reasoning_tokens": 770,
+   "reasoning_tail": "te; `[+` maybe operator token after `[`, fine. But canonical formatting maybe space after `[`. Examples `[1 2]`. Safer `[ + number amount - remaining amount ]`. But list parser may parse first expression `+ number amount`, then `- remaining amount`. With space. Good.\n\nCould avoid `let` and just expression. But let is clear.\n\nNeed check no `doc` issue. We keep exactly.\n\nPotential concern: `min` signature T,T->T T i64 or f64. Params i64. Fine.\n\nLet's verify examples:\neat 5 6 10: amount 6; [+ 5 6 =11, -10 6=4] -> [11 4]. Good.\neat 4 8 9 -> 12 1.\neat 1 10 10 -> amount10 ->11 0.\neat 2 11 5 -> amount5 ->7 0. Good.\n\nConstraints nonnegative.\n\nAnswer only code block. Ensure one leading space body lines. Use `let` maybe canonical order says let before result. Good.\n\nCould define helper? Not needed. But \"any helper functions (each with at least one ex line)\" means optional. No helper.\n\nLet's final.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n let amount min need remaining\n [ + number amount - remaining amount ]\n"
   }
  },
  "queue": [
