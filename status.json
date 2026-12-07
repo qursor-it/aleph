@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T22:36:19+00:00",
+ "at": "2026-12-07T22:41:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 52,
+  "done": 59,
   "total": 156,
-  "first_pass": 44,
-  "final_pass": 51,
+  "first_pass": 51,
+  "final_pass": 58,
   "last": {
-   "problem": "HumanEval_55_fib",
+   "problem": "HumanEval_62_derivative",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 105,
-   "reasoning_tail": "We need answer code only, one aleph block. The function fib. Body: if < n 2 n + fib - n 1 fib - n 2. Need keep header doc ex lines; add body and helper functions if any (each with ex). No helper needed. But note ex fib 10=55, fib 1=1, fib 8=21. Body valid. Recursion base covers n 0 ->0. Fine.\n\nNeed complete code in one aleph block nothing else.",
-   "code": "fn fib n:i64 -> i64\n doc \"Return n-th Fibonacci number.\"\n ex fib 10 = 55\n ex fib 1 = 1\n ex fib 8 = 21\n if < n 2 n + fib - n 1 fib - n 2\n"
+   "reasoning_tokens": 2037,
+   "reasoning_tail": "else` which takes 2 args `at xs i` and `0`. Then map second arg `range 1 len xs`. Good.\n\nOne nuance: `else` keyword also used in a construct, but \"else e d\" and `if c a b`; in body `if ... empty i64 map lam i * i else at xs i 0 range...`. The `else` inside lam is not the if's else (Aleph has no if-else keyword). Fine.\n\nPotential issue with T005: `i` binder in lam maybe local name is allowed even if not reused. There is a param `i` in dcoef if helper; no. No collision.\n\nCould use `x` binder. Use `i`.\n\nNeed mention no helpers. Answer code only.\n\nConsider doc string escapes: keep exactly as given with `\\n`. In code block, should preserve backslashes. The prompt doc:\n doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"\nKeep.\n\nShould we maybe canonical order: doc then ex then body. yes.\n\nLet's final.",
+   "code": "fn derivative xs:list i64 -> list i64\n doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"\n ex derivative [3 1 2 4 5] = [1 4 12 20]\n ex derivative [1 2 3] = [2 6]\n if < len xs 2 empty i64 map lam i * i else at xs i 0 range 1 len xs\n"
   }
  },
  "queue": [
