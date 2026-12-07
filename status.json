@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T22:49:49+00:00",
+ "at": "2026-12-07T22:54:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 65,
+  "done": 69,
   "total": 156,
-  "first_pass": 57,
-  "final_pass": 64,
+  "first_pass": 60,
+  "final_pass": 68,
   "last": {
-   "problem": "HumanEval_68_pluck",
+   "problem": "HumanEval_72_will_it_fly",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 13169,
-   "reasoning_tail": " arr nth sorted 0`, where `sorted` nonempty. But if `if` is strict, sorting empty and then nth fails even if condition true. But if strict, the language couldn't implement recursion examples? Actually `if < n 2 n + fib...` as final expression; if strict, it would evaluate `+ fib...` always and recurse infinitely. So strict evaluation impossible if recursion works. Thus lazy. Good.\n\nCould avoid relying on laziness by using early if and only final [..] after early return. That would be safe even if if strict? Early if statement if strict would still evaluate? Hmm no. But language must be lazy for if expression. Fine.\n\nNow consider if `sortby` can handle a lambda whose body is `nth arr pos` and second arg `evens`, parser. Good.\n\nLet's maybe include a helper function to be extra safe? No.\n\nLet's ensure no trailing space after code lines? Not important.\n\nI will now final with code block only.",
-   "code": "fn pluck arr:list i64 -> list i64\n doc \"\\\"Given an array representing a branch of a tree that has non-negative integer nodes\\nyour task is to pluck one of the nodes and return it.\\nThe plucked node should be the node with the smallest even value.\\nIf multiple nodes with the same smallest even value are found return the node that has smallest index.\\n\\nThe plucked node should be returned in a list, [ smalest_value, its index ],\\nIf there are no even values or the given array is empty, return [].\\n\\nExample 1:\\nExplanation: 2 has the smallest even value, and 2 has the smallest index.\\n\\nExample 2:\\nExplanation: 2 has the smallest even value, and 2 has the smallest index.\\n\\nExample 3:\\n\\nExample 4:\\nExplanation: 0 is the smallest value, but  there are two zeros,\\n             so we will choose the first zero, which has the smallest index.\\n\\nConstraints:\\n    * 1 <= nodes.length <= 10000\\n    * 0 <= node.value\\\"\"\n ex pluck [4 2 3] = [2 1]\n ex pluck [1 2 3] = [2 1]\n ex pluck empty i64 = empty i64\n ex pluck [5 0 3 0 4 2] = [0 1]\n let evens filter lam idx == 0 % nth arr idx 2 range 0 len arr\n let sorted sortby lam pos nth arr pos evens\n if == 0 len evens empty i64 [nth arr nth sorted 0 "
+   "reasoning_tokens": 2379,
+   "reasoning_tail": "arens; arity from signatures. Operators are prefix. `<= sum q w` is straightforward. `and pal q 0 - len q 1 <= sum q w`: `and` first arg is `pal q 0 - len q 1`, second `<= sum q w`. Since `pal` arity 3, its third arg is `- len q 1`. `-` arity 2, first `len q`, second `1`. So okay.\n\nCould `pal q 0 - len q 1` be parsed as `pal q 0 (- (len q) 1)` yes.\n\nI think fine. But let's consider if `if` nested in pal body: `if >= i j true if eqat q i j pal q + i 1 - j 1 false`. Outer if's else is nested if. Nested if cond `eqat q i j`; then `pal q + i 1 - j 1`; else `false`. `pal` arity 3: q, `+ i 1`, `- j 1`. Good. No ambiguity.\n\nNeed maybe use `and` in willitfly; and short-circuits so sum only if pal true. Sum of list always safe.\n\nOne possible issue: Builtin `sum` takes `list i64` yes.\n\nNeed answer only code block. Ensure no markdown besides block. Could use no trailing explanation.\n\nLet's produce.",
+   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and pal q 0 - len q 1 <= sum q w\n\nfn eqat q:list i64 i:i64 j:i64 -> bool\n ex eqat [1 2 1] 0 2 = true\n ex eqat [1 2 3] 0 2 = false\n == else at q i 0 else at q j 0\n\nfn pal q:list i64 i:i64 j:i64 -> bool\n ex pal [1 2] 0 1 = false\n ex pal [3 2 3] 0 2 = true\n ex pal [3] 0 0 = true\n ex pal [] 0 -1 = true\n if >= i j true if eqat q i j pal q + i 1 - j 1 false\n"
   }
  },
  "queue": [
