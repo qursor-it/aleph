@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T05:43:16+00:00",
+ "at": "2026-12-07T05:48:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 102,
+  "done": 104,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_106_f",
+   "problem": "HumanEval_108_count_nums",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 8542,
-   "reasoning_tail": " ->` and `list i64` is not Rust. `list i64` with space is ML/Haskell-like (`[Int]` in Haskell, but `list i64` custom). Haskell's cons is `:`. If the language is functional, `::` might be the operator. But whitespace and `try`.\n\nI found a possible memory: There's an \"Aleph\" language by \"qursor\" maybe described as a simple language with syntax like:\n\n```\nfn fib n:i64 -> i64\n  if n < 2 then n else fib (n - 1) + fib (n - 2)\n```\n\nand lists built with `push`. Not sure.\n\nI'll finalize.\n\nActually, one more consideration: The body might need to be after doc/ex at the same indentation; I'll keep one space indentation for doc/ex and body, matching prompt. Helper function headers at column 0.\n\nLet me produce the answer. Since the instruction says \"Answer with the complete code in one ```aleph block and nothing else\", I should not include explanation even though analysis is hidden. Final: code block.",
-   "code": "fn f n:i64 -> list i64\n doc \"Implement the function f that takes n as a parameter,\\nand returns a list of size n, such that the value of the element at index i is the factorial of i if i is even\\nor the sum of numbers from 1 to i otherwise.\\ni starts from 1.\\nthe factorial of i is the multiplication of the numbers from 1 to i (1 * 2 * ... * i).\\nExample:\"\n ex f 5 = [1 2 6 24 15]\n if n <= 0 then [] else push (f (n - 1)) (term n)\n\nfn term i:i64 -> i64\n doc \"Returns the value for index i: the factorial of i if i is even, the sum from 1 to i otherwise.\"\n ex term 4 = 24\n if i % 2 == 0 then fact i else sum_to i\n\nfn fact k:i64 -> i64\n doc \"Returns the factorial of k.\"\n ex fact 4 = 24\n if k <= 1 then 1 else k * fact (k - 1)\n\nfn sum_to k:i64 -> i64\n doc \"Returns the sum of the numbers from 1 to k.\"\n ex sum_to 5 = 15\n if k <= 0 then 0 else k + sum_to (k - 1)\n"
+   "reasoning_tokens": 11056,
+   "reasoning_tail": "ngle-line.\n\n`digits_abs`:\n```\n  if n > 0 then (n % 10) + digits_abs (n / 10) else 0\n```\n`leading`:\n```\n  if n > 9 then leading (n / 10) else n\n```\n`digit_sum`:\n```\n  if n < 0 then digits_abs (0 - n) - 2 * leading (0 - n) else digits_abs n\n```\n\nNow ex for helper digit_sum: `ex digit_sum -123 = 4`, `ex digit_sum 123 = 6`, `ex digit_sum 0 = 0`.\n\n`digits_abs` ex: `ex digits_abs 123 = 6`, `ex digits_abs 0 = 0`.\n\n`leading` ex: `ex leading 123 = 1`, `ex leading 0 = 0`.\n\nPotential parsing of `2 * leading` fine.\n\nOne concern: In `countnums`, `head arr` when empty is guarded by if; languages may evaluate lazily (if is lazy) so fine.\n\nI'll answer only the code block.\n\nBut maybe I should use `first`/`rest` instead. Eh.\n\nLet me also reconsider the possibility that list literal elements are separated by spaces and negative literals. Good.\n\nCould there be built-in `sum_digits`? Not rely.\n\nFinal answer.",
+   "code": "fn countnums arr:list i64 -> i64\n  doc \"Write a function countnums which takes an array of integers and returns\\nthe number of elements which has a sum of digits > 0.\\nIf a number is negative, then its first signed digit will be negative:\\ne.g. -123 has signed digits -1, 2, and 3.\"\n  ex countnums empty i64 = 0\n  ex countnums [-1 11 -11] = 1\n  ex countnums [1 1 2] = 3\n  if is_empty arr then 0 else (if digit_sum (head arr) > 0 then 1 else 0) + countnums (tail arr)\n\nfn digit_sum n:i64 -> i64\n  doc \"Sum of the signed decimal digits of n: the leading digit keeps the sign of n.\"\n  ex digit_sum 123 = 6\n  ex digit_sum -123 = 4\n  ex digit_sum 0 = 0\n  if n < 0 then digits_abs (0 - n) - 2 * leading (0 - n) else digits_abs n\n\nfn digits_abs n:i64 -> i64\n  doc \"Sum of the decimal digits of a non-negative integer.\"\n  ex digits_abs 123 = 6\n  ex digits_abs 0 = 0\n  if n > 0 then (n % 10) + digits_abs (n / 10) else 0\n\nfn leading n:i64 -> i64\n  doc \"Most significant decimal digit of a non-negative integer.\"\n  ex leading 123 = 1\n  ex leading 0 = 0\n  if n > 9 then leading (n / 10) else n\n"
   }
  },
  "queue": [
