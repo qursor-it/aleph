@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T13:02:44+00:00",
+ "at": "2026-12-07T13:07:49+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e6-aleph-fresh.jsonl",
-  "done": 73,
+  "done": 78,
   "total": 30,
-  "first_pass": 66,
-  "final_pass": 72,
+  "first_pass": 71,
+  "final_pass": 77,
   "last": {
-   "problem": "HumanEval_72_will_it_fly",
+   "problem": "HumanEval_90_next_smallest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1633,
-   "reasoning_tail": "fault 0. Then `range 0 len xs` is filter's second arg. But wait: the last `0` is an atom, so ends. Good. But could parser greedily treat `range` as something? No, `==` is saturated with 2 args; body ends. Good.\n\nThen `== len filter ... len xs` outer. Fine.\n\nNow check sum: `and pal q <= sum q w` — `and` first arg `pal q`, second `<= sum q w`. Good.\n\nDoc string must retain. Let's produce code block only.\n\nDouble-check the doc: \"Write a function that returns True...\" with \\n escapes. Keep exact as given. They asked keep header, doc and ex lines. So reproduce.\n\nPotential issue: does `pal` need type annotations in ex? ex pal [1 2 1] = true. Fine.\n\nOne more: filter lambda body uses `else at xs i 0` default 0; for i in range 0 len xs, all valid. Reverse index also valid. Fine.\n\nLet's also consider `sum` on empty list type inference: sum expects list i64, xs is list i64. Fine.\n\nOutput only code.",
-   "code": "fn pal xs:list i64 -> bool\n ex pal [1 2 1] = true\n ex pal [1 2] = false\n == len filter lam i == else at xs i 0 else at xs - - len xs 1 i 0 range 0 len xs len xs\n\nfn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and pal q <= sum q w\n"
+   "reasoning_tokens": 1692,
+   "reasoning_tail": "iolate \"E001: ex E = E unless main/effectful\" etc. Fine.\n\nMaybe builtins `uniq` require list primitive. Fine.\n\nLet's write final code in one ```aleph block. Only code.\n\nBut let's think if `let u uniq sort lst` being line with one space indent. Canonical body: `let u ...` yes.\n\nPotential issue: `if < len u 2 none i64 at u 1` — `<` parsing: `<` takes 2 numeric. `len u` is i64, `2` i64. Fine.\n\nWe might want to write `if < len u 2 none i64 at u 1` but the type of `at u 1` is opt i64 and `none i64` is opt i64. Good.\n\nLet me double-check T005: \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" `u` is unique; `lst` param. No helper.\n\nIs `nextsmallest` fn name okay? Lowercase ident.\n\nNow one subtlety: `doc` string includes literal `\\n`? The prompt shows `doc \"You are given...\\nWrite...\"` meaning actual escapes in source. Keep exactly.\n\nOutput only code block.\n\nLet's produce.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n let u uniq sort lst\n if < len u 2 none i64 at u 1\n"
   }
  },
  "queue": [
