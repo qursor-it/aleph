@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T06:40:00+00:00",
+ "at": "2026-12-07T06:45:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 119,
+  "done": 121,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_123_get_odd_collatz",
+   "problem": "HumanEval_126_is_sorted",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 30467,
-   "reasoning_tail": "fore buildoddwith.\n- buildoddwith before main.\nSo order:\n```\nfn maxof ...\nfn nextterm ...\nfn maxterm ...\nfn updatemax ...\nfn largestodd ...\nfn buildoddwith ...\nfn getoddcollatz ...\n```\nGood.\n\nNow, check `maxterm` ex and recursion: `maxterm 5` -> `if 5 < 2` false -> `maxof 5 (maxterm (nextterm 5))` = `maxof 5 (maxterm 16)`. `maxterm 16` -> ... eventually 1. It computes max. Good.\n\nNow, check `largestodd` for limit large: It traverses all, updates best with odd values <= limit and > best. Since `best` starts 0. Good.\n\nNow, `buildoddwith` uses `(largestodd n limit 0) < 1` three times. Suppose `largestodd` returns 5; the second call could theoretically return different because pure, same. Good.\n\nNow, if the language has no garbage collector but lists immutable, fine.\n\nNow, maybe the language evaluates function args eagerly and repeated calls okay.\n\nNow, final code block only.\n\nLet's produce.",
-   "code": "fn maxof a:i64 b:i64 -> i64\n  doc \"The larger of a and b.\"\n  ex maxof 3 5 = 5\n  if a > b then a else b\n\nfn nextterm n:i64 -> i64\n  doc \"The next term in the Collatz sequence after n.\"\n  ex nextterm 5 = 16\n  if (n % 2) > 0 then 3 * n + 1 else n / 2\n\nfn maxterm n:i64 -> i64\n  doc \"The largest value in the Collatz sequence starting at n.\"\n  ex maxterm 5 = 16\n  if n < 2 then n else maxof n (maxterm (nextterm n))\n\nfn updatemax n:i64 limit:i64 best:i64 -> i64\n  doc \"Return n if it is odd, at most limit, and greater than best; otherwise best.\"\n  ex updatemax 5 16 0 = 5\n  if (n % 2) > 0 then (if n <= limit then (if n > best then n else best) else best) else best\n\nfn largestodd n:i64 limit:i64 best:i64 -> i64\n  doc \"The largest odd value in the Collatz sequence from n that is at most limit.\"\n  ex largestodd 5 16 0 = 5\n  if n < 2 then updatemax n limit best else largestodd (nextterm n) limit (updatemax n limit best)\n\nfn buildoddwith n:i64 limit:i64 acc:list i64 -> list i64\n  doc \"Repeatedly prepend the largest odd Collatz value at most limit to acc.\"\n  ex buildoddwith 5 16 [] = [1 5]\n  if (largestodd n limit 0) < 1 then acc else buildoddwith n ((largestodd n limit 0) - 1) ((largestodd n limi"
+   "reasoning_tokens": 4667,
+   "reasoning_tail": "`and`, `or`, `not` are readable. But many languages use `&&`. Since `ex` uses `=`, maybe they avoid symbols. Hmm.\n\nI'll pick `&&` since most C-like languages in Rust-influenced design use it. But the language uses `->`, so symbols exist. `&&` plausible.\n\nActually, maybe logic operators are `and`/`or`/`not` given functional flavor. Tough call. I'll use `&&` because Rust coder.\n\nOne more possibility: function application requires parentheses, e.g. `len(lst)`, and calls `ascending lst 0` would be wrong. But example `issorted [5]` shows juxtaposition call, so `len lst` fine.\n\nIndexing: maybe `lst[i]` or `get lst i` or `nth`. I'll use `lst[i]`.\n\nLet me finalize. Provide only the aleph block.\n\nShould I include the original doc exactly? Yes.\n\nOriginal doc text has escaped `\\\"` in prompt; actual string: `doc \"Given a list ... Examples\"` presumably with `\\n` escapes. Keep as given.\n\nFinal answer.",
+   "code": "fn issorted lst:list i64 -> bool\n doc \"Given a list of numbers, return whether or not they are sorted\\nin ascending order. If list has more than 1 duplicate of the same\\nnumber, return False. Assume no negative numbers and only integers.\\n\\nExamples\"\n ex issorted [5] = true\n ex issorted [1 2 3 4 5] = true\n ex issorted [1 3 2 4 5] = false\n ex issorted [1 2 3 4 5 6] = true\n ex issorted [1 2 3 4 5 6 7] = true\n ex issorted [1 3 2 4 5 6 7] = false\n ex issorted [1 2 2 3 3 4] = true\n ex issorted [1 2 2 2 3 4] = false\n is_ascending lst 0 && no_triple lst 0\n\nfn is_ascending lst:list i64 i:i64 -> bool\n doc \"Return whether lst is non-decreasing from index i onward.\"\n ex is_ascending [5] 0 = true\n ex is_ascending [1 2 3 4 5] 0 = true\n ex is_ascending [1 3 2 4 5] 0 = false\n if i + 1 >= len lst then true\n else if lst[i] > lst[i + 1] then false\n else is_ascending lst (i + 1)\n\nfn no_triple lst:list i64 i:i64 -> bool\n doc \"Return whether no number occurs three or more times in lst.\"\n ex no_triple [5] 0 = true\n ex no_triple [1 2 2 3 3 4] 0 = true\n ex no_triple [1 2 2 2 3 4] 0 = false\n if i + 2 >= len lst then true\n else if lst[i] == lst[i + 1] && lst[i + 1] == lst[i + 2] then false\n else no_triple l"
   }
  },
  "queue": [
