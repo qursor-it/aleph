@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T01:43:15+00:00",
+ "at": "2026-12-07T01:48:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-r1-rounds1.jsonl",
-  "done": 31,
+  "done": 33,
   "total": 156,
   "first_pass": 1,
   "final_pass": 1,
   "last": {
-   "problem": "HumanEval_31_is_prime",
+   "problem": "HumanEval_34_unique",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 2204,
-   "reasoning_tail": "e → true. Good.\n\nIndentation: body lines maybe need to be indented. I'll indent body by two spaces to be safe? If the grammar uses indentation blocks, indenting is right; if it uses a leading `=`... unclear. Given `doc` and `ex` are at column 0 and body follows, I'd guess body lines are indented (like Python). Hmm, but the header lines being at column 0 and the body indented is the natural design.\n\nActually, alternate possibility: body introduced by `=`, i.e.:\n\n```\nfn isprime n:i64 -> bool\n doc \"...\"\n ex ...\n = if n < 2 then false else ...\n```\n\nHmm. The prompt says \"Keep its header, doc and ex lines; add the body\". Typically in these synthesized tasks the expected completion is like F#/ML where body follows with indentation.\n\nI'll go with 2-space indentation of body under the fn. And keep helper at top level column 0.\n\nAlso `mod` might be `%`. I'll use `%`.\n\nFinal answer only code block.",
-   "code": "fn isprime n:i64 -> bool\n doc \"Return true if a given number is prime, and false otherwise.\"\n ex isprime 6 = false\n ex isprime 101 = true\n ex isprime 11 = true\n ex isprime 13441 = true\n ex isprime 61 = true\n ex isprime 4 = false\n ex isprime 1 = false\n  if n < 2 then false\n  else if n == 2 then true\n  else if n % 2 == 0 then false\n  else nodivisor n 3\n\nfn nodivisor n:i64 d:i64 -> bool\n doc \"Return true when no odd d' in [d, sqrt n] divides n.\"\n ex nodivisor 97 3 = true\n ex nodivisor 91 3 = false\n ex nodivisor 9 3 = false\n ex nodivisor 25 6 = true\n ex nodivisor 49 3 = false\n  if d * d > n then true\n  else if n % d == 0 then false\n  else nodivisor n (d + 2)\n"
+   "reasoning_tokens": 16106,
+   "reasoning_tail": "`= sort (unique l)`? No.\n\nLet me also consider using `let` and no match. Not.\n\nI'll finalize. Since instructions say answer with complete code in one aleph block and nothing else, I must not add explanation.\n\nLet me ensure the code block language is `aleph`.\n\nPotential issue: helper functions after the main function; if function order matters, define helpers before unique but instruction says keep header/doc/ex lines—could put helpers before? \"Complete the function below. Keep its header, doc and ex lines; add the body and any helper functions\" suggests main function first. Keep first.\n\nType of `unique_go` uses same param name `l`, fine.\n\nMaybe `match` arm syntax requires `->` but body uses `if ... then ... else ...`, okay.\n\nDo we need parentheses around `insert_sorted x acc` in application? Juxtaposition associates left, so `unique_go xs (insert_sorted x acc)` uses parens. Fine.\n\nFinal.",
+   "code": "fn unique l:list i64 -> list i64\n doc \"Return sorted unique elements in a list\"\n ex unique [5 3 5 2 3 3 9 0 123] = [0 2 3 5 9 123]\n= unique_go l []\n\nfn unique_go l:list i64 acc:list i64 -> list i64\n doc \"Insert every element of l into the sorted accumulator acc\"\n ex unique_go [5 3 5 2 3 3 9 0 123] [] = [0 2 3 5 9 123]\n= match l with\n  | [] -> acc\n  | x :: xs -> unique_go xs (insert_sorted x acc)\n\nfn insert_sorted x:i64 l:list i64 -> list i64\n doc \"Insert x into a sorted list, dropping it when already present\"\n ex insert_sorted 4 [1 2 5] = [1 2 4 5]\n= match l with\n  | [] -> [x]\n  | y :: ys ->\n      if x < y then x :: y :: ys\n      else if y < x then y :: insert_sorted x ys\n      else y :: ys\n"
   }
  },
  "queue": [
