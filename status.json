@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T16:40:39+00:00",
+ "at": "2026-12-07T16:45:46+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-base-r2.jsonl",
-  "done": 186,
+  "done": 189,
   "total": 156,
-  "first_pass": 163,
-  "final_pass": 180,
+  "first_pass": 165,
+  "final_pass": 183,
   "last": {
-   "problem": "HumanEval_108_count_nums",
+   "problem": "HumanEval_111_histogram",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 9890,
-   "reasoning_tail": " + % n 10 sumabs / n 10 n`\n  - c = `> n 9`\n  - a = `+ % n 10 sumabs / n 10`\n  - b = `n`\nGood.\n\n`first` body:\n`if < n -9 first / n 10 if > n 9 first / n 10 if < n 0 neg n n`\nouter:\n- c = `< n -9`\n- a = `first / n 10`\n- b = inner if:\n  - c = `> n 9`\n  - a = `first / n 10`\n  - b = inner if:\n    - c = `< n 0`\n    - a = `neg n`\n    - b = `n`\nGood.\n\n`digitsum`:\n`if < n 0 - sumabs n * 2 first n sumabs n`\n- c `< n 0`\n- a `- (sumabs n) (* 2 (first n))`\n- b `sumabs n`\nGood.\n\n`countnums`:\n`len filter lam x > digitsum x 0 arr`\n- len (filter (lam x (> (digitsum x) 0)) arr)\nGood.\n\nNow, possible semantic: `len` of list returns i64, count. Good.\n\nLet's maybe test mentally examples:\ncountnums empty: filter lam on empty -> empty; len 0.\n[-1 11 -11]: digitsum -1 = -1 false; 11=2 true; -11=0 false => list [11], len1.\n[1 1 2] -> [1 1 2], len3.\n\nGood.\n\nNow final. Ensure code block label `aleph`. Nothing else.",
-   "code": "fn sumabs n:i64 -> i64\n ex sumabs 0 = 0\n ex sumabs 9 = 9\n ex sumabs 123 = 6\n ex sumabs -123 = 6\n ex sumabs -11 = 2\n if < n 0 + neg % n 10 sumabs / n 10 if > n 9 + % n 10 sumabs / n 10 n\n\nfn first n:i64 -> i64\n ex first 0 = 0\n ex first 9 = 9\n ex first 123 = 1\n ex first -123 = 1\n ex first -11 = 1\n if < n -9 first / n 10 if > n 9 first / n 10 if < n 0 neg n n\n\nfn digitsum n:i64 -> i64\n ex digitsum 0 = 0\n ex digitsum 123 = 6\n ex digitsum -123 = 4\n ex digitsum -11 = 0\n ex digitsum -1 = -1\n if < n 0 - sumabs n * 2 first n sumabs n\n\nfn countnums arr:list i64 -> i64\n doc \"Write a function countnums which takes an array of integers and returns\\nthe number of elements which has a sum of digits > 0.\\nIf a number is negative, then its first signed digit will be negative:\\ne.g. -123 has signed digits -1, 2, and 3.\"\n ex countnums empty i64 = 0\n ex countnums [-1 11 -11] = 1\n ex countnums [1 1 2] = 3\n len filter lam x > digitsum x 0 arr\n"
+   "reasoning_tokens": 8157,
+   "reasoning_tail": " order for helper bodies with `ex`: fn bump -> ex line then let then result. Good.\n\nLet me finalize.\n\nActually, I realize `put` and `get` key type str, value i64. Good.\n\nOne risk: `fold lam m w max m else get cnt w 0 0 fields test` — after body `max m (else (get cnt w) 0)`, next fold arg is `0`, then `fields test`. But the parser might parse `else get cnt w 0` then `0`? Wait `else` arity 2: arg1 `get cnt w`, arg2 `0`. So `else get cnt w 0` uses tokens: else, get, cnt, w, 0. Then `0` remains? We have `... w 0 0 fields`. First 0 consumed by else. Second 0 is fold arg2. Then fields test. Good. I wrote `max m else get cnt w 0 0 fields test` — yes two zeros. Good.\n\nLet me count tokens in that line: `let mx fold lam m w max m else get cnt w 0 0 fields test`. Good.\n\nNow write final answer.\n\nHmm, also should I worry `else` as a form: `else e d 2 opt/res default T`. It takes 2 args. Good.\n\nFinal.",
+   "code": "fn histogram test:str -> dict str i64\n doc \"Given a string representing a space separated lowercase letters, return a dictionary\\nof the letter with the most repetition and containing the corresponding count.\\nIf several letters have the same occurrence, return all of them.\\n\\nExample:\"\n ex keys histogram \"a b c\" = [\"a\" \"b\" \"c\"]\n ex vals histogram \"a b c\" = [1 1 1]\n ex keys histogram \"a b b a\" = [\"a\" \"b\"]\n ex vals histogram \"a b b a\" = [2 2]\n ex keys histogram \"a b c a b\" = [\"a\" \"b\"]\n ex vals histogram \"a b c a b\" = [2 2]\n ex keys histogram \"b b b b a\" = [\"b\"]\n ex vals histogram \"b b b b a\" = [4]\n ex keys histogram \"\" = empty str\n ex vals histogram \"\" = empty i64\n let cnt countword test\n let mx fold lam m w max m else get cnt w 0 0 fields test\n let top filter lam k == else get cnt k 0 mx keys cnt\n fold lam acc k put acc k mx dict str i64 top\n\nfn bump d:dict str i64 k:str -> dict str i64\n ex vals bump dict str i64 \"a\" = [1]\n ex vals bump bump dict str i64 \"a\" \"a\" = [2]\n let n else get d k 0\n put d k + n 1\n\nfn countword s:str -> dict str i64\n ex keys countword \"a a b\" = [\"a\" \"b\"]\n ex vals countword \"a a b\" = [2 1]\n ex get countword \"a a b\" \"c\" = none i64\n ex keys countword \"\" = empty"
   }
  },
  "queue": [
