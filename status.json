@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T23:35:22+00:00",
+ "at": "2026-12-07T23:40:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 111,
+  "done": 114,
   "total": 156,
-  "first_pass": 98,
-  "final_pass": 109,
+  "first_pass": 99,
+  "final_pass": 111,
   "last": {
-   "problem": "HumanEval_115_max_fill",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "no-compile",
    "final": "pass",
    "rounds": 2,
-   "reasoning_tokens": 1647,
-   "reasoning_tail": "ete corrected code\". Need all good. Ensure no string spans lines. Let's formulate:\n\nfn rowfills...\n...\nfn maxfill...\n doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n ex...\n result\n\nCheck `*` inside string allowed (outside only printable ascii, inside any). Fine.\n\nPotential issue `->` inside doc string. Fine.\n\nAny `\"` inside? no.\n\nNow answer only block.",
-   "code": "fn rowfills row:list i64 capacity:i64 -> i64\n ex rowfills [1 0 1] 2 = 1\n ex rowfills [1 1 1] 2 = 2\n let n sum row\n if == n 0 0 / + n - capacity 1 capacity\nfn maxfill grid:list list i64 capacity:i64 -> i64\n doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n ex maxfill [[0 0 1 0] [0 1 0 0] [1 1 1 1]] 1 = 6\n ex maxfill [[0 0 1 1] [0 0 0 0] [1 1 1 1] [0 1 1 1]] 2 = 5\n ex maxfill [[0 0 0] [0 0 0]] 5 = 0\n fold lam acc row + acc rowfills row capacity 0 grid\n"
+   "reasoning_tokens": 7695,
+   "reasoning_tail": " helpers? Only find had risky else. Fix line 14-15 to one line.\n\nLet's produce complete corrected code. Ensure line error gone. Need maybe simplify to avoid any further P002. Provide exact.\n\nLet's verify all helper ex lines have arity. `between` expression line `and and isvowel else at cs i \"\" not isvowel else at cs - i 1 \"\" not isvowel else at cs + i 1 \"\"` might parse. It passed checks except line15, so okay.\n\nPotential issue in final main call `find split word \"\" - len word 2` might parse outer find args? Should be okay; no error reported beyond line15 earlier maybe check stops at first? Could have more errors. Need ensure correct. Let's consider if `find split word \"\" - len word 2` parse: find arity 2, first arg `split word \"\"`, second arg `- len word 2`. That's fine. But could the `-` be interpreted as unary neg? No, operators prefix arity2. Good.\n\nLet's final with one line for find.",
+   "code": "fn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"B\" = false\n contains \"aeiouAEIOU\" c\n\nfn between cs:list str i:i64 -> bool\n ex between [\"g\" \"u\" \"r\"] 1 = true\n ex between [\"q\" \"u\" \"i\"] 1 = false\n and and isvowel else at cs i \"\" not isvowel else at cs - i 1 \"\" not isvowel else at cs + i 1 \"\"\n\nfn find cs:list str i:i64 -> str\n ex find [\"g\" \"u\" \"r\"] 1 = \"u\"\n ex find [\"a\" \"b\"] 0 = \"\"\n if < i 1 \"\" if between cs i else at cs i \"\" find cs - i 1\n\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n find split word \"\" - len word 2\n"
   }
  },
  "queue": [
