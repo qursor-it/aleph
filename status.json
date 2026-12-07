@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T04:23:14+00:00",
+ "at": "2026-12-07T04:26:17+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-e2-base.jsonl",
-  "done": 73,
+  "done": 78,
   "total": 30,
-  "first_pass": 65,
-  "final_pass": 72,
+  "first_pass": 69,
+  "final_pass": 77,
   "last": {
-   "problem": "HumanEval_72_will_it_fly",
+   "problem": "HumanEval_90_next_smallest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2015,
-   "reasoning_tail": "g begins `show rev q`; show arity 1 consumes `rev q`; then returns. It won't consume `<=` because show done. So okay.\n\nCould add `let` to be safe? If we write:\n```\n let balanced == show q show rev q\n let total sum q\n and balanced <= total w\n```\nThis is clearer and avoids ambiguity. Aleph body allows `let` lines, then result. `let` inferred. This is valid. Need ensure `let` name not conflict with builtin/params: balanced, total okay (total maybe no builtin; builtins list doesn't include total, okay). Then result `and balanced <= total w`. This is robust. Let's use body with let lines. But `let balanced == show q show rev q`: let inferred bool. `let total sum q`: i64. Then `and balanced <= total w`. Good. Does `let` line syntax allow expression after name? yes examples `let text try read ...`, `let n try plus ...`, `let p shift ...`. So yes.\n\nNeed maybe doc is huge; okay.\n\nFinal code only.",
-   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n let balanced == show q show rev q\n let total sum q\n and balanced <= total w\n"
+   "reasoning_tokens": 885,
+   "reasoning_tail": "serves sorted duplicates order. `uniq list T->list T` likely removes duplicates, maybe adjacent? Spec: `uniq list T->list T (T primitive)` no details. Likely removes duplicates preserving first occurrence. Since sorted, distinct ascending. Good.\n\nMaybe sort is not stable? no matter.\n\nWe should include helper functions? None needed.\n\nNeed \"each with at least one ex line\" only if helper added. No helper.\n\nAnswer complete code.\n\nWait: Could tests include negative numbers, duplicates, etc. fine.\n\nBut maybe the expected approach: `let s uniq sort lst`? The body can only have one expression? Function body allows doc, ex+, let/do/if*, one result expression. We can simply result.\n\nOne subtlety: In functions, `ex` lines before body. The header `fn nextsmallest lst:list i64 -> opt i64` then doc then ex lines. Body `at uniq sort lst 1`. That's valid.\n\nNeed ensure no parentheses. Yes.\n\nLet's output.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n at uniq sort lst 1\n"
   }
  },
  "queue": [
