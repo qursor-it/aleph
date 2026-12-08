@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T00:05:23+00:00",
+ "at": "2026-12-08T00:10:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 133,
+  "done": 136,
   "total": 156,
-  "first_pass": 115,
-  "final_pass": 130,
+  "first_pass": 118,
+  "final_pass": 133,
   "last": {
-   "problem": "HumanEval_139_special_factorial",
+   "problem": "HumanEval_142_sum_squares",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5446,
-   "reasoning_tail": "t/order free? Section 1 layout free (`aleph fmt` canonicalizes). Body lines each start one space. The body consists of lines, and an expression can span lines? In examples, bodies often one line, but multi-line expressions maybe allowed due to layout free. However to minimize risk, put entire result on one line:\n` if < n 2 factorial n * factorial n specialfactorial - n 1`\nLine length not issue. We'll do one line. Similarly factorial body one line.\n\nPotential ambiguity: `if < n 2 factorial n * factorial n specialfactorial - n 1`. Does parser know then branch is `factorial n` and else `* ...`? Since `factorial n` consumes n. Then `*` starts else. Yes. But what if `factorial` could take more args? Signature one. Good.\n\nNeed maybe `if` then branch `factorial n` and else `* factorial n specialfactorial - n 1`. Good.\n\nCould use helper body:\n` if < n 2 1 * n factorial - n 1`\nFine.\n\nLet's final.",
-   "code": "fn factorial n:i64 -> i64\n ex factorial 0 = 1\n ex factorial 5 = 120\n if < n 2 1 * n factorial - n 1\nfn specialfactorial n:i64 -> i64\n doc \"The Brazilian factorial is defined as:\\nbrazilian_factorial(n) = n! * (n-1)! * (n-2)! * ... * 1!\\nwhere n > 0\\n\\nFor example:\\n\\nThe function will receive an integer as input and should return the special\\nfactorial of this integer.\"\n ex specialfactorial 4 = 288\n if < n 2 factorial n * factorial n specialfactorial - n 1\n"
+   "reasoning_tokens": 11125,
+   "reasoning_tail": "ical text differs, causing F001? `aleph fmt` would output canonical text; if canonical string representation uses `\\n` escapes, then our source is canonical. If canonical form preserves raw newlines, our source is non-canonical. But `check` without `--strict` only warns, and tests likely don't fail on F001 warnings? The task says \"All check-clean\" for examples. Our code may get F001 warning if not canonical. But hidden tests likely just run `aleph test` or compare outputs, not check strict. Still, to be safe, we want canonical. What is Aleph's canonical string representation? The spec says `fmt` prints canonical text. It likely uses escapes `\\n` for newlines in strings, because source files outside strings allow LF but string literal representation maybe uses escapes. The examples show strings with `\\n`? In the doc line, they use `\\n`. So canonical likely uses escapes. Good.\n\nNow, final.",
+   "code": "fn sumsquares lst:list i64 -> i64\n doc \"\\\"\\nThis function will take a list of integers. For all entries in the list, the function shall square the integer entry if its index is a\\nmultiple of 3 and will cube the integer entry if its index is a multiple of 4 and not a multiple of 3. The function will not\\nchange the entries in the list whose indexes are not a multiple of 3 or 4. The function shall then return the sum of all entries.\\n\\nExamples:\"\n ex sumsquares [1 2 3] = 6\n ex sumsquares empty i64 = 0\n ex sumsquares [-1 -5 2 -1 -5] = -126\n sum map2 lam x i term x i lst range 0 len lst\n\nfn term x:i64 i:i64 -> i64\n ex term 2 3 = 4\n ex term 2 4 = 8\n ex term 2 1 = 2\n if == % i 3 0 * x x if and == % i 4 0 != % i 3 0 * * x x x x\n"
   }
  },
  "queue": [
