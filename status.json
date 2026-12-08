@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:52:41+00:00",
+ "at": "2026-12-08T16:57:46+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 109,
+  "done": 113,
   "total": 156,
-  "first_pass": 90,
-  "final_pass": 106,
+  "first_pass": 93,
+  "final_pass": 109,
   "last": {
-   "problem": "HumanEval_113_odd_count",
+   "problem": "HumanEval_117_select_words",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3347,
-   "reasoning_tail": "its only, all chars ASCII.\n\nPotential issue: `show (oddn s)` returns string decimal. Good.\n\nPotential issue: `join` signature list str,str->str. Good.\n\nPotential issue: The template includes \"i\" in \"string\" etc. Good.\n\nLet's maybe run mentally canonical? Not necessary.\n\nNeed maybe include ex for oddn to count \"11111111\" = 8 maybe. Already have two ex. oddstr has two ex. Good.\n\nNeed answer only code in aleph block and nothing else. Ensure no commentary.\n\nLet's craft final exactly.\n\nOne more thought: Is `oddcount` body allowed to be `map @oddstr lst`? Yes. `map` generic A= str, B=str. `lst:list str`. Good.\n\nPotential issue with T005: Params/lets/binders may not reuse a param/local/fn/ctor/builtin name. Binder `c` okay, `s` parameter okay, `lst` okay. Function names unique. Good.\n\nPotential issue: The doc line contains `\\n` escapes. In many contexts, `\\n` is fine. Keep exactly.\n\nNow answer.",
-   "code": "fn oddn s:str -> i64\n ex oddn \"1234567\" = 4\n ex oddn \"\" = 0\n len (filter lam c (contains \"13579\" c) (split s \"\"))\n\nfn oddstr s:str -> str\n ex oddstr \"3\" = \"the number of odd elements 1n the str1ng 1 of the 1nput.\"\n ex oddstr \"11111111\" = \"the number of odd elements 8n the str8ng 8 of the 8nput.\"\n join (split \"the number of odd elements in the string i of the input.\" \"i\") (show (oddn s))\n\nfn oddcount lst:list str -> list str\n doc \"Given a list of strings, where each string consists of only digits, return a list.\\nEach element i of the output should be \\\"the number of odd elements in the\\nstring i of the input.\\\" where all the i's should be replaced by the number\\nof odd digits in the i'th string of the input.\"\n ex oddcount [\"1234567\"] = [\"the number of odd elements 4n the str4ng 4 of the 4nput.\"]\n ex oddcount [\"3\" \"11111111\"] = [\"the number of odd elements 1n the str1ng 1 of the 1nput.\" \"the number of odd elements 8n the str8ng 8 of the 8nput.\"]\n map @oddstr lst\n"
+   "reasoning_tokens": 5162,
+   "reasoning_tail": "ses around entire nested call. We have `(not (contains \"aeiou\" c))`. Good.\n\nPotential hidden issue: `lower` uses ASCII only; input only letters. Good.\n\nPotential hidden issue: `fields` is builtin but perhaps \"fields\" splits on whitespace, multiple spaces ignored. Good.\n\nPotential hidden issue: For word containing no consonants, n=0, should include it. Our function would. Not in examples. Good.\n\nPotential hidden issue: `filter` order preserved. Yes.\n\nPotential hidden issue: `n` is i64 natural. Fine.\n\nNow perhaps benchmark expects only body and helpers, and \"Keep its header, doc and ex lines\" means do not modify them at all, including no reordering. We put helper after. Fine.\n\nBut if the evaluator parses the answer and checks examples by running `aleph test`, adding helper with ex adds tests; all pass. Good.\n\nNeed answer code only. Use ```aleph block. No trailing prose. Good.\n\nLet's final.",
+   "code": "fn selectwords s:str n:i64 -> list str\n doc \"Given a string s and a natural number n, you have been tasked to implement\\na function that returns a list of all words from string s that contain exactly\\nn consonants, in order these words appear in the string s.\\nIf the string s is empty then the function should return an empty list.\\nNote: you may assume the input string contains only letters and spaces.\\nExamples:\"\n ex selectwords \"Mary had a little lamb\" 4 = [\"little\"]\n ex selectwords \"Mary had a little lamb\" 3 = [\"Mary\" \"lamb\"]\n ex selectwords \"simple white space\" 2 = empty str\n ex selectwords \"Hello world\" 4 = [\"world\"]\n ex selectwords \"Uncle sam\" 3 = [\"Uncle\"]\n filter lam w (== (consonantcount w) n) (fields s)\n\nfn consonantcount word:str -> i64\n ex consonantcount \"little\" = 4\n ex consonantcount \"Mary\" = 3\n ex consonantcount \"world\" = 4\n len (filter lam c (not (contains \"aeiou\" c)) (split (lower word) \"\"))\n"
   }
  },
  "queue": [
