@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T03:42:55+00:00",
+ "at": "2026-12-08T03:48:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-130"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "python",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-002-e6-156-python-fresh.jsonl",
-  "done": 147,
-  "total": 156,
-  "first_pass": 147,
-  "final_pass": 145,
-  "last": {
-   "problem": "HumanEval_154_cycpattern_check",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 181,
-   "reasoning_tail": "We need answer only code in python block. Need complete function. Need think about semantics: return True if b or any rotation is substring of a. Does empty string? rotations. Standard HumanEval problem cycpattern_check. Typical solution:\n\ndef cycpattern_check(a, b):\n    return b in a or any(b[i:]+b[:i] in a for i in range(len(b)))\n\nBut check examples: \"abab\",\"baa\": rotations of baa: baa, aab, aba. \"aba\" in \"abab\" yes -> True. Good. \"himenss\",\"simen\": rotations include \"imens\" is in \"himenss\"? a = h i m e n s s, substring imens yes. Good.\n\nOne subtlety if b empty: `b in a` True, returns True. Fine.\n\nNeed just code block.",
-   "code": "def cycpattern_check(a: str, b: str) -> bool:\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    >>> cycpattern_check(\"abcd\",\"abd\") \n    False\n    >>> cycpattern_check(\"hello\",\"ell\") \n    True\n    >>> cycpattern_check(\"whassup\",\"psus\") \n    False\n    >>> cycpattern_check(\"abab\",\"baa\") \n    True\n    >>> cycpattern_check(\"efef\",\"eeff\") \n    False\n    >>> cycpattern_check(\"himenss\",\"simen\") \n    True\n\n    \"\"\"\n    if b in a:\n        return True\n\n    doubled = b + b\n    for i in range(len(b)):\n        if doubled[i:i + len(b)] in a:\n            return True\n\n    return False\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-130",
@@ -106,9 +87,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T03:42:02+00:00",
-   "thinking": "120 at 03:31:49. Remaining 36 → ~11 min → ~03:43. Poll at ~03:40 and then wait for completion. Also check whether pid still alive after done.",
-   "last_tool": "bash: sleep 300; date -u; wc -l < .agent-tmp/t130-python-fresh.log; tail -3 .agent-tmp/t130-python-fresh.log; if kill -0 \"$(cat .agent-tmp/t130-python-fresh.pid)\" 2>/dev/null; then echo RUNNING; else echo DONE; fi",
+   "updated": "2026-12-08T03:47:47+00:00",
+   "thinking": "ote anomalies: final below pass@1; first fail only 163? Wait first fails list: only HumanEval_163_generate_integers (first != pass). But final fails are 47, 116, 163. So 47 and 116 passed first (hidden tests) but then retried due to visible check fail (per T-129 anomaly explanation), ending wrong. Same as batch arm.\n\nWait, first fails: 163 only. So pass@1 = 155/156 = 99.36%. And final 153/156.\n\nLet me get details on 47 and 116 rounds for the anomaly section. The T-129 report explained: HumanEval_47_median passed hidden on round 1 while visible ex failed, retry gives code that passes visible but fails hidden. Same here probably. Let me inspect.\n\nAlso check that the end-of-run printed nothing weird. The runner printed one line per session, 156 lines, no summary. Exit status unknown but process done and log complete; lock released (check).\n\nLet me inspect the anomaly records and lock state.",
+   "last_tool": "bash: python3 - <<'EOF'\nimport json\np='experiments/results/EXP-002-e6-156-python-fresh.jsonl'\nrecs=[json.loads(l) for l in open(p) if l.strip()]\nfor r in recs:\n    if r['final']!='pass':\n        print(r['name'],'first',r['firs",
    "files_changed": 1
   }
  ]
