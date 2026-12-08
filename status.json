@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:07:30+00:00",
+ "at": "2026-12-08T06:12:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 53,
+  "done": 58,
   "total": 156,
-  "first_pass": 45,
-  "final_pass": 51,
+  "first_pass": 50,
+  "final_pass": 56,
   "last": {
-   "problem": "HumanEval_56_correct_bracketing",
+   "problem": "HumanEval_61_correct_bracketing",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5263,
-   "reasoning_tail": " we avoid record comparisons.\n\nCould there be an issue with `ex .depth (step ...) = 1`: The parser might interpret `ex` side expression not allowing field access at start? It's an expression; `.f e` is an expression form. It should. To be extra safe, we could parenthesize whole expression? `ex (.depth (step (bal 0 true) \"<\")) = 1` but 5.0 says parentheses group and recommended. But examples don't wrap ex whole. Field access expression starts with dot, maybe parser sees `.depth` as field only when after something? Spec says `.f e` 1 field, so begins with dot. Should be okay. But maybe the `ex` parser expects expression and dot is fine. I'd use parentheses around call argument only as we did. `.depth (step ...)` is fine.\n\nCould instead ex use bool via helper `isdepth`? No.\n\nAnother concern: `step` sees `c` could be multi-char? split \"\" yields Unicode chars, each string; okay.\n\nLet's final.",
-   "code": "type bal depth:i64 good:bool\nfn step s:bal c:str -> bal\n ex .depth (step (bal 0 true) \"<\") = 1\n ex .good (step (bal 0 true) \">\") = false\n ex .depth (step (bal 1 true) \">\") = 0\n if .good s (if (== c \"<\") (bal (+ .depth s 1) true) (if (== c \">\") (if (> .depth s 0) (bal (- .depth s 1) true) (bal .depth s false)) s)) s\nfn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"<\\\" and \\\">\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"<\" = false\n ex correctbracketing \"<>\" = true\n ex correctbracketing \"<<><>>\" = true\n ex correctbracketing \"><<>\" = false\n let chars split brackets \"\"\n let r fold @step (bal 0 true) chars\n and .good r (== .depth r 0)\n"
+   "reasoning_tokens": 5844,
+   "reasoning_tail": " \"(\") (some (+ (else a 0) 1)) (if ...))` B has `(if (== c \"(\") ... C)` and B close. In string after C (which ends `... (none i64))`) we need B close. We have `... (none i64)))` yes. Then A else. Good.\n\nNow is `(if (has a) ... (none i64))` okay with grouping parentheses? Yes.\n\nPotential issue: `fold lam a c (if ...) (some 0) (split brackets \"\")`. The lambda body is parenthesized if expression. Good.\n\nNow, does Aleph permit `has` on `opt` and `else` on `opt`; yes.\n\nCould there be a hidden issue: `some`/`none` are constructors; but `none i64` explicit. When returning `some (+ (else a 0) 1)`, expected type maybe opt i64. Good.\n\nLet's think if `fold` lambda type is inferred from initial (some 0) and list; but `some 0` could be `opt i64`. Fine.\n\nNow, spec says `%` i64, not relevant.\n\nWe need answer exactly code in one block. That's it. No extra. Ensure no trailing explanation.\n\nLet's finalize.",
+   "code": "fn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"(\\\" and \\\")\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"(\" = false\n ex correctbracketing \"()\" = true\n ex correctbracketing \"(()())\" = true\n ex correctbracketing \")(()\" = false\n let st fold lam a c (if (has a) (if (== c \"(\") (some (+ (else a 0) 1)) (if (== c \")\") (if (> (else a 0) 0) (some (- (else a 0) 1)) (none i64)) (none i64))) (none i64)) (some 0) (split brackets \"\")\n and (has st) (== (else st 0) 0)\n"
   }
  },
  "queue": [
