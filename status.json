@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:58:10+00:00",
+ "at": "2026-12-08T12:01:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 85,
+  "done": 88,
   "total": 156,
-  "first_pass": 75,
-  "final_pass": 82,
+  "first_pass": 78,
+  "final_pass": 85,
   "last": {
-   "problem": "HumanEval_88_sort_array",
-   "first": "wrong",
+   "problem": "HumanEval_91_is_bored",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 4384,
-   "reasoning_tail": "expected reversed? Wait our code produced found [5 4 3 2 1 0] for expected [0 1 2 3 4 5]. That means condition logic inverted relative to our understanding? Let's recalc. Wait example [2 4 3 0 1 5], first=2 last=5 sum=7 odd -> ascending expected [0 1 2 3 4 5]. Our code: total=7, `== 0 % total 2` should be false (7%2=1), so false branch `rev sort array` -> descending [5 4 3 2 1 0]. Ah I misread: I wrote `if == 0 % total 2 sort array rev sort array` meaning if even ascending, else descending. That's reversed. Need if odd ascending, even descending. Condition should be `== 1 % total 2` (odd) then sort, else rev. Or `!= 0 % total 2`. Use `== 1 % total 2` or `!= 0 % total 2`. In Aleph, `!=` valid. Better:\n`if != 0 % total 2 sort array rev sort array` -> odd -> sort asc, even -> rev desc. For singleton total 10 even -> rev [5] same. Empty handled.\n\nNeed preserve same doc/ex. Answer only block.",
-   "code": "fn sortarray array:list i64 -> list i64\n doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n ex sortarray empty i64 = empty i64\n ex sortarray [5] = [5]\n ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n let first else at array 0 0\n let last else at array - len array 1 0\n let total + first last\n if == 0 len array empty i64 if != 0 % total 2 sort array rev sort array\n"
+   "rounds": 1,
+   "reasoning_tokens": 5069,
+   "reasoning_tail": "If order free, okay. But if some subtle issue, maybe avoid. Let's put helpers BEFORE isbored? But then the function header isn't \"below\"? The answer doesn't need preserving position? Hmm.\n\nGiven spec explicitly \"Layout/order free (`aleph fmt` canonicalizes).\" I can trust. But also \"Top-level items and canonical order\" says canonical order maybe items? It says body canonical order, items maybe free. Fine.\n\nCould put isbored first since user asked complete below; forward refs valid. I'll keep isbored first. This is likely acceptable.\n\nWait, possible check warnings F001? Golden? Not relevant.\n\nLet's consider if `doc` line must be single line with actual newline escapes; yes.\n\nOne more consideration: Is `countone` a name that may conflict with param `s`? no.\n\nPotential issue if `fields` returns list str and `at` takes `list T, i64`, with T inferred as str from else default. Good.\n\nNow final.",
+   "code": "fn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n sum map @countchunk split s \".\"\n\nfn countchunk s:str -> i64\n ex countchunk \"I am? You are? I too\" = 2\n sum map @countbang split s \"?\"\n\nfn countbang s:str -> i64\n ex countbang \"I am! You are\" = 1\n sum map @countone split s \"!\"\n\nfn countone s:str -> i64\n ex countone \"I am\" = 1\n ex countone \" You are\" = 0\n if == else at fields s 0 \"\" \"I\" 1 0\n"
   }
  },
  "queue": [
