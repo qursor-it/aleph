@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T03:32:36+00:00",
+ "at": "2026-12-08T03:37:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-python-fresh.jsonl",
-  "done": 122,
+  "done": 135,
   "total": 156,
-  "first_pass": 122,
-  "final_pass": 120,
+  "first_pass": 135,
+  "final_pass": 133,
   "last": {
-   "problem": "HumanEval_127_intersection",
+   "problem": "HumanEval_141_file_name_check",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 224,
-   "reasoning_tail": "We need answer code only. Need understand length of intersection. This is HumanEval-like problem. Interval closed; length of intersection presumably number of integers? Examples: (1,2),(2,3) intersection point {2}? Length in terms of integer count? They say (-3,-1),(-5,5) intersection (-3,-1) length? If closed interval length = end-start? -1 - (-3) = 2 prime -> YES. If count integers 3 -> prime also YES. Example (1,2),(2,3): end-start = 0 not prime -> NO; count 1 not prime -> NO. (-1,1),(0,4): intersection (0,1) end-start=1 nonprime; count 2 would be prime -> they expect NO, so length is end - start, not count. Thus intersection = (max(starts), min(ends)); if lo > hi no intersection. length = hi - lo. Prime if length >=2 and prime.\n\nNeed complete code. Could import math? Standard. Provide code only.",
-   "code": "from typing import Tuple\n\n\ndef _is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    i = 3\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 2\n    return True\n\n\ndef intersection(interval1: Tuple[int, int], interval2: Tuple[int, int]) -> str:\n    \"\"\"You are given two intervals,\n    where each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\n    The given intervals are closed which means that the interval (start, end)\n    includes both start and end.\n    For each given interval, it is assumed that its start is less or equal its end.\n    Your task is to determine whether the length of intersection of these two \n    intervals is a prime number.\n    Example, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\n    which its length is 1, which not a prime number.\n    If the length of the intersection is a prime number, return \"YES\",\n    otherwise, return \"NO\".\n    If the two intervals don't intersect, return \"NO\".\n\n\n    [input/output] samples:\n    >>> intersection((1, 2), (2, 3))\n    \"NO\"\n    >>> intersection((-1, 1), (0, 4))\n    \"NO\"\n    >>> intersection((-3, -1), (-"
+   "reasoning_tokens": 417,
+   "reasoning_tail": "oc says latin alphabet a-z A-Z. Python isalpha includes unicode. Use explicit c.isascii() and c.isalpha() or in ranges. Use ('a'<=c<='z') or ('A'<=c<='Z'). Extension exact. Could allow extension only lower? It lists lower. So exact.\n\nImplementation:\n\ndef file_name_check(file_name: str) -> str:\n    \"\"\"docstring\"\"\"\n    if sum(ch.isdigit() for ch in file_name) > 3:\n        return \"No\"\n    if file_name.count(\".\") != 1:\n        return \"No\"\n    before, after = file_name.split(\".\")\n    if not before:\n        return \"No\"\n    first = before[0]\n    if not ((\"a\" <= first <= \"z\") or (\"A\" <= first <= \"Z\")):\n        return \"No\"\n    if after not in (\"txt\", \"exe\", \"dll\"):\n        return \"No\"\n    return \"Yes\"\n\nNeed only code block. Ensure docstring exact maybe preserve triple quotes content. Answer code only.\n\nCould digits counting entire name; yes.\n\nNeed no imports. Output one python block nothing else.",
+   "code": "def file_name_check(file_name: str) -> str:\n    \"\"\"Create a function which takes a string representing a file's name, and returns\n    'Yes' if the the file's name is valid, and returns 'No' otherwise.\n    A file's name is considered to be valid if and only if all the following conditions \n    are met:\n    - There should not be more than three digits ('0'-'9') in the file's name.\n    - The file's name contains exactly one dot '.'\n    - The substring before the dot should not be empty, and it starts with a letter from \n    the latin alphapet ('a'-'z' and 'A'-'Z').\n    - The substring after the dot should be one of these: ['txt', 'exe', 'dll']\n    Examples:\n    >>> file_name_check(\"example.txt\")\n    'Yes'\n    >>> file_name_check(\"1example.dll\")\n    'No' \n    \"\"\"\n    if sum(ch.isdigit() for ch in file_name) > 3:\n        return \"No\"\n\n    if file_name.count(\".\") != 1:\n        return \"No\"\n\n    before, after = file_name.split(\".\")\n\n    if not before:\n        return \"No\"\n\n    first = before[0]\n    if not ((\"a\" <= first <= \"z\") or (\"A\" <= first <= \"Z\")):\n        return \"No\"\n\n    if after not in (\"txt\", \"exe\", \"dll\"):\n        return \"No\"\n\n    return \"Yes\"\n"
   }
  },
  "queue": [
