@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T02:21:52+00:00",
+ "at": "2026-12-08T02:26:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-129"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "python",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-002-e6-156-python-batch.jsonl",
-  "done": 138,
-  "total": 156,
-  "first_pass": 136,
-  "final_pass": 135,
-  "last": {
-   "problem": "HumanEval_144_simplify",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 105,
-   "reasoning_tail": "Need implement simplify x*n whole number. Parse fractions. Could use fractions.Fraction, but return bool numerator==1? x*n denominator 1. Import Fraction. Need answer code only. Examples: 7/10*10/2 = 70/20=3.5 false. Fine. Keep code.\n\nPotential expected Codewars task \"simplify\" maybe (x * n).denominator == 1. Use integer cross multiply to avoid import? Fraction standard library allowed. Answer only block.",
-   "code": "from fractions import Fraction\n\n\ndef simplify(x: str, n: str) -> bool:\n    \"\"\"Your task is to implement a function that will simplify the expression\n    x * n. The function returns True if x * n evaluates to a whole number and False\n    otherwise. Both x and n, are string representation of a fraction, and have the following format,\n    <numerator>/<denominator> where both numerator and denominator are positive whole numbers.\n\n    You can assume that x, and n are valid fractions, and do not have zero as denominator.\n\n    >>> simplify(\"1/5\", \"5/1\")\n    True\n    >>> simplify(\"1/6\", \"2/1\")\n    False\n    >>> simplify(\"7/10\", \"10/2\")\n    False\n    \"\"\"\n    product = Fraction(x) * Fraction(n)\n    return product.denominator == 1\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-129",
@@ -106,9 +87,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T01:37:59+00:00",
-   "thinking": "Command confirmed. Launching T-129 (Python batch arm, 156 problems, ~30-60 min expected), one run at a time, log captured.",
-   "last_tool": "bash: mkdir -p .agent-tmp && timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang python --rep 1 --batch 10 --overhead 8623 --out experiments/results/EXP-0",
+   "updated": "2026-12-08T02:26:48+00:00",
+   "thinking": "T-129 run completed (exit 0). Computing the arm's numbers from the log.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; python3 experiments/tools/harness/humaneval_ab.py summary --help 2>&1 | head -20; echo ---; wc -l experiments/results/EXP-002-e6-156-python-batch.jsonl; timeout 60 python3 experiment",
    "files_changed": 1
   }
  ]
