@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T02:01:15+00:00",
+ "at": "2026-12-08T02:06:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-python-batch.jsonl",
-  "done": 77,
+  "done": 96,
   "total": 156,
-  "first_pass": 77,
-  "final_pass": 76,
+  "first_pass": 95,
+  "final_pass": 94,
   "last": {
-   "problem": "HumanEval_80_is_happy",
+   "problem": "HumanEval_99_closest_integer",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 44,
-   "reasoning_tail": "Need code only. Implement len>=3 and all len(set(s[i:i+3]))==3. Keep signature/docstring. Import List unused but user includes. Complete code with from typing import List maybe. Return.",
-   "code": "from typing import List\n\ndef is_happy(s: str) -> bool:\n    \"\"\"You are given a string s.\n    Your task is to check if the string is happy or not.\n    A string is happy if its length is at least 3 and every 3 consecutive letters are distinct\n    For example:\n    >>> is_happy(\"a\")\n    False\n    >>> is_happy(\"aa\")\n    False\n    >>> is_happy(\"abcd\")\n    True\n    >>> is_happy(\"aabb\")\n    False\n    >>> is_happy(\"adb\")\n    True\n    >>> is_happy(\"xyy\")\n    False\n    \"\"\"\n    if len(s) < 3:\n        return False\n\n    return all(len(set(s[i:i + 3])) == 3 for i in range(len(s) - 2))\n"
+   "reasoning_tokens": 282,
+   "reasoning_tail": " rounds away from zero for ties? Python decimal ROUND_HALF_UP: round to nearest with ties going away from zero. Yes. `from decimal import Decimal, ROUND_HALF_UP`; `return int(Decimal(value).quantize(Decimal('1'), rounding=ROUND_HALF_UP))`. But value could scientific, whitespace; works. Simpler float with floor(abs)+... but exact issues e.g. \"14.499999999999999\" maybe fine. Decimal best.\n\nNeed include helper/imports. Code block only. Ensure docstring preserved maybe triple single. Return int. `Decimal(value).to_integral_value(rounding=ROUND_HALF_UP)`.\n\nPotential values like \"10.0\" works. Large works. Negative -14.5 -> Decimal('-14.5').to_integral_value(ROUND_HALF_UP) -> -15? Yes ties away from zero. Let's verify Decimal rounding modes: ROUND_HALF_UP = round away from zero if last digit after rounding is 5 or greater? The docs: Round to nearest with ties going away from zero. Yes.\n\nAnswer.",
+   "code": "from decimal import Decimal, ROUND_HALF_UP\n\n\ndef closest_integer(value: str) -> int:\n    '''\n    Create a function that takes a value (string) representing a number\n    and returns the closest integer to it. If the number is equidistant\n    from two integers, round it away from zero.\n\n    Examples\n    >>> closest_integer(\"10\")\n    10\n    >>> closest_integer(\"15.3\")\n    15\n\n    Note:\n    Rounding away from zero means that if the given number is equidistant\n    from two integers, the one you should return is the one that is the\n    farthest from zero. For example closest_integer(\"14.5\") should\n    return 15 and closest_integer(\"-14.5\") should return -15.\n    '''\n    return int(Decimal(value).to_integral_value(rounding=ROUND_HALF_UP))\n"
   }
  },
  "queue": [
