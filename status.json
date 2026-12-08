@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T12:06:25+00:00",
+ "at": "2026-12-08T12:11:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 91,
+  "done": 97,
   "total": 156,
-  "first_pass": 79,
-  "final_pass": 87,
+  "first_pass": 85,
+  "final_pass": 93,
   "last": {
-   "problem": "HumanEval_94_skjkasdkd",
+   "problem": "HumanEval_100_make_a_pile",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7344,
-   "reasoning_tail": "efrom` and `digitsum` and `maxprime`. Each with ex lines.\n\nNeed maybe name `maxprime` could conflict with builtin `max`? no.\n\nLet's double-check syntax around `let b if and > x best p x best`: In Aleph, `let` body line syntax is `let x:E = E`? Wait spec says \"Body: <=1 doc, ex E = E+, let/do/if c E...\" It doesn't show let syntax in section 3, but examples show `let text try read \"data/in.txt\"` (let name expr), `let p shift point 1 2 10`. So `let b <expr>` valid. Good.\n\nNeed maybe `let p isprime x` valid because function call prefix. Yes.\n\nNeed maybe `let x else at lst 0 0` valid. Yes.\n\nNeed maybe final function body `digitsum maxprime lst 0`: Is nested function call parse: `digitsum` takes one arg, which is `maxprime lst 0`. Yes.\n\nPotential issue `maxprime` name might be parsed as two idents? It's one ident lower letters. Good.\n\nNeed maybe `skjkasdkd` is all lowercase, yes.\n\nLet's final.",
-   "code": "fn isprimefrom n:i64 d:i64 -> bool\n ex isprimefrom 9 3 = false\n ex isprimefrom 7 3 = true\n if > * d d n true\n if == 0 % n d false\n isprimefrom n + d 2\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n if < n 2 false\n if == n 2 true\n if == 0 % n 2 false\n isprimefrom n 3\nfn digitsum n:i64 -> i64\n ex digitsum 181 = 10\n if < n 10 n\n + % n 10 digitsum / n 10\nfn maxprime lst:list i64 best:i64 -> i64\n ex maxprime [0 3 2 1 3 5 7] 0 = 7\n if == len lst 0 best\n let x else at lst 0 0\n let p isprime x\n let b if and > x best p x best\n maxprime slice lst 1 len lst b\nfn skjkasdkd lst:list i64 -> i64\n doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"\n ex skjkasdkd [0 3 2 1 3 5 7 4 5 5 5 2 181 32 4 32 3 2 32 324 4 3] = 10\n ex skjkasdkd [1 0 1 8 2 4597 2 1 3 40 1 2 1 2 4 2 5 1] = 25\n ex skjkasdkd [1 3 1 32 5107 34 83278 109 163 23 2323 32 30 1 9 3] = 13\n ex skjkasdkd [0 724 32 71 99 32 6 0 5 91 83 0 5 6] = 11\n ex skjkasdkd [0 81 12 3 1 21] = 3\n ex skjkasdkd [0 8 1 2 1 7] = 7\n digitsum maxprime lst 0\n"
+   "reasoning_tokens": 2114,
+   "reasoning_tail": "reproduce.\n\n```\nfn makeapile n:i64 -> list i64\n doc \"Given a positive integer n, you have to make a pile of n levels of stones.\\nThe first level has n stones.\\nThe number of stones in the next level is:\\n    - the next odd number if n is odd.\\n    - the next even number if n is even.\\nReturn the number of stones in each level in a list, where element at index\\ni represents the number of stones in the level (i+1).\\n\\nExamples:\"\n ex makeapile 3 = [3 5 7]\n map lam i + n * i 2 range 0 n\n```\n\nWait, there is a potential parse issue with `map lam i + n * i 2 range 0 n`: The lam binder list might be ambiguous whether it's `i` only. For map, it's 1 binder, so correct. Then body `+ n * i 2` consumes n, `* i 2`; returns; then `range 0 n` is map's list. Should parse.\n\nActually check ordering in examples: `map @inc [1 2 3]` -> fn first, list second. `filter lam x > x 0 [-1 0 2]`. Yes.\n\nI'm confident.",
+   "code": "fn makeapile n:i64 -> list i64\n doc \"Given a positive integer n, you have to make a pile of n levels of stones.\\nThe first level has n stones.\\nThe number of stones in the next level is:\\n    - the next odd number if n is odd.\\n    - the next even number if n is even.\\nReturn the number of stones in each level in a list, where element at index\\ni represents the number of stones in the level (i+1).\\n\\nExamples:\"\n ex makeapile 3 = [3 5 7]\n map lam i + n * i 2 range 0 n\n"
   }
  },
  "queue": [
