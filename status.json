@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:26:31+00:00",
+ "at": "2026-12-08T15:28:34+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 34,
+  "done": 35,
   "total": 156,
-  "first_pass": 28,
-  "final_pass": 33,
+  "first_pass": 29,
+  "final_pass": 34,
   "last": {
-   "problem": "HumanEval_35_max_element",
+   "problem": "HumanEval_36_fizz_buzz",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 233,
-   "reasoning_tail": "The task: write Aleph function maxelement returning max element. Need body plus helpers with ex. Keep header, doc, ex. Answer code only in aleph block.\n\nCan implement with fold lam a x (max a x) first element. Need first element: nth l 0. Use fold.\n\nfn maxelement l:list i64 -> i64\n doc \"...\"\n ex ...\n fold lam a x (max a x) (nth l 0) l\n\nCheck fold signature (B,A->B),B,list A->B. Yes. nth list T,i64->T.\n\nCould add helper with ex? Not required. \"add the body and any helper functions (each with at least one ex line)\" — helpers optional. Keep simple.\n\nNeed canonical no parens? fold lam a x (max a x) (nth l 0) l — lambda binder body max a x presumably extends? Syntax `lam x.. E` with arity 1 for map/filter/sortby, 2 for fold/map2. So `lam a x (max a x)` fine.\n\nAnswer only code.",
-   "code": "fn maxelement l:list i64 -> i64\n doc \"Return maximum element in the list.\"\n ex maxelement [1 2 3] = 3\n ex maxelement [5 3 -5 2 -3 3 9 0 123 1 -10] = 123\n fold lam a x (max a x) (nth l 0) l\n"
+   "reasoning_tokens": 2986,
+   "reasoning_tail": "a binder i; no params named i in fizzbuzz. fine. count7 param n, fine.\n\nBut wait: fizzbuzz has param n:i64, and no conflict.\n\nNow the ex lines see globals only—fine, hermetic.\n\nLet me double check count7 78: 78%10=8 !=7 ->0 + count7 7: 7%10=7 ->1 + count7 0 ->0 =>1. ✓\ncount7 77: 77%10=7 ->1 + count7 7 -> 1 +0 =2 ✓.\n\nfizzbuzz 78: range 0 78: i=0..77. divisible: 11,22,33,44,55,66,77,13,26,39,52,65. count7: 77->2, others 0 =>2. ✓\nfizzbuzz 79: add i=78 (78<79) divisible by 13? 78/13=6 yes, count7=1 =>3. ✓\nfizzbuzz 50: 0..49, no 7 digits in multiples? multiples: 11,22,33,44,13,26,39. none =>0 ✓.\n\nGood.\n\nAnswer only code in one aleph block.\n\nNote doc string contains quotes? No. It says Return the number... fine.\n\nLet me format with leading single space for body lines. Actually check style: examples show body lines like \" ex ...\" one space, \" nil\". The `doc` line \" doc ...\". Good.\n\nI'll output.",
+   "code": "fn count7 n:i64 -> i64\n ex count7 0 = 0\n ex count7 7 = 1\n ex count7 77 = 2\n ex count7 78 = 1\n if (== n 0) 0 (+ (if (== (% n 10) 7) 1 0) (count7 (/ n 10)))\nfn div1113 i:i64 -> bool\n ex div1113 11 = true\n ex div1113 13 = true\n ex div1113 14 = false\n or (== (% i 11) 0) (== (% i 13) 0)\nfn fizzbuzz n:i64 -> i64\n doc \"Return the number of times the digit 7 appears in integers less than n which are divisible by 11 or 13.\"\n ex fizzbuzz 50 = 0\n ex fizzbuzz 78 = 2\n ex fizzbuzz 79 = 3\n sum (map lam i (if (div1113 i) (count7 i) 0) (range 0 n))\n"
   }
  },
  "queue": [
