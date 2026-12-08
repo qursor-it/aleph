@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T17:56:48+00:00",
+ "at": "2026-12-08T18:01:56+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 148,
+  "done": 152,
   "total": 156,
-  "first_pass": 119,
-  "final_pass": 143,
+  "first_pass": 123,
+  "final_pass": 147,
   "last": {
-   "problem": "HumanEval_155_even_odd_count",
+   "problem": "HumanEval_159_eat",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2969,
-   "reasoning_tail": "ype name? ident rule maybe type names uppercase? Spec says ident `[a-z][a-z0-9]*`; type NAME maybe uppercase? Given type tup0, okay.\n\nEx lines for helper call `evenoddabs 12 0 0 = tup0 1 1`. Ex sides see globals only; helper is global. Good.\n\nCan ex call a fn with multiple params? yes.\n\nShould helper body use `o` as param? okay.\n\nLet's maybe rename helper params to `v evencnt oddcnt` to avoid single letters? Not necessary. But T005 says params may not reuse ... `e` could be used as binder? no.\n\nPotential issue with `if (== n 0) (tup0 e o) (if ...)`: The outer if then branch `(tup0 e o)` and else branch nested if. Fine.\n\nCould we avoid nested if with two helper functions? Not needed.\n\nNeed maybe use `n` as parameter in evenoddcount? It's num.\n\nLet's final.\n\nWait, the instruction \"Answer with the complete code in one ```aleph block and nothing else.\" We should output only code block. Good.",
-   "code": "type tup0 a:i64 b:i64\nfn evenoddabs n:i64 e:i64 o:i64 -> tup0\n ex evenoddabs 12 0 0 = tup0 1 1\n if (== n 0) (tup0 e o) (if (== (% n 2) 0) (evenoddabs (/ n 10) (+ e 1) o) (evenoddabs (/ n 10) e (+ o 1)))\nfn evenoddcount num:i64 -> tup0\n doc \"Given an integer. return a tuple that has the number of even and odd digits respectively.\\n\\n Example:\"\n ex evenoddcount -12 = tup0 1 1\n ex evenoddcount 123 = tup0 1 2\n let m abs num\n if (== m 0) (tup0 1 0) (evenoddabs m 0 0)\n"
+   "reasoning_tokens": 447,
+   "reasoning_tail": "`. List [..] n>=1. Fine.\n\nNeed maybe doc string exact. Must escape newlines? The provided header has doc with actual newline? In source string escapes \\n. We output same.\n\nNeed ensure no E001 issue: `ex E = E` lines, main? This is a function only. It has ex. Return expression. Fine.\n\nCould add helper? Not needed. \"add the body and any helper functions (each with at least one ex line)\" means if helpers, each ex. We won't.\n\nNeed maybe use `remaining` name okay not builtin. `number`, `need`. No issue.\n\nBody: `if (>= remaining need) [(+ number need) (- remaining need)] [(+ number remaining) 0]`\n\nCheck ex eat 5 6 10: remaining >= need => 11, 4 yes. eat 4 8 9 => 12,1. eat 1 10 10 => 11,0. eat 2 11 5 => remaining < need => 7,0.\n\nParentheses around nested calls recommended. `if (>= remaining need) ...` canonical likely `if (>= remaining need)`. Fine.\n\nNeed answer exactly code block nothing else.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if (>= remaining need) [(+ number need) (- remaining need)] [(+ number remaining) 0]\n"
   }
  },
  "queue": [
