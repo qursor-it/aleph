@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:40:42+00:00",
+ "at": "2026-12-08T15:45:45+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 43,
+  "done": 45,
   "total": 156,
-  "first_pass": 35,
-  "final_pass": 42,
+  "first_pass": 36,
+  "final_pass": 43,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 349,
-   "reasoning_tail": " Can use tof and / 2.0. In Aleph float literal -?[0-9]+\\.[0-9]+. `tof` i64->f64. So body: `/ (tof (* a h)) 2.0` or `/ (tof a) 2.0`? Need multiplication first then tof. `* a h` i64 can overflow? Fine. Then `tof (* a h)`. Divide by 2.0. Could use `* (tof ( * a h)) 0.5`. Syntax no parens canonical? Parentheses recommended grouping nested calls. `/ (tof (* a h)) 2.0` should parse. Need ensure `/` numeric 2 same numeric f64. Yes.\n\nNeed add body and any helper functions each with ex line. No helper needed. Answer complete code in one aleph block and nothing else.\n\nCheck `trianglearea 5 3` = 7.5. 15/2=7.5.\n\nNeed maybe doc/ex lines kept. Body after ex. Canonical? likely blank? Example functions:\n\nfn demo -> unit\n ex ...\n nil\n\nSo:\n\nfn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / (tof (* a h)) 2.0\n\nOnly code block.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / (tof (* a h)) 2.0\n"
+   "problem": "HumanEval_47_median",
+   "first": "wrong",
+   "final": "wrong",
+   "rounds": 2,
+   "reasoning_tokens": 17825,
+   "reasoning_tail": "n 2) 1)`. For n=6, 3 and 4. Good.\n\nNow, is there an issue with `+` and `/` canonical precedence? The parser uses arity, no precedence. The text `nth s + / n 2 1` parses as `nth s (+ (/ n 2) 1)`. Good.\n\nLet's think about F001: The canonical form might place the entire if on one line as given. Our code:\n```\nfn median l:list i64 -> f64\n doc \"Return median of elements in the list l.\"\n ex median [3 1 2 4 5] = 3.0\n ex median [-10 4 6 1000 10 20] = 15.0\n let s sort l\n let n len s\n if == % n 2 1 tof nth s / n 2 / tof + nth s / n 2 nth s + / n 2 1 2.0\n```\nThis is exactly the canonical output style. Need no trailing spaces. Good.\n\nMaybe `doc` should be first line after fn; yes. Ex lines order as given. Good.\n\nLet's consider if `aleph fmt` would reorder `let s sort l` etc. Likely same. The canonical for our previous code was exactly our layout minus parens. So good.\n\nLet's produce final only block.",
+   "code": "fn median l:list i64 -> f64\n doc \"Return median of elements in the list l.\"\n ex median [3 1 2 4 5] = 3.0\n ex median [-10 4 6 1000 10 20] = 15.0\n let s sort l\n let n len s\n if == % n 2 1 tof nth s / n 2 / tof + nth s / n 2 nth s + / n 2 1 2.0\n"
   }
  },
  "queue": [
