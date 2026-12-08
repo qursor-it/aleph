@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:37:39+00:00",
+ "at": "2026-12-08T11:42:43+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 67,
+  "done": 73,
   "total": 156,
-  "first_pass": 58,
-  "final_pass": 64,
+  "first_pass": 64,
+  "final_pass": 70,
   "last": {
-   "problem": "HumanEval_70_strange_sort_list",
+   "problem": "HumanEval_76_is_simple_power",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3550,
-   "reasoning_tail": "] srec xs + i 1 - j 1`. Inner cat: [nth xs j], then srec... Good.\n\nEverything parses.\n\nOne thing: `== i j` — == is binary primitive equality -> bool. i,j i64. Good.\n\nI'm fairly confident.\n\nLet me write the final answer in one aleph block. The instruction: \"Answer with the complete code in one ```aleph block and nothing else.\" But I'm a programmer instructed code only. So output the code block only.\n\nWait—I should double check there isn't an issue with using `sort` then indexing. Also, `strangesortlist [5 5 5 5]`: sort -> [5 5 5 5], srec 0 3: cat [5] cat [5] srec 1 2; srec 1 2: cat [5] cat [5] srec 2 1 -> empty; so [5 5 5 5]. Good.\n\nex [1 2 3 4]: sort -> [1 2 3 4], srec 0 3: [1] cat [4] srec 1 2 = [1 4 ...]; srec 1 2: [2] cat [3] srec 2 1 = [2 3]. Total [1 4 2 3]. Good.\n\nAll good.\n\nShould I worry that `srec` helper's ex lines reference xs with first arg list literal; fine.\n\nProduce final.",
-   "code": "fn srec xs:list i64 i:i64 j:i64 -> list i64\n ex srec [1 2] 0 1 = [1 2]\n ex srec [1 2 3] 0 2 = [1 3 2]\n ex srec [1 2 3 4] 1 2 = [2 3]\n if > i j empty i64 if == i j [nth xs i] cat [nth xs i] cat [nth xs j] srec xs + i 1 - j 1\n\nfn strangesortlist lst:list i64 -> list i64\n doc \"Given list of integers, return list in strange order.\\nStrange sorting, is when you start with the minimum value,\\nthen maximum of the remaining integers, then minimum and so on.\\n\\nExamples:\"\n ex strangesortlist [1 2 3 4] = [1 4 2 3]\n ex strangesortlist [5 5 5 5] = [5 5 5 5]\n ex strangesortlist empty i64 = empty i64\n let s sort lst\n srec s 0 - len s 1\n"
+   "reasoning_tokens": 3157,
+   "reasoning_tail": "== n 1 == x 1 if == n 0 if == x 0 true == x 1 == x 1`, then b = `if < x 1 false simpleloop x n`. Yes.\n\nLet's verify token sequence:\n\n`if < n 2 if == n 1 == x 1 if == n 0 if == x 0 true == x 1 == x 1 if < x 1 false simpleloop x n`\n\nOuter cond: `< n 2`. Then parse a = `if == n 1 == x 1 if == n 0 if == x 0 true == x 1 == x 1`. Inner:\n- cond `== n 1`\n- a `== x 1`\n- b `if == n 0 if == x 0 true == x 1 == x 1`\nInner2:\n- cond `== n 0`\n- a `if == x 0 true == x 1`\n- b `== x 1`\nGood.\nThen outer b = `if < x 1 false simpleloop x n`, its cond `< x 1`, a false, b `simpleloop x n`. Good.\n\nNow simpleloop recursion: `if == x 1 true if == % x n 0 simpleloop / x n n false`. Outer cond `== x 1`, a `true`, b inner if cond `== % x n 0`, a `simpleloop / x n n`, b false. Good.\n\nPotential issue canonical `if` requires bool and same types. fine.\n\nCould just provide that. Use no comments. Final one code block only.",
+   "code": "fn issimplepower x:i64 n:i64 -> bool\n doc \"Your task is to write a function that returns true if a number x is a simple\\npower of n and false in other cases.\\nx is a simple power of n if n**int=x\\nFor example:\"\n ex issimplepower 1 4 = true\n ex issimplepower 2 2 = true\n ex issimplepower 8 2 = true\n ex issimplepower 3 2 = false\n ex issimplepower 3 1 = false\n ex issimplepower 5 3 = false\n if < n 2 if == n 1 == x 1 if == n 0 if == x 0 true == x 1 == x 1 if < x 1 false simpleloop x n\n\nfn simpleloop x:i64 n:i64 -> bool\n ex simpleloop 8 2 = true\n if == x 1 true if == % x n 0 simpleloop / x n n false\n"
   }
  },
  "queue": [
