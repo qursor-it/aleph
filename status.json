@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T23:43:09+00:00",
+ "at": "2026-12-08T23:48:16+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 4,
+  "done": 9,
   "total": 156,
-  "first_pass": 3,
-  "final_pass": 4,
+  "first_pass": 7,
+  "final_pass": 9,
   "last": {
-   "problem": "HumanEval_3_below_zero",
-   "first": "pass",
+   "problem": "HumanEval_8_sum_product",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2066,
-   "reasoning_tail": "n` escapes? The reference examples use `\"...\"` and escapes. The given header has literal `\\n` sequences in prompt due escaping. We can include `\\n` as two chars. Fine.\n\nPotential concern: function `go` name maybe keyword? no. `bal` okay. `i` okay.\n\nNeed maybe helper ex line with `ex go [1 -2] 0 0 = true` but `-2` int. Good.\n\nLet's consider whether body `if < bal 0 true` line is allowed with result not final? The spec: \"Body: <=1 doc, ex E = E+ (E001; unless main/effectful), let/do/if c E (return E if c)*, one result E.\" Means yes, zero or more conditional return lines. So helper body has two `if` lines then result.\n\nCould define `belowzero` simply `go operations 0 0`. Good.\n\nLet's ensure no use of `true`/`false` as bool. Fine.\n\nCould there be issue with arithmetic precedence and `>= i len xs`? `>=` arity 2, first `i`, second `len xs`; yes.\n\nNeed no additional text. Final only code block.",
-   "code": "fn go xs:list i64 i:i64 bal:i64 -> bool\n ex go [1 2 3] 0 0 = false\n ex go [1 -2] 0 0 = true\n if < bal 0 true\n if >= i len xs false\n go xs + i 1 + bal nth xs i\nfn belowzero operations:list i64 -> bool\n doc \"You're given a list of deposit and withdrawal operations on a bank account that starts with\\nzero balance. Your task is to detect if at any point the balance of account fallls below zero, and\\nat that point function should return True. Otherwise it should return False.\"\n ex belowzero [1 2 3] = false\n ex belowzero [1 2 -4 5] = true\n go operations 0 0\n"
+   "rounds": 2,
+   "reasoning_tokens": 11469,
+   "reasoning_tail": "c x tup0 0 1 numbers\n```\n\nPotential T005: lambda binder `x` maybe collides with something? No. `acc` no. There is field `a`, `b`; no.\n\nBut does a lambda returning a record require parentheses? no.\n\nLet's double-check parsing of fold's args with lambda and record. Could the parser use **arity from builtin signature** to parse fold's 3 args, but the **lambda's body** parse might stop earlier due to `tup0` constructor arity? It will parse tup0 with 2 args. Then next token is `tup0` (initial). So fold arg 2. Good.\n\nLet's maybe name lambda binders `a b`? T005 might conflict with field names? It says params/lets/binders may not reuse a param/local/fn/ctor/builtin name—fields not included. But `a` and `b` are type field names, not in list. Still, use `acc x` safe.\n\nOne more thought: In Aleph, `fold` lambda is `(B,A->B)` with **two binders**, and body can be record. Good.\n\nFinal only code block.",
+   "code": "type tup0 a:i64 b:i64\nfn sumproduct numbers:list i64 -> tup0\n doc \"For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\\nEmpty sum should be equal to 0 and empty product should be equal to 1.\"\n ex sumproduct empty i64 = tup0 0 1\n ex sumproduct [1 2 3 4] = tup0 10 24\n fold lam acc x tup0 + .a acc x * .b acc x tup0 0 1 numbers\n"
   }
  },
  "queue": [
