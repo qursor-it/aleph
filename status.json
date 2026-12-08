@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T00:45:38+00:00",
+ "at": "2026-12-08T00:50:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T00:41:30+00:00",
-   "thinking": "Resume running (34s). Wait and check. HumanEval_162 is the problematic empty-answer one; T-116 records an empty answer as failed after 3 empty retries with EMPTY_WAITS (probably 5s? Let me check EMPTY_WAITS). It might take a few minutes. Poll 5 min.",
-   "last_tool": "bash: sleep 300; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -3 .agent-tmp/t128-aleph-fresh.log; ps -eo pid,etime,args | grep -F 'EXP-002-e",
+   "updated": "2026-12-08T00:46:35+00:00",
+   "thinking": "led by the 13000 timeout while in retries. The resume will eventually exhaust retries and record it (if aggregating: each retry cycle 900s timeout means a very long time; with usage.error set, after 5 tries BackendError → arm aborts, not record!). Let me re-read `send`: for retries enumerate (30,60,120,240,None): _send_once; if text return; if not usage.get(\"error\") return empty; if wait is None raise BackendError. So a persistent service error → BackendError → arm stops (exit). An empty answer with rc==0 → recorded as failed. For T-108's problem, opencode returned rc 0 with empty text? T-116 note: \"returned no text from opencode through 10 sends\" — T-116 changed to record as failed. So 162 should be recorded after EMPTY_WAITS retries (3 sends), taking ~3×call time.\n\nBut here the call itself may be hanging (900s). Hmm, 5+ min elapsed. We can wait up to 01:10 (1800s). Let's poll at 00:55.",
+   "last_tool": "bash: sleep 540; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -3 .agent-tmp/t128-aleph-fresh.log; ps -eo pid,etime,args | grep -F 'EXP-002-e",
    "files_changed": 1
   }
  ]
