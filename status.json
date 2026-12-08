@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:20:18+00:00",
+ "at": "2026-12-08T15:25:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 21,
+  "done": 31,
   "total": 156,
-  "first_pass": 17,
-  "final_pass": 20,
+  "first_pass": 25,
+  "final_pass": 30,
   "last": {
-   "problem": "HumanEval_20_find_closest_elements",
+   "problem": "HumanEval_31_is_prime",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2498,
-   "reasoning_tail": " Fine.\n\nCould add helper ex lines. The helper ex line with list literal `[1.0 2.0 4.0]`. The ex result `tup0 1.0 2.0`. Check `ex` syntax has `ex E = E`. Good.\n\nMaybe helper should have `doc`? User says each helper with at least one ex line, not doc. Fine.\n\nPotential issue `ex` lines see globals only. `closest` is global. Constructor tup0. Fine.\n\nCould there be issue with function names must be unique and not builtin/type. `closest` unique.\n\nNeed maybe helper function definition order. `closest` before `findclosestelements` or after? Top-level order free. Since ex for closest. If helper after, global reference resolves. Put closest first then main. But user asked complete function below with header; likely okay to add helper before? \"add the body and any helper functions\" Could place helper before main. Keep header doc ex lines. We can put type, helper, main. Fine.\n\nLet's final code only.",
-   "code": "type tup0 a:f64 b:f64\nfn closest xs:list f64 i:i64 best:tup0 -> tup0\n ex closest [1.0 2.0 4.0] 1 (tup0 1.0 2.0) = tup0 1.0 2.0\n ex closest [1.0 2.0 2.2] 1 (tup0 1.0 2.0) = tup0 2.0 2.2\n if (>= i (- (len xs) 1)) best\n let a nth xs i\n let b nth xs (+ i 1)\n let d (- b a)\n let bd (- (.b best) (.a best))\n if (< d bd) (closest xs (+ i 1) (tup0 a b)) (closest xs (+ i 1) best)\nfn findclosestelements numbers:list f64 -> tup0\n doc \"From a supplied list of numbers (of length at least two) select and return two that are the closest to each\\nother and return them in order (smaller number, larger number).\"\n ex findclosestelements [1.0 2.0 3.0 4.0 5.0 2.2] = tup0 2.0 2.2\n ex findclosestelements [1.0 2.0 3.0 4.0 5.0 2.0] = tup0 2.0 2.0\n let sorted sort numbers\n closest sorted 1 (tup0 (nth sorted 0) (nth sorted 1))\n"
+   "reasoning_tokens": 2084,
+   "reasoning_tail": "ure no blank line issues? Layout free. Use code:\n\n```aleph\nfn divides n:i64 d:i64 -> bool\n ex divides 10 2 = true\n ex divides 9 2 = false\n == (% n d) 0\nfn isprimefrom n:i64 d:i64 -> bool\n ex isprimefrom 9 2 = false\n ex isprimefrom 101 2 = true\n ex isprimefrom 2 2 = true\n if (> d (/ n d)) true (if (divides n d) false (isprimefrom n (+ d 1)))\nfn isprime n:i64 -> bool\n doc \"...\"\n ex...\n if (< n 2) false (isprimefrom n 2)\n```\n\nWait body order: In Aleph function body, `ex` lines, then let/do/if c E*, one result E. The syntax \"let/do/if c E (return E if c)*\" maybe multiple conditional statements? Actually examples have multiple `do` and final. Here just if. Fine.\n\nDo helper ex lines see global fn `divides` before definition? The order free, ex sides see globals only, likely all globals regardless order. Fine.\n\nPotential conflict: `isprime` maybe name built-in? Not in list. Good.\n\nLet's output.",
+   "code": "fn divides n:i64 d:i64 -> bool\n ex divides 10 2 = true\n ex divides 9 2 = false\n == (% n d) 0\n\nfn isprimefrom n:i64 d:i64 -> bool\n ex isprimefrom 9 2 = false\n ex isprimefrom 101 2 = true\n ex isprimefrom 2 2 = true\n if (> d (/ n d)) true (if (divides n d) false (isprimefrom n (+ d 1)))\n\nfn isprime n:i64 -> bool\n doc \"Return true if a given number is prime, and false otherwise.\"\n ex isprime 6 = false\n ex isprime 101 = true\n ex isprime 11 = true\n ex isprime 13441 = true\n ex isprime 61 = true\n ex isprime 4 = false\n ex isprime 1 = false\n if (< n 2) false (isprimefrom n 2)\n"
   }
  },
  "queue": [
