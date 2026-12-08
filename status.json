@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T18:21:19+00:00",
+ "at": "2026-12-08T18:26:28+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-112"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "experiments/devprobe/llms-parens2.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 123,
-  "final_pass": 149,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "no-compile",
-   "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 3612,
-   "reasoning_tail": "maybe. But \"isalpha\" not builtin; fine. Also `swap_case` invalid. Line 2 col 7 in `ex is_alpha` underscore. So rename all helper functions no underscores. Also maybe `has_alpha`. Use `isletter`, `lettered`? Let's choose `isletter`, `hasletter`, `swapcase`.\n\nNeed check any other underscores? No. Also col line 25 maybe solve body? Line 25 likely `ex solve \"#a@C\"`? Let's count. Actually final code line 25 maybe `if (has_alpha s) ...` with underscores. Renaming fixes.\n\nNeed ensure identifiers all lowercase letters/digits. `isletter`, `hasletter`, `swapcase`, `solve`. Good.\n\nNeed also check line 11 col 24 in `ex has_alpha \"#a@C\" = true`? underscore. Fine.\n\nLet's output corrected code. Ensure only code block.\n\nPotential issue line 11 col 24? anyway.\n\nLet's write.\n\nBut wait: `ex isletter \"a\" = true` no underscore. Good.\n\nNeed maybe `hasletter` helper uses `isletter`. `swapcase`.\n\nLet's produce.",
-   "code": "fn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"F\" = true\n ex isletter \"0\" = false\n let n else (ord c) 0\n or (and (>= n 65) (<= n 90)) (and (>= n 97) (<= n 122))\n\nfn hasletter s:str -> bool\n ex hasletter \"1234\" = false\n ex hasletter \"#a@C\" = true\n fold lam a c (or a (isletter c)) false (split s \"\")\n\nfn swapcase c:str -> str\n ex swapcase \"a\" = \"A\"\n ex swapcase \"C\" = \"c\"\n ex swapcase \"#\" = \"#\"\n let n else (ord c) 0\n if (and (>= n 97) (<= n 122)) (upper c) (if (and (>= n 65) (<= n 90)) (lower c) c)\n\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n if (hasletter s) (join (map @swapcase (split s \"\")) \"\") (join (rev (split s \"\")) \"\")\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-112",
