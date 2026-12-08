@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:51:51+00:00",
+ "at": "2026-12-08T15:56:58+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 55,
+  "done": 59,
   "total": 156,
-  "first_pass": 46,
-  "final_pass": 53,
+  "first_pass": 50,
+  "final_pass": 57,
   "last": {
-   "problem": "HumanEval_58_common",
+   "problem": "HumanEval_62_derivative",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1388,
-   "reasoning_tail": "ound `uniq (...)` as argument to sort. Fine. But the lambda's `has` call is wrapped. Good.\n\nWould `uniq` accept list i64. yes.\n\nNo `try`, no effects.\n\nNeed maybe ex examples inside a function with body expression can reference globals only? ex sides see globals only, hermetic. Our ex calls common with list literals, fine. The body uses builtins, no params? ex evaluates function with args, okay.\n\nPotential subtlety: The function body uses l2 captured in lambda; allowed? Lambdas only higher-order arg, can close over? Spec says `@f`/`lam x.. E` fn value, only higher-order arg. No explicit restriction on closure. In examples `filter lam i (> (else (at xs i) 0) t) ...` captures xs and t. Yes.\n\nThus answer.\n\nBut let's consider if \"Complete the function below\" expects helper maybe for membership? It's fine.\n\nLet's craft final exactly. Ensure doc line quotes. Use one space indent. No extra text.",
-   "code": "fn common l1:list i64 l2:list i64 -> list i64\n doc \"Return sorted unique common elements for two lists.\"\n ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n ex common [5 3 2 8] [3 2] = [2 3]\n sort (uniq (filter lam x (has (index l2 x)) l1))\n"
+   "reasoning_tokens": 1167,
+   "reasoning_tail": "ed quotes. We need output actual code with quotes: `doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"`. Since inside code block, backslash n literal. Good.\n\nNeed think about whether `map lam i ...` parses. According to grammar, `lam x.. E` is expression, and function values only higher-order arg. Since map's first arg is function, `lam i body` should be acceptable. They use `filter lam x (> x 0) [-1 0 2]` example without parentheses. So yes.\n\nBut maybe `else (at xs i) 0` returns i64, and `* i ...` works. Good.\n\nPotential issue: `at` negative/oob -> none. Here i range 1 to len-1, no oob. Fine.\n\nAlternative use recursive helper with ex lines? Not needed.\n\nNeed perhaps use `map lam i (* i (else (at xs i) 0)) (range 1 (len xs))` but canonical formatting? Fine.\n\nNeed answer with complete code only.",
+   "code": "fn derivative xs:list i64 -> list i64\n doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"\n ex derivative [3 1 2 4 5] = [1 4 12 20]\n ex derivative [1 2 3] = [2 6]\n map lam i (* i (else (at xs i) 0)) (range 1 (len xs))\n"
   }
  },
  "queue": [
@@ -102,8 +102,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T15:33:21+00:00",
-   "thinking": "36 records at 15:33, started 14:56 → 37 min for 36 ≈ 62 s/session. 156*62 = 2h41 → finish ~17:37 UTC, inside timeout. \n\nPoll again 20 min.",
+   "updated": "2026-12-08T15:53:28+00:00",
+   "thinking": "57 at 15:53 (57 min) ≈ 60 s/session → finish ~17:33 UTC. Good.\n\nWhile waiting, think about what else T-112 requires: \"Inbox report: n, pass@1, final, median and mean reasoning, tokens/solved (raw in + out + reasoning), sessions using parentheses.\" Plus pooled table with bootstrap. The report tool gives all.\n\nBlog? AGENTS.md says write a blog post when something worth telling. The pooled result may be a story (\"parentesi: tre repliche dicono...\"). Wait for numbers. If the pooled result is a clear null/negative, that's a decision point for the owner (adopt or stop). A blog post may be warranted. Let's see.\n\nAlso new tasks discovered? Possibly none. T-132 remains.\n\nAlso the experiment card: T-112 doesn't say to append outcome to a card. It's EXP-002 confirmation. Maybe append to a card? The task doesn't ask. PROGRESS + inbox suffice.\n\nWait for run. Poll again 20 min.",
    "last_tool": "bash: sleep 1200; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -1 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || ech",
    "files_changed": 3
   }
