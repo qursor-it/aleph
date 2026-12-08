@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T07:45:56+00:00",
+ "at": "2026-12-08T07:51:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 125,
+  "done": 129,
   "total": 156,
-  "first_pass": 100,
-  "final_pass": 120,
+  "first_pass": 104,
+  "final_pass": 124,
   "last": {
-   "problem": "HumanEval_130_tri",
-   "first": "no-compile",
+   "problem": "HumanEval_134_check_if_last_char_is_a_letter",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 15583,
-   "reasoning_tail": "o args. Parentheses: `(* (/ (+ k 1) 2) (/ (+ k 5) 2))`. Good.\n\nPotential issue: The closed form for odd k could overflow for huge k, R001. But sequence values would overflow anyway. Not concern.\n\nNow, maybe the test expects tri 0 = [1]? Our map range 0 1 -> [trib 0] -> [1]. Good.\ntri 1 = [1 3] -> trib 0,1. Good.\ntri 2 = [1 3 2] -> trib 0,1,2. Good.\ntri 4 -> [1 3 2 8 3]. trib4 even = 1+2=3. Good.\n\nLet's maybe add ex for tri 0? Not required; keep original ex lines only? \"Keep its header, doc and ex lines\" doesn't forbid adding ex, but no need. Helper ex four.\n\nNow unit tests: each `ex` line in helper. `ex trib 0 = 1` etc. Since helper defined after tri, does the test runner execute helper ex before? All compile. Fine.\n\nOne more potential issue: The doc string contains `n / 2` etc. Fine.\n\nCould the line length be an issue? No.\n\nNow final answer only code block. Ensure tag `aleph`. No extra.",
-   "code": "fn tri n:i64 -> list i64\n doc \"Everyone knows Fibonacci sequence, it was studied deeply by mathematicians in\\nthe last couple centuries. However, what people don't know is Tribonacci sequence.\\nTribonacci sequence is defined by the recurrence:\\ntri(1) = 3\\ntri(n) = 1 + n / 2, if n is even.\\ntri(n) =  tri(n - 1) + tri(n - 2) + tri(n + 1), if n is odd.\\nFor example:\\ntri(2) = 1 + (2 / 2) = 2\\ntri(4) = 3\\ntri(3) = tri(2) + tri(1) + tri(4)\\n       = 2 + 3 + 3 = 8\\nYou are given a non-negative integer number n, you have to a return a list of the\\nfirst n + 1 numbers of the Tribonacci sequence.\\nExamples:\"\n ex tri 3 = [1 3 2 8]\n let m (+ n 1)\n map @trib (range 0 m)\nfn trib k:i64 -> i64\n ex trib 0 = 1\n ex trib 1 = 3\n ex trib 2 = 2\n ex trib 3 = 8\n if (== (% k 2) 0) (+ 1 (/ k 2)) (* (/ (+ k 1) 2) (/ (+ k 5) 2))\n"
+   "rounds": 1,
+   "reasoning_tokens": 3359,
+   "reasoning_tail": "(at cs (- n 1)) \"\")) (if (== n 1) true (== (else (at cs (- n 2)) \"\") \" \")) false)\nThis is simpler no not. But nested `if` with else order: if c a b, yes. This reads: if n==0 false, else if last is letter then (if n==1 true else prev == space) else false. Good. Let's use that.\n\nFinal:\nfn checkiflastcharisaletter txt:str -> bool\n doc ...\n ex ...\n let cs split txt \"\"\n let n len cs\n if (== n 0) false (if (isletter (else (at cs (- n 1)) \"\")) (if (== n 1) true (== (else (at cs (- n 2)) \"\") \" \")) false)\n\nfn isletter c:str -> bool\n ex ...\n let o ord c\n let n else o 0\n if (and (>= n 65) (<= n 90)) true (and (>= n 97) (<= n 122))\n\nNeed check body ordering: `let cs`, `let n`, result if. Good.\n\nOne thought: Aleph `and` short-circuit; `(and (>= n 65) (<= n 90))` okay. `and` 2 bool.\n\nShould we avoid helper name `isletter` maybe builtin includes `lower` etc, not isletter. Fine.\n\nNeed output only block.",
+   "code": "fn checkiflastcharisaletter txt:str -> bool\n doc \"Create a function that returns True if the last character\\nof a given string is an alphabetical character and is not\\na part of a word, and False otherwise.\\nNote: \\\"word\\\" is a group of characters separated by space.\\n\\nExamples:\"\n ex checkiflastcharisaletter \"apple pie\" = false\n ex checkiflastcharisaletter \"apple pi e\" = true\n ex checkiflastcharisaletter \"apple pi e \" = false\n ex checkiflastcharisaletter \"\" = false\n let cs split txt \"\"\n let n len cs\n if (== n 0) false (if (isletter (else (at cs (- n 1)) \"\")) (if (== n 1) true (== (else (at cs (- n 2)) \"\") \" \")) false)\n\nfn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"0\" = false\n let o ord c\n let n else o 0\n if (and (>= n 65) (<= n 90)) true (and (>= n 97) (<= n 122))\n"
   }
  },
  "queue": [
