@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:30:26+00:00",
+ "at": "2026-12-08T16:35:29+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 89,
+  "done": 92,
   "total": 156,
-  "first_pass": 75,
-  "final_pass": 86,
+  "first_pass": 78,
+  "final_pass": 89,
   "last": {
-   "problem": "HumanEval_92_any_int",
-   "first": "wrong",
-   "final": "wrong",
+   "problem": "HumanEval_95_check_dict_case",
+   "first": "pass",
+   "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 12035,
-   "reasoning_tail": " `-?[0-9]+`, yes.\n\nAll good.\n\nLet's think about source validity: In Aleph, float literals `5.0` allowed. Negative float in ex `-2.0`? Lexical float `-?[0-9]+\\.[0-9]+` includes negative sign as part of token? They list float `-?[0-9]+\\.[0-9]+`; yes. In example `ex anyint 3.0 -2.0 1.0 = true`, -2.0 used. Good.\n\nPotential issue `ex isint -2.0 = true` maybe fine. We can include.\n\nNow, maybe `and` 2 bool short-circuit; nested `and (isint x) (and ...)` ensures all. Fine.\n\nCould use `if (and...) (or...) false` but no need.\n\nNow final answer.\n\nWe should maybe include blank lines between items. Not necessary but readable. In Aleph, layout free. Body lines one space. Items at col0. Our helpers at col0. Body lines start one space. Good.\n\nLet's write final code exactly.\n\nOne more thought: The function `isint` may treat `-0.0` as text \"-0.0\"; split \".\" -> [\"-0\",\"0\"], frac \"0\"; true. fine.\n\nNow final.",
-   "code": "fn anyint x:f64 y:f64 z:f64 -> bool\n doc \"Create a function that takes 3 numbers.\\nReturns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\\nReturns false in any other cases.\\n\\nExamples\"\n ex anyint 5.0 2.0 7.0 = true\n ex anyint 3.0 2.0 2.0 = false\n ex anyint 3.0 -2.0 1.0 = true\n ex anyint 3.6 -2.2 2.0 = false\n and (and (isint x) (and (isint y) (isint z))) (or (or (== x (+ y z)) (== y (+ x z))) (== z (+ x y)))\n\nfn isint v:f64 -> bool\n ex isint 5.0 = true\n ex isint -2.0 = true\n ex isint 3.6 = false\n let text show v\n let eparts split text \"e\"\n let mant nth eparts 0\n let es else (int (else (at eparts 1) \"0\")) 0\n let mparts split mant \".\"\n let frac else (at mparts 1) \"\"\n if (< es 0) (== v 0.0) (if (>= es (len frac)) true (zeroes (slice (split frac \"\") es (len frac))))\n\nfn zeroes xs:list str -> bool\n ex zeroes [\"0\" \"0\"] = true\n ex zeroes [\"0\" \"7\"] = false\n == (join xs \"\") (repeat \"0\" (len xs))\n"
+   "reasoning_tokens": 4274,
+   "reasoning_tail": "es with `[\\\"a1\\\" \\\"b2\\\"]`: string list. Fine.\n\nPotential issue `ex alllow [\\\"a\\\" \\\"b\\\"] = true`: Parser could parse `[ \"a\" \"b\" ]` as list with two elements because arity of list? List literal syntax `[e..]` n>=1. Yes.\n\nLet's consider whether `ex` on helper with list literal of strings is okay since `alllow` is user fn not generic. yes.\n\nNeed only code block. Let's final.\n\nBut we need reflect deeply about Aleph parser for `let ks keys dictx`. Arity resolution: `let` syntax `let` ident E, E = `keys dictx`, a call. Fine.\n\nCould `if` condition and branches: `if c a b`. We use `(or ...)` third arg. Good.\n\nOne concern: The doc string includes `\\n` escapes. In Aleph string escapes `\\n` supported. Good.\n\nOne concern: `dictx` param name includes suffix x, valid lower. `dict` is a type constructor/builtin but `dictx` is distinct.\n\nOne concern: T005 may prohibit `ks` because `ks`? no.\n\nLet's final.",
+   "code": "fn alllow ks:list str -> bool\n ex alllow [\"a\" \"b\"] = true\n ex alllow [\"a\" \"B\"] = false\n ex alllow [\"a1\" \"b2\"] = true\n fold lam acc k (and acc (and (== (lower k) k) (!= (lower k) (upper k)))) true ks\n\nfn allup ks:list str -> bool\n ex allup [\"A\" \"B\"] = true\n ex allup [\"A\" \"b\"] = false\n ex allup [\"A1\" \"B2\"] = true\n fold lam acc k (and acc (and (== (upper k) k) (!= (lower k) (upper k)))) true ks\n\nfn checkdictcase dictx:dict str str -> bool\n doc \"Given a dictionary, return True if all keys are strings in lower\\ncase or all keys are strings in upper case, else return False.\\nThe function should return False is the given dictionary is empty.\\nExamples:\"\n ex checkdictcase put put dict str str \"a\" \"apple\" \"b\" \"banana\" = true\n ex checkdictcase put put put dict str str \"a\" \"apple\" \"A\" \"banana\" \"B\" \"banana\" = false\n ex checkdictcase put put put dict str str \"Name\" \"John\" \"Age\" \"36\" \"City\" \"Houston\" = false\n ex checkdictcase put put dict str str \"STATE\" \"NC\" \"ZIP\" \"12345\" = true\n let ks keys dictx\n if (== (len ks) 0) false (or (alllow ks) (allup ks))\n"
   }
  },
  "queue": [
