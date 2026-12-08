@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T00:19:39+00:00",
+ "at": "2026-12-08T00:24:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 145,
+  "done": 152,
   "total": 156,
-  "first_pass": 127,
-  "final_pass": 142,
+  "first_pass": 134,
+  "final_pass": 149,
   "last": {
-   "problem": "HumanEval_152_compare",
+   "problem": "HumanEval_159_eat",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2123,
-   "reasoning_tail": "ring. That's okay.\n\nBut let's not rush: Is `abs` usable on i64 result? Yes. `- a b` returns i64. Great.\n\nCould also avoid helper and use lambda, but helper safer.\n\nNeed consider if helper `diff` name maybe collides with builtin? No `diff` builtin. Good.\n\nNeed maybe add more ex lines? At least one. We have two. Good.\n\nLet's ensure examples with -2 in list parse as negative int. Lexical int `-?[1-9][0-9]*` or 0. `-2` okay. `[0 ...]`.\n\nNo need `main`.\n\nPotential concern: The parser might treat `diff` as builtin? no.\n\nLet's think about function body semantics: `abs - a b`. Parsing prefix operators: `abs` builtin arity 1, argument is `- a b` (arity 2). Fine.\n\nCould `map2 @diff game guess` parse as `map2 @diff game` then `guess` stray? map2 arity 3, so consumes game and guess. Good.\n\nNeed final only code block. We might wonder if doc exact line includes extra `\\n\\nexample:`: yes.\n\nLet's craft.",
-   "code": "fn compare game:list i64 guess:list i64 -> list i64\n doc \"I think we all remember that feeling when the result of some long-awaited\\nevent is finally known. The feelings and thoughts you have at that moment are\\ndefinitely worth noting down and comparing.\\nYour task is to determine if a person correctly guessed the results of a number of matches.\\nYou are given two arrays of scores and guesses of equal length, where each index shows a match.\\nReturn an array of the same length denoting how far off each guess was. If they have guessed correctly,\\nthe value is 0, and if not, the value is the absolute difference between the guess and the score.\\n\\nexample:\"\n ex compare [1 2 3 4 5 1] [1 2 3 4 2 -2] = [0 0 0 0 3 3]\n ex compare [0 5 0 0 0 4] [4 1 1 0 0 -2] = [4 4 1 0 0 6]\n map2 @diff game guess\nfn diff a:i64 b:i64 -> i64\n ex diff 1 2 = 1\n ex diff 5 2 = 3\n abs - a b\n"
+   "reasoning_tokens": 1259,
+   "reasoning_tail": "'re ... carrots,\\nbut now...\"`. Must keep exactly perhaps. We reproduce same with `\\n` escapes. Need Aleph string escapes `\\n \\t \\\\\" \\\\` weird format in spec: escapes `\\n \\t \\\\\" \\\\` likely `\\n`, `\\t`, `\\\"`, `\\\\`. We'll use \\n.\n\nNeed answer one aleph block and nothing else. Code only.\n\nBut consider maybe they expect avoiding `if`? valid. Need include `doc` before ex? canonical order body <=1 doc, ex E = E+, let/do/if, one result. Given doc then ex. Good.\n\nCould write:\n\nfn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"...\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if <= need remaining [ + number need - remaining need ] [ + number remaining 0 ]\n\nCheck plan: `if c E E` takes 3 expressions; our list literals each one expression. `<=` takes 2. Fine.\n\nNo helper. That's it. Need maybe formatting list with spaces. Good.\n\nLet's final.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if <= need remaining [ + number need - remaining need ] [ + number remaining 0 ]\n"
   }
  },
  "queue": [
