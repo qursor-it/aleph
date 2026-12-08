@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T03:26:30+00:00",
+ "at": "2026-12-08T03:27:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-python-fresh.jsonl",
-  "done": 108,
+  "done": 111,
   "total": 156,
-  "first_pass": 108,
-  "final_pass": 107,
+  "first_pass": 111,
+  "final_pass": 110,
   "last": {
-   "problem": "HumanEval_112_reverse_delete",
+   "problem": "HumanEval_115_max_fill",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 57,
-   "reasoning_tail": "We need answer code only in python block. Simple.\n\nImplement:\ndef reverse_delete(s,c): res=''.join(ch for ch in s if ch not in set(c)); return (res, res==res[::-1])\n\nNeed imports Tuple already imported. Answer complete code one block.",
-   "code": "from typing import Tuple\n\ndef reverse_delete(s: str, c: str) -> Tuple[str, bool]:\n    \"\"\"Task\n    We are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\n    then check if the result string is palindrome.\n    A string is called palindrome if it reads the same backward as forward.\n    You should return a tuple containing the result string and True/False for the check.\n    Example\n    >>> reverse_delete(\"abcde\", \"ae\")\n    ('bcd',False)\n    >>> reverse_delete(\"abcdef\", \"b\")\n    ('acdef',False)\n    >>> reverse_delete(\"abcdedcba\", \"ab\")\n    ('cdedc',True)\n    \"\"\"\n    removed = set(c)\n    result = \"\".join(ch for ch in s if ch not in removed)\n    return result, result == result[::-1]\n"
+   "reasoning_tokens": 129,
+   "reasoning_tail": "The user asks to complete the Python function. Simple: for each row, sum water units, number of bucket lowers = ceil(sum/capacity). Return total.\n\nAnswer with complete code in one python block and nothing else.\n\nThe system says \"You are a programmer. Answer with code only, as asked.\" So just the code block.\n\nNeed keep signature and docstring. Use math.ceil.\n\nCode:\n\nimport math\nfrom typing import List\n\ndef max_fill(grid, capacity):\n    \"\"\"...\"\"\"\n    return sum(math.ceil(sum(row)/capacity) for row in grid)\n\nHandle zero row -> 0.\n\nJust output code block.",
+   "code": "import math\nfrom typing import List\n\ndef max_fill(grid: List[List[int]], capacity: int) -> int:\n    \"\"\"\n    You are given a rectangular grid of wells. Each row represents a single well,\n    and each 1 in a row represents a single unit of water.\n    Each well has a corresponding bucket that can be used to extract water from it, \n    and all buckets have the same capacity.\n    Your task is to use the buckets to empty the wells.\n    Output the number of times you need to lower the buckets.\n\n    Example 1:\n    >>> max_fill([[0,0,1,0], [0,1,0,0], [1,1,1,1]], 1)\n    6\n\n    Example 2:\n    >>> max_fill([[0,0,1,1], [0,0,0,0], [1,1,1,1], [0,1,1,1]], 2)\n    5\n    \n    Example 3:\n    >>> max_fill([[0,0,0], [0,0,0]], 5)\n    0\n\n    Constraints:\n        * all wells have the same length\n        * 1 <= grid.length <= 10^2\n        * 1 <= grid[:,1].length <= 10^2\n        * grid[i][j] -> 0 | 1\n        * 1 <= capacity <= 10\n    \"\"\"\n    return sum(math.ceil(sum(row) / capacity) for row in grid)\n"
   }
  },
  "queue": [
