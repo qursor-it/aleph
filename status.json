@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:57:46+00:00",
+ "at": "2026-12-08T17:00:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 113,
+  "done": 114,
   "total": 156,
   "first_pass": 93,
-  "final_pass": 109,
+  "final_pass": 110,
   "last": {
-   "problem": "HumanEval_117_select_words",
-   "first": "pass",
+   "problem": "HumanEval_118_get_closest_vowel",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 5162,
-   "reasoning_tail": "ses around entire nested call. We have `(not (contains \"aeiou\" c))`. Good.\n\nPotential hidden issue: `lower` uses ASCII only; input only letters. Good.\n\nPotential hidden issue: `fields` is builtin but perhaps \"fields\" splits on whitespace, multiple spaces ignored. Good.\n\nPotential hidden issue: For word containing no consonants, n=0, should include it. Our function would. Not in examples. Good.\n\nPotential hidden issue: `filter` order preserved. Yes.\n\nPotential hidden issue: `n` is i64 natural. Fine.\n\nNow perhaps benchmark expects only body and helpers, and \"Keep its header, doc and ex lines\" means do not modify them at all, including no reordering. We put helper after. Fine.\n\nBut if the evaluator parses the answer and checks examples by running `aleph test`, adding helper with ex adds tests; all pass. Good.\n\nNeed answer code only. Use ```aleph block. No trailing prose. Good.\n\nLet's final.",
-   "code": "fn selectwords s:str n:i64 -> list str\n doc \"Given a string s and a natural number n, you have been tasked to implement\\na function that returns a list of all words from string s that contain exactly\\nn consonants, in order these words appear in the string s.\\nIf the string s is empty then the function should return an empty list.\\nNote: you may assume the input string contains only letters and spaces.\\nExamples:\"\n ex selectwords \"Mary had a little lamb\" 4 = [\"little\"]\n ex selectwords \"Mary had a little lamb\" 3 = [\"Mary\" \"lamb\"]\n ex selectwords \"simple white space\" 2 = empty str\n ex selectwords \"Hello world\" 4 = [\"world\"]\n ex selectwords \"Uncle sam\" 3 = [\"Uncle\"]\n filter lam w (== (consonantcount w) n) (fields s)\n\nfn consonantcount word:str -> i64\n ex consonantcount \"little\" = 4\n ex consonantcount \"Mary\" = 3\n ex consonantcount \"world\" = 4\n len (filter lam c (not (contains \"aeiou\" c)) (split (lower word) \"\"))\n"
+   "rounds": 2,
+   "reasoning_tokens": 11561,
+   "reasoning_tail": "ut after else consumed exactly 2 args, the lambda body is complete, so `idxs` is map second arg. Good.\n\nOne more: Could canonical require `let chars map lam j else at cs j \"\" idxs` to be written with parentheses to resolve? The canonical output from `fmt` would likely remove all and rely on arity, as shown. So okay.\n\nBut is `map` call nested as an argument to `let` and followed by if. Fine.\n\nNow, check helper `between` ex line uses `split \"yogurt\" \"\"` with no parentheses canonical. `between` expects 2 args: cs = `split \"yogurt\" \"\"`, i=3. `split` arity 2 consumes \"yogurt\" and \"\". Then i 3. Good.\n\nCould `between split \"yogurt\" \"\" 3` parse `between` first arg `split \"yogurt\" \"\"`? yes. Then 3. Good.\n\nNow doc: In final code, the `doc` line uses backslash-n. The line is long. Ensure quotes not escaped. Fine.\n\nLet's maybe run mentally with canonical type. All good.\n\nNeed answer only code block.",
+   "code": "fn between cs:list str i:i64 -> bool\n ex between split \"yogurt\" \"\" 3 = true\n ex between split \"quick\" \"\" 2 = false\n let left else at cs - i 1 \"\"\n let right else at cs + i 1 \"\"\n let mid else at cs i \"\"\n and isvowel mid and not isvowel left not isvowel right\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n let n len cs\n let idxs filter lam i between cs i rev range 1 - n 1\n let chars map lam j else at cs j \"\" idxs\n if < n 3 \"\" else at chars 0 \"\"\nfn isvowel ch:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"E\" = true\n ex isvowel \"z\" = false\n contains \"aeiouAEIOU\" ch\n"
   }
  },
  "queue": [
