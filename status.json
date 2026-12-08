@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T17:08:54+00:00",
+ "at": "2026-12-08T17:13:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 119,
+  "done": 120,
   "total": 156,
   "first_pass": 98,
-  "final_pass": 115,
+  "final_pass": 116,
   "last": {
-   "problem": "HumanEval_123_get_odd_collatz",
-   "first": "pass",
+   "problem": "HumanEval_124_valid_date",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2501,
-   "reasoning_tail": " globals only, `collatz` helper ex `ex collatz 5 = [5 16 8 4 2 1]` uses `cat`, etc. Good.\n\nCould there be a constraint that \"ex\" expected output must be canonical and sorted? yes [5 16 8 4 2 1]. Good.\n\nNow, maybe `getoddcollatz` should return odd numbers sorted increasing. For n=5, collatz [5,16,8,4,2,1], filter odd -> [5,1], sort -> [1,5]. Good.\n\nNeed perhaps use `filter` with lambda that checks `!= (% x 2) 0` or `==`. `== (% x 2) 1` works for positive. fine.\n\nPotential issue: `lam` binder in filter must be single binder. yes.\n\nNo `do` or `let` needed.\n\nWe should not include extra text.\n\nLet's think if helper `collatz` name could conflict with a builtin? no.\n\nCould alternatively implement getoddcollatz directly recursive and sort. But helper is okay.\n\nNeed maybe not use `cat` because `cat` expects T str or list, list i64 accepted. yes.\n\nNeed maybe `sort` after filter. yes.\n\nLet's final.",
-   "code": "fn collatz n:i64 -> list i64\n ex collatz 5 = [5 16 8 4 2 1]\n if (== n 1) [1] (cat [n] (collatz (if (== (% n 2) 0) (/ n 2) (+ (* n 3) 1))))\n\nfn getoddcollatz n:i64 -> list i64\n doc \"Given a positive integer n, return a sorted list that has the odd numbers in collatz sequence.\\n\\nThe Collatz conjecture is a conjecture in mathematics that concerns a sequence defined\\nas follows: start with any positive integer n. Then each term is obtained from the\\nprevious term as follows: if the previous term is even, the next term is one half of\\nthe previous term. If the previous term is odd, the next term is 3 times the previous\\nterm plus 1. The conjecture is that no matter what value of n, the sequence will always reach 1.\\n\\nNote:\\n    1. Collatz(1) is [1].\\n    2. returned list sorted in increasing order.\\n\\nFor example:\\ngetoddcollatz(5) returns [1, 5] # The collatz sequence for 5 is [5, 16, 8, 4, 2, 1], so the odd numbers are only 1, and 5.\"\n ex getoddcollatz 5 = [1 5]\n sort (filter lam x (== (% x 2) 1) (collatz n))\n"
+   "rounds": 3,
+   "reasoning_tokens": 35622,
+   "reasoning_tail": "r @digit split s \"\"` — filter's first arg is `@digit`, second `split s \"\"`. Fine.\n\nNow, will the checker consider our file canonical if there's a trailing newline? yes.\n\nLet me also reconsider: the F001 canonical given did NOT include the fix; but also note it listed items alphabetically. My output matches.\n\nLet me write it out.\n\nActually, wait. I want to double check whether parentheses removal could cause `and` in dayok to bind differently. Canonical given is exactly `and twodigits m and twodigits d dayrange m d`, so trust.\n\nNow final answer.\n\nAlso, ensure the doc line exactly from original (spacing). The canonical JSON shows the doc string content; I'll reproduce from the original prompt.\n\nLet me write final.\n\nOne more check: `has31 m` body uses `at bs (- m 1)`; for m up to 12, index up to 11 valid. For m=0 or negative, index negative → at returns none → else false. Good.\n\nNow output.",
+   "code": "fn between x:i64 lo:i64 hi:i64 -> bool\n ex between 3 1 12 = true\n ex between 13 1 12 = false\n and >= x lo <= x hi\nfn dayok m:str d:str -> bool\n ex dayok \"02\" \"29\" = true\n ex dayok \"02\" \"30\" = false\n ex dayok \"04\" \"31\" = false\n ex dayok \"01\" \"31\" = true\n ex dayok \"00\" \"01\" = false\n and twodigits m and twodigits d dayrange m d\nfn dayrange m:str d:str -> bool\n ex dayrange \"02\" \"29\" = true\n ex dayrange \"02\" \"30\" = false\n let mn else int m 0\n let dn else int d 0\n let bound if == mn 2 29 if has31 mn 31 30\n and between mn 1 12 between dn 1 bound\nfn digit c:str -> bool\n ex digit \"0\" = true\n ex digit \"a\" = false\n let o else ord c -1\n and >= o 48 <= o 57\nfn digits s:str -> bool\n ex digits \"12\" = true\n ex digits \"1a\" = false\n == len filter @digit split s \"\" len s\nfn has31 m:i64 -> bool\n ex has31 1 = true\n ex has31 4 = false\n ex has31 11 = false\n let bs [true false true false true false true true false true false true]\n else at bs - m 1 false\nfn monthok m:str -> bool\n ex monthok \"03\" = true\n ex monthok \"13\" = false\n ex monthok \"3\" = false\n and twodigits m between num m 1 12\nfn num s:str -> i64\n ex num \"05\" = 5\n ex num \"x\" = -1\n else int s -1\nfn twodigits s:str -> bool\n ex twodigits \"03\" = true"
   }
  },
  "queue": [
