@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T00:36:20+00:00",
+ "at": "2026-12-08T00:40:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-128"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 135,
-  "final_pass": 151,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 8632,
-   "reasoning_tail": "`@f` fnref; only higher-order arg. `filter` is higher-order. Good.\n\nPotential issue: `len filter @isletter xs` parse: `len` arity 1, `filter` arity 2. Good.\n\nPotential issue: `> len filter @isletter xs 0` parse: `>` first arg `len filter @isletter xs`, second 0. Good.\n\nNow, is there a chance that `filter` returns a list and `len` works on str or list. Yes.\n\nNeed maybe `@isletter` not allowed because function refs only for named fns? It is named. Good.\n\nPotential issue: `ex isletter \"1\" = false` expected `false` keyword. Good.\n\nPotential issue: `ex anyletter [\"1\"] = false` list of one str. Good.\n\nPotential issue: `ex swapc \"1\" = \"1\"` tests non-letter. Good.\n\nPotential issue: body canonical order in helpers: doc absent, ex lines then let then result. For `anyletter`: ex then result. For `solve`: doc, ex, let, result. Good.\n\nNow final answer only code block. Ensure no extra text. Use final.",
-   "code": "fn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"1\" = false\n let n else ord c 0\n or and >= n 65 <= n 90 and >= n 97 <= n 122\n\nfn swapc d:str -> str\n ex swapc \"a\" = \"A\"\n ex swapc \"1\" = \"1\"\n let n else ord d 0\n if and >= n 65 <= n 90 lower d if and >= n 97 <= n 122 upper d d\n\nfn anyletter xs:list str -> bool\n ex anyletter [\"1\" \"a\"] = true\n ex anyletter [\"1\"] = false\n > len filter @isletter xs 0\n\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n if anyletter cs join map @swapc cs \"\" join rev cs \"\"\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-128",
