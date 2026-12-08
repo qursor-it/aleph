@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T14:42:46+00:00",
+ "at": "2026-12-08T14:47:49+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-111"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 133,
-  "final_pass": 149,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 4048,
-   "reasoning_tail": "en. It parses `join map @swapchar cs \"\"`. Since join consumes exactly 2 args, first arg `map @swapchar cs` consumes function and list, second `\"\"`. Then next token `join` belongs to else. Great.\n\nCould there be need for `else` keyword conflicts? no.\n\nNow maybe the function names `hasletter` etc. Are user fn names unique not builtin/type. Fine.\n\nPotential issue T005: \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" In `hasletter`, binder `acc` and `x`. `acc` maybe no builtin. `x` no. In islower param `c`, ordinary. Is `c` a type or builtin? No. In swapchar param `c`. Fine.\n\nCould `o` be a variable, not a builtin/type. Fine.\n\nNow, `hasletter` fold lambda references `islower` and `isupper`, both global functions. Fine.\n\nNow the requirement \"helper functions (each with at least one ex line)\" satisfied.\n\nNow final answer only block. Ensure no extra prose. Let's produce.",
-   "code": "fn islower c:str -> bool\n ex islower \"a\" = true\n ex islower \"A\" = false\n let o else ord c 0\n and >= o 97 <= o 122\n\nfn isupper c:str -> bool\n ex isupper \"A\" = true\n ex isupper \"a\" = false\n let o else ord c 0\n and >= o 65 <= o 90\n\nfn swapchar c:str -> str\n ex swapchar \"a\" = \"A\"\n ex swapchar \"A\" = \"a\"\n ex swapchar \"1\" = \"1\"\n if islower c upper c if isupper c lower c c\n\nfn hasletter cs:list str -> bool\n ex hasletter [\"1\" \"a\"] = true\n ex hasletter [\"1\" \"?\"] = false\n fold lam acc x or acc or islower x isupper x false cs\n\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n if hasletter cs join map @swapchar cs \"\" join rev cs \"\"\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-111",
@@ -102,9 +83,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T14:41:23+00:00",
-   "thinking": "The current opencode call for md5 has been running 5:30 (the previous call(s) must have returned empty and retried). The runner is 10:58 in. Wait more. Poll in 5 min.",
-   "last_tool": "bash: cd <percorso> sleep 300; date -u; wc -l experiments/results/EXP-002-full-base-r3.jsonl; tail -12 .agent-tmp/t111-base-r3-resume2.log; flock -n experiments/results/EXP-002-full-bas",
+   "updated": "2026-12-08T14:47:28+00:00",
+   "thinking": "y: lock created 10:10 UTC, main run wrote through 13:40 UTC, a resume finished 160-161 at 14:02 UTC, this session resumed at 14:25 UTC and finished 162-163 at 14:46 UTC; total ~4 h 36 min wall from lock creation. The md5 error session 1115.2 s.\n\nNote: my session also did the cargo test etc. Good.\n\nLet me get stat birth and check the timestamps of the last two records' content in the JSONL (rounds have wall only). Fine.\n\nAlso I should verify there's no `STOP` afterward. Let me check quickly (in case someone created it during the run). If STOP exists at end? Rule says if you create a file called STOP or find one, do nothing and end. I'll check before committing; if it appeared, I should stop? Step 1 checks at start only. The AGENTS says \"If you create a file called STOP or find one, do nothing and end the session.\" I'll check and if present, hmm — but then I can't commit. Let me check now.",
+   "last_tool": "bash: cd <percorso> ls STOP 2>/dev/null || echo \"no STOP\"; git status --short; echo \"---\"; stat -c '%n born %w mtime %y' experiments/results/EXP-002-full-base-r3.jsonl experiments/resul",
    "files_changed": 1
   }
  ]
