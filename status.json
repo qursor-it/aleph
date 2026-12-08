@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:20:15+00:00",
+ "at": "2026-12-08T16:25:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 83,
+  "done": 87,
   "total": 156,
-  "first_pass": 72,
-  "final_pass": 81,
+  "first_pass": 75,
+  "final_pass": 85,
   "last": {
-   "problem": "HumanEval_86_anti_shuffle",
-   "first": "pass",
+   "problem": "HumanEval_90_next_smallest",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 1838,
-   "reasoning_tail": "s a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\\\"\n```\nWe need output in aleph block. Since strings escapes allowed `\\n`, represent exactly `doc \"Write ...\\nOrdered ...\"`. The backslashes in prompt are escaped because JSON-ish? It displays `doc \\\"...` in user content, likely actual intended code uses quotes. In our final code block use normal quotes and \\n escapes. Good.\n\nNeed add body after ex. Does `ex` support calls to helper defined after? Global fn yes.\n\nCould possibly need helper before target because ex sides see globals only; fn refs okay.\n\nNo other helpers.\n\nLet's ensure no issue with `sort (split w \"\")`: split w \"\" returns list str characters, sort sorts strings. Good.\n\nFinal only code.",
-   "code": "fn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n ex sortword \"World!!!\" = \"!!!Wdlor\"\n join (sort (split w \"\")) \"\"\n\nfn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join (map @sortword (split s \" \")) \" \"\n"
+   "rounds": 2,
+   "reasoning_tokens": 3746,
+   "reasoning_tail": "anywhere else. Use exact doc line as provided. They gave canonical output for original, so we'll use same but with second `sort lst`.\n\nLet's verify examples:\n- [1 2 3 4 5]: sort -> [1 2 3 4 5], m=1, filter >1 -> [2 3 4 5], at 0 -> some 2.\n- [5 1 4 3 2]: sort -> [1 2 3 4 5], m=1, filter >1 -> [2 3 4 5], at 0 -> some 2.\n- empty: sort empty -> empty, at 0 -> none, match none arm -> none i64.\n- [1 1]: sort -> [1 1], m=1, filter >1 -> empty, at 0 -> none. Match some m arm returns none i64 (at returns opt i64). Good.\n\nPotential duplicate [1 1 2] -> sort [1 1 2], m=1 filter >1 => [2], at 0 -> some 2. Good.\n\nNeed answer complete code one block nothing else. Use canonical. Ensure no F001 due to parentheses absent. The canonical output from failed line exactly no parens. Our new line no parens. We need ensure the `ex` lines are canonical? The given ex lines likely already canonical.\n\nLet's output.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n match at sort lst 0 some m at filter lam x > x m sort lst 0 none none i64\n"
   }
  },
  "queue": [
