@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T13:25:00+00:00",
+ "at": "2026-12-08T13:30:09+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 138,
+  "done": 143,
   "total": 156,
-  "first_pass": 117,
-  "final_pass": 133,
+  "first_pass": 122,
+  "final_pass": 138,
   "last": {
-   "problem": "HumanEval_144_simplify",
+   "problem": "HumanEval_150_x_or_y",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2078,
-   "reasoning_tail": "7\" okay.\n\nPotential T005: params x, n, f. No reuse. Helper fn names numerator/denominator not builtin / types. All good.\n\nCould there be a check that doc must come after header yes.\n\nNow, maybe `nth` out-of-range returns T with R006? Signature `nth list T,i64->T (R006 if out of range)`. We always valid, fine.\n\nBut we can avoid `nth` using split and at? `at` returns opt T, `else at split f \"/\" 0 \"\"` then int. But nth simpler.\n\nWait: `nth split f \"/\" 0` — `nth` expects list T, i64. Application `nth split f \"/\" 0`: parser knows split arity 2 so `split f \"/\"`, then nth arity 2 -> `nth (split f \"/\") 0`. yes.\n\nNow maybe using helper name `numerator` longer but okay.\n\nNeed consider function body grammar: \"Body: <=1 doc, ex E = E + ...; let/do/if c E (return E if c)*, one result E.\" So after ex lines, result expression. Fine. Helper fns also doc optional.\n\nLet me just final with code block only.",
-   "code": "fn simplify x:str n:str -> bool\n doc \"Your task is to implement a function that will simplify the expression\\nx * n. The function returns True if x * n evaluates to a whole number and False\\notherwise. Both x and n, are string representation of a fraction, and have the following format,\\n<numerator>/<denominator> where both numerator and denominator are positive whole numbers.\\n\\nYou can assume that x, and n are valid fractions, and do not have zero as denominator.\"\n ex simplify \"1/5\" \"5/1\" = true\n ex simplify \"1/6\" \"2/1\" = false\n ex simplify \"7/10\" \"10/2\" = false\n == 0 % * numerator x numerator n * denominator x denominator n\n\nfn numerator f:str -> i64\n ex numerator \"7/10\" = 7\n else int nth split f \"/\" 0 0\n\nfn denominator f:str -> i64\n ex denominator \"7/10\" = 10\n else int nth split f \"/\" 1 0\n"
+   "reasoning_tokens": 2794,
+   "reasoning_tail": "nes. We'll reproduce.\n\nMaybe \"ex xory 7 34 12 = 34\" and \"ex xory 15 8 5 = 5\" retained. Fine.\n\nNeed maybe each helper with at least one ex line. We have 3 and 2. Good.\n\nPotential issue naming `prime` might be considered reserved? Not in keyword list. okay.\n\nPotential issue function names unique, not builtin/type. `prime` not builtin. pcheck not.\n\nCould use `isprime` but fine.\n\nLet's ensure no trailing blank? Code block.\n\nOne subtlety: In Aleph body, `if c E` guard returns E if c. Then for prime if n=2, first guard `< n 2 false` false, second `== n 2 true` true. Good.\n\nNow think about pcheck recursing: For n prime e.g. 7 with d=3: d > n/d (3>2) true returns. For n=49: d=3: 3>16 false, 49%3=1; d=5:5>9 false,49%5=4; d=7:7>7 false,49%7=0 false. Good. For n=121: d=3,5,7,9,11: at d=11, 11>11 false, %=0 false. Good. For n=15: d=3, 3>5 false, %=0 false. Good.\n\nNo `else` etc.\n\nNeed answer exactly.",
+   "code": "fn pcheck n:i64 d:i64 -> bool\n ex pcheck 7 3 = true\n ex pcheck 9 3 = false\n if > d / n d true\n if == % n d 0 false\n pcheck n + d 2\n\nfn prime n:i64 -> bool\n ex prime 2 = true\n ex prime 15 = false\n ex prime 1 = false\n if < n 2 false\n if == n 2 true\n if == % n 2 0 false\n pcheck n 3\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if prime n x y\n"
   }
  },
  "queue": [
