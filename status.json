@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T12:29:06+00:00",
+ "at": "2026-12-08T12:34:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 110,
+  "done": 113,
   "total": 156,
-  "first_pass": 95,
-  "final_pass": 106,
+  "first_pass": 97,
+  "final_pass": 108,
   "last": {
-   "problem": "HumanEval_114_minSubArraySum",
+   "problem": "HumanEval_117_select_words",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7199,
-   "reasoning_tail": "might be considered wrong if they test empty expecting some trap? But no spec. The code answer is judged by running with test cases. If they include empty, what would expected be? Could be 0 because many implementations initialize best=0 and cur=0? Actually a naive implementation with best=0 would return 0 for all-positive arrays incorrectly. But for empty, 0 is plausible. Scheduling a trap would fail if expected 0. So guard is safer.\n\nWhat if hidden tests include `[]` and expected maybe 0? Our code returns 0. Good. If expected error, no way to specify error in signature. So 0 is likely.\n\nWhat if hidden tests include empty and expected maybe max int? Unlikely.\n\nOkay.\n\nNeed final answer only code block. Ensure doc line has quotes and escapes. Let's copy exactly:\n\n`doc \"Given an array of integers nums, find the minimum sum of any non-empty sub-array\\nof nums.\\nExample\"`\n\nYes.\n\nLet's final.",
-   "code": "fn minsubarraysum nums:list i64 -> i64\n doc \"Given an array of integers nums, find the minimum sum of any non-empty sub-array\\nof nums.\\nExample\"\n ex minsubarraysum [2 3 4 1 2 4] = 1\n ex minsubarraysum [-1 -2 -3] = -6\n let first else at nums 0 0\n let out fold lam a x [min x + nth a 0 x min nth a 1 min x + nth a 0 x] [first first] slice nums 1 len nums\n nth out 1\n"
+   "reasoning_tokens": 3130,
+   "reasoning_tail": "b 3 yes -> [\"Mary\" \"lamb\"]. Good.\n\"simple white space\" n2: simple s m p l =4 (i,e vowels), white w h t=3, space s p c=3 -> none -> empty str. Good.\n\"Hello world\" n4: Hello H l l =3, world w r l d =4 -> [\"world\"]. Good.\n\"Uncle sam\" n3: Uncle 3, sam s m=2 -> [\"Uncle\"]. Good.\n\nPotential issue in Aleph `filter` with lambda takes predicate returning bool and list. Good. `fields s` splits on whitespace.\n\nCould just use `filter lam w == consonants w n fields s`: expression parsing as filter arg1 lambda, arg2 fields s. Lambda body `== consonants w n`; equality arity 2: first arg `consonants w`, second n. Then `fields s`. Fine.\n\nBut wait, could parser interpret `filter lam w == consonants w n fields s` as lambda body `== consonants w n fields s`? Equality consumes only 2 args, second n, stops. Good.\n\nNeed maybe function helper ex line before body. Fine.\n\nLet's produce final with only aleph block.",
+   "code": "fn consonants w:str -> i64\n ex consonants \"Mary\" = 3\n ex consonants \"aeiou\" = 0\n sum map lam c if contains \"aeiou\" lower c 0 1 split w \"\"\n\nfn selectwords s:str n:i64 -> list str\n doc \"Given a string s and a natural number n, you have been tasked to implement\\na function that returns a list of all words from string s that contain exactly\\nn consonants, in order these words appear in the string s.\\nIf the string s is empty then the function should return an empty list.\\nNote: you may assume the input string contains only letters and spaces.\\nExamples:\"\n ex selectwords \"Mary had a little lamb\" 4 = [\"little\"]\n ex selectwords \"Mary had a little lamb\" 3 = [\"Mary\" \"lamb\"]\n ex selectwords \"simple white space\" 2 = empty str\n ex selectwords \"Hello world\" 4 = [\"world\"]\n ex selectwords \"Uncle sam\" 3 = [\"Uncle\"]\n filter lam w == consonants w n fields s\n"
   }
  },
  "queue": [
