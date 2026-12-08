@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T02:06:24+00:00",
+ "at": "2026-12-08T02:11:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-python-batch.jsonl",
-  "done": 96,
+  "done": 111,
   "total": 156,
-  "first_pass": 95,
-  "final_pass": 94,
+  "first_pass": 110,
+  "final_pass": 109,
   "last": {
-   "problem": "HumanEval_99_closest_integer",
+   "problem": "HumanEval_115_max_fill",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 282,
-   "reasoning_tail": " rounds away from zero for ties? Python decimal ROUND_HALF_UP: round to nearest with ties going away from zero. Yes. `from decimal import Decimal, ROUND_HALF_UP`; `return int(Decimal(value).quantize(Decimal('1'), rounding=ROUND_HALF_UP))`. But value could scientific, whitespace; works. Simpler float with floor(abs)+... but exact issues e.g. \"14.499999999999999\" maybe fine. Decimal best.\n\nNeed include helper/imports. Code block only. Ensure docstring preserved maybe triple single. Return int. `Decimal(value).to_integral_value(rounding=ROUND_HALF_UP)`.\n\nPotential values like \"10.0\" works. Large works. Negative -14.5 -> Decimal('-14.5').to_integral_value(ROUND_HALF_UP) -> -15? Yes ties away from zero. Let's verify Decimal rounding modes: ROUND_HALF_UP = round away from zero if last digit after rounding is 5 or greater? The docs: Round to nearest with ties going away from zero. Yes.\n\nAnswer.",
-   "code": "from decimal import Decimal, ROUND_HALF_UP\n\n\ndef closest_integer(value: str) -> int:\n    '''\n    Create a function that takes a value (string) representing a number\n    and returns the closest integer to it. If the number is equidistant\n    from two integers, round it away from zero.\n\n    Examples\n    >>> closest_integer(\"10\")\n    10\n    >>> closest_integer(\"15.3\")\n    15\n\n    Note:\n    Rounding away from zero means that if the given number is equidistant\n    from two integers, the one you should return is the one that is the\n    farthest from zero. For example closest_integer(\"14.5\") should\n    return 15 and closest_integer(\"-14.5\") should return -15.\n    '''\n    return int(Decimal(value).to_integral_value(rounding=ROUND_HALF_UP))\n"
+   "reasoning_tokens": 42,
+   "reasoning_tail": "We need answer only code in python block. Need solve. Count per row ceil(sum(row)/capacity), sum. Use math.ceil or (s+capacity-1)//capacity. Signature. Code only.",
+   "code": "import math\nfrom typing import List\n\ndef max_fill(grid: List[List[int]], capacity: int) -> int:\n    \"\"\"\n    You are given a rectangular grid of wells. Each row represents a single well,\n    and each 1 in a row represents a single unit of water.\n    Each well has a corresponding bucket that can be used to extract water from it, \n    and all buckets have the same capacity.\n    Your task is to use the buckets to empty the wells.\n    Output the number of times you need to lower the buckets.\n\n    Example 1:\n    >>> max_fill([[0,0,1,0], [0,1,0,0], [1,1,1,1]], 1)\n    6\n\n    Example 2:\n    >>> max_fill([[0,0,1,1], [0,0,0,0], [1,1,1,1], [0,1,1,1]], 2)\n    5\n    \n    Example 3:\n    >>> max_fill([[0,0,0], [0,0,0]], 5)\n    0\n\n    Constraints:\n        * all wells have the same length\n        * 1 <= grid.length <= 10^2\n        * 1 <= grid[:,1].length <= 10^2\n        * grid[i][j] -> 0 | 1\n        * 1 <= capacity <= 10\n    \"\"\"\n    return sum((sum(row) + capacity - 1) // capacity for row in grid)\n"
   }
  },
  "queue": [
