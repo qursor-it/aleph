@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T07:56:28+00:00",
+ "at": "2026-12-08T08:01:41+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 133,
+  "done": 134,
   "total": 156,
   "first_pass": 107,
-  "final_pass": 128,
+  "final_pass": 129,
   "last": {
-   "problem": "HumanEval_139_special_factorial",
-   "first": "pass",
+   "problem": "HumanEval_140_fix_spaces",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 655,
-   "reasoning_tail": "ne. Could avoid helper, but requirement says \"add the body and any helper functions (each with at least one ex line)\" implies if helpers, each ex. We can just use one helper.\n\nNeed canonical style? Parentheses grouping recommended but fmt removes. Fine. Example `(* n (fact (- n 1)))`.\n\nNeed ensure `if` ternary. Body:\n```\nfn fact n:i64 -> i64\n ex fact 4 = 24\n if (< n 2) 1 (* n (fact (- n 1)))\nfn specialfactorial n:i64 -> i64\n doc ...\n ex specialfactorial 4 = 288\n if (< n 2) 1 (* (fact n) (specialfactorial (- n 1)))\n```\nWait `if (< n 2) 1 ...` for n=1 returns 1 = 1!*sf0? sf(0)=1. Fine. For n=0 returns 1.\n\nCould also define helper to compute recursively product. Good.\n\nCheck T005: params/lets/binders may not reuse fn/ctor/builtin name. `n` okay. `fact`, `specialfactorial` unique. No use.\n\nNeed consider integer overflow R001? Not relevant. Return i64. The header says n > 0.\n\nOnly code block.",
-   "code": "fn fact n:i64 -> i64\n ex fact 4 = 24\n if (< n 2) 1 (* n (fact (- n 1)))\nfn specialfactorial n:i64 -> i64\n doc \"The Brazilian factorial is defined as:\\nbrazilian_factorial(n) = n! * (n-1)! * (n-2)! * ... * 1!\\nwhere n > 0\\n\\nFor example:\\n\\nThe function will receive an integer as input and should return the special\\nfactorial of this integer.\"\n ex specialfactorial 4 = 288\n if (< n 2) 1 (* (fact n) (specialfactorial (- n 1)))\n"
+   "rounds": 2,
+   "reasoning_tokens": 22007,
+   "reasoning_tail": ": In final code block, ensure `\\n` sequences remain (backslash n). I'll copy from canonical. The code block:\n\n```aleph\ntype scan out:str run:i64\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n...\n```\n\nNow, one concern: The canonical form may also remove parentheses in the type field? none. Good.\n\nLet's perhaps think about whether `flush` and `step` functions being after fixspaces is canonical. The canonical string from the error had exactly that order. So yes.\n\nNow, will the parser parse `scan cat flush s c 0` correctly given `scan` has 2 fields? It needs arity of cat (2) and flush (1) and scan (2). Given no parentheses, the parser must use signatures to parse. Yes, spec: \"No parens; arity from signatures/ctors/builtins.\" Good.\n\nNow, final.",
+   "code": "type scan out:str run:i64\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n flush fold lam s c step s c scan \"\" 0 split text \"\"\nfn flush s:scan -> str\n ex flush scan \"a\" 0 = \"a\"\n ex flush scan \"a\" 1 = \"a_\"\n ex flush scan \"a\" 2 = \"a__\"\n ex flush scan \"a\" 3 = \"a-\"\n if > .run s 2 cat .out s \"-\" cat .out s repeat \"_\" .run s\nfn step s:scan c:str -> scan\n ex .out step scan \"\" 0 \"a\" = \"a\"\n ex .run step scan \"\" 2 \" \" = 3\n ex .out step scan \"a\" 1 \"b\" = \"a_b\"\n ex .out step scan \"a\" 3 \"b\" = \"a-b\"\n if == c \" \" scan .out s + .run s 1 scan cat flush s c 0\n"
   }
  },
  "queue": [
