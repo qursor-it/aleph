@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T08:09:54+00:00",
+ "at": "2026-12-08T08:15:13+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 139,
+  "done": 143,
   "total": 156,
-  "first_pass": 112,
-  "final_pass": 134,
+  "first_pass": 116,
+  "final_pass": 138,
   "last": {
-   "problem": "HumanEval_145_order_by_points",
+   "problem": "HumanEval_150_x_or_y",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6957,
-   "reasoning_tail": "oints empty i64 = empty i64`. Keep.\n\nLet me also maybe add ex for digsum -1 for clarity but not necessary.\n\nPotential subtlety: the canonical forms and F001 warnings—check warns but doesn't reject unless strict. Our grouping parentheses recommended anyway.\n\nOne issue: `(> n -10)` might need space? In `(> n -10)` tokens separated by spaces: `>`, `n`, `-10`. Good.\n\nLet me write final.\n\nActually reconsider `absdigit` when d = -9 etc. neg fine.\n\nAlso `digitsumabs` recursion: `(+ (absdigit (% n 10)) (digitsumabs (/ n 10)))`. Good.\n\nI think done.\n\nLet me ensure the doc string is exactly copied. The prompt shows:\n\ndoc \"Write a function which sorts the given list of integers\\nin ascending order according to the sum of their digits.\\nNote: if there are several items with similar sum of their digits,\\norder them based on their index in original list.\\n\\nFor example:\"\n\nYes.\n\nFinal answer one block.",
-   "code": "fn absdigit d:i64 -> i64\n ex absdigit -3 = 3\n ex absdigit 4 = 4\n if (< d 0) (neg d) d\nfn digitsumabs n:i64 -> i64\n ex digitsumabs -12 = 3\n ex digitsumabs 0 = 0\n if (== n 0) 0 (+ (absdigit (% n 10)) (digitsumabs (/ n 10)))\nfn firstdigit n:i64 -> i64\n ex firstdigit -12 = 1\n ex firstdigit 0 = 0\n if (and (< n 10) (> n -10)) (absdigit n) (firstdigit (/ n 10))\nfn digsum n:i64 -> i64\n ex digsum -12 = 1\n ex digsum 123 = 6\n if (< n 0) (- (digitsumabs n) (* 2 (firstdigit n))) (digitsumabs n)\nfn orderbypoints nums:list i64 -> list i64\n doc \"Write a function which sorts the given list of integers\\nin ascending order according to the sum of their digits.\\nNote: if there are several items with similar sum of their digits,\\norder them based on their index in original list.\\n\\nFor example:\"\n ex orderbypoints [1 11 -1 -11 -12] = [-1 -11 1 -12 11]\n ex orderbypoints empty i64 = empty i64\n sortby lam x (digsum x) nums\n"
+   "reasoning_tokens": 1284,
+   "reasoning_tail": ", 2 doesn't divide 7, hasdiv 3 7: 9>7 true -> false. Good.\n\nBut `ex` sides see globals only, and `hasdiv` can call `divides`. Fine. `ex isprime 7` = true.\n\nPotential T005: parameter named `n` in multiple functions okay. Helper `divides` params d n; `hasdiv` params d n; fine.\n\nAlso function names unique and not builtin. `divides`, `hasdiv`, `isprime` not builtins. Good.\n\nCould avoid helpers? but at least one ex line requirement for helper functions. We have.\n\nNeed output only code block. Let's craft.\n\nCheck syntax: top-level `fn divides d:i64 n:i64 -> bool` with ex lines then body. Each ex line starts one space. Body expression one space? Examples show body at one space. doc line one space. ex one space. Good.\n\nOne concern: In Aleph, `if` is an expression with 3 operands: `if c a b`. Fine.\n\nNeed ensure no parentheses issue: `(> (* d d) n)` groups. `(divides d n)` etc. Good.\n\nLet's answer.",
+   "code": "fn divides d:i64 n:i64 -> bool\n ex divides 2 4 = true\n ex divides 3 5 = false\n == (% n d) 0\n\nfn hasdiv d:i64 n:i64 -> bool\n ex hasdiv 2 9 = true\n ex hasdiv 2 7 = false\n if (> (* d d) n) false (if (divides d n) true (hasdiv (+ d 1) n))\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 7 = true\n ex isprime 15 = false\n if (< n 2) false (not (hasdiv 2 n))\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if (isprime n) x y\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T07:51:17+00:00",
-   "thinking": "129 at 2h42 → 75.3s/session → remaining 27 × 75 ≈ 34 min → finish ~08:25. Timeout 08:43. Tight-ish; if a slow session (md5) adds 10 min, ~08:35, still within. Keep polling; 20 min next to see the tail.",
-   "last_tool": "bash: sleep 1200; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -2 .agent-tmp/t110-parens-r2.log",
+   "updated": "2026-12-08T08:11:34+00:00",
+   "thinking": "141 at 3h03 → remaining 15 × 80s ≈ 20 min → finish ~08:31. Timeout at 08:43. The md5 problem (HumanEval_162) is close to last; T-128's md5 error session took 802s (~13.4 min). If 162 is slow, finish ~08:44, which would hit the timeout. Hmm. In T-128, md5 was at position 162... in file order? Sessions are sorted by name; HumanEval_162 near the end (after 147... names sorted alphabetically by full name? Order is name alphabetical: 0..163. So 162 is the 163rd. Remaining 15: 148..163. md5 162 is within.\n\nIf the harness times out mid-session, the record for that session is lost but previous lines persist. Then I'd commit partial and leave T-110 open; resume next session with the same command (runner skips done sessions). The task explicitly allows that.\n\nWait 12 min and look.",
+   "last_tool": "bash: sleep 720; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -3 .agent-tmp/t110-parens-r2.log",
    "files_changed": 1
   }
  ]
