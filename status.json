@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T17:51:41+00:00",
+ "at": "2026-12-08T17:56:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 143,
+  "done": 148,
   "total": 156,
-  "first_pass": 114,
-  "final_pass": 138,
+  "first_pass": 119,
+  "final_pass": 143,
   "last": {
-   "problem": "HumanEval_150_x_or_y",
-   "first": "wrong",
+   "problem": "HumanEval_155_even_odd_count",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 16625,
-   "reasoning_tail": "g if. It's fine.\n\nNeed ensure doc line canonical exactly: canonical string has escaped quotes? In source code block, just normal quotes and `\\n`:\n` doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"`\nThe canonical output printed `doc \\\"...\\\"` because it's JSON string. Actual file line as above.\n\nNeed maybe helper order alphabetical: hasdiv before prime. Canonical F001 wanted that. xory after. Use no parentheses anywhere except none. Strings. Ex lines. Let's verify no parentheses in canonical. `if > d / n d false if == % n d 0 true hasdiv n + d 1`. This is canonical. Could there be issue that `if == ...` nested after false is ambiguous? It's canonical from tool, so it parses.\n\nNeed include helper ex lines each at least one. hasdiv two, prime three. xory original two. Good.\n\nLet's final only code block.",
-   "code": "fn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 15 2 = true\n ex hasdiv 7 2 = false\n if > d / n d false if == % n d 0 true hasdiv n + d 1\nfn prime n:i64 -> bool\n ex prime 7 = true\n ex prime 15 = false\n ex prime 2 = true\n if < n 2 false not hasdiv n 2\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if prime n x y\n"
+   "rounds": 1,
+   "reasoning_tokens": 2969,
+   "reasoning_tail": "ype name? ident rule maybe type names uppercase? Spec says ident `[a-z][a-z0-9]*`; type NAME maybe uppercase? Given type tup0, okay.\n\nEx lines for helper call `evenoddabs 12 0 0 = tup0 1 1`. Ex sides see globals only; helper is global. Good.\n\nCan ex call a fn with multiple params? yes.\n\nShould helper body use `o` as param? okay.\n\nLet's maybe rename helper params to `v evencnt oddcnt` to avoid single letters? Not necessary. But T005 says params may not reuse ... `e` could be used as binder? no.\n\nPotential issue with `if (== n 0) (tup0 e o) (if ...)`: The outer if then branch `(tup0 e o)` and else branch nested if. Fine.\n\nCould we avoid nested if with two helper functions? Not needed.\n\nNeed maybe use `n` as parameter in evenoddcount? It's num.\n\nLet's final.\n\nWait, the instruction \"Answer with the complete code in one ```aleph block and nothing else.\" We should output only code block. Good.",
+   "code": "type tup0 a:i64 b:i64\nfn evenoddabs n:i64 e:i64 o:i64 -> tup0\n ex evenoddabs 12 0 0 = tup0 1 1\n if (== n 0) (tup0 e o) (if (== (% n 2) 0) (evenoddabs (/ n 10) (+ e 1) o) (evenoddabs (/ n 10) e (+ o 1)))\nfn evenoddcount num:i64 -> tup0\n doc \"Given an integer. return a tuple that has the number of even and odd digits respectively.\\n\\n Example:\"\n ex evenoddcount -12 = tup0 1 1\n ex evenoddcount 123 = tup0 1 2\n let m abs num\n if (== m 0) (tup0 1 0) (evenoddabs m 0 0)\n"
   }
  },
  "queue": [
@@ -102,9 +102,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T17:33:50+00:00",
-   "thinking": "128 at 17:33 — slower in this stretch (9 records in 25 min, ~166 s/session). Remaining 28 problems. If ~100s each → ~47 min → ~18:20, close to timeout 18:32. Likely the tail includes slow timers (133_sum_squares is a timer problem, 140_* etc.). Could exceed timeout. We'll see. If cut, task stays open and I resume next session.\n\nPoll 20 min.",
-   "last_tool": "bash: sleep 1200; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -1 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || ech",
+   "updated": "2026-12-08T17:53:59+00:00",
+   "thinking": "145 at 17:53. Remaining 11. Timeout ends 18:32. At ~100 s/session, 11 ≈ 18 min → ~18:12. Should finish.\n\nPoll 15 min.",
+   "last_tool": "bash: sleep 900; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -2 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || echo",
    "files_changed": 3
   }
  ]
