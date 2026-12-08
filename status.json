@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T04:15:54+00:00",
+ "at": "2026-12-08T04:21:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -7,14 +7,10 @@
    "at": "2026-12-08T05:09:17+01:00",
    "commit": "bench: report the four-arm E6 confirmation"
   },
-  "current_task": "T-109"
+  "current_task": "T-127"
  },
  "run": null,
  "queue": [
-  {
-   "id": "T-109",
-   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 2: all 156 problems (no `--only`"
-  },
   {
    "id": "T-127",
    "text": "same output lock as T-126 for `harness.py run` and `run-suite` (`fcntl.flock` on `<out>.lock`, released at exit), with offline tests; T-121/"
@@ -42,6 +38,10 @@
   {
    "id": "T-120",
    "text": "C1 second and third model: for each model named in EXP-005 (Amendments: `opencode-go/qwen3.8-max`, `opencode-go/kimi-k3`, `opencode-go/claud"
+  },
+  {
+   "id": "T-121",
+   "text": "C3 harder suite, DeepSeek: `python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-"
   }
  ],
  "commits": [
@@ -77,8 +77,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-08T04-10-T-131.md",
-  "title": "T-131 E6 confirmation report, four 156-problem arms — done"
+  "file": "2026-12-08T04-19-T-109.md",
+  "title": "T-109 EXP-002 P2 baseline arm, rep 2 — done"
  },
  "workers": [
   {
@@ -87,10 +87,10 @@
    "exploration": null,
    "title": "Aleph compiler single-task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T04:10:12+00:00",
-   "thinking": "Cargo is in <percorso> Run checks with PATH set.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -25; echo \"TEST_EXIT=${PIPESTATUS[0]}\"",
-   "files_changed": 0
+   "updated": "2026-12-08T04:20:48+00:00",
+   "thinking": "rded twice because two runners wrote the same log (the story of \"Due scrittori, un registro\"). The twin session used 19.703 token in un passo e ha pure passato. Difference between the two: 48x. Hmm: 956,556 / 19,703 = 48.5. Earlier I said 80x using input only? 945,054/11,858 = 79.7 raw input; total ratio 48.5. Use total ratio: 48x.\n\nWhat it means: in tokens/solved, totals are fragile: with the outlier 27.805, without 21.613 (-22%). The median session (11.899 raw input) is stable. Therefore for the P2 confirmation, report medians and distributions, and be careful with totals; pooling reps helps. Also the step count is a signal worth logging (already logged).\n\nWords 200-500. Fonti: `experiments/results/EXP-002-full-base-r2.jsonl`, `experiments/devprobe/r2report.py`, `inbox/2026-12-08T04-19-T-109.md`.\n\nNo personal data/secrets. Good.\n\nLet me write it, then update TASKS note to mention blog.",
+   "last_tool": "write: {}",
+   "files_changed": 4
   }
  ]
 }
