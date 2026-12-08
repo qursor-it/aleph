@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T00:10:27+00:00",
+ "at": "2026-12-08T00:14:35+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 136,
+  "done": 140,
   "total": 156,
-  "first_pass": 118,
-  "final_pass": 133,
+  "first_pass": 122,
+  "final_pass": 137,
   "last": {
-   "problem": "HumanEval_142_sum_squares",
+   "problem": "HumanEval_146_specialFilter",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 11125,
-   "reasoning_tail": "ical text differs, causing F001? `aleph fmt` would output canonical text; if canonical string representation uses `\\n` escapes, then our source is canonical. If canonical form preserves raw newlines, our source is non-canonical. But `check` without `--strict` only warns, and tests likely don't fail on F001 warnings? The task says \"All check-clean\" for examples. Our code may get F001 warning if not canonical. But hidden tests likely just run `aleph test` or compare outputs, not check strict. Still, to be safe, we want canonical. What is Aleph's canonical string representation? The spec says `fmt` prints canonical text. It likely uses escapes `\\n` for newlines in strings, because source files outside strings allow LF but string literal representation maybe uses escapes. The examples show strings with `\\n`? In the doc line, they use `\\n`. So canonical likely uses escapes. Good.\n\nNow, final.",
-   "code": "fn sumsquares lst:list i64 -> i64\n doc \"\\\"\\nThis function will take a list of integers. For all entries in the list, the function shall square the integer entry if its index is a\\nmultiple of 3 and will cube the integer entry if its index is a multiple of 4 and not a multiple of 3. The function will not\\nchange the entries in the list whose indexes are not a multiple of 3 or 4. The function shall then return the sum of all entries.\\n\\nExamples:\"\n ex sumsquares [1 2 3] = 6\n ex sumsquares empty i64 = 0\n ex sumsquares [-1 -5 2 -1 -5] = -126\n sum map2 lam x i term x i lst range 0 len lst\n\nfn term x:i64 i:i64 -> i64\n ex term 2 3 = 4\n ex term 2 4 = 8\n ex term 2 1 = 2\n if == % i 3 0 * x x if and == % i 4 0 != % i 3 0 * * x x x x\n"
+   "reasoning_tokens": 2010,
+   "reasoning_tail": "from signatures: `isodd` expects i64 expression; parse expression `firstdigit x` because `firstdigit` expects i64 then x. Good.\n\nBut maybe to be safer use helper `firstodd n:i64 -> bool` that checks >n10? Hmm. Could define `special` predicate to simplify nested. But current fine.\n\nCould use `map` and `sum` to avoid filter lambda? filter okay.\n\nLet's ensure examples:\n15: > 15 10 true; odd firstdigit 15 =1 odd true; odd % 15 10 =5 true => true\n-73 false due short-circuit.\n14 > true; first 1 odd; last 4 even => false.\n-15 false. count 1.\n\nSecond: 33 true, 45 first4 even false, 21 first2 even false, 109 first1 last9 true, negatives false =>2.\n\nNeed think about `firstdigit` for n=10? But isodd only after >10, so no 10. For 105 -> firstdigit recursion yields 1, last 5. Good.\n\nMaybe canonical order/`ex` hermetic: helper ex okay. Specialfilter doc says \"For example:\" no more. Good.\n\nLet's final.",
+   "code": "fn isodd d:i64 -> bool\n ex isodd 1 = true\n ex isodd 2 = false\n == % d 2 1\n\nfn firstdigit n:i64 -> i64\n ex firstdigit 7 = 7\n ex firstdigit 15 = 1\n ex firstdigit 109 = 1\n if < n 10 n firstdigit / n 10\n\nfn specialfilter nums:list i64 -> i64\n doc \"Write a function that takes an array of numbers as input and returns\\nthe number of elements in the array that are greater than 10 and both\\nfirst and last digits of a number are odd (1, 3, 5, 7, 9).\\nFor example:\"\n ex specialfilter [15 -73 14 -15] = 1\n ex specialfilter [33 -2 -3 45 21 109] = 2\n len filter lam x and > x 10 and isodd firstdigit x isodd % x 10 nums\n"
   }
  },
  "queue": [
