@@ -9,7 +9,12 @@ use std::time::{Duration, Instant};
 /// recursion tests in tens of seconds on a loaded 2-CPU machine).
 const RUN_TIMEOUT: Duration = Duration::from_secs(300);
 /// Default deadline for `aleph build`, which runs `cc`.
-const BUILD_TIMEOUT: Duration = Duration::from_secs(300);
+///
+/// Generous but still bounded: on the shared 2-CPU VPS under load (`cc -O2`
+/// on the 3000-item `build_deep_list` program) one build took 392.7 s (T-111
+/// on 2026-12-08), so 300 s would kill a build that is merely slow. A true
+/// hang still fails the check, just after 10 minutes instead of 5.
+const BUILD_TIMEOUT: Duration = Duration::from_secs(600);
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -19,10 +24,13 @@ fn repo_root() -> PathBuf {
 }
 
 /// `aleph build` deadline: `ALEPH_TEST_BUILD_TIMEOUT` seconds when set to a
-/// positive integer, otherwise 300 s.
+/// positive integer, otherwise 600 s.
 fn build_timeout() -> Duration {
-    std::env::var("ALEPH_TEST_BUILD_TIMEOUT")
-        .ok()
+    build_timeout_from(std::env::var("ALEPH_TEST_BUILD_TIMEOUT").ok().as_deref())
+}
+
+fn build_timeout_from(value: Option<&str>) -> Duration {
+    value
         .and_then(|value| value.trim().parse::<u64>().ok())
         .filter(|seconds| *seconds > 0)
         .map(Duration::from_secs)
@@ -200,6 +208,16 @@ fn run_built(path: &Path, args: &[&str]) -> Output {
         .args(args)
         .output()
         .expect("failed to run the built program")
+}
+
+#[test]
+fn build_timeout_defaults_to_600_seconds_and_honours_the_override() {
+    assert_eq!(build_timeout_from(None), Duration::from_secs(600));
+    assert_eq!(build_timeout_from(Some("900")), Duration::from_secs(900));
+    assert_eq!(build_timeout_from(Some(" 900 ")), Duration::from_secs(900));
+    assert_eq!(build_timeout_from(Some("0")), BUILD_TIMEOUT);
+    assert_eq!(build_timeout_from(Some("-5")), BUILD_TIMEOUT);
+    assert_eq!(build_timeout_from(Some("soon")), BUILD_TIMEOUT);
 }
 
 #[cfg(unix)]

@@ -23,7 +23,9 @@ use std::time::{Duration, Instant};
 pub const PROCESS_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Default deadline for a native build (`aleph build`, and the `cc` it runs).
-pub const BUILD_TIMEOUT: Duration = Duration::from_secs(300);
+/// Generous but bounded: a slow under-load build took 392.7 s (T-111), so 300 s
+/// would kill a build that is merely slow.
+pub const BUILD_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// Deadline for a native build, from `ALEPH_TEST_BUILD_TIMEOUT` seconds when
 /// set to a positive integer, otherwise [`BUILD_TIMEOUT`].
