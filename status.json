@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:35:29+00:00",
+ "at": "2026-12-08T16:40:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 92,
+  "done": 99,
   "total": 156,
-  "first_pass": 78,
-  "final_pass": 89,
+  "first_pass": 83,
+  "final_pass": 96,
   "last": {
-   "problem": "HumanEval_95_check_dict_case",
+   "problem": "HumanEval_102_choose_num",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4274,
-   "reasoning_tail": "es with `[\\\"a1\\\" \\\"b2\\\"]`: string list. Fine.\n\nPotential issue `ex alllow [\\\"a\\\" \\\"b\\\"] = true`: Parser could parse `[ \"a\" \"b\" ]` as list with two elements because arity of list? List literal syntax `[e..]` n>=1. Yes.\n\nLet's consider whether `ex` on helper with list literal of strings is okay since `alllow` is user fn not generic. yes.\n\nNeed only code block. Let's final.\n\nBut we need reflect deeply about Aleph parser for `let ks keys dictx`. Arity resolution: `let` syntax `let` ident E, E = `keys dictx`, a call. Fine.\n\nCould `if` condition and branches: `if c a b`. We use `(or ...)` third arg. Good.\n\nOne concern: The doc string includes `\\n` escapes. In Aleph string escapes `\\n` supported. Good.\n\nOne concern: `dictx` param name includes suffix x, valid lower. `dict` is a type constructor/builtin but `dictx` is distinct.\n\nOne concern: T005 may prohibit `ks` because `ks`? no.\n\nLet's final.",
-   "code": "fn alllow ks:list str -> bool\n ex alllow [\"a\" \"b\"] = true\n ex alllow [\"a\" \"B\"] = false\n ex alllow [\"a1\" \"b2\"] = true\n fold lam acc k (and acc (and (== (lower k) k) (!= (lower k) (upper k)))) true ks\n\nfn allup ks:list str -> bool\n ex allup [\"A\" \"B\"] = true\n ex allup [\"A\" \"b\"] = false\n ex allup [\"A1\" \"B2\"] = true\n fold lam acc k (and acc (and (== (upper k) k) (!= (lower k) (upper k)))) true ks\n\nfn checkdictcase dictx:dict str str -> bool\n doc \"Given a dictionary, return True if all keys are strings in lower\\ncase or all keys are strings in upper case, else return False.\\nThe function should return False is the given dictionary is empty.\\nExamples:\"\n ex checkdictcase put put dict str str \"a\" \"apple\" \"b\" \"banana\" = true\n ex checkdictcase put put put dict str str \"a\" \"apple\" \"A\" \"banana\" \"B\" \"banana\" = false\n ex checkdictcase put put put dict str str \"Name\" \"John\" \"Age\" \"36\" \"City\" \"Houston\" = false\n ex checkdictcase put put dict str str \"STATE\" \"NC\" \"ZIP\" \"12345\" = true\n let ks keys dictx\n if (== (len ks) 0) false (or (alllow ks) (allup ks))\n"
+   "reasoning_tokens": 1532,
+   "reasoning_tail": "1\". Both keep. Helper ex at least one.\n\nPotential issue: `ex` examples must be hermetic and no effects. Fine.\n\nNow final code:\n\n```aleph\nfn choosenum x:i64 y:i64 -> i64\n doc \"...\"\n ex choosenum 12 15 = 14\n ex choosenum 13 12 = -1\n if (> x y) -1 (if (>= (largesteven y) x) (largesteven y) -1)\nfn largesteven n:i64 -> i64\n ex largesteven 15 = 14\n if (== (% n 2) 0) n (- n 1)\n```\n\nNeed maybe helper ex `ex largesteven 12 = 12` not necessary. One enough.\n\nWould `if (> x y) -1 ...` parse? `-1` is int. `if` consumes 3 expressions? First `(> x y)`, second `-1`, third `(if ...)`. Since no parentheses around nested calls except recommended. The outer `if` no parens. Fine.\n\nBut consider parser: Without parens, how does it know boundaries? It uses arity from signatures. `if` has 3 args. Nested third is an if requiring 3 args. Good.\n\nPotential hidden issue: `%` needs no special. Good.\n\nAnswer only code.",
+   "code": "fn choosenum x:i64 y:i64 -> i64\n doc \"This function takes two positive numbers x and y and returns the\\nbiggest even integer number that is in the range [x, y] inclusive. If\\nthere's no such number, then the function should return -1.\\n\\nFor example:\"\n ex choosenum 12 15 = 14\n ex choosenum 13 12 = -1\n if (> x y) -1 (if (>= (largesteven y) x) (largesteven y) -1)\nfn largesteven n:i64 -> i64\n ex largesteven 15 = 14\n if (== (% n 2) 0) n (- n 1)\n"
   }
  },
  "queue": [
@@ -102,9 +102,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T16:13:36+00:00",
-   "thinking": "75 at 16:13 → 77 min for 75 ≈ 62 s/session; remaining 81 → ~84 min → finish ~17:37 UTC. On track.\n\nPoll 25 min.",
-   "last_tool": "bash: sleep 1500; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -1 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || ech",
+   "updated": "2026-12-08T16:38:41+00:00",
+   "thinking": "96 at 16:38 → 102 min, ~64 s/session; remaining 60 → ~64 min → ~17:42 UTC.\n\nPoll 30 min.",
+   "last_tool": "bash: sleep 1800; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -1 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || ech",
    "files_changed": 3
   }
  ]
