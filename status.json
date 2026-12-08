@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:18:12+00:00",
+ "at": "2026-12-08T16:20:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 80,
+  "done": 83,
   "total": 156,
-  "first_pass": 69,
-  "final_pass": 78,
+  "first_pass": 72,
+  "final_pass": 81,
   "last": {
-   "problem": "HumanEval_83_starts_one_ends",
+   "problem": "HumanEval_86_anti_shuffle",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1593,
-   "reasoning_tail": "\nCould there be T005 name reuse? `n`, `k` distinct.\n\nLet's make sure no `ex` for negative or n=0. n positive.\n\nThe expected answer likely just function. Need output code. Let's produce concise.\n\nWait: Could there be a hidden requirement that helper functions each have at least one ex line, but main function's ex lines keep? We add.\n\nMaybe formula using 18 * 10^(n-2). For n=1 branch. Let's verify count for n=1: positive integers 1-digit = 1..9; start or end with 1 -> only 1. Good.\n\nn=2: numbers 10-99. Start 1: 10-19 (10). End 1: 11,21,31,41,51,61,71,81,91 (9). Intersection 11 (1). Union 18. Formula 18. Good.\n\nn=3: start 1: 100-199 (100); end 1: 101,111,...991: 9*10=90; intersection both: 101,111,...191: 10; union 180. Formula 18*10=180. Good.\n\nPotential issue formula for n large: recursion pow10 maybe depth n. fine.\n\nCould optimize closed form? No exponent operator. Fine.\n\nNeed code only.",
-   "code": "fn pow10 k:i64 -> i64\n ex pow10 0 = 1\n ex pow10 2 = 100\n if (== k 0) 1 (* 10 (pow10 (- k 1)))\n\nfn startsoneends n:i64 -> i64\n doc \"Given a positive integer n, return the count of the numbers of n-digit\\npositive integers that start or end with 1.\"\n ex startsoneends 1 = 1\n ex startsoneends 2 = 18\n ex startsoneends 3 = 180\n if (== n 1) 1 (* 18 (pow10 (- n 2)))\n"
+   "reasoning_tokens": 1838,
+   "reasoning_tail": "s a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\\\"\n```\nWe need output in aleph block. Since strings escapes allowed `\\n`, represent exactly `doc \"Write ...\\nOrdered ...\"`. The backslashes in prompt are escaped because JSON-ish? It displays `doc \\\"...` in user content, likely actual intended code uses quotes. In our final code block use normal quotes and \\n escapes. Good.\n\nNeed add body after ex. Does `ex` support calls to helper defined after? Global fn yes.\n\nCould possibly need helper before target because ex sides see globals only; fn refs okay.\n\nNo other helpers.\n\nLet's ensure no issue with `sort (split w \"\")`: split w \"\" returns list str characters, sort sorts strings. Good.\n\nFinal only code.",
+   "code": "fn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n ex sortword \"World!!!\" = \"!!!Wdlor\"\n join (sort (split w \"\")) \"\"\n\nfn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join (map @sortword (split s \" \")) \" \"\n"
   }
  },
  "queue": [
