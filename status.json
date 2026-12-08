@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:33:19+00:00",
+ "at": "2026-12-08T06:38:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 73,
+  "done": 77,
   "total": 156,
-  "first_pass": 62,
-  "final_pass": 71,
+  "first_pass": 65,
+  "final_pass": 75,
   "last": {
-   "problem": "HumanEval_76_is_simple_power",
+   "problem": "HumanEval_80_is_happy",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 9947,
-   "reasoning_tail": "4%4=0 ->16 ->4 -> x==n true. true. 4^3=64. good.\n\nPotential hidden test: `issimplepower 64 -4`: 64%-4=0 -> -16; -16%-4=0 ->4; 4%-4=0 -> -1; false. Powers -4: 1,-4,16,-64,256; 64 not. false. good.\n\nPotential hidden test: `issimplepower -64 -4`: -64%-4=0 ->16; 16%-4=0 -> -4; x==n true. true. good.\n\nPotential hidden test: `issimplepower 1 0` true as discussed. fine.\n\nPotential hidden test: `issimplepower 0 -2`: x!=1, x!=n, x==0 false. good.\n\nNow, maybe they expect false for x=0 even n=0? But no.\n\nCould there be integer division for negative values not exact? We only divide when remainder zero, so exact. Fine.\n\nNow, another implementation could use `if (== x n) true` before x==1? If x=1 n=1, both. If x=1 n=other, x==n only if n=1. no difference. x=1 n=0 first true while x==n false; good.\n\nNow, maybe if n=0 x=0, first x==1 false, x==n true. Good.\n\nLet's ensure no extra text. Final block only.",
-   "code": "fn spower x:i64 n:i64 -> bool\n ex spower 8 2 = true\n ex spower 3 2 = false\n if (== x 1) true (if (== x n) true (if (== x 0) false (if (or (< n -1) (> n 1)) (if (== (% x n) 0) (spower (/ x n) n) false) false)))\nfn issimplepower x:i64 n:i64 -> bool\n doc \"Your task is to write a function that returns true if a number x is a simple\\npower of n and false in other cases.\\nx is a simple power of n if n**int=x\\nFor example:\"\n ex issimplepower 1 4 = true\n ex issimplepower 2 2 = true\n ex issimplepower 8 2 = true\n ex issimplepower 3 2 = false\n ex issimplepower 3 1 = false\n ex issimplepower 5 3 = false\n spower x n\n"
+   "reasoning_tokens": 2007,
+   "reasoning_tail": " 3) n ...`. We write fine.\n\nOne thing: the doc string contains `\\n` and quotes fine.\n\nLet me write final code.\n\nOrder of items: Can be any order (layout/order free). We'll put helpers after ishappy maybe. Fine.\n\nUse `ex` on helper each at least one: distinct3 has 2, allhappy has 3.\n\nCheck `allhappy [\"a\" \"b\" \"c\" \"a\"] 0`: len 4, len-3=1. i=0: >0? no, distinct3 a b c true, recurse i=1: 1>1? no, distinct3 b c a true, recurse i=2: 2>1 true -> true. Good.\n\nEdge empty list to allhappy not called since guarded.\n\nNow, could `(- (len xs) 3)` for len<3 go negative, but guarded.\n\nLet me produce.\n\nWait: in `allhappy`, the parameter `i` and recursion `allhappy xs (+ i 1)` fine.\n\nAlso need `ex ishappy \"aa\" = false`: len 2 <3 false. Good.\n\nOne more: string \"a\" length 1.\n\nI think done. Also verify `and (and (!= a b) (!= a c)) (!= b c)` precedence: and 2 bool; nested parens. Good.\n\nOutput only code block.",
+   "code": "fn distinct3 xs:list str i:i64 -> bool\n doc \"Check whether the three chars at i, i+1, i+2 are pairwise distinct.\"\n ex distinct3 [\"a\" \"b\" \"c\"] 0 = true\n ex distinct3 [\"a\" \"b\" \"a\"] 0 = false\n ex distinct3 [\"a\" \"a\" \"b\"] 0 = false\n let a else (at xs i) \"\"\n let b else (at xs (+ i 1)) \"\"\n let c else (at xs (+ i 2)) \"\"\n and (and (!= a b) (!= a c)) (!= b c)\nfn allhappy xs:list str i:i64 -> bool\n doc \"Check every window of three consecutive chars starting at i or later.\"\n ex allhappy [\"a\" \"b\" \"c\"] 0 = true\n ex allhappy [\"a\" \"a\" \"b\"] 0 = false\n ex allhappy [\"a\" \"b\" \"c\" \"a\"] 0 = true\n ex allhappy [\"a\" \"b\" \"c\" \"d\"] 0 = true\n if (> i (- (len xs) 3)) true\n if (not (distinct3 xs i)) false\n allhappy xs (+ i 1)\nfn ishappy s:str -> bool\n doc \"You are given a string s.\\nYour task is to check if the string is happy or not.\\nA string is happy if its length is at least 3 and every 3 consecutive letters are distinct\\nFor example:\"\n ex ishappy \"a\" = false\n ex ishappy \"aa\" = false\n ex ishappy \"abcd\" = true\n ex ishappy \"aabb\" = false\n ex ishappy \"adb\" = true\n ex ishappy \"xyy\" = false\n let cs split s \"\"\n if (< (len cs) 3) false (allhappy cs 0)\n"
   }
  },
  "queue": [
