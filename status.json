@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:03:20+00:00",
+ "at": "2026-12-08T06:07:30+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 47,
+  "done": 53,
   "total": 156,
-  "first_pass": 39,
-  "final_pass": 45,
+  "first_pass": 45,
+  "final_pass": 51,
   "last": {
-   "problem": "HumanEval_49_modp",
+   "problem": "HumanEval_56_correct_bracketing",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 9487,
-   "reasoning_tail": "rive: mulmod(a,b) = mulmod(2a mod p, floor(b/2)) *? The recursive function computes (2a)^? Wait, standard Russian peasant:\n\nmulmod(a, b):\n if b=0 =>0\n h = mulmod(2a, b/2)\n if b even => h\n else => h + a\n\nThis works because for b even: h = (2a)*(b/2) = a*b. For b odd: h = (2a)*floor(b/2) = a*(b-1), then +a = a*b. Yes correct.\n\nNow, does `addmod` preserve modulo? yes.\n\nThus code correct.\n\nPotential improvement: reduce base in powmod `mulmod hh b p`; b invariant <p. Good.\n\nNow, final answer.\n\nWait, maybe the tests require no extra `ex` lines in helpers? Instruction says each helper with at least one ex, so okay.\n\nLet's think if `ex` lines count toward body check E001: \"ex E = E+ (E001; unless main/effectful)\" means `ex` allowed. Helpers are pure, so okay.\n\nNow, final.\n\nBut wait, the model is supposed to \"Answer with code only, as asked.\" So no explanation. Use one code block.\n\nLet's produce.",
-   "code": "fn modp n:i64 p:i64 -> i64\n doc \"Return 2^n modulo p (be aware of numerics).\"\n ex modp 3 5 = 3\n ex modp 1101 101 = 2\n ex modp 0 101 = 1\n ex modp 3 11 = 8\n ex modp 100 101 = 1\n powmod (% 2 p) n p\n\nfn addmod a:i64 b:i64 p:i64 -> i64\n ex addmod 4 5 7 = 2\n if (>= a (- p b)) (- a (- p b)) (+ a b)\n\nfn mulmod a:i64 b:i64 p:i64 -> i64\n ex mulmod 3 4 5 = 2\n if (== b 0) 0\n let h (mulmod (addmod a a p) (/ b 2) p)\n if (== (% b 2) 0) h (addmod h a p)\n\nfn powmod b:i64 e:i64 p:i64 -> i64\n ex powmod 2 10 1000 = 24\n if (== e 0) (% 1 p)\n let h (powmod b (/ e 2) p)\n let hh (mulmod h h p)\n if (== (% e 2) 0) hh (mulmod hh b p)\n"
+   "reasoning_tokens": 5263,
+   "reasoning_tail": " we avoid record comparisons.\n\nCould there be an issue with `ex .depth (step ...) = 1`: The parser might interpret `ex` side expression not allowing field access at start? It's an expression; `.f e` is an expression form. It should. To be extra safe, we could parenthesize whole expression? `ex (.depth (step (bal 0 true) \"<\")) = 1` but 5.0 says parentheses group and recommended. But examples don't wrap ex whole. Field access expression starts with dot, maybe parser sees `.depth` as field only when after something? Spec says `.f e` 1 field, so begins with dot. Should be okay. But maybe the `ex` parser expects expression and dot is fine. I'd use parentheses around call argument only as we did. `.depth (step ...)` is fine.\n\nCould instead ex use bool via helper `isdepth`? No.\n\nAnother concern: `step` sees `c` could be multi-char? split \"\" yields Unicode chars, each string; okay.\n\nLet's final.",
+   "code": "type bal depth:i64 good:bool\nfn step s:bal c:str -> bal\n ex .depth (step (bal 0 true) \"<\") = 1\n ex .good (step (bal 0 true) \">\") = false\n ex .depth (step (bal 1 true) \">\") = 0\n if .good s (if (== c \"<\") (bal (+ .depth s 1) true) (if (== c \">\") (if (> .depth s 0) (bal (- .depth s 1) true) (bal .depth s false)) s)) s\nfn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"<\\\" and \\\">\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"<\" = false\n ex correctbracketing \"<>\" = true\n ex correctbracketing \"<<><>>\" = true\n ex correctbracketing \"><<>\" = false\n let chars split brackets \"\"\n let r fold @step (bal 0 true) chars\n and .good r (== .depth r 0)\n"
   }
  },
  "queue": [
