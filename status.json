@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T13:13:37+00:00",
+ "at": "2026-12-08T13:18:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 130,
+  "done": 134,
   "total": 156,
-  "first_pass": 110,
-  "final_pass": 125,
+  "first_pass": 113,
+  "final_pass": 129,
   "last": {
-   "problem": "HumanEval_135_can_arrange",
-   "first": "pass",
+   "problem": "HumanEval_140_fix_spaces",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 4254,
-   "reasoning_tail": "dition, okay.\n\nBut maybe parsing `if < len arr 2 -1` cond is `< (len arr) 2`; then then-branch `-1`; else fold. Good.\n\nAlternatively simpler body without guard maybe more canonical? The guard is okay.\n\nNeed consider if `fold` is effectful? no.\n\nLet's double-check result for example [1 2 4 3 5]:\n- n=5, guard false.\n- fold over [0 1 2 3 4], acc=-1.\nidx0: and false -> acc.\nidx1: 2<1 false -> -1.\nidx2: 4<2 false.\nidx3: 3<4 true -> 3.\nidx4: 5<3 false -> 3. Return 3.\n[1 2 3] -> -1.\n[] -> n=0 <2 -> -1.\n[5] -> n=1 <2 -> -1.\n[2 1 3] -> idx1 1<2 =>1, idx2 3<1 false =>1.\n[3 2 1] -> idx1 =>1, idx2 1<2 =>2, largest=2. correct.\n\nNow, is \"largest index of an element which is not greater than or equal to the element immediately preceding it\" means element arr[i] < arr[i-1]. Yes.\n\nOne nuance: Could \"largest index\" mean largest element index? No, index. Fine.\n\nNeed answer only block. Ensure no extra text.",
-   "code": "fn canarrange arr:list i64 -> i64\n doc \"Create a function which returns the largest index of an element which\\nis not greater than or equal to the element immediately preceding it. If\\nno such element exists then return -1. The given array will not contain\\nduplicate values.\\n\\nExamples:\"\n ex canarrange [1 2 4 3 5] = 3\n ex canarrange [1 2 3] = -1\n if < len arr 2 -1 fold lam acc idx if and > idx 0 < else at arr idx 0 else at arr - idx 1 0 idx acc -1 range 0 len arr\n"
+   "rounds": 2,
+   "reasoning_tokens": 10627,
+   "reasoning_tail": "same line. So with all on one line, it gets 3 args. Good.\n\nBut then fib's if is on one line with 3 args. Consistent. And `if c E` early-return from section 3—maybe that's for when if has 2 args on the line? Or maybe the spec's phrasing is loose. Anyway single-line works.\n\nOne more check: Does the body line need to start with exactly one space? Our continuation no longer exists. `if` line has one leading space. Good.\n\nLet me also ensure the blank line between functions is okay. Likely yes.\n\nNow finalize.\n\nDouble-check example \" Example   3\": split gives [\" \", \"E\",\"x\",\"a\",\"m\",\"p\",\"l\",\"e\",\" \",\" \",\" \",\"3\"]. Process: run=1 at first space; at E flush \"_\" -> acc \"_\", append E...; then 3 spaces run=3; at '3' flush \"-\" -> \"_Example-3\". ✓\n\n\"Example 1\": one space -> \"_\". ✓\n\" Example 2\": leading 1 \"_\", then 1 \"_\" -> \"_Example_2\". ✓\n\"Example\": no spaces. ✓\n\nAll good.\n\nAnswer only code in aleph block.",
+   "code": "fn spaces n:i64 -> str\n ex spaces 0 = \"\"\n ex spaces 1 = \"_\"\n ex spaces 2 = \"__\"\n ex spaces 3 = \"-\"\n ex spaces 5 = \"-\"\n if > n 2 \"-\" repeat \"_\" n\n\nfn go cs:list str acc:str run:i64 -> str\n ex go split \"a b\" \"\" \"\" 0 = \"a_b\"\n ex go split \"a   b\" \"\" \"\" 0 = \"a-b\"\n ex go split \"\" \"\" \"\" 0 = \"\"\n if == len cs 0 cat acc spaces run go slice cs 1 len cs if == nth cs 0 \" \" acc cat acc cat spaces run nth cs 0 if == nth cs 0 \" \" + run 1 0\n\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n go split text \"\" \"\" 0\n"
   }
  },
  "queue": [
