@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:45:45+00:00",
+ "at": "2026-12-08T15:46:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 45,
+  "done": 46,
   "total": 156,
-  "first_pass": 36,
-  "final_pass": 43,
+  "first_pass": 37,
+  "final_pass": 44,
   "last": {
-   "problem": "HumanEval_47_median",
-   "first": "wrong",
-   "final": "wrong",
-   "rounds": 2,
-   "reasoning_tokens": 17825,
-   "reasoning_tail": "n 2) 1)`. For n=6, 3 and 4. Good.\n\nNow, is there an issue with `+` and `/` canonical precedence? The parser uses arity, no precedence. The text `nth s + / n 2 1` parses as `nth s (+ (/ n 2) 1)`. Good.\n\nLet's think about F001: The canonical form might place the entire if on one line as given. Our code:\n```\nfn median l:list i64 -> f64\n doc \"Return median of elements in the list l.\"\n ex median [3 1 2 4 5] = 3.0\n ex median [-10 4 6 1000 10 20] = 15.0\n let s sort l\n let n len s\n if == % n 2 1 tof nth s / n 2 / tof + nth s / n 2 nth s + / n 2 1 2.0\n```\nThis is exactly the canonical output style. Need no trailing spaces. Good.\n\nMaybe `doc` should be first line after fn; yes. Ex lines order as given. Good.\n\nLet's consider if `aleph fmt` would reorder `let s sort l` etc. Likely same. The canonical for our previous code was exactly our layout minus parens. So good.\n\nLet's produce final only block.",
-   "code": "fn median l:list i64 -> f64\n doc \"Return median of elements in the list l.\"\n ex median [3 1 2 4 5] = 3.0\n ex median [-10 4 6 1000 10 20] = 15.0\n let s sort l\n let n len s\n if == % n 2 1 tof nth s / n 2 / tof + nth s / n 2 nth s + / n 2 1 2.0\n"
+   "problem": "HumanEval_48_is_palindrome",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 359,
+   "reasoning_tail": "emantics. rev [] -> []. join [] \"\" -> presumably \"\". Then == \"\" \"\" true. Good.\n\nNeed keep ex lines. The function body one expression. But requirement add body and any helper functions (each with at least one ex line). Could just no helpers. Body:\n\n== text (join (rev (split text \"\")) \"\")\n\nGrouping parentheses recommended. Need write types? Already signature. Full code:\n\nfn ispalindrome text:str -> bool\n doc \"Checks if given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n == text (join (rev (split text \"\")) \"\")\n\nNeed ensure canonical? Parentheses grouped. Could body with helper not needed. But maybe split text \"\" with text Unicode works. Note count/len str bytes, but split \"\" Unicode chars. Reverse Unicode chars is more correct for palindrome. Good.\n\nNeed answer only one aleph block. No prose.",
+   "code": "fn ispalindrome text:str -> bool\n doc \"Checks if given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n == text (join (rev (split text \"\")) \"\")\n"
   }
  },
  "queue": [
