@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:52:55+00:00",
+ "at": "2026-12-08T11:58:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 80,
+  "done": 85,
   "total": 156,
-  "first_pass": 71,
-  "final_pass": 77,
+  "first_pass": 75,
+  "final_pass": 82,
   "last": {
-   "problem": "HumanEval_83_starts_one_ends",
-   "first": "pass",
+   "problem": "HumanEval_88_sort_array",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 3208,
-   "reasoning_tail": ",91 (9); union 18. yes.\nn=3: start 1: 100-199 100; end 1 not start: 201,301,...901? first digit 2..9 8, middle 10 digits ->80; total 180. yes.\nn=4: start 1000-1999 =1000; end 1 not start =8*10^2=800; total 1800. yes.\n\nCould optimize special n=1. Good.\n\nNeed perhaps avoid helper being called for n=1 due to short circuit? `if` is not short-circuit? In Aleph `if` builtin likely lazily evaluates only selected branch? \"if c a b 3 bool/same\" Usually conditional expression evaluates only branch. If it eagerly evaluates, `pow10 - n 2` with n=1 -> pow10 -1 -> if <= -1 0 1 => 1, then 18*1=18, but branch not selected. If eager, still no error because pow10 handles negative returns 1. Actually pow10 <= k 0 -> 1 for negative, so no issue. So even if eager, returns 1 from then. Fine.\n\nPotential issue: body with nested `if` maybe ambiguous but arity fixed. Good.\n\nDo we need use `let`? No.\n\nLet's final.",
-   "code": "fn pow10 k:i64 -> i64\n ex pow10 0 = 1\n ex pow10 3 = 1000\n if <= k 0 1 * 10 pow10 - k 1\n\nfn startsoneends n:i64 -> i64\n doc \"Given a positive integer n, return the count of the numbers of n-digit\\npositive integers that start or end with 1.\"\n ex startsoneends 1 = 1\n ex startsoneends 2 = 18\n ex startsoneends 3 = 180\n if < n 1 0 if == n 1 1 * 18 pow10 - n 2\n"
+   "rounds": 2,
+   "reasoning_tokens": 4384,
+   "reasoning_tail": "expected reversed? Wait our code produced found [5 4 3 2 1 0] for expected [0 1 2 3 4 5]. That means condition logic inverted relative to our understanding? Let's recalc. Wait example [2 4 3 0 1 5], first=2 last=5 sum=7 odd -> ascending expected [0 1 2 3 4 5]. Our code: total=7, `== 0 % total 2` should be false (7%2=1), so false branch `rev sort array` -> descending [5 4 3 2 1 0]. Ah I misread: I wrote `if == 0 % total 2 sort array rev sort array` meaning if even ascending, else descending. That's reversed. Need if odd ascending, even descending. Condition should be `== 1 % total 2` (odd) then sort, else rev. Or `!= 0 % total 2`. Use `== 1 % total 2` or `!= 0 % total 2`. In Aleph, `!=` valid. Better:\n`if != 0 % total 2 sort array rev sort array` -> odd -> sort asc, even -> rev desc. For singleton total 10 even -> rev [5] same. Empty handled.\n\nNeed preserve same doc/ex. Answer only block.",
+   "code": "fn sortarray array:list i64 -> list i64\n doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n ex sortarray empty i64 = empty i64\n ex sortarray [5] = [5]\n ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n let first else at array 0 0\n let last else at array - len array 1 0\n let total + first last\n if == 0 len array empty i64 if != 0 % total 2 sort array rev sort array\n"
   }
  },
  "queue": [
@@ -102,8 +102,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T11:28:19+00:00",
-   "thinking": "61 sessions in 77 min → 1.26 min/session. ETA ~13:27 UTC. Poll again. I can reduce tool chatter but must keep monitoring. Use sleep 1500.",
+   "updated": "2026-12-08T11:53:52+00:00",
+   "thinking": "81 in 102.5 min → 1.27 min/session. Remaining 75 → 95 min. ETA ~13:28 UTC. Poll at ~12:15.",
    "last_tool": "bash: sleep 1500; wc -l experiments/results/EXP-002-full-base-r3.jsonl; tail -1 .agent-tmp/t111-base-r3.log; date -u; ps -o pid,etime -p 179229 2>/dev/null || echo finished",
    "files_changed": 1
   }
