@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:47:48+00:00",
+ "at": "2026-12-08T11:52:55+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 76,
+  "done": 80,
   "total": 156,
-  "first_pass": 67,
-  "final_pass": 73,
+  "first_pass": 71,
+  "final_pass": 77,
   "last": {
-   "problem": "HumanEval_79_decimal_to_binary",
+   "problem": "HumanEval_83_starts_one_ends",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3407,
-   "reasoning_tail": "nonical form: two spaces? Aleph canonical uses one space for body; top-level items col 0. We use one space. Good.\n\nOne subtlety: `if == n 0 \"\" cat bits / n 2 if == % n 2 0 \"0\" \"1\"` — The false branch begins with `cat`. But `bits` recursion is in first argument. Is `cat bits / n 2 if ...` ambiguous because `cat`'s second argument could start with `if`, yes. Fine. But how does parser know `bits / n 2` ends before `if`? Because `/ n 2` fully consumes 2. Good.\n\nLet's consider alternative that `if` binds tighter? It doesn't matter: the false branch is `cat ...`, and the final inner if is inside cat second arg. Good.\n\nCould use `let` to make clearer and avoid potential parse issues:\n\n```\nfn bits n:i64 -> str\n ex bits 0 = \"\"\n ex bits 15 = \"1111\"\n if == n 0 \"\" cat bits / n 2 if == % n 2 0 \"0\" \"1\"\n```\n\nFine.\n\nNeed maybe `doc` should be after header, ex after doc. Yes.\n\nNow final answer code only.",
-   "code": "fn decimaltobinary decimal:i64 -> str\n doc \"You will be given a number in decimal form and your task is to convert it to\\nbinary format. The function should return a string, with each character representing a binary\\nnumber. Each character in the string will be '0' or '1'.\\n\\nThere will be an extra couple of characters 'db' at the beginning and at the end of the string.\\nThe extra characters are there to help with the format.\\n\\nExamples:\"\n ex decimaltobinary 15 = \"db1111db\"\n ex decimaltobinary 32 = \"db100000db\"\n if == decimal 0 \"db0db\" cat cat \"db\" bits decimal \"db\"\nfn bits n:i64 -> str\n ex bits 0 = \"\"\n ex bits 15 = \"1111\"\n if == n 0 \"\" cat bits / n 2 if == % n 2 0 \"0\" \"1\"\n"
+   "reasoning_tokens": 3208,
+   "reasoning_tail": ",91 (9); union 18. yes.\nn=3: start 1: 100-199 100; end 1 not start: 201,301,...901? first digit 2..9 8, middle 10 digits ->80; total 180. yes.\nn=4: start 1000-1999 =1000; end 1 not start =8*10^2=800; total 1800. yes.\n\nCould optimize special n=1. Good.\n\nNeed perhaps avoid helper being called for n=1 due to short circuit? `if` is not short-circuit? In Aleph `if` builtin likely lazily evaluates only selected branch? \"if c a b 3 bool/same\" Usually conditional expression evaluates only branch. If it eagerly evaluates, `pow10 - n 2` with n=1 -> pow10 -1 -> if <= -1 0 1 => 1, then 18*1=18, but branch not selected. If eager, still no error because pow10 handles negative returns 1. Actually pow10 <= k 0 -> 1 for negative, so no issue. So even if eager, returns 1 from then. Fine.\n\nPotential issue: body with nested `if` maybe ambiguous but arity fixed. Good.\n\nDo we need use `let`? No.\n\nLet's final.",
+   "code": "fn pow10 k:i64 -> i64\n ex pow10 0 = 1\n ex pow10 3 = 1000\n if <= k 0 1 * 10 pow10 - k 1\n\nfn startsoneends n:i64 -> i64\n doc \"Given a positive integer n, return the count of the numbers of n-digit\\npositive integers that start or end with 1.\"\n ex startsoneends 1 = 1\n ex startsoneends 2 = 18\n ex startsoneends 3 = 180\n if < n 1 0 if == n 1 1 * 18 pow10 - n 2\n"
   }
  },
  "queue": [
