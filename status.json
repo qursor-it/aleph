@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T05:19:38+00:00",
+ "at": "2026-12-08T05:21:43+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 10,
+  "done": 13,
   "total": 156,
-  "first_pass": 8,
-  "final_pass": 10,
+  "first_pass": 11,
+  "final_pass": 13,
   "last": {
-   "problem": "HumanEval_9_rolling_max",
+   "problem": "HumanEval_12_longest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6667,
-   "reasoning_tail": " [] on LHS? `ex rollingmax [] = []` both empty lists, expected type from function signature list i64. Likely okay. But \"Keep its doc and ex lines\" maybe don't add. Extra ex lines allowed? They said keep its header, doc and ex lines; add body and helpers. Extra ex maybe okay but could be considered changing? I'd keep only given ex. For helper, one ex.\n\nWait, does the helper function need a `doc`? No.\n\nOne more subtlety: `let x else (at xs 0) cur` uses `else` keyword/builtin. But `else` is listed as builtin and keyword? Yes. Good.\n\nPotential parse issue: `if (== (len xs) 0) acc (advance (slice xs 1 (len xs)) m (push acc m))` branch `acc` is a parameter list i64; okay. Else branch call.\n\nNow, could `advance` be interpreted as a function name but needs be defined before use? Order free per §1 layout/order free. Good.\n\nNeed answer only code block. Ensure code block language `aleph`. No extra.",
-   "code": "fn rollingmax numbers:list i64 -> list i64\n doc \"From a given list of integers, generate a list of rolling maximum element found until given moment\\nin the sequence.\"\n ex rollingmax [1 2 3 2 3 4 2] = [1 2 3 3 3 4 4]\n if (== (len numbers) 0) (empty i64) (advance numbers (nth numbers 0) (empty i64))\n\nfn advance xs:list i64 cur:i64 acc:list i64 -> list i64\n ex advance [2 3 1] 1 [1] = [1 2 3 3]\n let x else (at xs 0) cur\n let m if (> x cur) x cur\n if (== (len xs) 0) acc (advance (slice xs 1 (len xs)) m (push acc m))\n"
+   "reasoning_tokens": 2354,
+   "reasoning_tail": " if parser's lambda body is an expression with no delimiter, it may parse `neg (len s)` only because `(len s)` is nested; then strings is next token. Fine. In examples `map @inc [1 2 3]`, similar.\n\nHowever, for `filter lam x (> x 0) [-1 0 2]`, lambda body `(> x 0)` then list. So yes.\n\nBut there is a subtlety: `at (sortby lam s (neg (len s)) strings) 0` - the parenthesis after `at` starts grouping. Inside, `sortby` consumes lambda and strings. Then closes. at consumes grouped expression as list and 0. Fine.\n\nCould avoid ambiguity with helper function with ex lines. But helper must have at least one ex. E.g. `fn key s:str -> i64 ex key \"ab\" = -2 neg (len s)` then `at (sortby @key strings) 0`. But no need, more tokens. The task says add helper functions each with at least one ex line; not required to have helper.\n\nNeed make sure no helper. Answer only block. Good.\n\nLet's produce final code.",
+   "code": "fn longest strings:list str -> opt str\n doc \"Out of list of strings, return the longest one. Return the first one in case of multiple\\nstrings of the same length. Return None in case the input list is empty.\"\n ex longest empty str = none str\n ex longest [\"a\" \"b\" \"c\"] = some \"a\"\n ex longest [\"a\" \"bb\" \"ccc\"] = some \"ccc\"\n at (sortby lam s (neg (len s)) strings) 0\n"
   }
  },
  "queue": [
