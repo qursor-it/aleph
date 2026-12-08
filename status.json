@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T12:53:52+00:00",
+ "at": "2026-12-08T12:59:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 122,
+  "done": 123,
   "total": 156,
-  "first_pass": 103,
-  "final_pass": 117,
+  "first_pass": 104,
+  "final_pass": 118,
   "last": {
-   "problem": "HumanEval_127_intersection",
-   "first": "wrong",
+   "problem": "HumanEval_128_prod_signs",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 7517,
-   "reasoning_tail": "`max`... but is there ambiguity: `.a interval1 .a interval2` could parse as `.a (interval1 .a interval2)`? No, because `.a` consumes one expression; the expression after `.a` is `interval1` (an identifier, complete expression). Field access is prefix. Good.\n\nActually wait: in examples `.x p` used. So field access consumes the following expression. `interval1 .a` no. Fine.\n\nLet me reconsider whether `max` might greedily parse. `max` arity 2: arg1 = `.a interval1`. Then arg2 = `.a interval2`. Good.\n\nEverything seems fine. Output canonical order.\n\nOne more: Should I remove extra ex lines that might not be canonical? No, ex lines are part of given? Only intersection ones given; helper ex lines are ours. Fine.\n\nActually F001 \"not in canonical form\" is a warning; the check maybe doesn't fail on warning unless strict. But they said checks fail. To be safe order canonical.\n\nLet me produce final.",
-   "code": "type tup0 a:i64 b:i64\nfn divides n:i64 d:i64 -> bool\n ex divides 9 3 = true\n ex divides 9 4 = false\n == 0 % n d\nfn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 9 2 = true\n ex hasdiv 7 2 = false\n if > d / n d false if divides n d true hasdiv n + d 1\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let lo max .a interval1 .a interval2\n let hi min .b interv"
+   "rounds": 1,
+   "reasoning_tokens": 4502,
+   "reasoning_tail": "= 1\n ex sign neg 4 = -1\n if < s 0 neg 1 if == s 0 0 1\n```\nThen prodsigns:\n```\n if == len arr 0 none i64\n some * fold lam a x + a abs x 0 arr fold lam a x * a sign x 1 arr\n```\nBut helper function name `sign` maybe builtin? Not in list. But `sign`? not. However `prodsigns` can call helper defined later? Layout free. Could define helper after. Each helper needs ex. But adding helper introduces more risk. One-liner is self-contained.\n\nNeed ensure no `doc` line issue: The provided doc line has newline escapes in actual code, we preserve. Use exactly as given:\n```\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n```\nBody indentation one space. Since code block preserves. Correct.\n\nLet's final with code only.",
+   "code": "fn prodsigns arr:list i64 -> opt i64\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n ex prodsigns [1 2 2 -4] = some -9\n ex prodsigns [0 1] = some 0\n ex prodsigns empty i64 = none i64\n if == len arr 0 none i64 some * fold lam a x + a abs x 0 arr fold lam a x * a if < x 0 -1 if == x 0 0 1 1 arr\n"
   }
  },
  "queue": [
