@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T08:15:13+00:00",
+ "at": "2026-12-08T08:20:16+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 143,
+  "done": 147,
   "total": 156,
-  "first_pass": 116,
-  "final_pass": 138,
+  "first_pass": 120,
+  "final_pass": 142,
   "last": {
-   "problem": "HumanEval_150_x_or_y",
+   "problem": "HumanEval_154_cycpattern_check",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1284,
-   "reasoning_tail": ", 2 doesn't divide 7, hasdiv 3 7: 9>7 true -> false. Good.\n\nBut `ex` sides see globals only, and `hasdiv` can call `divides`. Fine. `ex isprime 7` = true.\n\nPotential T005: parameter named `n` in multiple functions okay. Helper `divides` params d n; `hasdiv` params d n; fine.\n\nAlso function names unique and not builtin. `divides`, `hasdiv`, `isprime` not builtins. Good.\n\nCould avoid helpers? but at least one ex line requirement for helper functions. We have.\n\nNeed output only code block. Let's craft.\n\nCheck syntax: top-level `fn divides d:i64 n:i64 -> bool` with ex lines then body. Each ex line starts one space. Body expression one space? Examples show body at one space. doc line one space. ex one space. Good.\n\nOne concern: In Aleph, `if` is an expression with 3 operands: `if c a b`. Fine.\n\nNeed ensure no parentheses issue: `(> (* d d) n)` groups. `(divides d n)` etc. Good.\n\nLet's answer.",
-   "code": "fn divides d:i64 n:i64 -> bool\n ex divides 2 4 = true\n ex divides 3 5 = false\n == (% n d) 0\n\nfn hasdiv d:i64 n:i64 -> bool\n ex hasdiv 2 9 = true\n ex hasdiv 2 7 = false\n if (> (* d d) n) false (if (divides d n) true (hasdiv (+ d 1) n))\n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 7 = true\n ex isprime 15 = false\n if (< n 2) false (not (hasdiv 2 n))\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if (isprime n) x y\n"
+   "reasoning_tokens": 5449,
+   "reasoning_tail": "->bool. In Rust `str::contains(\"\")` returns true. But if we add handling, for empty b true. Might be safer if expected mathematical. But what does original kata expect? Let's search memory: Codewars kata \"Cyclic String\" maybe \"You are given 2 words. You need to return true if the second word or any of its rotations is a substring in the first word.\" Examples as given. Could be from Codewars \"Simple Fun #??\". I recall a Codewars kata \"Cyclic String\" 7 kyu. It may state: \"Both strings consist of lowercase letters, 1 <= a.length, b.length <= 100\" or similar. If so non-empty. The provided examples all non-empty. So no concern. If empty, original constraints likely exclude.\n\nNo network allowed anyway. We shouldn't search.\n\nOne more thought: Could use `contains a (rot cs k n)` but `rot` returns string. Fine.\n\nMaybe `slice` on `list str` from `split` works. Yes.\n\nLet's finalize with block only.",
+   "code": "fn rot cs:list str k:i64 n:i64 -> str\n ex rot (split \"baa\" \"\") 1 3 = \"aab\"\n join (cat (slice cs k n) (slice cs 0 k)) \"\"\n\nfn hasrot a:str cs:list str k:i64 n:i64 -> bool\n ex hasrot \"abab\" (split \"baa\" \"\") 0 3 = true\n if (>= k n) false\n if (contains a (rot cs k n)) true\n hasrot a cs (+ k 1) n\n\nfn cycpatterncheck a:str b:str -> bool\n doc \"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\"\n ex cycpatterncheck \"abcd\" \"abd\" = false\n ex cycpatterncheck \"hello\" \"ell\" = true\n ex cycpatterncheck \"whassup\" \"psus\" = false\n ex cycpatterncheck \"abab\" \"baa\" = true\n ex cycpatterncheck \"efef\" \"eeff\" = false\n ex cycpatterncheck \"himenss\" \"simen\" = true\n let cs split b \"\"\n hasrot a cs 0 (len cs)\n"
   }
  },
  "queue": [
