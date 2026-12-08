@@ -1,11 +1,11 @@
 {
- "at": "2026-12-08T00:50:44+00:00",
+ "at": "2026-12-08T00:52:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-07T21:51:32+01:00",
-   "commit": "bench: E6 confirmation, 156-problem aleph batch arm"
+   "at": "2026-12-08T01:52:34+01:00",
+   "commit": "stashed leftovers of an aborted iteration"
   },
   "current_task": "T-128"
  },
@@ -104,11 +104,11 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous iteration run",
+   "title": "Aleph autonomous compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T00:46:35+00:00",
-   "thinking": "led by the 13000 timeout while in retries. The resume will eventually exhaust retries and record it (if aggregating: each retry cycle 900s timeout means a very long time; with usage.error set, after 5 tries BackendError → arm aborts, not record!). Let me re-read `send`: for retries enumerate (30,60,120,240,None): _send_once; if text return; if not usage.get(\"error\") return empty; if wait is None raise BackendError. So a persistent service error → BackendError → arm stops (exit). An empty answer with rc==0 → recorded as failed. For T-108's problem, opencode returned rc 0 with empty text? T-116 note: \"returned no text from opencode through 10 sends\" — T-116 changed to record as failed. So 162 should be recorded after EMPTY_WAITS retries (3 sends), taking ~3×call time.\n\nBut here the call itself may be hanging (900s). Hmm, 5+ min elapsed. We can wait up to 01:10 (1800s). Let's poll at 00:55.",
-   "last_tool": "bash: sleep 540; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -3 .agent-tmp/t128-aleph-fresh.log; ps -eo pid,etime,args | grep -F 'EXP-002-e",
+   "updated": "2026-12-08T00:52:45+00:00",
+   "thinking": "ne task per run. Small, verified steps beat big unverified ones.\n- The spec is the authority. If it is ambiguous, write a Proposed ADR, decide minimally, continue.\n- Never push, never rewrite git history, never use the network except cargo and the model calls of an experiment run a task asks for, never touch loop/, opencode.json or AGENTS.md.\n- If PROGRESS.md shows you already failed this task in the previous 2 runs, mark it BLOCKED with the reason, commit, and stop.\n- Do not ask questions: nobody is watching. Decide, record the decision, continue. Questions for a person go in the inbox report.\n- The machine is shared with production services: put `timeout` on every command, `timeout 1800` on cargo test, only one cargo test at a time, never `pgrep -f`/`pkill -f`, never docker or services.\n- Before step 4, build the compiler if `target/debug/aleph` is missing: experiment runners need it.\"",
+   "last_tool": "",
    "files_changed": 1
   }
  ]
