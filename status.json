@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:25:27+00:00",
+ "at": "2026-12-08T15:26:31+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 31,
+  "done": 34,
   "total": 156,
-  "first_pass": 25,
-  "final_pass": 30,
+  "first_pass": 28,
+  "final_pass": 33,
   "last": {
-   "problem": "HumanEval_31_is_prime",
+   "problem": "HumanEval_35_max_element",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2084,
-   "reasoning_tail": "ure no blank line issues? Layout free. Use code:\n\n```aleph\nfn divides n:i64 d:i64 -> bool\n ex divides 10 2 = true\n ex divides 9 2 = false\n == (% n d) 0\nfn isprimefrom n:i64 d:i64 -> bool\n ex isprimefrom 9 2 = false\n ex isprimefrom 101 2 = true\n ex isprimefrom 2 2 = true\n if (> d (/ n d)) true (if (divides n d) false (isprimefrom n (+ d 1)))\nfn isprime n:i64 -> bool\n doc \"...\"\n ex...\n if (< n 2) false (isprimefrom n 2)\n```\n\nWait body order: In Aleph function body, `ex` lines, then let/do/if c E*, one result E. The syntax \"let/do/if c E (return E if c)*\" maybe multiple conditional statements? Actually examples have multiple `do` and final. Here just if. Fine.\n\nDo helper ex lines see global fn `divides` before definition? The order free, ex sides see globals only, likely all globals regardless order. Fine.\n\nPotential conflict: `isprime` maybe name built-in? Not in list. Good.\n\nLet's output.",
-   "code": "fn divides n:i64 d:i64 -> bool\n ex divides 10 2 = true\n ex divides 9 2 = false\n == (% n d) 0\n\nfn isprimefrom n:i64 d:i64 -> bool\n ex isprimefrom 9 2 = false\n ex isprimefrom 101 2 = true\n ex isprimefrom 2 2 = true\n if (> d (/ n d)) true (if (divides n d) false (isprimefrom n (+ d 1)))\n\nfn isprime n:i64 -> bool\n doc \"Return true if a given number is prime, and false otherwise.\"\n ex isprime 6 = false\n ex isprime 101 = true\n ex isprime 11 = true\n ex isprime 13441 = true\n ex isprime 61 = true\n ex isprime 4 = false\n ex isprime 1 = false\n if (< n 2) false (isprimefrom n 2)\n"
+   "reasoning_tokens": 233,
+   "reasoning_tail": "The task: write Aleph function maxelement returning max element. Need body plus helpers with ex. Keep header, doc, ex. Answer code only in aleph block.\n\nCan implement with fold lam a x (max a x) first element. Need first element: nth l 0. Use fold.\n\nfn maxelement l:list i64 -> i64\n doc \"...\"\n ex ...\n fold lam a x (max a x) (nth l 0) l\n\nCheck fold signature (B,A->B),B,list A->B. Yes. nth list T,i64->T.\n\nCould add helper with ex? Not required. \"add the body and any helper functions (each with at least one ex line)\" — helpers optional. Keep simple.\n\nNeed canonical no parens? fold lam a x (max a x) (nth l 0) l — lambda binder body max a x presumably extends? Syntax `lam x.. E` with arity 1 for map/filter/sortby, 2 for fold/map2. So `lam a x (max a x)` fine.\n\nAnswer only code.",
+   "code": "fn maxelement l:list i64 -> i64\n doc \"Return maximum element in the list.\"\n ex maxelement [1 2 3] = 3\n ex maxelement [5 3 -5 2 -3 3 9 0 123 1 -10] = 123\n fold lam a x (max a x) (nth l 0) l\n"
   }
  },
  "queue": [
