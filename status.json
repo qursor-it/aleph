@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T17:36:14+00:00",
+ "at": "2026-12-08T17:41:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 131,
+  "done": 135,
   "total": 156,
-  "first_pass": 106,
-  "final_pass": 126,
+  "first_pass": 109,
+  "final_pass": 130,
   "last": {
-   "problem": "HumanEval_136_largest_smallest_integers",
+   "problem": "HumanEval_141_file_name_check",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3529,
-   "reasoning_tail": " You cannot use `neg` as a let binder (ident vs keyword). T005? It says keywords include neg. So `let neg` would be invalid lexical. Similarly `pos` not keyword. Use `negv` or `lo`. Let's name `let a fold ...`, `let b fold ...`. Fine. Use `let a`, `let b`. But `a` and `b` are field names and local names? Allowed; `a`/`b` not reserved. T005: params/lets/binders may not reuse a param/local/fn/ctor/builtin name. `a`/`b` not in function param (`lst`). Helpers use acc/x. Good.\n\nBut main function has doc/ex. local `a`, `b` no conflict with fields? Field names not necessarily global names? No issue.\n\nCould use `let ne`, `let po` to avoid confusion. Either.\n\nWait `a` is a field name of tup0, and maybe record field names not in same namespace as locals; but T005 says may not reuse a param/local/fn/ctor/builtin name, not field. Fine. `a` okay. But field access uses `.a`, no conflict.\n\nLet's final.",
-   "code": "type tup0 a:opt i64 b:opt i64\nfn largestsmallestintegers lst:list i64 -> tup0\n doc \"Create a function that returns a tuple (a, b), where 'a' is\\nthe largest of negative integers, and 'b' is the smallest\\nof positive integers in a list.\\nIf there is no negative or positive integers, return them as None.\\n\\nExamples:\"\n ex largestsmallestintegers [2 4 1 3 5 7] = tup0 none i64 some 1\n ex largestsmallestintegers empty i64 = tup0 none i64 none i64\n ex largestsmallestintegers [0] = tup0 none i64 none i64\n let a fold @negstep (none i64) lst\n let b fold @posstep (none i64) lst\n tup0 a b\nfn negstep acc:opt i64 x:i64 -> opt i64\n ex negstep (some -5) -2 = some -2\n ex negstep (some -5) 3 = some -5\n if (< x 0) (match acc some b (some (max b x)) none (some x)) acc\nfn posstep acc:opt i64 x:i64 -> opt i64\n ex posstep (some 5) 2 = some 2\n ex posstep none i64 4 = some 4\n if (> x 0) (match acc some b (some (min b x)) none (some x)) acc\n"
+   "reasoning_tokens": 6633,
+   "reasoning_tail": "won't violate \"Keep its header\". Good.\n\nYet there is a potential issue: top-level canonical order may require `fn` in some order? But order free. Fine.\n\nLet's maybe put helpers after `filenamecheck` because the exact header is most important and Aleph examples might define a function then main. But no forward ref shown. Hmm.\n\nConsider the compiler's name resolution: It likely parses all items, collects fn signatures, then checks bodies. So forward refs okay. In a typical single-pass compiler maybe not. But Aleph has explicit signatures, so even if one-pass can collect. Since it needs `@f` and fnrefs maybe global. I'd lean helpers before to avoid reliance. The instruction doesn't prohibit. We'll do helpers before.\n\nBut one more thing: `ex` sides see globals only, and each helper's ex runs globals. If helpers before `filenamecheck`, no issue. If `filenamecheck` after, no issue.\n\nNow final.",
+   "code": "fn isdigit c:str -> bool\n ex isdigit \"5\" = true\n ex isdigit \"a\" = false\n contains \"0123456789\" c\n\nfn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"1\" = false\n or (contains \"abcdefghijklmnopqrstuvwxyz\" c) (contains \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\" c)\n\nfn firstchar s:str -> str\n ex firstchar \"abc\" = \"a\"\n ex firstchar \"\" = \"\"\n else (at (split s \"\") 0) \"\"\n\nfn digitcount s:str -> i64\n ex digitcount \"a1b2c3\" = 3\n ex digitcount \"abc\" = 0\n len (filter @isdigit (split s \"\"))\n\nfn allowedext e:str -> bool\n ex allowedext \"txt\" = true\n ex allowedext \"pdf\" = false\n or (== e \"txt\") (or (== e \"exe\") (== e \"dll\"))\n\nfn filenamecheck filename:str -> str\n doc \"Create a function which takes a string representing a file's name, and returns\\n'Yes' if the the file's name is valid, and returns 'No' otherwise.\\nA file's name is considered to be valid if and only if all the following conditions\\nare met:\\n- There should not be more than three digits ('0'-'9') in the file's name.\\n- The file's name contains exactly one dot '.'\\n- The substring before the dot should not be empty, and it starts with a letter from\\nthe latin alphapet ('a'-'z' and 'A'-'Z').\\n- The substring afte"
   }
  },
  "queue": [
