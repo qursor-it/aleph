@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T17:23:04+00:00",
+ "at": "2026-12-08T17:28:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 123,
+  "done": 126,
   "total": 156,
-  "first_pass": 101,
-  "final_pass": 119,
+  "first_pass": 103,
+  "final_pass": 121,
   "last": {
-   "problem": "HumanEval_128_prod_signs",
+   "problem": "HumanEval_131_digits",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5124,
-   "reasoning_tail": "nsider line starting with one space. Good.\n\nWould parentheses at beginning of body line confuse? no.\n\nLet's maybe use helper to reduce nesting and make ex lines. But no need.\n\nOne risk: The `abs` builtin might conflict with `abs` on i64 and `lam x` inference for `map` when map's A from arr list i64. Should be okay, as examples use `map lam x (* x 3) [3]`.\n\nAnother risk: `fold` lambda `a` accumulator and `x` element; `sgn` no. nested if.\n\nLet's test with examples:\narr=[] len 0 => none i64.\narr=[0 1] len 2 => sum map abs => 0+1=1. fold: start 1; x=0 if <0 false, if ==0 0 => *1 0=0; x=1 => sign 1 => 0. some 0.\narr=[1 2 2 -4] sum abs 9. fold signs: 1*1=1, *1=1, *1=1, *-1=-1. product -1 => some -9. Good.\n\nNeed maybe \"sum of magnitudes\" for i64 min value overflow? abs min overflows R001? Not relevant.\n\nCould use `if` compare len vs 0. Fine.\n\nThe answer should only block. Let's ensure no prose.",
-   "code": "fn prodsigns arr:list i64 -> opt i64\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n ex prodsigns [1 2 2 -4] = some -9\n ex prodsigns [0 1] = some 0\n ex prodsigns empty i64 = none i64\n if (== (len arr) 0) (none i64) (some (* (sum (map lam x (abs x) arr)) (fold lam a x (* a (if (< x 0) -1 (if (== x 0) 0 1))) 1 arr)))\n"
+   "reasoning_tokens": 4757,
+   "reasoning_tail": "maybe avoid evaluating recursion arguments when n=0, but if is lazy. Fine.\n\nLet's think if `digitprod` helper's ex lines include `ex digitprod 11 0 = 1` works: It calls recursion. yes.\n\nPotential problem: Aleph `ex` lines are \"unless main/effectful\" and helper is pure. Fine.\n\nPotential problem: `ex digits 235 = 15` checks digits. Fine.\n\nPotential issue: `digits` is positive integer but \"Given a positive integer n\" maybe n could be 0? Our function returns 0. Good.\n\nNow, could the checker complain about local `next` because \"next\" maybe a keyword? Keywords list: fn type use let do ex doc if try some none ok err else has isok empty nil true false and or not neg match lam. `next` not keyword. `d` not.\n\nCould `acc` be builtin? No.\n\nCould `digitprod` be a ctor? no.\n\nNo use declarations needed.\n\nI think final answer only code block. The instructions from system say answer with code only. Final.",
+   "code": "fn digits n:i64 -> i64\n doc \"Given a positive integer n, return the product of the odd digits.\\nReturn 0 if all digits are even.\\nFor example:\"\n ex digits 1 = 1\n ex digits 4 = 0\n ex digits 235 = 15\n digitprod n 0\n\nfn digitprod n:i64 acc:i64 -> i64\n ex digitprod 1 0 = 1\n ex digitprod 4 0 = 0\n ex digitprod 11 0 = 1\n ex digitprod 235 0 = 15\n let d (% n 10)\n let next (if (== (% d 2) 0) acc (if (== acc 0) d (* acc d)))\n if (== n 0) acc (digitprod (/ n 10) next)\n"
   }
  },
  "queue": [
