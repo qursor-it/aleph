@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T10:37:22+00:00",
+ "at": "2026-12-08T10:42:28+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 23,
+  "done": 29,
   "total": 156,
-  "first_pass": 19,
-  "final_pass": 21,
+  "first_pass": 24,
+  "final_pass": 27,
   "last": {
-   "problem": "HumanEval_23_strlen",
+   "problem": "HumanEval_29_filter_by_prefix",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 222,
-   "reasoning_tail": "The task: implement strlen using len builtin. \"Return length of given string\", ex strlen \"\" = 0, ex strlen \"abc\" = 3. Answer code only.\n\nNeed to keep header, doc and ex lines; add body. Simple: `len string`.\n\nBut T005: params may not reuse builtin names? \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" Wait, param named `string` — is `string` a builtin? Builtins list: str is a type, not a name. No builtin function named `string`. So `string` is fine. But hmm, does it conflict? No.\n\nBody: `len string`.\n\nEach helper function with at least one ex line — no helpers needed.\n\nAnswer in one aleph block.\n\nCheck canonical: doc line, ex lines, result line. Output:\n\n```\nfn strlen string:str -> i64\n doc \"Return length of given string\"\n ex strlen \"\" = 0\n ex strlen \"abc\" = 3\n len string\n```",
-   "code": "fn strlen string:str -> i64\n doc \"Return length of given string\"\n ex strlen \"\" = 0\n ex strlen \"abc\" = 3\n len string\n"
+   "reasoning_tokens": 477,
+   "reasoning_tail": "> x 0 [-1 0 2]`: lambda body `> x 0 [-1 0 2]`? That would be wrong. Actually `>` takes 2 args, so body is `> x 0`, then remaining `[-1 0 2]` is filter's second arg. So arity-driven parsing.\n\nFor `filter lam s starts s prefix strings`: lambda body `starts s prefix` consumes two args, then strings remains as filter's list. Good.\n\nBut need maybe helper not needed. Task says add body and any helper functions (each with at least one ex line). No helper needed.\n\nNeed keep header, doc, ex lines. Answer only code block.\n\nCheck ex `filterbyprefix empty str \"a\" = empty str`. Fine, `empty str` expression. But note T005? Params names strings, prefix; `s` binder not conflicting. `starts` builtin, `filter` builtin. Fine.\n\nPotential issue canonical? The given doc/ex preserved exactly.\n\nReturn list. Body one line `filter lam s starts s prefix strings`.\n\nNeed output only ```aleph ...```. Ensure no extra.",
+   "code": "fn filterbyprefix strings:list str prefix:str -> list str\n doc \"Filter an input list of strings only for ones that start with a given prefix.\"\n ex filterbyprefix empty str \"a\" = empty str\n ex filterbyprefix [\"abc\" \"bcd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"array\"]\n filter lam s starts s prefix strings\n"
   }
  },
  "queue": [
