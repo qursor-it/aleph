@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T01:35:29+00:00",
+ "at": "2026-12-08T01:40:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-129"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "python",
+  "spec": "llms.txt",
+  "rep": "1",
+  "out": "experiments/results/EXP-002-e6-156-python-batch.jsonl",
+  "done": 10,
+  "total": 156,
+  "first_pass": 10,
+  "final_pass": 10,
+  "last": {
+   "problem": "HumanEval_9_rolling_max",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 72,
+   "reasoning_tail": "Need answer code only. Implement.\n\ndef rolling_max(numbers):\n    result=[]\n    current_max=None\n    for n in numbers:\n        if current_max is None or n>current_max:\n            current_max=n\n        result.append(current_max)\n    return result\n\nFor empty returns []. Good. Type List[int]. Could use -inf. Answer only.",
+   "code": "from typing import List, Tuple\n\n\ndef rolling_max(numbers: List[int]) -> List[int]:\n    \"\"\" From a given list of integers, generate a list of rolling maximum element found until given moment\n    in the sequence.\n    >>> rolling_max([1, 2, 3, 2, 3, 4, 2])\n    [1, 2, 3, 3, 3, 4, 4]\n    \"\"\"\n    result = []\n    current_max = None\n    for number in numbers:\n        if current_max is None or number > current_max:\n            current_max = number\n        result.append(current_max)\n    return result\n"
+  }
+ },
  "queue": [
   {
    "id": "T-129",
@@ -87,10 +106,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T01:29:30+00:00",
-   "thinking": "The cli suite passes alone (54 tests). So the failure was a flake when running all suites in parallel (probably resource contention: the tlon self tests compile C, cli tests build native code, etc.). I must not weaken tests. Let me identify which test failed to know if it's flaky or real. The failure output wasn't captured. Let me rerun `cargo test --all` to see if it reproduces. It's expensive (~2 min). Run with output saved, and capture the failing test name.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tee <percorso> | grep -E \"^(test result|error)|FAILED|failures:\" ; echo \"EXIT:${PIPESTATUS[0]}\"",
-   "files_changed": 0
+   "updated": "2026-12-08T01:37:59+00:00",
+   "thinking": "Command confirmed. Launching T-129 (Python batch arm, 156 problems, ~30-60 min expected), one run at a time, log captured.",
+   "last_tool": "bash: mkdir -p .agent-tmp && timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang python --rep 1 --batch 10 --overhead 8623 --out experiments/results/EXP-0",
+   "files_changed": 1
   }
  ]
 }
