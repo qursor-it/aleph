@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T14:58:00+00:00",
+ "at": "2026-12-08T15:03:05+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,11 +15,19 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 0,
+  "done": 2,
   "total": 156,
-  "first_pass": 0,
-  "final_pass": 0,
-  "last": null
+  "first_pass": 1,
+  "final_pass": 2,
+  "last": {
+   "problem": "HumanEval_1_separate_paren_groups",
+   "first": "no-compile",
+   "final": "pass",
+   "rounds": 3,
+   "reasoning_tokens": 21549,
+   "reasoning_tail": "on `(== (len cs) 0)` and second arg `acc` and third arg `(if ...)` is accepted. Yes.\n\nNow, maybe line 3 `let c else (at cs 0) \"\"` could have issues because `let` body lines are line-based. It is one line. Good.\n\nPotential issue: `let cur2 push cur c` one line. Good.\n\nPotential issue: `let depth2 (- depth 1)` one line. Good.\n\nNow, what about doc string line very long one line; okay.\n\nNeed maybe main function ex line includes expected list; okay.\n\nLet's final. But let's ensure no semicolon. Use code block only.\n\nWait, one more thought: P002 \"expected 3 found 1\" at line6 could be from `if` being parsed as a guard with 2 args? But now on one line with 3 args. Should be okay.\n\nHowever, maybe the language's body grammar *requires* each `if c E` guard as separate line; but a 3-arg if expression on one line is fine. Examples show `if (< n 2) n (...)` as final expression. Good.\n\nLet's final code.",
+   "code": "fn collectgroups cs:list str cur:list str depth:i64 acc:list str -> list str\n ex collectgroups [\"(\" \")\"] [] 0 [] = [\"()\"]\n let c else (at cs 0) \"\"\n let cur2 push cur c\n let depth2 (- depth 1)\n if (== (len cs) 0) acc (if (== c \" \") (collectgroups (slice cs 1 (len cs)) cur depth acc) (if (== c \"(\") (collectgroups (slice cs 1 (len cs)) cur2 (+ depth 1) acc) (if (== depth2 0) (collectgroups (slice cs 1 (len cs)) [] 0 (push acc (join cur2 \"\"))) (collectgroups (slice cs 1 (len cs)) cur2 depth2 acc))))\n\nfn separateparengroups parenstring:str -> list str\n doc \"Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\\nseparate those group into separate strings and return the list of those.\\nSeparate groups are balanced (each open brace is properly closed) and not nested within each other\\nIgnore any spaces in the input string.\"\n ex separateparengroups \"( ) (( )) (( )( ))\" = [\"()\" \"(())\" \"(()())\"]\n collectgroups (filter lam c (!= c \" \") (split parenstring \"\")) [] 0 []\n"
+  }
  },
  "queue": [
   {
@@ -94,10 +102,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T14:56:19+00:00",
-   "thinking": "Launching the T-112 run in the background (resumable, locked, timeout 13000).",
-   "last_tool": "bash: mkdir -p .agent-tmp && nohup timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --rep 3 --llms experiments/devprobe/llms-parens2.txt --overhe",
-   "files_changed": 0
+   "updated": "2026-12-08T15:02:17+00:00",
+   "thinking": "Adoption counter reproduces the published rep-1/rep-2 numbers exactly. Now polling the run.",
+   "last_tool": "bash: sleep 600; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -2 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || echo",
+   "files_changed": 3
   }
  ]
 }
