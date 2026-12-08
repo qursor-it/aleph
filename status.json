@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:25:19+00:00",
+ "at": "2026-12-08T16:27:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 87,
+  "done": 88,
   "total": 156,
   "first_pass": 75,
-  "final_pass": 85,
+  "final_pass": 86,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
-   "first": "wrong",
+   "problem": "HumanEval_91_is_bored",
+   "first": "no-compile",
    "final": "pass",
    "rounds": 2,
-   "reasoning_tokens": 3746,
-   "reasoning_tail": "anywhere else. Use exact doc line as provided. They gave canonical output for original, so we'll use same but with second `sort lst`.\n\nLet's verify examples:\n- [1 2 3 4 5]: sort -> [1 2 3 4 5], m=1, filter >1 -> [2 3 4 5], at 0 -> some 2.\n- [5 1 4 3 2]: sort -> [1 2 3 4 5], m=1, filter >1 -> [2 3 4 5], at 0 -> some 2.\n- empty: sort empty -> empty, at 0 -> none, match none arm -> none i64.\n- [1 1]: sort -> [1 1], m=1, filter >1 -> empty, at 0 -> none. Match some m arm returns none i64 (at returns opt i64). Good.\n\nPotential duplicate [1 1 2] -> sort [1 1 2], m=1 filter >1 => [2], at 0 -> some 2. Good.\n\nNeed answer complete code one block nothing else. Use canonical. Ensure no F001 due to parentheses absent. The canonical output from failed line exactly no parens. Our new line no parens. We need ensure the `ex` lines are canonical? The given ex lines likely already canonical.\n\nLet's output.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n match at sort lst 0 some m at filter lam x > x m sort lst 0 none none i64\n"
+   "reasoning_tokens": 13401,
+   "reasoning_tail": "1, so `fields` argument is `trim x`. Yes. Good.\n\nParse `if == else at ws 0 \"\" \"I\" 1 0`: if arity 3. Condition `== else at ws 0 \"\" \"I\"`: `==` arity 2, first arg `else at ws 0 \"\"` (else arity 2: first `at ws 0`, second \"\"), second \"I\". Then true 1 false 0. Good.\n\nNow, type checking `at ws 0`: at signature list T,i64->opt T. ws:list str, so opt str. `else` default \"\" str. `==` str,str. Good.\n\nOne question: `fields trim x` inner `trim x` returns str; fields->list str. Good.\n\nNow, is `empty str` accepted as an expression? Builtin `empty T` where T type. In examples `empty i64`. Yes.\n\nNow, canonical F001 may also complain about function order with dependencies? The diagnostic canonical is authoritative; we match it. But we changed `empty list str` to `empty str`, canonical generated for corrected code should still be same shape. Good.\n\nNeed final only code block. No extra prose. Let's produce.",
+   "code": "fn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n let sents splitall splitall split s \".\" \"?\" \"!\"\n fold lam acc x + acc score x 0 sents\nfn score x:str -> i64\n ex score \"I am bored\" = 1\n ex score \"We I\" = 0\n let ws fields trim x\n if == else at ws 0 \"\" \"I\" 1 0\nfn splitall xs:list str sep:str -> list str\n ex splitall [\"a.b\" \"c\"] \".\" = [\"a\" \"b\" \"c\"]\n fold lam acc x cat acc split x sep empty str xs\n"
   }
  },
  "queue": [
