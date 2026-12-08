@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T13:04:13+00:00",
+ "at": "2026-12-08T13:07:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 126,
+  "done": 127,
   "total": 156,
-  "first_pass": 106,
-  "final_pass": 121,
+  "first_pass": 107,
+  "final_pass": 122,
   "last": {
-   "problem": "HumanEval_131_digits",
+   "problem": "HumanEval_132_is_nested",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 12159,
-   "reasoning_tail": "I should maybe consider that the function name `digits` might conflict with `d` local? No. Does T005 forbid a let named `d` because a param/function/ctor/builtin name? `d` not. `p` not. Good.\n\nOne more thought: The spec says body `let` inferred. `let p digits / n 10`: The argument `/ n 10` is an expression; but could parser parse `digits` with arity 1, then `/ n 10` as an operator expression applied to result? No, because `digits` expects one arg, so parser consumes the next expression `/ n 10` as its argument. Good. Similar to `map @inc [1 2 3]` where `@inc` then list. Fine.\n\nI'll output.\n\nHowever, let me revisit the exact grammar for guard: \"Body: <=1 `doc`, `ex E = E`+ (E001; unless `main`/effectful), `let`/`do`/`if c E` (return E if c)*, one result `E`.\" So our first line is `if c E` with c = `< n 10` and E = `* n % n 2`. This returns E if c. Good. It is allowed. Great.\n\nLet's final.",
-   "code": "fn digits n:i64 -> i64\n doc \"Given a positive integer n, return the product of the odd digits.\\nReturn 0 if all digits are even.\\nFor example:\"\n ex digits 1 = 1\n ex digits 4 = 0\n ex digits 235 = 15\n if < n 10 * n % n 2\n let d % n 10\n let p digits / n 10\n if == % d 2 1 if == p 0 d * p d p\n"
+   "reasoning_tokens": 11848,
+   "reasoning_tail": "add ex for helper with string of two opens and two closes? not necessary. But at least one.\n\nNow, could there be a problem with `ex secondopen [\"[\" \"]\"] = none i64` because `none i64` is explicit but the function return type maybe expected `opt i64`; fine.\n\nNow, final.\n\nWait, there is one possible issue: In `secondopen`, the first line `let first else index chars \"[\" -1` where the default is `-1`. If `index` returns `some 0`, else returns 0. If it returns `some -1`? Index never negative. Good.\n\nNow, if there is no open, first=-1, early return. If the first open is at index 0, rest slice from 1. Good.\n\nNow, if second open not found, second=-1, early return. Good.\n\nNow, maybe `slice chars + first 1 len chars` when first=-1 would be clamps; but we return before. Good.\n\nNow, `len filter lam c == c \"]\" rest`: if rest empty, filter [] -> [], len 0. Good.\n\nNow final code.\n\nLet's produce answer.",
+   "code": "fn isnested string:str -> bool\n doc \"Create a function that takes a string as input which contains only square brackets.\\nThe function should return True if and only if there is a valid subsequence of brackets\\nwhere at least one bracket in the subsequence is nested.\"\n ex isnested \"[[]]\" = true\n ex isnested \"[]]]]]]][[[[[]\" = false\n ex isnested \"[][]\" = false\n ex isnested \"[]\" = false\n ex isnested \"[[][]]\" = true\n ex isnested \"[[]][[\" = true\n let chars split string \"\"\n let second else secondopen chars -1\n if < second 0 false\n let rest slice chars + second 1 len chars\n >= len filter lam c == c \"]\" rest 2\n\nfn secondopen chars:list str -> opt i64\n ex secondopen [\"[\" \"]\"] = none i64\n ex secondopen [\"[\" \"[\" \"]\"] = some 1\n ex secondopen [] = none i64\n let first else index chars \"[\" -1\n if < first 0 none i64\n let rest slice chars + first 1 len chars\n let second else index rest \"[\" -1\n if < second 0 none i64\n some + + first 1 second\n"
   }
  },
  "queue": [
