@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T18:08:51+00:00",
+ "at": "2026-12-08T18:14:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -102,9 +102,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T17:53:59+00:00",
-   "thinking": "145 at 17:53. Remaining 11. Timeout ends 18:32. At ~100 s/session, 11 ≈ 18 min → ~18:12. Should finish.\n\nPoll 15 min.",
-   "last_tool": "bash: sleep 900; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -2 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || echo",
+   "updated": "2026-12-08T18:09:10+00:00",
+   "thinking": "154 at 18:09. Two left: likely 162_string_to_md5 and 163_generate_integers (the known slow/error ones). Timeout ends ~18:32. md5 may take ~800-1100s (13-18 min) if it errors empty answer; 163 usually passes. So it might just finish or be cut. Poll 10 min.",
+   "last_tool": "bash: sleep 600; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -2 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || echo",
    "files_changed": 3
   }
  ]
