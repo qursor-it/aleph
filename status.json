@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T13:41:25+00:00",
+ "at": "2026-12-08T13:46:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -102,9 +102,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T13:32:23+00:00",
-   "thinking": "145 in 201 min; remaining 11 → ~20 min. ETA ~13:52. Poll 10 min.",
-   "last_tool": "bash: sleep 600; wc -l experiments/results/EXP-002-full-base-r3.jsonl; tail -1 .agent-tmp/t111-base-r3.log; date -u; ps -o pid,etime -p 179229 2>/dev/null || echo finished",
+   "updated": "2026-12-08T13:42:52+00:00",
+   "thinking": "152 in 211.7 min; remaining 4 → ~7 min. Poll 8 min.",
+   "last_tool": "bash: sleep 480; wc -l experiments/results/EXP-002-full-base-r3.jsonl; tail -3 .agent-tmp/t111-base-r3.log; date -u; ps -o pid,etime -p 179229 2>/dev/null || echo finished",
    "files_changed": 1
   }
  ]
