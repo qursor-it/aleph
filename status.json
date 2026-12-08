@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:13:09+00:00",
+ "at": "2026-12-08T16:18:12+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 74,
+  "done": 80,
   "total": 156,
-  "first_pass": 64,
-  "final_pass": 72,
+  "first_pass": 69,
+  "final_pass": 78,
   "last": {
-   "problem": "HumanEval_77_iscube",
+   "problem": "HumanEval_83_starts_one_ends",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 15275,
-   "reasoning_tail": " 180 = false\n if (< a 0) (iscubeneg a) (iscubepos a)\n```\n\nHelper before or after. I will place helpers before iscube. But perhaps the instruction \"Complete the function below\" means the final code should start with `fn iscube`. Hmm. The answer is evaluated by a runner that likely just compiles whatever. The desired output maybe includes the given function in same position? No strict. To be safer w.r.t. forward references, helpers before. Let me examine spec \"Top-level items and canonical order\" maybe item order requires `use`, `type`, `fn`? It lists items but canonical order might sort by name? Actually \"Top-level items and canonical order\" could mean item order canonical: use first, type, fn? If I put helpers before iscube, still uses none, types none, fns. Within fns maybe canonical order alphabetical? Unknown. Layout/order free means it doesn't matter semantically. Fine.\n\nLet's final.",
-   "code": "fn cubeval n:i64 -> i64\n ex cubeval 3 = 27\n ex cubeval -2 = -8\n * (* n n) n\n\nfn cubfirst lo:i64 hi:i64 n:i64 -> i64\n ex cubfirst 0 10 8 = 3\n ex cubfirst 0 10 27 = 4\n let mid (/ (+ lo hi) 2)\n if (== lo hi) lo (if (<= (cubeval mid) n) (cubfirst (+ mid 1) hi n) (cubfirst lo mid n))\n\nfn cubfirstneg lo:i64 hi:i64 a:i64 -> i64\n ex cubfirstneg -10 -1 -8 = -2\n ex cubfirstneg -10 -1 -9 = -2\n let mid (+ lo (/ (- hi lo) 2))\n if (== lo hi) lo (if (>= (cubeval mid) a) (cubfirstneg lo mid a) (cubfirstneg (+ mid 1) hi a))\n\nfn iscubepos n:i64 -> bool\n ex iscubepos 8 = true\n ex iscubepos 9 = false\n ex iscubepos 0 = true\n let r (- (cubfirst 0 2097151 n) 1)\n or (== (cubeval r) n) (== (cubeval (+ r 1)) n)\n\nfn iscubeneg a:i64 -> bool\n ex iscubeneg -8 = true\n ex iscubeneg -9 = false\n let k (cubfirstneg -2097152 -1 a)\n == (cubeval k) a\n\nfn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n if (< a 0) (iscubeneg a) (iscubepos a)\n"
+   "reasoning_tokens": 1593,
+   "reasoning_tail": "\nCould there be T005 name reuse? `n`, `k` distinct.\n\nLet's make sure no `ex` for negative or n=0. n positive.\n\nThe expected answer likely just function. Need output code. Let's produce concise.\n\nWait: Could there be a hidden requirement that helper functions each have at least one ex line, but main function's ex lines keep? We add.\n\nMaybe formula using 18 * 10^(n-2). For n=1 branch. Let's verify count for n=1: positive integers 1-digit = 1..9; start or end with 1 -> only 1. Good.\n\nn=2: numbers 10-99. Start 1: 10-19 (10). End 1: 11,21,31,41,51,61,71,81,91 (9). Intersection 11 (1). Union 18. Formula 18. Good.\n\nn=3: start 1: 100-199 (100); end 1: 101,111,...991: 9*10=90; intersection both: 101,111,...191: 10; union 180. Formula 18*10=180. Good.\n\nPotential issue formula for n large: recursion pow10 maybe depth n. fine.\n\nCould optimize closed form? No exponent operator. Fine.\n\nNeed code only.",
+   "code": "fn pow10 k:i64 -> i64\n ex pow10 0 = 1\n ex pow10 2 = 100\n if (== k 0) 1 (* 10 (pow10 (- k 1)))\n\nfn startsoneends n:i64 -> i64\n doc \"Given a positive integer n, return the count of the numbers of n-digit\\npositive integers that start or end with 1.\"\n ex startsoneends 1 = 1\n ex startsoneends 2 = 18\n ex startsoneends 3 = 180\n if (== n 1) 1 (* 18 (pow10 (- n 2)))\n"
   }
  },
  "queue": [
@@ -102,9 +102,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T15:53:28+00:00",
-   "thinking": "57 at 15:53 (57 min) ≈ 60 s/session → finish ~17:33 UTC. Good.\n\nWhile waiting, think about what else T-112 requires: \"Inbox report: n, pass@1, final, median and mean reasoning, tokens/solved (raw in + out + reasoning), sessions using parentheses.\" Plus pooled table with bootstrap. The report tool gives all.\n\nBlog? AGENTS.md says write a blog post when something worth telling. The pooled result may be a story (\"parentesi: tre repliche dicono...\"). Wait for numbers. If the pooled result is a clear null/negative, that's a decision point for the owner (adopt or stop). A blog post may be warranted. Let's see.\n\nAlso new tasks discovered? Possibly none. T-132 remains.\n\nAlso the experiment card: T-112 doesn't say to append outcome to a card. It's EXP-002 confirmation. Maybe append to a card? The task doesn't ask. PROGRESS + inbox suffice.\n\nWait for run. Poll again 20 min.",
-   "last_tool": "bash: sleep 1200; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -1 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || ech",
+   "updated": "2026-12-08T16:13:36+00:00",
+   "thinking": "75 at 16:13 → 77 min for 75 ≈ 62 s/session; remaining 81 → ~84 min → finish ~17:37 UTC. On track.\n\nPoll 25 min.",
+   "last_tool": "bash: sleep 1500; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -1 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || ech",
    "files_changed": 3
   }
  ]
