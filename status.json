@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T10:52:41+00:00",
+ "at": "2026-12-08T10:57:47+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 36,
+  "done": 43,
   "total": 156,
-  "first_pass": 30,
-  "final_pass": 34,
+  "first_pass": 37,
+  "final_pass": 41,
   "last": {
-   "problem": "HumanEval_37_sort_even",
+   "problem": "HumanEval_45_triangle_area",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3655,
-   "reasoning_tail": " `i` as binder and then if body includes `range 0 len l` as part of false branch because `nth l i range` maybe `nth l (i range...)`? But `i` is a variable, not function, so cannot take args. The parser uses arity only for function identifiers and constructors, not variables? It parses application by known arities. So `nth l i` then next expression range is separate. Good.\n\nNo parentheses.\n\nCould maybe use `at` instead of `nth` to avoid trap, but range ensures no out-of-range. `nth` valid. Good.\n\nDo we need `doc` text escaped as in prompt? The prompt uses `\\n` within actual text. In final code, I'll write `doc \"This function takes a list l and returns a list l' such that\\nl' is identical to l in the odd indicies, while its values at the even indicies are equal\\nto the values of the even indicies of l, but sorted.\"` exactly. Note line break in prompt after `such that\\n`. Keep.\n\nOkay final.",
-   "code": "fn sorteven l:list i64 -> list i64\n doc \"This function takes a list l and returns a list l' such that\\nl' is identical to l in the odd indicies, while its values at the even indicies are equal\\nto the values of the even indicies of l, but sorted.\"\n ex sorteven [1 2 3] = [1 2 3]\n ex sorteven [5 6 3 4] = [3 6 5 4]\n let ev sort map lam j nth l j filter lam i == % i 2 0 range 0 len l\n map lam i if == % i 2 0 nth ev / i 2 nth l i range 0 len l\n"
+   "reasoning_tokens": 411,
+   "reasoning_tail": "refix: `* tof * a h 0.5`? * takes 2 same numeric. `tof * a h` is f64, 0.5 f64. Works. Or ` / tof * a h 2.0`.\n\nNeed keep doc and ex exact. No helper needed. Output code block only. Ensure `ex trianglearea 5 3 = 7.5` expected f64 show maybe equality. Fine.\n\nNeed consider a*h overflow? not relevant. Complete function:\n\nfn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n * tof * a h 0.5\n\nCheck parser: expression `* tof * a h 0.5`: operator prefix? Aleph uses no parentheses, arity from signatures. Builtin multiplication operator `*` infix? Examples `+ n 1`, `* x 3`, so prefix `* expr expr`. `* tof * a h 0.5` parse: `tof` takes 1 arg `* a h`, then `*` outer with args `tof ...` and `0.5`. Yes.\n\nCould also ` / tof * a h 2.0`. Good.\n\nNeed \"Answer with complete code in one ```aleph block and nothing else.\" So just block.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n * tof * a h 0.5\n"
   }
  },
  "queue": [
