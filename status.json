@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T07:12:44+00:00",
+ "at": "2026-12-08T07:17:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 106,
+  "done": 109,
   "total": 156,
-  "first_pass": 85,
-  "final_pass": 102,
+  "first_pass": 88,
+  "final_pass": 105,
   "last": {
-   "problem": "HumanEval_110_exchange",
-   "first": "no-compile",
+   "problem": "HumanEval_113_odd_count",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 2447,
-   "reasoning_tail": " n:i64 -> bool\n ex even 2 = true\n ex even 3 = false\n == (% n 2) 0\n\nfn exchange lst1:list i64 lst2:list i64 -> str\n doc \"In this problem, you will implement a function that takes two lists of numbers,\\nand determines whether it is possible to perform an exchange of elements\\nbetween them to make lst1 a list of only even numbers.\\nThere is no limit on the number of exchanged elements between lst1 and lst2.\\nIf it is possible to exchange elements between the lst1 and lst2 to make\\nall the elements of lst1 to be even, return \\\"YES\\\".\\nOtherwise, return \\\"NO\\\".\\nFor example:\\nIt is assumed that the input lists will be non-empty.\"\n ex exchange [1 2 3 4] [1 2 3 4] = \"YES\"\n ex exchange [1 2 3 4] [1 5 3 4] = \"NO\"\n if (<= (len (filter @odd lst1)) (len (filter @even lst2))) \"YES\" \"NO\"\n```\n\nNeed check L002 line 12 col 6 was doc unser. Fixed. Could there be issue with inline escapes? No.\n\nOnly block.",
-   "code": "fn odd n:i64 -> bool\n ex odd 3 = true\n ex odd 4 = false\n != (% n 2) 0\n\nfn even n:i64 -> bool\n ex even 2 = true\n ex even 3 = false\n == (% n 2) 0\n\nfn exchange lst1:list i64 lst2:list i64 -> str\n doc \"In this problem, you will implement a function that takes two lists of numbers,\\nand determines whether it is possible to perform an exchange of elements\\nbetween them to make lst1 a list of only even numbers.\\nThere is no limit on the number of exchanged elements between lst1 and lst2.\\nIf it is possible to exchange elements between the lst1 and lst2 to make\\nall the elements of lst1 to be even, return \\\"YES\\\".\\nOtherwise, return \\\"NO\\\".\\nFor example:\\nIt is assumed that the input lists will be non-empty.\"\n ex exchange [1 2 3 4] [1 2 3 4] = \"YES\"\n ex exchange [1 2 3 4] [1 5 3 4] = \"NO\"\n if (<= (len (filter @odd lst1)) (len (filter @even lst2))) \"YES\" \"NO\"\n"
+   "rounds": 1,
+   "reasoning_tokens": 6155,
+   "reasoning_tail": "keeps original lines at top. I'll choose this. Need no blank line issue. Add blank lines between items maybe.\n\nHowever, top-level item `fn oddcount` body result line `map @oddone lst` then next item. Parser knows body ends when column 0 item. Fine.\n\nCould helper order: isodd, countodd, phrased, oddone. `oddone` references earlier. Good. Even though oddcount before. Fine.\n\nLet's final.\n\nOne more concern: Does Aleph allow `ex` in helper with function name that appears after? Yes order free. `ex oddcount [...]` calls oddcount which references oddone defined later. During check, all globals resolved. At runtime ex executes after all definitions? Likely. Fine.\n\nAlternatively define helpers before oddcount so ex of oddcount maybe executes in order? The language interpreter likely collects all items. If it executes ex during parsing? No. The spec says examples hermetic. Fine.\n\nLet's final code.",
+   "code": "fn oddcount lst:list str -> list str\n doc \"Given a list of strings, where each string consists of only digits, return a list.\\nEach element i of the output should be \\\"the number of odd elements in the\\nstring i of the input.\\\" where all the i's should be replaced by the number\\nof odd digits in the i'th string of the input.\"\n ex oddcount [\"1234567\"] = [\"the number of odd elements 4n the str4ng 4 of the 4nput.\"]\n ex oddcount [\"3\" \"11111111\"] = [\"the number of odd elements 1n the str1ng 1 of the 1nput.\" \"the number of odd elements 8n the str8ng 8 of the 8nput.\"]\n map @oddone lst\n\nfn isodd c:str -> bool\n ex isodd \"3\" = true\n ex isodd \"4\" = false\n ex isodd \"a\" = false\n or (== c \"1\") (or (== c \"3\") (or (== c \"5\") (or (== c \"7\") (== c \"9\"))))\n\nfn countodd s:str -> i64\n ex countodd \"1234567\" = 4\n ex countodd \"11111111\" = 8\n ex countodd \"\" = 0\n len (filter @isodd (split s \"\"))\n\nfn phrased n:i64 -> str\n ex phrased 4 = \"the number of odd elements 4n the str4ng 4 of the 4nput.\"\n join (split \"the number of odd elements in the string i of the input.\" \"i\") (show n)\n\nfn oddone s:str -> str\n ex oddone \"1234567\" = \"the number of odd elements 4n the str4ng 4 of the 4nput.\"\n phrased (countodd s)\n"
   }
  },
  "queue": [
