@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T08:23:21+00:00",
+ "at": "2026-12-08T08:28:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 150,
+  "done": 152,
   "total": 156,
-  "first_pass": 123,
-  "final_pass": 145,
+  "first_pass": 125,
+  "final_pass": 147,
   "last": {
-   "problem": "HumanEval_157_right_angle_triangle",
+   "problem": "HumanEval_159_eat",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3228,
-   "reasoning_tail": "xpectation false. The task likely generated with reference solution in Aleph maybe by model, not standard. Hmm.\n\nLet's search memory: This exact doc is from \"HumanEval\" problem? Let's recall HumanEval problem 60: `sum_to_n`, 61: `correct_bracketing`, ... `right_angle_triangle` maybe from MBPP. In MBPP, the function uses examples:\n```\nassert right_angle_triangle(3,4,5) == True\nassert right_angle_triangle(1,2,3) == False\n```\nMaybe also `assert right_angle_triangle(10, 10, 10) == False`? I can maybe recall MBPP #? The reference solution might be:\n```\ndef right_angle_triangle(a, b, c):\n    if a*a + b*b == c*c or b*b + c*c == a*a or a*a + c*c == b*b:\n        return True\n    else:\n        return False\n```\nNo positivity. Hidden tests from MBPP maybe exactly 3 including examples. So okay.\n\nNeed final only code. No explanation. Use exactly one code block. Ensure no trailing extra.\n\nLet's produce.",
-   "code": "fn rightangletriangle a:i64 b:i64 c:i64 -> bool\n doc \"Given the lengths of the three sides of a triangle. Return True if the three\\nsides form a right-angled triangle, False otherwise.\\nA right-angled triangle is a triangle in which one angle is right angle or\\n90 degree.\\nExample:\"\n ex rightangletriangle 3 4 5 = true\n ex rightangletriangle 1 2 3 = false\n let sides sort [a b c]\n let x nth sides 0\n let y nth sides 1\n let z nth sides 2\n if (or (<= x 0) (<= (+ x y) z)) false (== (+ (* x x) (* y y)) (* z z))\n"
+   "reasoning_tokens": 548,
+   "reasoning_tail": "hermetic.\n\nPotential issue: ex expected values. eat 5 6 10: want=11, remaining>=need (10>=6) -> left 4 -> [11 4]. good. eat 4 8 9: 9>=8 -> want 12, left 1 -> [12 1]. eat 1 10 10 -> [11 0]. eat 2 11 5: 5<11 -> total 2+5=7 left 0 -> [7 0]. Good.\n\nNeed possibly helper functions each with at least one ex line — no helpers needed.\n\nLet's produce code only.\n\nEnsure `if` body line at one space indentation? Format examples show body lines one space. doc/ex lines col 0? In examples doc and ex are col 0 within fn items? Example:\n```\nfn demo -> unit\n ex sort [3 1 2] = [1 2 3]\n...\n nil\n```\nSo doc/ex at col 0? Actually \"Col 0 = item; one space = fn body line.\" doc/ex lines are body but start with one space. Yes shown one space.\n\nWe must keep doc line as given with embedded newlines: doc \"...\\n...\" using escapes. Given doc is a single line with \\n escapes likely. We reproduce.\n\nAnswer code block only.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n let want (+ number need)\n if (<= need remaining) [want (- remaining need)] [(+ number remaining) 0]\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T08:11:34+00:00",
-   "thinking": "141 at 3h03 → remaining 15 × 80s ≈ 20 min → finish ~08:31. Timeout at 08:43. The md5 problem (HumanEval_162) is close to last; T-128's md5 error session took 802s (~13.4 min). If 162 is slow, finish ~08:44, which would hit the timeout. Hmm. In T-128, md5 was at position 162... in file order? Sessions are sorted by name; HumanEval_162 near the end (after 147... names sorted alphabetically by full name? Order is name alphabetical: 0..163. So 162 is the 163rd. Remaining 15: 148..163. md5 162 is within.\n\nIf the harness times out mid-session, the record for that session is lost but previous lines persist. Then I'd commit partial and leave T-110 open; resume next session with the same command (runner skips done sessions). The task explicitly allows that.\n\nWait 12 min and look.",
-   "last_tool": "bash: sleep 720; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -3 .agent-tmp/t110-parens-r2.log",
+   "updated": "2026-12-08T08:23:49+00:00",
+   "thinking": "150 at 03:15; remaining 6 (158-163), including md5. Timeout remaining ~27 min. Likely completes by ~08:40 unless md5 takes 13 min: 6 × 80s = 8 min + md5 13 = ~21 min → ~08:45, marginal. Wait and see. Poll in 10 min.",
+   "last_tool": "bash: sleep 600; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -3 .agent-tmp/t110-parens-r2.log",
    "files_changed": 1
   }
  ]
