@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:06:56+00:00",
+ "at": "2026-12-08T11:12:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 44,
+  "done": 49,
   "total": 156,
-  "first_pass": 37,
-  "final_pass": 42,
+  "first_pass": 41,
+  "final_pass": 46,
   "last": {
-   "problem": "HumanEval_46_fib4",
-   "first": "no-compile",
+   "problem": "HumanEval_52_below_threshold",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 7190,
-   "reasoning_tail": "ld stop. But how does parser know lambda body ends? It may parse the body as a full expression until token cannot continue. After sum expression, next token `quad` could be start of another expression, but there is no sequencing in expression. Since lambda body is one expression, it stops. The parser must use arity. Fine.\n\nCould there be an issue that `fold` lambda argument itself needs parentheses to delimit? Aleph has no parens, so arity delimits. The lambda body expression's arity delimits. Good.\n\nNow line 13 `.d s` valid after let binds s. Good.\n\nNeed output complete corrected code only block.\n\nLet's double-check no other errors: type quad fields. Parameter `q` and `i` in lambda; `i` unused but okay. `s` binding. Types: fold expects B = quad, initial quad. `range 4 + n 1` list i64. Good.\n\nLet's maybe consider if `let s fold ...` spans line and `s` binding recognized. Yes.\n\nNow final.",
-   "code": "type quad a:i64 b:i64 c:i64 d:i64\n\nfn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n if == n 0 0\n if == n 1 0\n if == n 2 2\n if == n 3 0\n let s fold lam q i quad .b q .c q .d q + + .a q .b q + .c q .d q quad 0 0 2 0 range 4 + n 1\n .d s\n"
+   "rounds": 1,
+   "reasoning_tokens": 1183,
+   "reasoning_tail": "lter method relies lambda x and uses t from outer scope. Is closure over param allowed? `lam` higher-order arg likely captured variables okay. Yes examples use `lam i > else at xs i 0 t range...` where xs/t captured. So fine.\n\nCould do `== len filter lam x < x t l len l`. This counts elements strictly below t; all elements if len same. There can't be duplicates issue because filter preserves each element once. Good.\n\nUse equality of i64. `==` same primitive. Good.\n\nBut \"Return True if all numbers...\" True capital not a thing. bool true.\n\nLet's just output code. Need maybe \"doc\" uses string escaping; given. Final only code block.\n\nDouble-check canonical order: doc then ex lines then body. Yes.\n\nOne nuance: builtins `filter` takes function and list. Passing `lam x < x t` okay.\n\nCould there be type inference issue for `len l`? l list i64 => len returns i64. fine.\n\nAnswer exactly code block.",
+   "code": "fn belowthreshold l:list i64 t:i64 -> bool\n doc \"Return True if all numbers in the list l are below threshold t.\"\n ex belowthreshold [1 2 4 10] 100 = true\n ex belowthreshold [1 20 4 10] 5 = false\n == len filter lam x < x t l len l\n"
   }
  },
  "queue": [
@@ -102,8 +102,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T10:47:57+00:00",
-   "thinking": "put). And now date says 10:47? That's inconsistent — unless the clock is jumping backwards, or ls timestamps are in local time (CET = UTC+1). Ah, of course: `ls` shows local time; the server is in CET (UTC+1 in winter). The files created at 10:11 UTC show as 11:11 local. And `date -u` now 10:47 while the ls mtime 11:11 was later than... wait no, if ls shows local time, at 10:11 UTC local is 11:11. Consistent! Earlier the parens-r2 file mtime 10:21 local = 09:21 UTC — exactly T-110's last record time. Everything consistent. Good, no clock skew.\n\nSo the run started ~10:10 UTC (11:10 local). Now 10:47 UTC. 34 sessions in 37 min → 1.09 min/session → 156 sessions ≈ 170 min ≈ 2.8h. Interesting, variable. Let me keep polling. ETA ~12:55 UTC. \n\nAlso note: the number of records grows; the log is written with each session. Good.\n\nWhile waiting, I could draft the PROGRESS/inbox later. Keep polling.",
+   "updated": "2026-12-08T11:08:09+00:00",
+   "thinking": "46 sessions in 57 min → 1.24 min/session. 156 → ~193 min total, ETA ~13:23 UTC. Keep polling. I'll check every 20 min.",
    "last_tool": "bash: sleep 1200; wc -l experiments/results/EXP-002-full-base-r3.jsonl; tail -1 .agent-tmp/t111-base-r3.log; date -u; ps -o pid,etime -p 179229 2>/dev/null || echo finished",
    "files_changed": 1
   }
