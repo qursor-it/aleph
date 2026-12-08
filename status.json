@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T01:02:18+00:00",
+ "at": "2026-12-08T01:07:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -7,14 +7,10 @@
    "at": "2026-12-08T01:52:34+01:00",
    "commit": "stashed leftovers of an aborted iteration"
   },
-  "current_task": "T-128"
+  "current_task": "T-129"
  },
  "run": null,
  "queue": [
-  {
-   "id": "T-128",
-   "text": "E6 confirmation, aleph fresh arm (split from T-125): all 156 problems x aleph x `--rep 1` x `--batch 1`, `opencode:opencode-go/deepseek-v4.1"
-  },
   {
    "id": "T-129",
    "text": "E6 confirmation, python batch arm (split from T-125): all 156 problems x `--lang python` x `--rep 1` x `--batch 10`, same model and `--overh"
@@ -42,6 +38,10 @@
   {
    "id": "T-111",
    "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 3: all 156 problems (no `--only`"
+  },
+  {
+   "id": "T-112",
+   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm parens, rep 3: all 156 problems (no `--onl"
   }
  ],
  "commits": [
@@ -77,8 +77,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-07T20-50-T-125.md",
-  "title": "T-125 E6 confirmation — partial (aleph batch arm done, 1/4)"
+  "file": "2026-12-08T01-05-T-128.md",
+  "title": "T-128 E6 confirmation, aleph fresh arm — done"
  },
  "workers": [
   {
@@ -87,10 +87,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T00:54:14+00:00",
-   "thinking": "Use PATH=<percorso> Run fmt, clippy, test sequentially. Also check the runner status periodically. Let me run fmt and clippy now.",
-   "last_tool": "bash: export PATH=<percorso> timeout 1800 cargo test --all 2>&1 | tail -25",
-   "files_changed": 1
+   "updated": "2026-12-08T01:05:50+00:00",
+   "thinking": ". The test count: maybe run `cargo test --all` again to get the count? I already ran it green. The commit message can say \"cargo test --all exit 0\". Let me get the count cheaply via test list? The prior commit said 419 passed. I'll state \"cargo test --all exit 0 (no Rust change)\". Actually the format asks \"cargo test (<N> passed)\". Let me just re-run quickly with a summary to get N; the build is cached and tests are quick (~40s). It's acceptable. But \"one cargo test at a time\" — no other test running now. Let me run it with grep for \"test result\" and sum the passed.\n\nActually, I realize I can avoid a rerun: the earlier run printed all results but I tailed. Is the output stored? The bash tool said truncated output written to a file if >2000 lines... it wasn't. No.\n\nLet me rerun with `timeout 1800 cargo test --all 2>&1 | grep -E \"^test result:\" | awk ...` to sum. That's one command. Do it.",
+   "last_tool": "bash: export PATH=<percorso> timeout 1800 cargo test --all 2>&1 | grep -E \"^test result:\" | awk -F'[ ;]' '{p+=$4; f+=$6} END {printf \"passed=%d failed=%d\\n\", p, f}'",
+   "files_changed": 4
   }
  ]
 }
