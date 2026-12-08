@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:43:43+00:00",
+ "at": "2026-12-08T06:48:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 81,
+  "done": 87,
   "total": 156,
-  "first_pass": 69,
-  "final_pass": 79,
+  "first_pass": 72,
+  "final_pass": 85,
   "last": {
-   "problem": "HumanEval_84_solve",
+   "problem": "HumanEval_90_next_smallest",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1975,
-   "reasoning_tail": ", inferred i64 from n. Fine.\n\nPotential issue function `to_bin` shadows? no.\n\nNeed maybe `digit_sum` ex line `ex digitsum 147 = 12`. Good. Helpers each with at least one ex; we'll provide two each maybe.\n\nLet's consider if `if (< n 10) n (+ ...)` for n negative? constraints nonnegative. Fine.\n\nPotential issue `cat` for strings returns str. Good.\n\nLet's maybe write helper `tobin` with `if (< n 2) (show n) (cat (tobin (/ n 2)) (show (% n 2)))`. If n=0 returns \"0\"; if n=1 returns \"1\". For 6: tobin 6 -> cat (tobin 3) \"0\"; tobin 3 -> cat (tobin 1) \"1\"; tobin 1 -> \"1\" => \"110\". good. For 12: tobin 12 -> cat (tobin 6) \"0\" -> \"1100\". good.\n\nWhat if digit sum 0, binary \"0\"; likely okay.\n\nLet's produce code. Need perhaps no blank line? Fine.\n\nWait function order and \"add the body and any helper functions\" maybe body must immediately follow ex lines; helpers after. We'll do.\n\nFinal only code block.",
-   "code": "fn solve n:i64 -> str\n doc \"Given a positive integer N, return the total sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\n ex solve 1000 = \"1\"\n ex solve 150 = \"110\"\n ex solve 147 = \"1100\"\n tobin (digitsum n)\nfn digitsum n:i64 -> i64\n ex digitsum 147 = 12\n ex digitsum 1000 = 1\n if (< n 10) n (+ (% n 10) (digitsum (/ n 10)))\nfn tobin n:i64 -> str\n ex tobin 6 = \"110\"\n ex tobin 12 = \"1100\"\n if (< n 2) (show n) (cat (tobin (/ n 2)) (show (% n 2)))\n"
+   "reasoning_tokens": 588,
+   "reasoning_tail": "`. `at` returns opt. Our body is expression `at (uniq (sort lst)) 1`. Good.\n\nBut need check constraints: `fn nextsmallest lst:list i64 -> opt i64` no main. Example functions no main okay. It's complete.\n\nPotential issue `ex nextsmallest empty i64 = none i64`: parse empty type as argument. Yes.\n\nNo helper means no extra ex. Answer exactly code. Should doc string include literal `\\n` escapes? Yes preserve as given. In actual code, doc \"You are given a list of integers.\\nWrite...\" Use escaped newline maybe. The prompt shows doc string with \\n. Keep exactly. Could include as one line.\n\nNeed consider that `uniq` after `sort` ensures distinct. If task expected multiset 2nd smallest (including duplicates), [1 1] would be some 1, but expected none confirms distinct. Good.\n\nCould there be issue negative numbers? sort handles i64. uniq handles primitives. Good.\n\nLet's output only aleph code block.",
+   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n at (uniq (sort lst)) 1\n"
   }
  },
  "queue": [
