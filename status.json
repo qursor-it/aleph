@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:22:55+00:00",
+ "at": "2026-12-08T06:28:05+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 66,
+  "done": 69,
   "total": 156,
-  "first_pass": 56,
-  "final_pass": 64,
+  "first_pass": 58,
+  "final_pass": 67,
   "last": {
-   "problem": "HumanEval_69_search",
+   "problem": "HumanEval_72_will_it_fly",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3129,
-   "reasoning_tail": "ue exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n fold lam a x (max a (good x lst)) -1 (uniq lst)\nfn freq n:i64 xs:list i64 -> i64\n ex freq 2 [1 2 2 3] = 2\n len (filter lam x (== x n) xs)\nfn good n:i64 xs:list i64 -> i64\n ex good 2 [1 2 2 3] = 2\n ex good 4 [1 2 2 3] = -1\n if (>= (freq n xs) n) n -1\n```\n\nCheck `ex freq 2 [1 2 2 3] = 2`: filter == x 2 gives [2 2], len2. yes.\n\nIs `freq` helper name maybe collides with builtin? Not in list. Fine.\n\nCould `good` be overly generic but not builtin.\n\nOne more thought: In search, `fold lam a x (max a (good x lst)) -1 (uniq lst)`—the function `good` returns -1 invalid. For each unique x, max. But if all invalid returns -1. If valid values include maybe 0? no positive. If valid x=0? frequency >=0 always, but positive only. okay.\n\nI think done. Need code only one aleph block.",
-   "code": "fn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n fold lam a x (max a (good x lst)) -1 (uniq lst)\nfn freq n:i64 xs:list i64 -> i64\n ex freq 2 [1 2 2 3] = 2\n len (filter lam x (== x n) xs)\nfn good n:i64 xs:list i64 -> i64\n ex good 2 [1 2 2 3] = 2\n ex good 4 [1 2 2 3] = -1\n if (>= (freq n xs) n) n -1\n"
+   "reasoning_tokens": 1643,
+   "reasoning_tail": "ple fns? Should be fine. Maybe helper before main function? likely fine.\n\nNeed think about `ex pal [] = true`: empty list literal type inference from return? `ex` expected type maybe from function? It knows param list i64 from signature? `pal []` empty list T from context (param type list i64), so okay. `ex pal [1 2] = false` okay. `ex pal [3 2 3] = true`.\n\nPotential T005: function name `pal` and local `n` no conflict. In willitfly params q w. Fine.\n\nBut one subtlety: Aleph has no `&&`; `and` binary. `and (pal q) (<= (sum q) w)` grouping is okay.\n\nCould use `<= (sum q) w` as argument. Yes.\n\nLet's ensure doc string quotes: It's a string with apostrophe `it's`; within double quotes okay. Escapes \\n. In final answer, need include backslash-n sequences, not actual line breaks. But the final code block can contain one long line for doc. That matches prompt. Fine.\n\nNeed answer only code block.",
+   "code": "fn pal xs:list i64 -> bool\n ex pal [] = true\n ex pal [1 2] = false\n ex pal [3 2 3] = true\n let n len xs\n if (<= n 1) true (if (== (nth xs 0) (nth xs (- n 1))) (pal (slice xs 1 (- n 1))) false)\nfn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and (pal q) (<= (sum q) w)\n"
   }
  },
  "queue": [
