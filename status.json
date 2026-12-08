@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T10:31:10+00:00",
+ "at": "2026-12-08T10:32:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 16,
+  "done": 18,
   "total": 156,
-  "first_pass": 14,
-  "final_pass": 16,
+  "first_pass": 16,
+  "final_pass": 18,
   "last": {
-   "problem": "HumanEval_15_string_sequence",
+   "problem": "HumanEval_17_parse_music",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1301,
-   "reasoning_tail": "with `+ n 1` in helper, `range 0 + n 1`. Fine.\n\nLet's produce.\n\nBut perhaps the checker requires no `main`? Task only function. Fine.\n\nLet's consider whether `ex` lines must be hermetic and each helper has at least one ex line. We provide.\n\nOne subtlety: `ex nums 3 = [0 1 2 3]` maybe expected list syntax requires n>=1, yes.\n\nComplete:\n```\nfn nums n:i64 -> list i64\n ex nums 3 = [0 1 2 3]\n range 0 + n 1\nfn stringsequence n:i64 -> str\n doc \"...\"\n ex stringsequence 0 = \"0\"\n ex stringsequence 5 = \"0 1 2 3 4 5\"\n join map lam x show x nums n \" \"\n```\n\nWill parser parse `join map lam x show x nums n \" \"`? join first arg = `map lam x show x nums n` because map consumes lambda and `nums n`, then join second arg `\" \"`. Yes.\n\nCould be ambiguous: `join` arity 2, first arg could be `map` result. Fine.\n\nMaybe `show` generic and lambda body `show x`. Fine.\n\nNeed no extra text. Use ```aleph.\n\nLet's final.",
-   "code": "fn nums n:i64 -> list i64\n ex nums 3 = [0 1 2 3]\n range 0 + n 1\n\nfn stringsequence n:i64 -> str\n doc \"Return a string containing space-delimited numbers starting from 0 upto n inclusive.\"\n ex stringsequence 0 = \"0\"\n ex stringsequence 5 = \"0 1 2 3 4 5\"\n join map lam x show x nums n \" \"\n"
+   "reasoning_tokens": 1403,
+   "reasoning_tail": "ph likely does. But to be safe, helper before function. Yet \"Complete the function below\" maybe they extract code? The expected answer probably full code. Order likely irrelevant. Could place noteval before parsemusic, then parsemusic. This guarantees no forward reference issue if any. But doc ex lines remain. Let's do helper first, then original function. Is there any rule that first item is function? no. Do helper ex line quote with `. |`? Use string \".|\". Fine.\n\nNeed consider name `noteval` maybe no uppercase. Fine.\n\nCheck `fields` splits on whitespace and returns list str. Good.\n\nAlternative parse manually would be more complex. Use builtins.\n\nCould inline if nested. Is nesting `if` in else branch ambiguous? Grammar `if c a b`, so nested if as b accepted. Fine.\n\nPotential issue with `==` string: spec says == 2 same primitive -> bool; str primitive. Fine.\n\nNeed answer only code block.",
+   "code": "fn noteval s:str -> i64\n ex noteval \"o\" = 4\n ex noteval \"o|\" = 2\n ex noteval \".|\" = 1\n if == s \"o\" 4 if == s \"o|\" 2 1\n\nfn parsemusic musicstring:str -> list i64\n doc \"Input to this function is a string representing musical notes in a special ASCII format.\\nYour task is to parse this string and return list of integers corresponding to how many beats does each\\nnot last.\\n\\nHere is a legend:\\n'o' - whole note, lasts four beats\\n'o|' - half note, lasts two beats\\n'.|' - quater note, lasts one beat\"\n ex parsemusic \"o o| .| o| o| .| .| .| .| o o\" = [4 2 1 2 2 1 1 1 1 4 4]\n map @noteval fields musicstring\n"
   }
  },
  "queue": [
