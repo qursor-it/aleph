@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T09:00:57+00:00",
+ "at": "2026-12-08T09:21:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-110"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "experiments/devprobe/llms-parens2.txt",
-  "rep": "2",
-  "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 127,
-  "final_pass": 149,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2638,
-   "reasoning_tail": "gument.\" We wrap. `if (isletter c) (if ...) c` is fine.\n\nPotential issue `or (!= (upper c) c) (!= (lower c) c)`: `or` short-circuit. fine.\n\nOne subtlety: `upper`/`lower` only ASCII. For c being empty string? split never yields empty for non-empty; for empty s, filter no elements, isletter not called. Good.\n\nAnother subtlety: The problem says if s[i] is a letter, reverse its case. It may consider any Unicode letter. But builtins ASCII only; likely tests ASCII. Could detect using `ord` and ranges? ord returns opt i64 maybe not first? If `ord` for string returns codepoint maybe any char. But no explicit string range. Could check codepoint ranges using ord. For non-ASCII letter, upper/lower don't work anyway, so cannot reverse case. So ASCII.\n\nNeed maybe if string contains no letters, reverse string by bytes or Unicode chars? Our split handles Unicode chars. Good.\n\nNow final only code block.",
-   "code": "fn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"1\" = false\n or (!= (upper c) c) (!= (lower c) c)\nfn swap c:str -> str\n ex swap \"a\" = \"A\"\n ex swap \"C\" = \"c\"\n ex swap \"1\" = \"1\"\n if (isletter c) (if (== c (upper c)) (lower c) (upper c)) c\nfn lettercount cs:list str -> i64\n ex lettercount [\"a\" \"1\" \"B\"] = 2\n len (filter @isletter cs)\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n if (== (lettercount cs) 0) (join (rev cs) \"\") (join (map @swap cs) \"\")\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-110",
@@ -106,9 +87,9 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T08:58:02+00:00",
-   "thinking": "Clippy clean. Now cargo test --all with timeout 1800.",
-   "last_tool": "bash: cd <percorso> && export PATH=\"$HOME/.cargo/bin:$PATH\" && timeout 1800 cargo test --all 2>&1 | tail -30",
+   "updated": "2026-12-08T09:21:20+00:00",
+   "thinking": "sk doesn't require it. Given time (we're in a 4h session), writing a tested script is feasible but adds risk. Let me see what's needed:\n\nMetrics: n, pass@1, final, rounds, median/mean reasoning, total reasoning, median raw input, median output, tokens/solved. `r2report.py LOG` already does exactly this for any log with the same schema. Adoption needs a separate small computation: \"sessions whose final answer contains `(` outside string literals\". Where is the final answer stored? In the jsonl records, the rounds have answers. Let me inspect a record structure.\n\nThen write the report manually with those numbers. For the paired deltas vs base r2, I can compute quickly with python (paired by name): tokens/solved is an aggregate; paired bootstrap not required for T-110 (T-112 does pooled bootstrap). T-108's table lists both arms and deltas; paired by name.\n\nLet me inspect a parens-r2 record.",
+   "last_tool": "bash: uptime; wc -l <percorso> tail -1 <percorso> date -u",
    "files_changed": 1
   }
  ]
