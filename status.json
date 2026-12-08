@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T05:54:47+00:00",
+ "at": "2026-12-08T05:58:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 43,
+  "done": 44,
   "total": 156,
-  "first_pass": 36,
-  "final_pass": 42,
+  "first_pass": 37,
+  "final_pass": 43,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
+   "problem": "HumanEval_46_fib4",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 363,
-   "reasoning_tail": "me type. Need produce f64: / (tof (* a h)) 2.0. Multiplication i64 could overflow but fine. Maybe use * (tof a) (tof h) then / 2.0. Signature f64. Need helper with ex line? We can avoid helpers: body ` / (* (tof a) (tof h)) 2.0`. But \"add the body and any helper functions (each with at least one ex line)\" means if helper, at least one ex line. We can no helper.\n\nNeed ensure canonical: no parens? They recommend parentheses. Function body one line starting one space. Doc and ex. Let's craft:\n\nfn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / (* (tof a) (tof h)) 2.0\n\nCheck precedence and arity. `*` takes f64 f64. Parenthesized nested call arguments. This is valid. Could alternatively `/ (tof (* a h)) 2.0`. Example ex 5 3 -> tof 5=5.0, tof3=3.0, 15.0/2.0=7.5. Good.\n\nNeed only a code block. Ensure no extra text.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / (* (tof a) (tof h)) 2.0\n"
+   "reasoning_tokens": 7973,
+   "reasoning_tail": "`.d` applied to `state` but since `state` is a let variable, yes.\n\nPotential issue: The type constructor `fib4acc` has field names a,b,c,d; when constructing `fib4acc (.b acc) ...`, the constructor expects 4 i64. Yes.\n\nPotential issue: Field access syntax `.a acc` maybe requires parentheses around `acc`? Examples `.x p` no. Good.\n\nPotential issue: No `main`, so `aleph check` maybe expects main? Spec says main no params -> unit or res unit str, but not necessarily every file? Examples functions only? \"All check-clean\" includes demo function without main. So okay.\n\nLet's see if `ex` can call function with n=5 etc. It can. Ex sides see globals only. `fib4` global. Good. The function is not effectful. Good.\n\nOne concern: The `doc` line contains \"Fib4\" and \"Fibbonacci\", no escaping issues. Apostrophe okay. Newline escapes okay. Two spaces in string okay. Good.\n\nNow final with only code block.",
+   "code": "type fib4acc a:i64 b:i64 c:i64 d:i64\nfn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n let state fold lam acc i (fib4acc (.b acc) (.c acc) (.d acc) (+ (+ (+ (.a acc) (.b acc)) (.c acc)) (.d acc))) (fib4acc 0 0 2 0) (range 4 (+ n 1))\n if (== n 2) 2 (.d state)\n"
   }
  },
  "queue": [
