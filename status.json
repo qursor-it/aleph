@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T17:50:38+00:00",
+ "at": "2026-12-08T17:51:41+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 142,
+  "done": 143,
   "total": 156,
   "first_pass": 114,
-  "final_pass": 137,
+  "final_pass": 138,
   "last": {
-   "problem": "HumanEval_149_sorted_list_sum",
-   "first": "pass",
+   "problem": "HumanEval_150_x_or_y",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2836,
-   "reasoning_tail": "gth then alphabetically\" and \"You may assume that all words will have the same length\" is weird from maybe \"all words in array\" typo. In benchmark tests likely list mixed lengths. Filter odd and sort by length+alpha.\n\nPotential expected output for sorted_list_sum from Codewars: `[\"aa\",\"a\",\"aaa\"]` -> `[\"aa\"]`? Filter odd = \"aa\", yes. `[\"ab\",\"cd\",\"ef\",\"gh\"]` -> same alpha. Good.\n\nNeed maybe use `sortby lam s (len s) (sort evens)` returns stable sorted by len. Is sortby stable per spec yes. Good.\n\nLet's think if Aleph `filter` type (A->bool), list A -> list A and `lam s (evenlen s)` has inferred A. Fine.\n\nOne thing: `evenlen` function defined after sortedlistsum, and P001 unique, no issue. But function references later definition could be allowed? Top-level order free. Yes spec says layout/order free.\n\nCould maybe helper name `evenlen` not builtin. Good.\n\nNeed final with exactly code block.",
-   "code": "fn sortedlistsum lst:list str -> list str\n doc \"Write a function that accepts a list of strings as a parameter,\\ndeletes the strings that have odd lengths from it,\\nand returns the resulted list with a sorted order,\\nThe list is always a list of strings and never an array of numbers,\\nand it may contain duplicates.\\nThe order of the list should be ascending by length of each word, and you\\nshould return the list sorted by that rule.\\nIf two words have the same length, sort the list alphabetically.\\nThe function should return a list of strings in sorted order.\\nYou may assume that all words will have the same length.\\nFor example:\"\n ex sortedlistsum [\"ab\" \"abc\" \"cd\"] = [\"ab\" \"cd\"]\n ex sortedlistsum [\"ab\" \"ba\" \"aa\"] = [\"aa\" \"ab\" \"ba\"]\n ex sortedlistsum [\"a\" \"bb\" \"ccc\" \"dd\"] = [\"bb\" \"dd\"]\n let evens filter lam s (evenlen s) lst\n sortby lam s (len s) (sort evens)\n\nfn evenlen s:str -> bool\n ex evenlen \"ab\" = true\n ex evenlen \"abc\" = false\n == (% (len s) 2) 0\n"
+   "rounds": 2,
+   "reasoning_tokens": 16625,
+   "reasoning_tail": "g if. It's fine.\n\nNeed ensure doc line canonical exactly: canonical string has escaped quotes? In source code block, just normal quotes and `\\n`:\n` doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"`\nThe canonical output printed `doc \\\"...\\\"` because it's JSON string. Actual file line as above.\n\nNeed maybe helper order alphabetical: hasdiv before prime. Canonical F001 wanted that. xory after. Use no parentheses anywhere except none. Strings. Ex lines. Let's verify no parentheses in canonical. `if > d / n d false if == % n d 0 true hasdiv n + d 1`. This is canonical. Could there be issue that `if == ...` nested after false is ambiguous? It's canonical from tool, so it parses.\n\nNeed include helper ex lines each at least one. hasdiv two, prime three. xory original two. Good.\n\nLet's final only code block.",
+   "code": "fn hasdiv n:i64 d:i64 -> bool\n ex hasdiv 15 2 = true\n ex hasdiv 7 2 = false\n if > d / n d false if == % n d 0 true hasdiv n + d 1\nfn prime n:i64 -> bool\n ex prime 7 = true\n ex prime 15 = false\n ex prime 2 = true\n if < n 2 false not hasdiv n 2\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if prime n x y\n"
   }
  },
  "queue": [
