@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:48:50+00:00",
+ "at": "2026-12-08T06:54:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 87,
+  "done": 90,
   "total": 156,
-  "first_pass": 72,
-  "final_pass": 85,
+  "first_pass": 74,
+  "final_pass": 87,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
+   "problem": "HumanEval_93_encode",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 588,
-   "reasoning_tail": "`. `at` returns opt. Our body is expression `at (uniq (sort lst)) 1`. Good.\n\nBut need check constraints: `fn nextsmallest lst:list i64 -> opt i64` no main. Example functions no main okay. It's complete.\n\nPotential issue `ex nextsmallest empty i64 = none i64`: parse empty type as argument. Yes.\n\nNo helper means no extra ex. Answer exactly code. Should doc string include literal `\\n` escapes? Yes preserve as given. In actual code, doc \"You are given a list of integers.\\nWrite...\" Use escaped newline maybe. The prompt shows doc string with \\n. Keep exactly. Could include as one line.\n\nNeed consider that `uniq` after `sort` ensures distinct. If task expected multiset 2nd smallest (including duplicates), [1 1] would be some 1, but expected none confirms distinct. Good.\n\nCould there be issue negative numbers? sort handles i64. uniq handles primitives. Good.\n\nLet's output only aleph code block.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n at (uniq (sort lst)) 1\n"
+   "reasoning_tokens": 8261,
+   "reasoning_tail": "ntains \"abc\" \"b\"` = true. So yes.\n\nNow maybe string comparison `==` allowed. Yes.\n\nPotential issue: `lower c` for uppercase vowel correct. For c `\"A\"`, outer lowercase vowel false, uppercase vowel true, lower(chr(65+2=67 -> \"C\")) = \"c\". Good.\n\nNow maybe expected for `\"This is a message\"`: The output has \"MGSSCGG\" for \"message\"? m->M, e->G, s->S, s->S, a->C, g->G, e->G => MGSSCGG. Yes.\n\nNow could there be hidden test `\"a\"` expected `\"C\"`? Our code C. `\"A\"` -> c. `\"z\"` -> Z, `\"Z\"` -> z. Good.\n\nNeed maybe handle string char `\" \"` via `lower c` == c, upper c = \" \". Yes.\n\nNow I can final.\n\nBut before final, let's reconsider the use of helper after encode and whether `ex` lines see globals. Top-level functions all globals, so yes. If implementation is a simple parser that processes items sequentially but check pass? The spec states layout/order free, so compiler must handle. Fine.\n\nNow output.",
+   "code": "fn encode message:str -> str\n doc \"Write a function that takes a message, and encodes in such a\\nway that it swaps case of all letters, replaces all vowels in\\nthe message with the letter that appears 2 places ahead of that\\nvowel in the english alphabet.\\nAssume only letters.\\n\\nExamples:\"\n ex encode \"test\" = \"TGST\"\n ex encode \"This is a message\" = \"tHKS KS C MGSSCGG\"\n join (map @encchar (split message \"\")) \"\"\nfn encchar c:str -> str\n ex encchar \"e\" = \"G\"\n ex encchar \"T\" = \"t\"\n if (contains \"aeiou\" c) (upper (else (chr (+ (else (ord c) 0) 2)) \"\")) (if (contains \"AEIOU\" c) (lower (else (chr (+ (else (ord c) 0) 2)) \"\")) (if (== (lower c) c) (upper c) (lower c)))\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T06:20:27+00:00",
-   "thinking": "64 at 1h12 → ~67s/session → remaining 92 × 67 ≈ 1h43m → finish ~08:03. Timeout 08:43. Tight but OK. If it gets cut after ~140 sessions, I commit partial and leave task open (per task instructions).\n\nContinue polling 30 min.",
+   "updated": "2026-12-08T06:50:41+00:00",
+   "thinking": "88 at 1h42 → 69.6s/session → remaining 68 × 70s ≈ 1h19m → finish ~08:10. Timeout 08:43. Still fine.\n\nPoll again in 30 min.",
    "last_tool": "bash: sleep 1800; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -2 .agent-tmp/t110-parens-r2.log",
    "files_changed": 1
   }
