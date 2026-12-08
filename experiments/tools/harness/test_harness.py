@@ -149,6 +149,56 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("--cap-eur", result.stderr)
 
+    def test_second_runner_on_the_same_log_stops_before_any_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp, "log.jsonl")
+            held = harness.lock_output(out)
+            try:
+                common = ["--model", "fake:unused.json", "--prices", str(self.prices),
+                          "--out", str(out), "--cap-eur", "1.0"]
+                run_proc = subprocess.run(
+                    [sys.executable, str(HARNESS), "run",
+                     "--task", str(SAMPLES / "algorithm-primes"),
+                     "--condition", "python"] + common,
+                    capture_output=True, text=True, timeout=120)
+                suite_proc = subprocess.run(
+                    [sys.executable, str(HARNESS), "run-suite",
+                     "--suite", str(SAMPLES), "--condition", "python", "--limit", "1"] + common,
+                    capture_output=True, text=True, timeout=120)
+            finally:
+                harness.unlock_output(held)
+            for proc in (run_proc, suite_proc):
+                self.assertEqual(proc.returncode, 1, proc.stderr)
+                self.assertIn("another runner holds", proc.stderr)
+                self.assertIn("log.jsonl.lock", proc.stderr)
+            self.assertFalse(out.exists())
+
+    def test_lock_is_released_when_run_and_run_suite_end(self):
+        task = SAMPLES / "algorithm-primes"
+        solution = (task / "ref" / "solution.py").read_text(encoding="utf-8")
+        answers = self.answers("answers.json",
+                               [{"text": block(solution), "usage": USAGE}] * 2)
+        code = harness.main([
+            "run", "--task", str(task), "--condition", "python",
+            "--model", f"fake:{answers}", "--cap-eur", "1.0",
+            "--prices", str(self.prices), "--out", str(self.log), "--rounds", "1",
+        ])
+        self.assertEqual(code, 0)
+        held = harness.lock_output(self.log)
+        harness.unlock_output(held)
+
+        suite_log = self.dir / "suite.jsonl"
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = harness.main([
+                "run-suite", "--suite", str(SAMPLES), "--condition", "python",
+                "--model", f"fake:{answers}", "--cap-eur", "1.0",
+                "--prices", str(self.prices), "--out", str(suite_log),
+                "--reps", "1", "--limit", "1",
+            ])
+        self.assertEqual(code, 0)
+        held = harness.lock_output(suite_log)
+        harness.unlock_output(held)
+
     def test_cap_counts_earlier_records_and_stops_before_the_call(self):
         task = SAMPLES / "algorithm-primes"
         solution = (task / "ref" / "solution.py").read_text(encoding="utf-8")

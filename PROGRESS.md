@@ -1363,3 +1363,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - decisions: no ADR, no compiler/spec change, no task added (capping steps would change the measurement; the runner recorded the session faithfully). Inbox `inbox/2026-12-08T04-19-T-109.md`; blog `blog/2026-12-08-0419-una-sessione-fuori-scala.md`.
 - tests: `python3 experiments/devprobe/test_r2report.py` 8 passed; cargo fmt `--check` clean, clippy `-D warnings` clean, `cargo test --all` green at session start (no Rust change).
 - next: T-127 (output lock for `harness.py run`/`run-suite`, offline), then T-110 (P2 parens arm, rep 2, run ~3.4 h), T-111/T-112 (rep 3, then the pooled 3-rep table).
+
+## 2026-12-08T04:53 T-127 done (autonoma)
+- `harness.py run` and `run-suite` now take an exclusive non-blocking `fcntl.flock` on `<out>.lock` before the backend/prices are built and hold it until the command returns (`_cmd_run`/`_cmd_run_suite` wrap the body in try/finally); a second runner on the same `--out` exits 1 with `another runner holds <out>.lock; refusing to write <out>` before any model call and writes nothing. New `lock_output`/`unlock_output` mirror the T-126 helpers in `humaneval_ab.py`; module docstring and README ("Concurrent runs") note the lock.
+- tests: `python3 -m unittest test_harness` 11 passed (2 new: subprocess refusal for both `run` and `run-suite` with the lock held, lock released after both commands end), `test_humaneval_ab` 27 passed; cargo fmt `--check` clean, clippy `-D warnings` clean, `cargo test --all` green (330 unit + all integration suites). No Rust change.
+- decisions: no ADR, no spec/compiler change (harness fix). No inbox report: no numbers, no decision needed. No blog: routine fix of the T-109 duplicate-writer cause.
+- next: T-110 (P2 parens arm, rep 2, ~3.4 h), then T-111/T-112; T-118/T-119 (C2 bare feedback) and T-121/T-122 follow in TASKS order.

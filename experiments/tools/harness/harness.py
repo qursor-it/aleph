@@ -12,8 +12,12 @@ BACKEND is fake:<answers.json> (offline tests), openai:<model> or
 opencode:<provider/model> (never run in tests).
   harness.py run-suite --suite DIR --condition C --model M --cap-eur X --prices P
       --out LOG.jsonl [--reps 3] [--limit N]   every task x reps, resumable Python 3 standard library only. See README.md.
+
+`run` and `run-suite` hold an exclusive `<out>.lock` until they return; a second
+runner on the same log stops before its first model call (T-127).
 """
 import argparse
+import fcntl
 import json
 import os
 import pathlib
@@ -561,18 +565,45 @@ def summarize(log_path):
     return {"runs": len(runs), "by_condition": by_condition}
 
 
+def lock_output(out):
+    """Exclusive lock on <out>.lock so two runners never append to one log (T-127).
+
+    A run holds it until it returns; a second `run`/`run-suite` on the same
+    --out stops before its first model call instead of interleaving sessions.
+    """
+    lock_path = pathlib.Path(str(out) + ".lock")
+    handle = lock_path.open("a")
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        raise SystemExit(f"another runner holds {lock_path}; refusing to write {out}")
+    return handle
+
+
+def unlock_output(handle):
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    finally:
+        handle.close()
+
+
 def _cmd_run(args):
     if args.condition == "aleph-llms-examples" and not args.examples:
         raise SystemExit("--examples DIR is required for aleph-llms-examples")
     if args.rounds < 1:
         raise SystemExit("--rounds must be at least 1")
-    backend = make_backend(args.model, max_tokens=args.max_tokens)
-    prices = load_json(args.prices)
-    run_task(
-        args.task, args.condition, backend, args.model, args.cap_eur, prices,
-        args.out, rounds=args.rounds, examples_dir=args.examples, seed=args.seed,
-        llms_path=args.llms, max_tokens=args.max_tokens,
-    )
+    lock = lock_output(args.out)
+    try:
+        backend = make_backend(args.model, max_tokens=args.max_tokens)
+        prices = load_json(args.prices)
+        run_task(
+            args.task, args.condition, backend, args.model, args.cap_eur, prices,
+            args.out, rounds=args.rounds, examples_dir=args.examples, seed=args.seed,
+            llms_path=args.llms, max_tokens=args.max_tokens,
+        )
+    finally:
+        unlock_output(lock)
     return 0
 
 
@@ -580,25 +611,30 @@ def _cmd_run_suite(args):
     """Every task of a suite x reps (rep = seed), skipping (task, seed) pairs already logged."""
     if args.condition == "aleph-llms-examples":
         raise SystemExit("run-suite does not support aleph-llms-examples")
-    backend = make_backend(args.model, max_tokens=args.max_tokens)
-    prices = load_json(args.prices)
-    done = {(r.get("task"), r.get("seed")) for r in read_records(args.out)
-            if r.get("event") == "summary" and r.get("condition") == args.condition}
-    tasks = sorted(path for path in pathlib.Path(args.suite).iterdir() if (path / "task.json").is_file())
-    if args.limit:
-        tasks = tasks[: args.limit]
-    for rep_number in range(1, args.reps + 1):
-        for task_dir in tasks:
-            if (task_dir.name, rep_number) in done:
-                continue
-            records = run_task(task_dir, args.condition, backend, args.model, args.cap_eur, prices,
-                               args.out, rounds=args.rounds, seed=rep_number, llms_path=args.llms,
-                               max_tokens=args.max_tokens)
-            last = records[-1]
-            print(f"{task_dir.name:40} rep {rep_number} rounds {last['rounds']} passed {last['passed']}",
-                  flush=True)
-            if any(r.get("event") == "stopped" for r in records):
-                return 1
+    lock = lock_output(args.out)
+    try:
+        backend = make_backend(args.model, max_tokens=args.max_tokens)
+        prices = load_json(args.prices)
+        done = {(r.get("task"), r.get("seed")) for r in read_records(args.out)
+                if r.get("event") == "summary" and r.get("condition") == args.condition}
+        tasks = sorted(path for path in pathlib.Path(args.suite).iterdir()
+                       if (path / "task.json").is_file())
+        if args.limit:
+            tasks = tasks[: args.limit]
+        for rep_number in range(1, args.reps + 1):
+            for task_dir in tasks:
+                if (task_dir.name, rep_number) in done:
+                    continue
+                records = run_task(task_dir, args.condition, backend, args.model, args.cap_eur,
+                                   prices, args.out, rounds=args.rounds, seed=rep_number,
+                                   llms_path=args.llms, max_tokens=args.max_tokens)
+                last = records[-1]
+                print(f"{task_dir.name:40} rep {rep_number} rounds {last['rounds']} "
+                      f"passed {last['passed']}", flush=True)
+                if any(r.get("event") == "stopped" for r in records):
+                    return 1
+    finally:
+        unlock_output(lock)
     return 0
 
 

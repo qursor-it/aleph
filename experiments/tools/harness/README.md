@@ -79,6 +79,13 @@ If `previous_spend + worst_case > cap`, no call is made. The log receives an
 event `{"event": "stopped", "reason": "cap", "message": "stopped: cap", ...}`
 and the run closes with a summary line saying `passed: false`.
 
+## Concurrent runs
+
+`run` and `run-suite` take an exclusive `fcntl.flock` on `<out>.lock` and hold it
+until the command returns. A second runner on the same `--out` exits 1 with
+`another runner holds <out>.lock; refusing to write <out>` before any model
+call, so two invocations cannot interleave records in one log (T-127).
+
 ## Prompts
 
 The published templates are in [`prompts/`](prompts/), one system and one user
