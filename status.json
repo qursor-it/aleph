@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T01:40:37+00:00",
+ "at": "2026-12-08T01:45:45+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-python-batch.jsonl",
-  "done": 10,
+  "done": 30,
   "total": 156,
-  "first_pass": 10,
-  "final_pass": 10,
+  "first_pass": 30,
+  "final_pass": 30,
   "last": {
-   "problem": "HumanEval_9_rolling_max",
+   "problem": "HumanEval_30_get_positive",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 72,
-   "reasoning_tail": "Need answer code only. Implement.\n\ndef rolling_max(numbers):\n    result=[]\n    current_max=None\n    for n in numbers:\n        if current_max is None or n>current_max:\n            current_max=n\n        result.append(current_max)\n    return result\n\nFor empty returns []. Good. Type List[int]. Could use -inf. Answer only.",
-   "code": "from typing import List, Tuple\n\n\ndef rolling_max(numbers: List[int]) -> List[int]:\n    \"\"\" From a given list of integers, generate a list of rolling maximum element found until given moment\n    in the sequence.\n    >>> rolling_max([1, 2, 3, 2, 3, 4, 2])\n    [1, 2, 3, 3, 3, 4, 4]\n    \"\"\"\n    result = []\n    current_max = None\n    for number in numbers:\n        if current_max is None or number > current_max:\n            current_max = number\n        result.append(current_max)\n    return result\n"
+   "reasoning_tokens": 16,
+   "reasoning_tail": "Simple [x for x in l if x > 0]. one block.",
+   "code": "from typing import List\n\n\ndef get_positive(l: List[int]) -> List[int]:\n    \"\"\"Return only positive numbers in the list.\n    >>> get_positive([-1, 2, -4, 5, 6])\n    [2, 5, 6]\n    >>> get_positive([5, 3, -5, 2, -3, 3, 9, 0, 123, 1, -10])\n    [5, 3, 2, 3, 9, 123, 1]\n    \"\"\"\n    return [number for number in l if number > 0]\n"
   }
  },
  "queue": [
