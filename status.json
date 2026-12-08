@@ -1,20 +1,16 @@
 {
- "at": "2026-12-08T04:05:37+00:00",
+ "at": "2026-12-08T04:10:46+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-08T04:49:09+01:00",
-   "commit": "bench: E6 confirmation, 156-problem python fresh arm"
+   "at": "2026-12-08T05:09:17+01:00",
+   "commit": "bench: report the four-arm E6 confirmation"
   },
-  "current_task": "T-131"
+  "current_task": "T-109"
  },
  "run": null,
  "queue": [
-  {
-   "id": "T-131",
-   "text": "E6 confirmation report on the four T-125 logs: per arm n, pass@1, final, rounds, median reasoning, tokens/solved and billed USD/solved; batc"
-  },
   {
    "id": "T-109",
    "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 2: all 156 problems (no `--only`"
@@ -42,9 +38,18 @@
   {
    "id": "T-119",
    "text": "C2 bare feedback, Python: same as T-118 with `--lang python`, logs `EXP-005-bare-python-r{1,2,3}.jsonl`. Last task of C2: the difference-in-"
+  },
+  {
+   "id": "T-120",
+   "text": "C1 second and third model: for each model named in EXP-005 (Amendments: `opencode-go/qwen3.8-max`, `opencode-go/kimi-k3`, `opencode-go/claud"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-08T05:09:12+01:00",
+   "author": "opencode",
+   "subject": "bench: report the four-arm E6 confirmation"
+  },
   {
    "at": "2026-12-08T04:49:05+01:00",
    "author": "opencode",
@@ -69,27 +74,22 @@
    "at": "2026-12-07T19:18:46+01:00",
    "author": "opencode",
    "subject": "bench: lock a run's output against a second runner"
-  },
-  {
-   "at": "2026-12-07T18:28:43+01:00",
-   "author": "Claude",
-   "subject": "loop: flag duplicate T-109 records, queue a runner lock"
   }
  ],
  "last_report": {
-  "file": "2026-12-08T03-48-T-130.md",
-  "title": "T-130 E6 confirmation, Python fresh arm — done"
+  "file": "2026-12-08T04-10-T-131.md",
+  "title": "T-131 E6 confirmation report, four 156-problem arms — done"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous iteration",
+   "title": "Aleph compiler single-task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T04:05:05+00:00",
-   "thinking": "ions: position | n | aleph median | aleph / fresh | n | python median | python / fresh.\n\nAlso state abandon rule.\n\nNow, check the exact tokens/solved convention once more: T-125 said 33,639 and total billed $0.5091, $0.0034/solved. 0.5091/151 = 0.0033715 → rounds to $0.0034. Good. Tokens: compute with formula; verify after.\n\nOne question: \"tokens/solved\" in T-131 says just \"tokens/solved\" — use net (net input + output + reasoning), consistent with T-125/T-128 reports and the card. Yes.\n\nMedian reasoning in T-125: 2,265.5 for aleph batch. Our formula should match.\n\nWall: sum of round wall_s per session; median.\n\nNow write the test file first. Let me create both files. I need to be careful: test imports e6confirm which doesn't exist yet — tests-first means write test first, but I can write both in immediate succession; the commit will include both. That's fine.\n\nLet me write the test file.",
-   "last_tool": "write: {}",
+   "updated": "2026-12-08T04:10:12+00:00",
+   "thinking": "Cargo is in <percorso> Run checks with PATH set.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -25; echo \"TEST_EXIT=${PIPESTATUS[0]}\"",
    "files_changed": 0
   }
  ]
