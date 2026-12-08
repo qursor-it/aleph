@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:30:31+00:00",
+ "at": "2026-12-08T11:35:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 64,
+  "done": 67,
   "total": 156,
-  "first_pass": 55,
-  "final_pass": 61,
+  "first_pass": 58,
+  "final_pass": 64,
   "last": {
-   "problem": "HumanEval_67_fruit_distribution",
+   "problem": "HumanEval_70_strange_sort_list",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1967,
-   "reasoning_tail": "ven doc with escaped newlines. Need retain exact. The doc uses `doc \"In this task, ...\\nthat ...\"` with `\\n` etc. Keep exact line. Ex lines exact.\n\nNeed possible issue helper ex `part [\"5\" \"apples\"] 0 = \"5\"` okay. But list of str element syntax `[\"5\" \"apples\"]` yes.\n\nCould use `at p 3 \"\"` if fewer? okay.\n\nLet's ensure `toint` name not builtin. `part` not. Maybe `toint` could be considered builtin? Builtins list no. Good.\n\nBut T005: params/lets/binders may not reuse a param/local/fn/ctor/builtin name. In helper `part xs:str?` Param names xs, i. In fruitdistribution param `s` and `n`; let `p`. Fine. But helper param `i` and function `fruitdistribution` ex? no.\n\nNeed use `i64` type. Yes.\n\nOne concern: `fields` splits on whitespace; example string has words. `part` name perhaps collides with field? no.\n\nPotential issue: canonical check allows `ex` for helper. Good.\n\nLet's produce only block.",
-   "code": "fn toint text:str -> i64\n ex toint \"5\" = 5\n else int text 0\n\nfn part xs:list str i:i64 -> str\n ex part [\"5\" \"apples\" \"and\" \"6\"] 3 = \"6\"\n else at xs i \"\"\n\nfn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let p fields s\n - n + toint part p 0 toint part p 3\n"
+   "reasoning_tokens": 3550,
+   "reasoning_tail": "] srec xs + i 1 - j 1`. Inner cat: [nth xs j], then srec... Good.\n\nEverything parses.\n\nOne thing: `== i j` — == is binary primitive equality -> bool. i,j i64. Good.\n\nI'm fairly confident.\n\nLet me write the final answer in one aleph block. The instruction: \"Answer with the complete code in one ```aleph block and nothing else.\" But I'm a programmer instructed code only. So output the code block only.\n\nWait—I should double check there isn't an issue with using `sort` then indexing. Also, `strangesortlist [5 5 5 5]`: sort -> [5 5 5 5], srec 0 3: cat [5] cat [5] srec 1 2; srec 1 2: cat [5] cat [5] srec 2 1 -> empty; so [5 5 5 5]. Good.\n\nex [1 2 3 4]: sort -> [1 2 3 4], srec 0 3: [1] cat [4] srec 1 2 = [1 4 ...]; srec 1 2: [2] cat [3] srec 2 1 = [2 3]. Total [1 4 2 3]. Good.\n\nAll good.\n\nShould I worry that `srec` helper's ex lines reference xs with first arg list literal; fine.\n\nProduce final.",
+   "code": "fn srec xs:list i64 i:i64 j:i64 -> list i64\n ex srec [1 2] 0 1 = [1 2]\n ex srec [1 2 3] 0 2 = [1 3 2]\n ex srec [1 2 3 4] 1 2 = [2 3]\n if > i j empty i64 if == i j [nth xs i] cat [nth xs i] cat [nth xs j] srec xs + i 1 - j 1\n\nfn strangesortlist lst:list i64 -> list i64\n doc \"Given list of integers, return list in strange order.\\nStrange sorting, is when you start with the minimum value,\\nthen maximum of the remaining integers, then minimum and so on.\\n\\nExamples:\"\n ex strangesortlist [1 2 3 4] = [1 4 2 3]\n ex strangesortlist [5 5 5 5] = [5 5 5 5]\n ex strangesortlist empty i64 = empty i64\n let s sort lst\n srec s 0 - len s 1\n"
   }
  },
  "queue": [
