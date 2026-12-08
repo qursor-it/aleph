@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:12:44+00:00",
+ "at": "2026-12-08T06:17:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 58,
+  "done": 62,
   "total": 156,
-  "first_pass": 50,
-  "final_pass": 56,
+  "first_pass": 53,
+  "final_pass": 60,
   "last": {
-   "problem": "HumanEval_61_correct_bracketing",
+   "problem": "HumanEval_65_circular_shift",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5844,
-   "reasoning_tail": " \"(\") (some (+ (else a 0) 1)) (if ...))` B has `(if (== c \"(\") ... C)` and B close. In string after C (which ends `... (none i64))`) we need B close. We have `... (none i64)))` yes. Then A else. Good.\n\nNow is `(if (has a) ... (none i64))` okay with grouping parentheses? Yes.\n\nPotential issue: `fold lam a c (if ...) (some 0) (split brackets \"\")`. The lambda body is parenthesized if expression. Good.\n\nNow, does Aleph permit `has` on `opt` and `else` on `opt`; yes.\n\nCould there be a hidden issue: `some`/`none` are constructors; but `none i64` explicit. When returning `some (+ (else a 0) 1)`, expected type maybe opt i64. Good.\n\nLet's think if `fold` lambda type is inferred from initial (some 0) and list; but `some 0` could be `opt i64`. Fine.\n\nNow, spec says `%` i64, not relevant.\n\nWe need answer exactly code in one block. That's it. No extra. Ensure no trailing explanation.\n\nLet's finalize.",
-   "code": "fn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"(\\\" and \\\")\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"(\" = false\n ex correctbracketing \"()\" = true\n ex correctbracketing \"(()())\" = true\n ex correctbracketing \")(()\" = false\n let st fold lam a c (if (has a) (if (== c \"(\") (some (+ (else a 0) 1)) (if (== c \")\") (if (> (else a 0) 0) (some (- (else a 0) 1)) (none i64)) (none i64))) (none i64)) (some 0) (split brackets \"\")\n and (has st) (== (else st 0) 0)\n"
+   "reasoning_tokens": 4923,
+   "reasoning_tail": " rev cs \"321\". Good. x=100, shift=4 -> \"001\" as string. Good. x=12, shift=3 -> \"21\". Good.\n\nPotential hidden test: x=0, shift=1 -> n=1, shift>n false, k=0 -> \"0\". Python: len=1, shift=1 not >, s[0:]+s[:0]=\"0\". Good. shift=2 -> reverse \"0\". Good.\n\nPotential hidden test: shift=0 -> same. Good.\n\nPotential hidden test: shift=len -> same. Good.\n\nPotential hidden test: shift maybe > len but negative? no.\n\nNow, one subtlety: Aleph `show` for negative i64 returns \"-12\"; `split` uses `\"\"` -> Unicode chars. Good.\n\nNeed final only code block. Good.\n\nWait, the system says \"You are a programmer. Answer with code only, as asked.\" We should not include explanation. Final one code block.\n\nLet's ensure no issue with doc string line containing newline escape; the user text had `\\n` sequences. We'll include exactly. Should we maybe the doc originally is a single line with `\\n` escapes, yes.\n\nLet's produce.",
+   "code": "fn circularshift x:i64 shift:i64 -> str\n doc \"Circular shift the digits of the integer x, shift the digits right by shift\\nand return the result as a string.\\nIf shift > number of digits, return digits reversed.\"\n ex circularshift 12 1 = \"21\"\n ex circularshift 12 2 = \"12\"\n let s show x\n let cs split s \"\"\n let n len cs\n let k % shift n\n if (> shift n) (join (rev cs) \"\") (if (== k 0) s (cat (join (slice cs (- n k) n) \"\") (join (slice cs 0 (- n k)) \"\")))\n"
   }
  },
  "queue": [
