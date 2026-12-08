@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:54:00+00:00",
+ "at": "2026-12-08T06:55:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 90,
+  "done": 91,
   "total": 156,
   "first_pass": 74,
-  "final_pass": 87,
+  "final_pass": 88,
   "last": {
-   "problem": "HumanEval_93_encode",
-   "first": "pass",
+   "problem": "HumanEval_94_skjkasdkd",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 8261,
-   "reasoning_tail": "ntains \"abc\" \"b\"` = true. So yes.\n\nNow maybe string comparison `==` allowed. Yes.\n\nPotential issue: `lower c` for uppercase vowel correct. For c `\"A\"`, outer lowercase vowel false, uppercase vowel true, lower(chr(65+2=67 -> \"C\")) = \"c\". Good.\n\nNow maybe expected for `\"This is a message\"`: The output has \"MGSSCGG\" for \"message\"? m->M, e->G, s->S, s->S, a->C, g->G, e->G => MGSSCGG. Yes.\n\nNow could there be hidden test `\"a\"` expected `\"C\"`? Our code C. `\"A\"` -> c. `\"z\"` -> Z, `\"Z\"` -> z. Good.\n\nNeed maybe handle string char `\" \"` via `lower c` == c, upper c = \" \". Yes.\n\nNow I can final.\n\nBut before final, let's reconsider the use of helper after encode and whether `ex` lines see globals. Top-level functions all globals, so yes. If implementation is a simple parser that processes items sequentially but check pass? The spec states layout/order free, so compiler must handle. Fine.\n\nNow output.",
-   "code": "fn encode message:str -> str\n doc \"Write a function that takes a message, and encodes in such a\\nway that it swaps case of all letters, replaces all vowels in\\nthe message with the letter that appears 2 places ahead of that\\nvowel in the english alphabet.\\nAssume only letters.\\n\\nExamples:\"\n ex encode \"test\" = \"TGST\"\n ex encode \"This is a message\" = \"tHKS KS C MGSSCGG\"\n join (map @encchar (split message \"\")) \"\"\nfn encchar c:str -> str\n ex encchar \"e\" = \"G\"\n ex encchar \"T\" = \"t\"\n if (contains \"aeiou\" c) (upper (else (chr (+ (else (ord c) 0) 2)) \"\")) (if (contains \"AEIOU\" c) (lower (else (chr (+ (else (ord c) 0) 2)) \"\")) (if (== (lower c) c) (upper c) (lower c)))\n"
+   "rounds": 2,
+   "reasoning_tokens": 4740,
+   "reasoning_tail": "args `* d d` and `n`. Good. false. else nested if. Nested if cond `== % n d 0`; true; else `hasdiv + d 1 n`: hasdiv args `+ d 1`, `n`.\n\n`if < n 2 false not hasdiv 2 n`: isprime cond `< n 2`; false; else `not hasdiv 2 n`. Good.\n\n`digitsum fold lam a x if and isprime x > x a x a 0 lst`: fold args lambda, 0, lst. Lambda body is `if and isprime x > x a x a`. Parse `and` args `isprime x` and `> x a`; then `x` and `a`. So lambda = if (and (isprime x) (> x a)) x a. Good.\n\nNeed maybe fold's initial 0 type i64. Fine.\n\nBut potential issue canonical form might require top-level items sorted, and helper order digitsum first. Do that.\n\nNeed maybe `doc` string canonical uses raw `\\n` escapes, we output `\\n` as two chars in code. Good.\n\nNeed maybe ex examples for helpers each at least one; we have.\n\nCould there be semantic issue digitsum on negative? Prime positive so no.\n\nLet's answer only code block.",
+   "code": "fn digitsum n:i64 -> i64\n ex digitsum 0 = 0\n ex digitsum 181 = 10\n if < n 10 n + % n 10 digitsum / n 10\nfn hasdiv d:i64 n:i64 -> bool\n ex hasdiv 2 9 = true\n ex hasdiv 2 7 = false\n if > * d d n false if == % n d 0 true hasdiv + d 1 n\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 9 = false\n ex isprime 181 = true\n if < n 2 false not hasdiv 2 n\nfn skjkasdkd lst:list i64 -> i64\n doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"\n ex skjkasdkd [0 3 2 1 3 5 7 4 5 5 5 2 181 32 4 32 3 2 32 324 4 3] = 10\n ex skjkasdkd [1 0 1 8 2 4597 2 1 3 40 1 2 1 2 4 2 5 1] = 25\n ex skjkasdkd [1 3 1 32 5107 34 83278 109 163 23 2323 32 30 1 9 3] = 13\n ex skjkasdkd [0 724 32 71 99 32 6 0 5 91 83 0 5 6] = 11\n ex skjkasdkd [0 81 12 3 1 21] = 3\n ex skjkasdkd [0 8 1 2 1 7] = 7\n digitsum fold lam a x if and isprime x > x a x a 0 lst\n"
   }
  },
  "queue": [
