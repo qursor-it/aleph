@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:25:23+00:00",
+ "at": "2026-12-08T11:30:31+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 59,
+  "done": 64,
   "total": 156,
-  "first_pass": 51,
-  "final_pass": 56,
+  "first_pass": 55,
+  "final_pass": 61,
   "last": {
-   "problem": "HumanEval_62_derivative",
+   "problem": "HumanEval_67_fruit_distribution",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1300,
-   "reasoning_tail": "1` is an expression. Since no parens, parser uses arity. Should work: `else at xs + i 1 0` -> else (at xs (+ i 1)) 0. Good.\n\nBut `* else at xs + i 1 0 + i 1` second arg `+ i 1`. Works.\n\nWould use of `range 0 - len xs 1` with `-` binary. Good.\n\nLet's test mentally:\nxs [3 1 2 4 5], len 5, range 0 4 => [0 1 2 3]. i=0 -> at xs 1 = some1 else=1 * 1=1. i1 -> at xs2=2 *2=4. i2 -> at xs3=4*3=12. i3 -> at xs4=5*4=20. [1 4 12 20]. good.\n[1 2 3] -> range 0 2 [0 1] -> 2*1=2,3*2=6. good.\n\nCould simply answer code block.\n\nNeed maybe include if guard to handle short lists. Is `if < len xs 2 empty i64 map...` valid? `if` 3 args: cond, a, b. The parser knows `map ...` is one expression. fine. This makes derivative [] = [] and [x] = []. Good. But careful `empty i64` as branch and map list i64 same type. yes.\n\nBut `ex` examples hermetic. fine.\n\nDo we need helper for readability? no.\n\nFinal only code block.",
-   "code": "fn derivative xs:list i64 -> list i64\n doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"\n ex derivative [3 1 2 4 5] = [1 4 12 20]\n ex derivative [1 2 3] = [2 6]\n if < len xs 2 empty i64 map lam i * else at xs + i 1 0 + i 1 range 0 - len xs 1\n"
+   "reasoning_tokens": 1967,
+   "reasoning_tail": "ven doc with escaped newlines. Need retain exact. The doc uses `doc \"In this task, ...\\nthat ...\"` with `\\n` etc. Keep exact line. Ex lines exact.\n\nNeed possible issue helper ex `part [\"5\" \"apples\"] 0 = \"5\"` okay. But list of str element syntax `[\"5\" \"apples\"]` yes.\n\nCould use `at p 3 \"\"` if fewer? okay.\n\nLet's ensure `toint` name not builtin. `part` not. Maybe `toint` could be considered builtin? Builtins list no. Good.\n\nBut T005: params/lets/binders may not reuse a param/local/fn/ctor/builtin name. In helper `part xs:str?` Param names xs, i. In fruitdistribution param `s` and `n`; let `p`. Fine. But helper param `i` and function `fruitdistribution` ex? no.\n\nNeed use `i64` type. Yes.\n\nOne concern: `fields` splits on whitespace; example string has words. `part` name perhaps collides with field? no.\n\nPotential issue: canonical check allows `ex` for helper. Good.\n\nLet's produce only block.",
+   "code": "fn toint text:str -> i64\n ex toint \"5\" = 5\n else int text 0\n\nfn part xs:list str i:i64 -> str\n ex part [\"5\" \"apples\" \"and\" \"6\"] 3 = \"6\"\n else at xs i \"\"\n\nfn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let p fields s\n - n + toint part p 0 toint part p 3\n"
   }
  },
  "queue": [
@@ -102,9 +102,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T11:08:09+00:00",
-   "thinking": "46 sessions in 57 min → 1.24 min/session. 156 → ~193 min total, ETA ~13:23 UTC. Keep polling. I'll check every 20 min.",
-   "last_tool": "bash: sleep 1200; wc -l experiments/results/EXP-002-full-base-r3.jsonl; tail -1 .agent-tmp/t111-base-r3.log; date -u; ps -o pid,etime -p 179229 2>/dev/null || echo finished",
+   "updated": "2026-12-08T11:28:19+00:00",
+   "thinking": "61 sessions in 77 min → 1.26 min/session. ETA ~13:27 UTC. Poll again. I can reduce tool chatter but must keep monitoring. Use sleep 1500.",
+   "last_tool": "bash: sleep 1500; wc -l experiments/results/EXP-002-full-base-r3.jsonl; tail -1 .agent-tmp/t111-base-r3.log; date -u; ps -o pid,etime -p 179229 2>/dev/null || echo finished",
    "files_changed": 1
   }
  ]
