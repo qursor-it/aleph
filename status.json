@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:08:06+00:00",
+ "at": "2026-12-08T16:13:09+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 71,
+  "done": 74,
   "total": 156,
-  "first_pass": 61,
-  "final_pass": 69,
+  "first_pass": 64,
+  "final_pass": 72,
   "last": {
-   "problem": "HumanEval_74_total_match",
+   "problem": "HumanEval_77_iscube",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2189,
-   "reasoning_tail": "ile whole program with declarations collected, so forward refs okay. But to avoid any doubt, put helper before totalmatch. Then the \"function below\" becomes not first. No problem.\n\nCould perhaps define helper before and include its ex. Yes.\n\nLet's think if totalchars as a helper's ex line might be affected by `sum` output. `ex totalchars [\"ab\" \"c\"] = 3`, no effects. fine.\n\nNeed no trailing prose. Final answer code only.\n\nBut let's revisit possibility that \"total number of chars\" uses count chars not bytes; len in Aleph bytes. The examples ASCII. Fine.\n\nPotential hidden tests with Unicode? Aleph len returns bytes; function likely expected bytes per spec. The function statement says chars but language lacks chars count except count same as len bytes? `count` returns i64 for str bytes. Could use `count` not len. Both bytes. Use `len`. Sum lengths.\n\nMaybe need use `fold`? No.\n\nLet's produce.",
-   "code": "fn totalchars xs:list str -> i64\n ex totalchars [\"ab\" \"c\"] = 3\n sum (map lam s (len s) xs)\nfn totalmatch lst1:list str lst2:list str -> list str\n doc \"Write a function that accepts two lists of strings and returns the list that has\\ntotal number of chars in the all strings of the list less than the other list.\\n\\nif the two lists have the same number of chars, return the first list.\\n\\nExamples\"\n ex totalmatch empty str empty str = empty str\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"Hi\"] = [\"hI\" \"Hi\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hi\" \"hi\" \"admin\" \"project\"] = [\"hi\" \"admin\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"hi\" \"hi\"] = [\"hI\" \"hi\" \"hi\"]\n ex totalmatch [\"4\"] [\"1\" \"2\" \"3\" \"4\" \"5\"] = [\"4\"]\n let a totalchars lst1\n let b totalchars lst2\n if (<= a b) lst1 lst2\n"
+   "reasoning_tokens": 15275,
+   "reasoning_tail": " 180 = false\n if (< a 0) (iscubeneg a) (iscubepos a)\n```\n\nHelper before or after. I will place helpers before iscube. But perhaps the instruction \"Complete the function below\" means the final code should start with `fn iscube`. Hmm. The answer is evaluated by a runner that likely just compiles whatever. The desired output maybe includes the given function in same position? No strict. To be safer w.r.t. forward references, helpers before. Let me examine spec \"Top-level items and canonical order\" maybe item order requires `use`, `type`, `fn`? It lists items but canonical order might sort by name? Actually \"Top-level items and canonical order\" could mean item order canonical: use first, type, fn? If I put helpers before iscube, still uses none, types none, fns. Within fns maybe canonical order alphabetical? Unknown. Layout/order free means it doesn't matter semantically. Fine.\n\nLet's final.",
+   "code": "fn cubeval n:i64 -> i64\n ex cubeval 3 = 27\n ex cubeval -2 = -8\n * (* n n) n\n\nfn cubfirst lo:i64 hi:i64 n:i64 -> i64\n ex cubfirst 0 10 8 = 3\n ex cubfirst 0 10 27 = 4\n let mid (/ (+ lo hi) 2)\n if (== lo hi) lo (if (<= (cubeval mid) n) (cubfirst (+ mid 1) hi n) (cubfirst lo mid n))\n\nfn cubfirstneg lo:i64 hi:i64 a:i64 -> i64\n ex cubfirstneg -10 -1 -8 = -2\n ex cubfirstneg -10 -1 -9 = -2\n let mid (+ lo (/ (- hi lo) 2))\n if (== lo hi) lo (if (>= (cubeval mid) a) (cubfirstneg lo mid a) (cubfirstneg (+ mid 1) hi a))\n\nfn iscubepos n:i64 -> bool\n ex iscubepos 8 = true\n ex iscubepos 9 = false\n ex iscubepos 0 = true\n let r (- (cubfirst 0 2097151 n) 1)\n or (== (cubeval r) n) (== (cubeval (+ r 1)) n)\n\nfn iscubeneg a:i64 -> bool\n ex iscubeneg -8 = true\n ex iscubeneg -9 = false\n let k (cubfirstneg -2097152 -1 a)\n == (cubeval k) a\n\nfn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n if (< a 0) (iscubeneg a) (iscubepos a)\n"
   }
  },
  "queue": [
