@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T00:00:04+00:00",
+ "at": "2026-12-08T00:01:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 128,
+  "done": 129,
   "total": 156,
-  "first_pass": 110,
-  "final_pass": 125,
+  "first_pass": 111,
+  "final_pass": 126,
   "last": {
-   "problem": "HumanEval_133_sum_squares",
+   "problem": "HumanEval_134_check_if_last_char_is_a_letter",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 8700,
-   "reasoning_tail": " `parts` variable name plural okay.\n\nNow, maybe `show` of f64 `-1.2` is `-1.2`, `split` sees dot. Good.\n\nLet's maybe test the string decomposition for `1.0`: `show 1.0` in Rust debug: I'm pretty sure it's \"1.0\". For f64 in Rust, `format!(\"{:?}\", 1.0)` outputs \"1.0\". Yes.\n\nFor `4.2`, \"4.2\".\n\nNow, maybe `show` of f64 `0.0` is \"0.0\"; split [\"0\",\"0\"]; base 0, fr 0; starts false; result 0.\n\nFor `-0.0`, Rust debug \"-0.0\"; int \"-0\" = 0; starts \"-\" true; result 0. Good.\n\nNow, one more thing: `ex ceilx 1.0 = 1` uses int literal 1 expected i64. Good.\n\nNow, maybe use `@sq` before @ceilx? No.\n\nLet's think if there is any alternate interpretation: \"round each element in the list to the upper int(Ceiling) first\" means for each element, ceiling, then square, sum. Yes.\n\nNow, the answer. But the prompt says \"You are a programmer. Answer with code only, as asked.\" So final code block only.\n\nLet's produce.",
-   "code": "fn sumsquares lst:list f64 -> i64\n doc \"You are given a list of numbers.\\nYou need to return the sum of squared numbers in the given list,\\nround each element in the list to the upper int(Ceiling) first.\\nExamples:\"\n ex sumsquares [1.0 2.0 3.0] = 14\n ex sumsquares [1.4 4.2 0.0] = 29\n ex sumsquares [-2.4 1.0 1.0] = 6\n sum map @sq map @ceilx lst\nfn ceilx x:f64 -> i64\n ex ceilx 1.2 = 2\n ex ceilx 1.0 = 1\n ex ceilx -1.2 = -1\n let s show x\n let parts split s \".\"\n let ip int else at parts 0 \"0\"\n let frac int else at parts 1 \"0\"\n let base else ip 0\n let fr else frac 0\n if starts s \"-\" base + base if != fr 0 1 0\nfn sq n:i64 -> i64\n ex sq 3 = 9\n ex sq -2 = 4\n * n n\n"
+   "reasoning_tokens": 9048,
+   "reasoning_tail": "flastcharisaletter \"apple pi e\" = true\n ex checkiflastcharisaletter \"apple pi e \" = false\n ex checkiflastcharisaletter \"\" = false\n let cs split txt \"\"\n let n len cs\n let last else at cs - n 1 \"\"\n let prev else at cs - n 2 \"\"\n if == n 0 false\n if not isalpha last false\n if == n 1 true\n == prev \" \"\n```\n\nThat's it. But let me think if `let last` is a reserved keyword? The keyword list: `fn type use let do ex doc if try some none ok err else has isok empty nil true false and or not neg match lam`. `last` not reserved. `prev` not. `isalpha` not. `cs`, `n` fine.\n\nPotential issue: `doc` line contains `Examples:` and no period? It's exact. Good.\n\nPotential issue: The header says \"Keep its header, doc and ex lines\". Our helper is inserted before function, so the function header remains. Good.\n\nLet's maybe consider alternate helper `alpha` to avoid uppercase? `isalpha` is lower. Good.\n\nNow answer.",
+   "code": "fn isalpha c:str -> bool\n ex isalpha \"a\" = true\n ex isalpha \"Z\" = true\n ex isalpha \"1\" = false\n ex isalpha \" \" = false\n != upper c lower c\n\nfn checkiflastcharisaletter txt:str -> bool\n doc \"Create a function that returns True if the last character\\nof a given string is an alphabetical character and is not\\na part of a word, and False otherwise.\\nNote: \\\"word\\\" is a group of characters separated by space.\\n\\nExamples:\"\n ex checkiflastcharisaletter \"apple pie\" = false\n ex checkiflastcharisaletter \"apple pi e\" = true\n ex checkiflastcharisaletter \"apple pi e \" = false\n ex checkiflastcharisaletter \"\" = false\n let cs split txt \"\"\n let n len cs\n let last else at cs - n 1 \"\"\n let prev else at cs - n 2 \"\"\n if == n 0 false\n if not isalpha last false\n if == n 1 true\n == prev \" \"\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-07T23:45:32+00:00",
-   "thinking": "23:45; 118 records; last 23:44:41. 12 in 15 min = 75s/session. Remaining 38 × 75s = 48 min → 00:33. Within timeout 00:40, tight. Continue.",
+   "updated": "2026-12-08T00:00:41+00:00",
+   "thinking": "00:00; 128 records; last 23:59:20. 10 in 15 min = 90s/session. Remaining 28; at 90s = 42 min → 00:42, just past the 00:39:55 timeout. It might be cut 3-5 sessions short. Hmm. Timeout will kill at 00:39:55. We'll see. If cut, partial 145ish; resume next iteration.\n\nPoll at 00:15.",
    "last_tool": "bash: sleep 900; cd <percorso> date -u; wc -l < experiments/results/EXP-002-e6-156-aleph-fresh.jsonl; tail -1 .agent-tmp/t128-aleph-fresh.log; stat -c '%y' experiments/results/EXP-002-e",
    "files_changed": 1
   }
