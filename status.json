@@ -1,23 +1,23 @@
 {
- "at": "2026-12-08T14:47:49+00:00",
+ "at": "2026-12-08T14:52:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-08T15:03:01+01:00",
-   "commit": "stashed leftovers of an aborted iteration"
+   "at": "2026-12-08T15:49:24+01:00",
+   "commit": "bench: report the P2 base arm at rep 3"
   },
-  "current_task": "T-111"
+  "current_task": "T-112"
  },
  "run": null,
  "queue": [
   {
-   "id": "T-111",
-   "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm base, rep 3: all 156 problems (no `--only`"
-  },
-  {
    "id": "T-112",
    "text": "full confirmation of P2 (T-105: tokens/solved -15% on 30 problems, above the plan's 15% bar), arm parens, rep 3: all 156 problems (no `--onl"
+  },
+  {
+   "id": "T-132",
+   "text": "Full check under load: the known `build_deep_list` CLI test hit its 300 s `aleph build` deadline twice on a loaded VPS (T-129 at load ~2.9; "
   },
   {
    "id": "T-118",
@@ -42,6 +42,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-08T15:49:15+01:00",
+   "author": "opencode",
+   "subject": "bench: report the P2 base arm at rep 3"
+  },
+  {
    "at": "2026-12-08T11:01:52+01:00",
    "author": "opencode",
    "subject": "bench: report the P2 parens arm at rep 2"
@@ -65,28 +70,23 @@
    "at": "2026-12-08T05:09:12+01:00",
    "author": "opencode",
    "subject": "bench: report the four-arm E6 confirmation"
-  },
-  {
-   "at": "2026-12-08T04:49:05+01:00",
-   "author": "opencode",
-   "subject": "bench: E6 confirmation, 156-problem python fresh arm"
   }
  ],
  "last_report": {
-  "file": "2026-12-08T09-53-T-110.md",
-  "title": "T-110 EXP-002 full parens arm, rep 2 — done"
+  "file": "2026-12-08T14-47-T-111.md",
+  "title": "T-111 EXP-002 full base arm, rep 3 — done"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous Aleph compiler task iteration",
+   "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T14:47:28+00:00",
-   "thinking": "y: lock created 10:10 UTC, main run wrote through 13:40 UTC, a resume finished 160-161 at 14:02 UTC, this session resumed at 14:25 UTC and finished 162-163 at 14:46 UTC; total ~4 h 36 min wall from lock creation. The md5 error session 1115.2 s.\n\nNote: my session also did the cargo test etc. Good.\n\nLet me get stat birth and check the timestamps of the last two records' content in the JSONL (rounds have wall only). Fine.\n\nAlso I should verify there's no `STOP` afterward. Let me check quickly (in case someone created it during the run). If STOP exists at end? Rule says if you create a file called STOP or find one, do nothing and end. I'll check before committing; if it appeared, I should stop? Step 1 checks at start only. The AGENTS says \"If you create a file called STOP or find one, do nothing and end the session.\" I'll check and if present, hmm — but then I can't commit. Let me check now.",
-   "last_tool": "bash: cd <percorso> ls STOP 2>/dev/null || echo \"no STOP\"; git status --short; echo \"---\"; stat -c '%n born %w mtime %y' experiments/results/EXP-002-full-base-r3.jsonl experiments/resul",
-   "files_changed": 1
+   "updated": "2026-12-08T14:50:29+00:00",
+   "thinking": "Clippy clean. Now cargo test --all with timeout 1800. Note the known load-sensitive test.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -60; echo \"EXIT:${PIPESTATUS[0]}\"",
+   "files_changed": 0
   }
  ]
 }
