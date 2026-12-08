@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T05:09:24+00:00",
+ "at": "2026-12-08T05:14:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,11 +15,19 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 0,
+  "done": 5,
   "total": 156,
-  "first_pass": 0,
-  "final_pass": 0,
-  "last": null
+  "first_pass": 3,
+  "final_pass": 5,
+  "last": {
+   "problem": "HumanEval_4_mean_absolute_deviation",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 2228,
+   "reasoning_tail": "t can include parens; check warns F001 but not error. In these tasks, parens okay. The examples use parens throughout.\n\nAlternative more robust: define `absdev`:\n\nfn absdev x:f64 m:f64 -> f64\n ex absdev 3.0 2.5 = 0.5\n abs (- x m)\n\nfn meanabsolutedeviation numbers:list f64 -> f64\n doc ...\n ex ...\n mean (map lam x (absdev x (mean numbers)) numbers)\n\nStill nested lambda body parenthesized. Fine.\n\nMaybe even avoid map lambda with `map` requiring fn value. Could use `map (lam x ...) numbers`? Syntax `map lam x E list`; parentheses around lambda? Spec says fn value `lam x.. E`, examples `map @inc [1 2 3]`, `filter lam x (...) [...]`. So no.\n\nPotential floating subtraction: 1.0 - 2.5 = -1.5, abs 1.5. Fine.\n\nUse `sumf` fold. `0.0` starting B inferred from lambda/fold. Good.\n\nCould use `map lam x (abs (- x (mean numbers))) numbers` where mean returns f64. Fine.\n\nLet's final.\n\nNeed no explanation.",
+   "code": "fn sumf xs:list f64 -> f64\n ex sumf [1.0 2.0 3.0] = 6.0\n fold lam acc x (+ acc x) 0.0 xs\nfn mean xs:list f64 -> f64\n ex mean [1.0 2.0 3.0 4.0] = 2.5\n / (sumf xs) (tof (len xs))\nfn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n mean (map lam x (abs (- x (mean numbers))) numbers)\n"
+  }
  },
  "queue": [
   {
@@ -98,10 +106,10 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T05:09:21+00:00",
-   "thinking": "The runner is alive. But HEAD moved (8f8cd7d → c4faef20) since session start — let me inspect what happened.",
-   "last_tool": "bash: git log --oneline -6; git show --stat --oneline c4faef20 | head -20; git status --short | head",
-   "files_changed": 0
+   "updated": "2026-12-08T05:09:41+00:00",
+   "thinking": "Adoption counter reproduces T-108 (149/156) and the base (2/156). Now polling the run.",
+   "last_tool": "bash: sleep 900; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl 2>/dev/null; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -3 .agent-tmp/t110-parens-r2.log",
+   "files_changed": 1
   }
  ]
 }
