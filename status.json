@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T00:01:15+00:00",
+ "at": "2026-12-08T00:05:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 129,
+  "done": 133,
   "total": 156,
-  "first_pass": 111,
-  "final_pass": 126,
+  "first_pass": 115,
+  "final_pass": 130,
   "last": {
-   "problem": "HumanEval_134_check_if_last_char_is_a_letter",
+   "problem": "HumanEval_139_special_factorial",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 9048,
-   "reasoning_tail": "flastcharisaletter \"apple pi e\" = true\n ex checkiflastcharisaletter \"apple pi e \" = false\n ex checkiflastcharisaletter \"\" = false\n let cs split txt \"\"\n let n len cs\n let last else at cs - n 1 \"\"\n let prev else at cs - n 2 \"\"\n if == n 0 false\n if not isalpha last false\n if == n 1 true\n == prev \" \"\n```\n\nThat's it. But let me think if `let last` is a reserved keyword? The keyword list: `fn type use let do ex doc if try some none ok err else has isok empty nil true false and or not neg match lam`. `last` not reserved. `prev` not. `isalpha` not. `cs`, `n` fine.\n\nPotential issue: `doc` line contains `Examples:` and no period? It's exact. Good.\n\nPotential issue: The header says \"Keep its header, doc and ex lines\". Our helper is inserted before function, so the function header remains. Good.\n\nLet's maybe consider alternate helper `alpha` to avoid uppercase? `isalpha` is lower. Good.\n\nNow answer.",
-   "code": "fn isalpha c:str -> bool\n ex isalpha \"a\" = true\n ex isalpha \"Z\" = true\n ex isalpha \"1\" = false\n ex isalpha \" \" = false\n != upper c lower c\n\nfn checkiflastcharisaletter txt:str -> bool\n doc \"Create a function that returns True if the last character\\nof a given string is an alphabetical character and is not\\na part of a word, and False otherwise.\\nNote: \\\"word\\\" is a group of characters separated by space.\\n\\nExamples:\"\n ex checkiflastcharisaletter \"apple pie\" = false\n ex checkiflastcharisaletter \"apple pi e\" = true\n ex checkiflastcharisaletter \"apple pi e \" = false\n ex checkiflastcharisaletter \"\" = false\n let cs split txt \"\"\n let n len cs\n let last else at cs - n 1 \"\"\n let prev else at cs - n 2 \"\"\n if == n 0 false\n if not isalpha last false\n if == n 1 true\n == prev \" \"\n"
+   "reasoning_tokens": 5446,
+   "reasoning_tail": "t/order free? Section 1 layout free (`aleph fmt` canonicalizes). Body lines each start one space. The body consists of lines, and an expression can span lines? In examples, bodies often one line, but multi-line expressions maybe allowed due to layout free. However to minimize risk, put entire result on one line:\n` if < n 2 factorial n * factorial n specialfactorial - n 1`\nLine length not issue. We'll do one line. Similarly factorial body one line.\n\nPotential ambiguity: `if < n 2 factorial n * factorial n specialfactorial - n 1`. Does parser know then branch is `factorial n` and else `* ...`? Since `factorial n` consumes n. Then `*` starts else. Yes. But what if `factorial` could take more args? Signature one. Good.\n\nNeed maybe `if` then branch `factorial n` and else `* factorial n specialfactorial - n 1`. Good.\n\nCould use helper body:\n` if < n 2 1 * n factorial - n 1`\nFine.\n\nLet's final.",
+   "code": "fn factorial n:i64 -> i64\n ex factorial 0 = 1\n ex factorial 5 = 120\n if < n 2 1 * n factorial - n 1\nfn specialfactorial n:i64 -> i64\n doc \"The Brazilian factorial is defined as:\\nbrazilian_factorial(n) = n! * (n-1)! * (n-2)! * ... * 1!\\nwhere n > 0\\n\\nFor example:\\n\\nThe function will receive an integer as input and should return the special\\nfactorial of this integer.\"\n ex specialfactorial 4 = 288\n if < n 2 factorial n * factorial n specialfactorial - n 1\n"
   }
  },
  "queue": [
