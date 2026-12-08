@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T05:21:43+00:00",
+ "at": "2026-12-08T05:26:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 13,
+  "done": 19,
   "total": 156,
-  "first_pass": 11,
-  "final_pass": 13,
+  "first_pass": 15,
+  "final_pass": 19,
   "last": {
-   "problem": "HumanEval_12_longest",
-   "first": "pass",
+   "problem": "HumanEval_18_how_many_times",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2354,
-   "reasoning_tail": " if parser's lambda body is an expression with no delimiter, it may parse `neg (len s)` only because `(len s)` is nested; then strings is next token. Fine. In examples `map @inc [1 2 3]`, similar.\n\nHowever, for `filter lam x (> x 0) [-1 0 2]`, lambda body `(> x 0)` then list. So yes.\n\nBut there is a subtlety: `at (sortby lam s (neg (len s)) strings) 0` - the parenthesis after `at` starts grouping. Inside, `sortby` consumes lambda and strings. Then closes. at consumes grouped expression as list and 0. Fine.\n\nCould avoid ambiguity with helper function with ex lines. But helper must have at least one ex. E.g. `fn key s:str -> i64 ex key \"ab\" = -2 neg (len s)` then `at (sortby @key strings) 0`. But no need, more tokens. The task says add helper functions each with at least one ex line; not required to have helper.\n\nNeed make sure no helper. Answer only block. Good.\n\nLet's produce final code.",
-   "code": "fn longest strings:list str -> opt str\n doc \"Out of list of strings, return the longest one. Return the first one in case of multiple\\nstrings of the same length. Return None in case the input list is empty.\"\n ex longest empty str = none str\n ex longest [\"a\" \"b\" \"c\"] = some \"a\"\n ex longest [\"a\" \"bb\" \"ccc\"] = some \"ccc\"\n at (sortby lam s (neg (len s)) strings) 0\n"
+   "rounds": 2,
+   "reasoning_tokens": 9000,
+   "reasoning_tail": "use `if` knows condition expression bool; `<= i last` consumes 2 args, returns bool; then `if` then branch etc. Good.\n\nLet's consider canonical form for `let chars split string \"\"`: `let` name then expression. Parser knows. Good.\n\nWould canonical combine adjacent `fn` with no blank line; fine.\n\nNow final answer only code block. Use ```aleph. No extra text.\n\nHowever, before final, let's consider whether `split string \"\"` with string possibly containing empty string returns `[]` and `join` etc. Good.\n\nLet's maybe add blank line? Canonical likely no blank. Not important for F001? F001 may care about blank line? Previous canonical had no blank lines. So no blank.\n\nCould there be an issue with `ex howmanyfrom split \"aaaa\" \"\" \"aa\" 2 0 2 = 3` because `ex` sides see globals only; helper is global. Fine.\n\nNeed maybe helper's ex expected output uses `3`; our helper computes 3. Good.\n\nLet's output.",
+   "code": "fn howmanyfrom chars:list str sub:str subn:i64 i:i64 last:i64 -> i64\n ex howmanyfrom split \"aaaa\" \"\" \"aa\" 2 0 2 = 3\n if <= i last if == join slice chars i + i subn \"\" sub + 1 howmanyfrom chars sub subn + i 1 last howmanyfrom chars sub subn + i 1 last 0\nfn howmanytimes string:str substring:str -> i64\n doc \"Find how many times a given substring can be found in the original string. Count overlaping cases.\"\n ex howmanytimes \"\" \"a\" = 0\n ex howmanytimes \"aaa\" \"a\" = 3\n ex howmanytimes \"aaaa\" \"aa\" = 3\n let chars split string \"\"\n let subchars split substring \"\"\n let n len subchars\n if == n 0 0 howmanyfrom chars substring n 0 - len chars n\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T05:09:41+00:00",
-   "thinking": "Adoption counter reproduces T-108 (149/156) and the base (2/156). Now polling the run.",
-   "last_tool": "bash: sleep 900; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl 2>/dev/null; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -3 .agent-tmp/t110-parens-r2.log",
+   "updated": "2026-12-08T05:24:47+00:00",
+   "thinking": "18/156 at ~52 s/session → ETA ≈ 07:20 UTC. Polling every ~25 min.",
+   "last_tool": "bash: sleep 1500; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -2 .agent-tmp/t110-parens-r2.log",
    "files_changed": 1
   }
  ]
