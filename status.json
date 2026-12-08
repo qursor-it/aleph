@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T12:22:51+00:00",
+ "at": "2026-12-08T12:26:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 106,
+  "done": 108,
   "total": 156,
-  "first_pass": 91,
-  "final_pass": 102,
+  "first_pass": 93,
+  "final_pass": 104,
   "last": {
-   "problem": "HumanEval_110_exchange",
+   "problem": "HumanEval_112_reverse_delete",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2901,
-   "reasoning_tail": " if n is i64, `%` yields i64, comparing to 0. Good.\n\nMaybe should use `== % n 2 1` for odd but negative. Use `!=`.\n\nPotential issue `if <= need have \"YES\" \"NO\"` result type str. Good.\n\nNow final.\n\nBut let's be meticulous about language's no parens and expression application. `len filter @isodd lst1`: Could parse as `len (filter @isodd lst1)`. But is there any ambiguity with `filter` taking `@isodd` and `lst1`? It should. However using `let need len filter @isodd lst1` might parse as `let need (len (filter @isodd lst1))`. Yes.\n\nNeed maybe `let` requires type inference and no keyword conflicts. Good.\n\nCould we instead write `let need len filter @isodd lst1` and `let have len filter @iseven lst2` then `if <= need have \"YES\" \"NO\"`.\n\nOne subtlety: In Aleph, `ex` sides see globals only; examples in `isodd` `ex isodd 1 = true` okay. They call function by name. Fine.\n\nNow answer only code block.",
-   "code": "fn isodd n:i64 -> bool\n ex isodd 1 = true\n ex isodd 2 = false\n != % n 2 0\n\nfn iseven n:i64 -> bool\n ex iseven 1 = false\n ex iseven 2 = true\n == % n 2 0\n\nfn exchange lst1:list i64 lst2:list i64 -> str\n doc \"In this problem, you will implement a function that takes two lists of numbers,\\nand determines whether it is possible to perform an exchange of elements\\nbetween them to make lst1 a list of only even numbers.\\nThere is no limit on the number of exchanged elements between lst1 and lst2.\\nIf it is possible to exchange elements between the lst1 and lst2 to make\\nall the elements of lst1 to be even, return \\\"YES\\\".\\nOtherwise, return \\\"NO\\\".\\nFor example:\\nIt is assumed that the input lists will be non-empty.\"\n ex exchange [1 2 3 4] [1 2 3 4] = \"YES\"\n ex exchange [1 2 3 4] [1 5 3 4] = \"NO\"\n let need len filter @isodd lst1\n let have len filter @iseven lst2\n if <= need have \"YES\" \"NO\"\n"
+   "reasoning_tokens": 3713,
+   "reasoning_tail": "ee variables not allowed, T? No mention. Most likely supports.\n\nAlternative if closure capture not supported would be to define helper `filterout` with `fold` and no capture? Could build predicate function using `contains c` not partial. No.\n\nMaybe use `map`? We need delete. Could use fold over string chars and build via cat, with a lambda that checks char against `c`—still capture. So no issue.\n\nOne more thought: `contains c ch` where ch is a single Unicode char string. If s contains e.g. multi-byte, split returns chars, contains works on substring. Good.\n\nDo we need to ensure result string's chars in c are deleted all; filter once. yes.\n\nLet's maybe use helper name `removechars` and `palindrome`. Fine.\n\nCould ex lines inside helpers be considered not hermetic due to output? Pure. good.\n\nNeed ensure `type tup0 a:str b:bool` valid syntax: record field `f:T`. yes.\n\nFinal answer only code.",
+   "code": "type tup0 a:str b:bool\n\nfn filterout s:str c:str -> str\n ex filterout \"abc\" \"b\" = \"ac\"\n ex filterout \"abc\" \"\" = \"abc\"\n join filter lam ch not contains c ch split s \"\" \"\"\n\nfn ispal s:str -> bool\n ex ispal \"aba\" = true\n ex ispal \"ab\" = false\n ex ispal \"\" = true\n == s join rev split s \"\" \"\"\n\nfn reversedelete s:str c:str -> tup0\n doc \"Task\\nWe are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\\nthen check if the result string is palindrome.\\nA string is called palindrome if it reads the same backward as forward.\\nYou should return a tuple containing the result string and True/False for the check.\\nExample\"\n ex reversedelete \"abcde\" \"ae\" = tup0 \"bcd\" false\n ex reversedelete \"abcdef\" \"b\" = tup0 \"acdef\" false\n ex reversedelete \"abcdedcba\" \"ab\" = tup0 \"cdedc\" true\n let r filterout s c\n tup0 r ispal r\n"
   }
  },
  "queue": [
