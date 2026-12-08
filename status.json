@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T03:07:09+00:00",
+ "at": "2026-12-08T03:12:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-python-fresh.jsonl",
-  "done": 42,
+  "done": 57,
   "total": 156,
-  "first_pass": 42,
-  "final_pass": 42,
+  "first_pass": 57,
+  "final_pass": 56,
   "last": {
-   "problem": "HumanEval_44_change_base",
+   "problem": "HumanEval_60_sum_to_n",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 43,
-   "reasoning_tail": "We need answer code only, one python block. Need complete function. Standard conversion. Handle x=0, negatives maybe. base <10. Implement using divmod. Keep signature docstring. Answer only code.",
-   "code": "def change_base(x: int, base: int) -> str:\n    \"\"\"Change numerical base of input number x to base.\n    return string representation after the conversion.\n    base numbers are less than 10.\n    >>> change_base(8, 3)\n    '22'\n    >>> change_base(8, 2)\n    '1000'\n    >>> change_base(7, 2)\n    '111'\n    \"\"\"\n    if x == 0:\n        return \"0\"\n    digits = \"0123456789\"\n    negative = x < 0\n    x = abs(x)\n    result = []\n    while x > 0:\n        x, rem = divmod(x, base)\n        result.append(digits[rem])\n    if negative:\n        result.append(\"-\")\n    return \"\".join(reversed(result))\n"
+   "reasoning_tokens": 7,
+   "reasoning_tail": "Simple. Answer with code only.",
+   "code": "def sum_to_n(n: int) -> int:\n    \"\"\"sum_to_n is a function that sums numbers from 1 to n.\n    >>> sum_to_n(30)\n    465\n    >>> sum_to_n(100)\n    5050\n    >>> sum_to_n(5)\n    15\n    >>> sum_to_n(10)\n    55\n    >>> sum_to_n(1)\n    1\n    \"\"\"\n    return n * (n + 1) // 2\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T02:57:17+00:00",
-   "thinking": "~18 s/session; ETA ~03:41 UTC. Polling periodically.",
-   "last_tool": "bash: sleep 600; date -u; wc -l < .agent-tmp/t130-python-fresh.log; tail -2 .agent-tmp/t130-python-fresh.log",
+   "updated": "2026-12-08T03:07:38+00:00",
+   "thinking": "Card status promoted. T-130 proceeds.\n\nContinue polling. ~03:07 had 43; check around 03:20.",
+   "last_tool": "bash: sleep 720; date -u; wc -l < .agent-tmp/t130-python-fresh.log; tail -2 .agent-tmp/t130-python-fresh.log",
    "files_changed": 1
   }
  ]
