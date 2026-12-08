@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T04:54:15+00:00",
+ "at": "2026-12-08T04:59:55+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -46,6 +46,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-08T05:58:54+01:00",
+   "author": "Claude",
+   "subject": "loop: E6 confirmed on 156 problems"
+  },
+  {
    "at": "2026-12-08T05:53:49+01:00",
    "author": "opencode",
    "subject": "bench: lock harness run and run-suite outputs"
@@ -69,11 +74,6 @@
    "at": "2026-12-08T03:37:59+01:00",
    "author": "opencode",
    "subject": "bench: E6 confirmation, 156-problem python batch arm"
-  },
-  {
-   "at": "2026-12-08T02:14:30+01:00",
-   "author": "opencode",
-   "subject": "bench: E6 confirmation, 156-problem aleph fresh arm"
   }
  ],
  "last_report": {
@@ -85,11 +85,11 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous task run",
+   "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T04:53:54+00:00",
-   "thinking": "T-127 — done: `harness.py run`/`run-suite` now hold an exclusive `<out>.lock` (T-126 semantics) with 2 new offline tests; all cargo/Python checks green.\nCommit: `8f8cd7d` on branch `agent/loop-parens`.\nNext: T-110 (P2 parens arm, rep 2, all 156 problems, ~3.4 h).",
-   "last_tool": "bash: git add PROGRESS.md TASKS.md experiments/tools/harness/README.md experiments/tools/harness/harness.py experiments/tools/harness/test_harness.py && git commit -m \"bench: lock harness run and run-suite outputs\n\nIntent: sto",
+   "updated": "2026-12-08T04:55:03+00:00",
+   "thinking": "Clippy clean (cached). Now cargo test with timeout 1800. Note the previous evidence of flaky cli.rs test under load. Load might be low now. Run it.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -40",
    "files_changed": 0
   }
  ]
