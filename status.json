@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T08:04:47+00:00",
+ "at": "2026-12-08T08:09:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 136,
+  "done": 139,
   "total": 156,
-  "first_pass": 109,
-  "final_pass": 131,
+  "first_pass": 112,
+  "final_pass": 134,
   "last": {
-   "problem": "HumanEval_142_sum_squares",
+   "problem": "HumanEval_145_order_by_points",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4599,
-   "reasoning_tail": "n raw LF; outside strings only printable ASCII and LF, inside strings escapes). So it must be `\\n`. The prompt just rendered it. I'll use `\\n`.\n\nBut there's a risk: maybe the doc in the given header is literally:\n```\n doc \"\\\"\\nThis function will take a list of integers. For all entries in the list, the function shall square the integer entry if its index is a\\nmultiple of 3 and will cube the integer entry if its index is a multiple of 4 and not a multiple of 3. The function will not\\nchange the entries in the list whose indexes are not a multiple of 3 or 4. The function shall then return the sum of all entries.\\n\\nExamples:\"\n```\nYes.\n\nLet me write the final code.\n\nDouble check `entry` body: `if (== (% i 3) 0) (* v v) (if (== (% i 4) 0) (* v (* v v)) v)`.\n\nFor i=4, v=-5: i%3=1 !=0, i%4=0 -> (* -5 (* -5 -5)) = (* -5 25) = -125 ✓.\nFor i=0, v=-1: i%3=0 -> (* -1 -1)=1 ✓.\n\nGood.\n\nFinal answer.",
-   "code": "fn sumsquares lst:list i64 -> i64\n doc \"\\\"\\nThis function will take a list of integers. For all entries in the list, the function shall square the integer entry if its index is a\\nmultiple of 3 and will cube the integer entry if its index is a multiple of 4 and not a multiple of 3. The function will not\\nchange the entries in the list whose indexes are not a multiple of 3 or 4. The function shall then return the sum of all entries.\\n\\nExamples:\"\n ex sumsquares [1 2 3] = 6\n ex sumsquares empty i64 = 0\n ex sumsquares [-1 -5 2 -1 -5] = -126\n sum (map2 @entry lst (range 0 (len lst)))\nfn entry v:i64 i:i64 -> i64\n ex entry 3 0 = 9\n ex entry 2 1 = 2\n ex entry 2 4 = 8\n ex entry 2 3 = 4\n if (== (% i 3) 0) (* v v) (if (== (% i 4) 0) (* v (* v v)) v)\n"
+   "reasoning_tokens": 6957,
+   "reasoning_tail": "oints empty i64 = empty i64`. Keep.\n\nLet me also maybe add ex for digsum -1 for clarity but not necessary.\n\nPotential subtlety: the canonical forms and F001 warnings—check warns but doesn't reject unless strict. Our grouping parentheses recommended anyway.\n\nOne issue: `(> n -10)` might need space? In `(> n -10)` tokens separated by spaces: `>`, `n`, `-10`. Good.\n\nLet me write final.\n\nActually reconsider `absdigit` when d = -9 etc. neg fine.\n\nAlso `digitsumabs` recursion: `(+ (absdigit (% n 10)) (digitsumabs (/ n 10)))`. Good.\n\nI think done.\n\nLet me ensure the doc string is exactly copied. The prompt shows:\n\ndoc \"Write a function which sorts the given list of integers\\nin ascending order according to the sum of their digits.\\nNote: if there are several items with similar sum of their digits,\\norder them based on their index in original list.\\n\\nFor example:\"\n\nYes.\n\nFinal answer one block.",
+   "code": "fn absdigit d:i64 -> i64\n ex absdigit -3 = 3\n ex absdigit 4 = 4\n if (< d 0) (neg d) d\nfn digitsumabs n:i64 -> i64\n ex digitsumabs -12 = 3\n ex digitsumabs 0 = 0\n if (== n 0) 0 (+ (absdigit (% n 10)) (digitsumabs (/ n 10)))\nfn firstdigit n:i64 -> i64\n ex firstdigit -12 = 1\n ex firstdigit 0 = 0\n if (and (< n 10) (> n -10)) (absdigit n) (firstdigit (/ n 10))\nfn digsum n:i64 -> i64\n ex digsum -12 = 1\n ex digsum 123 = 6\n if (< n 0) (- (digitsumabs n) (* 2 (firstdigit n))) (digitsumabs n)\nfn orderbypoints nums:list i64 -> list i64\n doc \"Write a function which sorts the given list of integers\\nin ascending order according to the sum of their digits.\\nNote: if there are several items with similar sum of their digits,\\norder them based on their index in original list.\\n\\nFor example:\"\n ex orderbypoints [1 11 -1 -11 -12] = [-1 -11 1 -12 11]\n ex orderbypoints empty i64 = empty i64\n sortby lam x (digsum x) nums\n"
   }
  },
  "queue": [
