@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:58:00+00:00",
+ "at": "2026-12-08T16:03:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 61,
+  "done": 66,
   "total": 156,
-  "first_pass": 52,
-  "final_pass": 59,
+  "first_pass": 56,
+  "final_pass": 64,
   "last": {
-   "problem": "HumanEval_64_vowels_count",
+   "problem": "HumanEval_69_search",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2346,
-   "reasoning_tail": " E. So yes. The `let` line is `let w lower s` one space indent. Then result expression line.\n\nDoc/ex lines \"Keep its header, doc and ex lines\" means we must include same. Do that.\n\nCould define helper `vowel c:str -> bool` with ex line and use. But not needed. Lambdas okay.\n\nOne nuance: \"Here, 'y' is also a vowel, but only when it is at the end of the given word.\" If word is \"y\" -> count 1. Our code: lower \"y\" split -> [\"y\"], filter contains aeiou -> []; len 0; ends y -> 1. total 1. Good.\n\"yes\" -> y not end, e count 1. Good.\n\"xyz\" -> y not end, 0. Good.\n\"aeiouy\" -> 6. Good.\n\"AEIOUY\" -> lower -> 6.\nMaybe uppercase \"Y\" at end but word has uppercase \"A\" -> lower. good.\n\nPotential issue: `contains \"aeiou\" c` if c is uppercase? We lower w, so split yields lowercase. Good.\n\nPotential issue: `lower` ASCII only, input maybe Unicode; but task likely ASCII. Fine.\n\nNow final answer only code block.",
-   "code": "fn vowelscount s:str -> i64\n doc \"Write a function vowelscount which takes a string representing\\na word as input and returns the number of vowels in the string.\\nVowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also a\\nvowel, but only when it is at the end of the given word.\\n\\nExample:\"\n ex vowelscount \"abcde\" = 2\n ex vowelscount \"ACEDY\" = 3\n let w lower s\n + (len (filter lam c (contains \"aeiou\" c) (split w \"\"))) (if (ends w \"y\") 1 0)\n"
+   "reasoning_tokens": 4272,
+   "reasoning_tail": "sue: `and` short-circuit within lambda body: `(and (> x 0) (>= (freq lst x) x))`. `and` is a keyword and function? In examples `and true false` used. Good.\n\nPotential issue `>` and `>=` both. Good.\n\nPotential issue `freq` param type syntax `xs:list i64` and `v:i64` correct.\n\nPotential issue `filter` lambda expression might need parentheses? Examples no: `filter lam i (...) (range ...)`. Good.\n\nPotential issue nested lambda in fold: `fold lam a x (max a x) -1 good`. Example `fold lam a x (+ a x) 0 [1 2 3 4]`. Good.\n\nOne concern: T005 \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" In `search`, lambda binder `a` and `x`. `a` maybe a builtin? no. `x` no. In `freq`, binder `x` no. Good.\n\nOne concern: Function name `freq` maybe not unique with ctor? no.\n\nOne concern: `freq` ex line `ex freq [1 2 2 3] 2 = 2`; the function has two params. Good.\n\nNow final with code only.",
+   "code": "fn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n let good filter lam x (and (> x 0) (>= (freq lst x) x)) lst\n fold lam a x (max a x) -1 good\n\nfn freq xs:list i64 v:i64 -> i64\n ex freq [1 2 2 3] 2 = 2\n ex freq [1 2] 3 = 0\n len (filter lam x (== x v) xs)\n"
   }
  },
  "queue": [
