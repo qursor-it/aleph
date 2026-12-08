@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:20:12+00:00",
+ "at": "2026-12-08T11:25:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 55,
+  "done": 59,
   "total": 156,
-  "first_pass": 47,
-  "final_pass": 52,
+  "first_pass": 51,
+  "final_pass": 56,
   "last": {
-   "problem": "HumanEval_58_common",
+   "problem": "HumanEval_62_derivative",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3968,
-   "reasoning_tail": " code block. Ensure no trailing prose.\n\nNeed maybe include `nil`? For common returning list no. For member bool no.\n\nCheck given examples: `fn above xs:list i64 t:i64 -> list i64` body `filter lam i > else at xs i 0 t range 0 len xs`. It has no `let`. So our style.\n\nOne potential parsing issue: `sort uniq filter lam x member l2 x l1` - could parse `filter` lambda body as `member l2 x l1`? Since lambda body expression uses application with `member` arity 2, it consumes `l2` and `x`, then stops. `l1` is next arg for filter. Good.\n\nBut wait, lambda body could be parsed as `member l2 x` and then filter's list l1. Yes.\n\nNo parens.\n\nLet's think if maybe `member` as function name is also keyword? Keywords list includes match, lam, etc, not member. fine.\n\nPotential issue `n` maybe builtin? Builtin list has `not`, `now`, `neg`, no n. fine.\n\nPotential issue `y` binder is allowed. yes.\n\nNow answer.",
-   "code": "fn member xs:list i64 n:i64 -> bool\n ex member [1 2 3] 2 = true\n ex member [1 2 3] 4 = false\n > len filter lam y == y n xs 0\n\nfn common l1:list i64 l2:list i64 -> list i64\n doc \"Return sorted unique common elements for two lists.\"\n ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n ex common [5 3 2 8] [3 2] = [2 3]\n sort uniq filter lam x member l2 x l1\n"
+   "reasoning_tokens": 1300,
+   "reasoning_tail": "1` is an expression. Since no parens, parser uses arity. Should work: `else at xs + i 1 0` -> else (at xs (+ i 1)) 0. Good.\n\nBut `* else at xs + i 1 0 + i 1` second arg `+ i 1`. Works.\n\nWould use of `range 0 - len xs 1` with `-` binary. Good.\n\nLet's test mentally:\nxs [3 1 2 4 5], len 5, range 0 4 => [0 1 2 3]. i=0 -> at xs 1 = some1 else=1 * 1=1. i1 -> at xs2=2 *2=4. i2 -> at xs3=4*3=12. i3 -> at xs4=5*4=20. [1 4 12 20]. good.\n[1 2 3] -> range 0 2 [0 1] -> 2*1=2,3*2=6. good.\n\nCould simply answer code block.\n\nNeed maybe include if guard to handle short lists. Is `if < len xs 2 empty i64 map...` valid? `if` 3 args: cond, a, b. The parser knows `map ...` is one expression. fine. This makes derivative [] = [] and [x] = []. Good. But careful `empty i64` as branch and map list i64 same type. yes.\n\nBut `ex` examples hermetic. fine.\n\nDo we need helper for readability? no.\n\nFinal only code block.",
+   "code": "fn derivative xs:list i64 -> list i64\n doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"\n ex derivative [3 1 2 4 5] = [1 4 12 20]\n ex derivative [1 2 3] = [2 6]\n if < len xs 2 empty i64 map lam i * else at xs + i 1 0 + i 1 range 0 - len xs 1\n"
   }
  },
  "queue": [
