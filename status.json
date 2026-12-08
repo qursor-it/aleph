@@ -1,11 +1,11 @@
 {
- "at": "2026-12-08T23:28:38+00:00",
+ "at": "2026-12-08T23:33:49+00:00",
  "loop": {
-  "alive": false,
+  "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-08T19:54:31+01:00",
-   "commit": "reached MAX_ITER=20"
+   "at": "2026-12-09T00:29:42+01:00",
+   "commit": "start mode=build model=opencode-go/deepseek-v4.1-flash-max"
   },
   "current_task": "T-118"
  },
@@ -21,7 +21,7 @@
   },
   {
    "id": "T-120",
-   "text": "C1 second and third model: for each model named in EXP-005 (Amendments: `opencode-go/qwen3.8-max`, `opencode-go/kimi-k3`, `opencode-go/claud"
+   "text": "BLOCKED: owner decision pending (7 Dec 2026: every agent on DeepSeek v4.1 flash; whether other models may still be experiment subjects was a"
   },
   {
    "id": "T-121",
@@ -29,10 +29,15 @@
   },
   {
    "id": "T-122",
-   "text": "C3 harder suite, Qwen 3.8 Max: as T-121 with `--model opencode:opencode-go/qwen3.8-max`, logs `EXP-005-hard-qwen-{aleph,python}.jsonl`. Last"
+   "text": "BLOCKED: owner decision pending (7 Dec 2026: every agent on DeepSeek v4.1 flash; whether other models may still be experiment subjects was a"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-09T00:29:38+01:00",
+   "author": "Claude",
+   "subject": "loop: hold the non-DeepSeek EXP-005 runs"
+  },
   {
    "at": "2026-12-08T19:54:26+01:00",
    "author": "opencode",
@@ -57,16 +62,23 @@
    "at": "2026-12-08T05:58:54+01:00",
    "author": "Claude",
    "subject": "loop: E6 confirmed on 156 problems"
-  },
-  {
-   "at": "2026-12-08T05:53:49+01:00",
-   "author": "opencode",
-   "subject": "bench: lock harness run and run-suite outputs"
   }
  ],
  "last_report": {
   "file": "2026-12-08T18-29-T-112.md",
   "title": "T-112 EXP-002 full parens arm, rep 3, and pooled 3-rep report — done"
  },
- "workers": []
+ "workers": [
+  {
+   "id": "loop",
+   "worktree": "aleph-loop",
+   "exploration": null,
+   "title": "Autonomous compiler task loop for Aleph",
+   "model": "deepseek-v4.1-flash-max",
+   "updated": "2026-12-08T23:30:36+00:00",
+   "thinking": "No bare logs yet. Locks from previous runs exist but are stale (no process). New log EXP-005-bare-aleph-r1.jsonl doesn't exist, so lock will be new.\n\nNow run cargo test --all with timeout 1800.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -30; echo \"test exit: ${PIPESTATUS[0]}\"",
+   "files_changed": 0
+  }
+ ]
 }
