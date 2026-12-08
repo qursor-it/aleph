@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:30:14+00:00",
+ "at": "2026-12-08T06:33:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 71,
+  "done": 73,
   "total": 156,
-  "first_pass": 60,
-  "final_pass": 69,
+  "first_pass": 62,
+  "final_pass": 71,
   "last": {
-   "problem": "HumanEval_74_total_match",
+   "problem": "HumanEval_76_is_simple_power",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3316,
-   "reasoning_tail": "ing higher-order; `lam` can only be used as higher-order arg, and here `lam s (count s)` is first arg to map. Good. `map` call itself is argument to `sum`, grouping parentheses used. The grammar: no parens needed for grouping? Parentheses only group and never change meaning; allowed. The parser may parse `sum (map ...)` fine. Good.\n\nLet's test mentally examples:\n- `totalmatch empty str empty str`: lst1, lst2 empty. a=0 b=0. <= true, returns lst1 = empty str. Expected empty str. Good.\n- second: a=7 b=4 false => lst2. Good.\n- third: a=7 b=16 true => lst1. Good.\n- fourth: a=7 b=6 false => lst2. Good.\n- fifth: a=1 b=5 true => lst1. Good.\n\nAll pass.\n\nBut maybe \"total number of chars in the all strings of the list less than other list\" if equal return first. yes.\n\nPotential issue source file outside strings only printable ASCII, doc includes `\\n` escapes not actual newline. Fine.\n\nLet's final.",
-   "code": "fn totalmatch lst1:list str lst2:list str -> list str\n doc \"Write a function that accepts two lists of strings and returns the list that has\\ntotal number of chars in the all strings of the list less than the other list.\\n\\nif the two lists have the same number of chars, return the first list.\\n\\nExamples\"\n ex totalmatch empty str empty str = empty str\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"Hi\"] = [\"hI\" \"Hi\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hi\" \"hi\" \"admin\" \"project\"] = [\"hi\" \"admin\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"hi\" \"hi\"] = [\"hI\" \"hi\" \"hi\"]\n ex totalmatch [\"4\"] [\"1\" \"2\" \"3\" \"4\" \"5\"] = [\"4\"]\n let a sum (map lam s (count s) lst1)\n let b sum (map lam s (count s) lst2)\n if (<= a b) lst1 lst2\n"
+   "reasoning_tokens": 9947,
+   "reasoning_tail": "4%4=0 ->16 ->4 -> x==n true. true. 4^3=64. good.\n\nPotential hidden test: `issimplepower 64 -4`: 64%-4=0 -> -16; -16%-4=0 ->4; 4%-4=0 -> -1; false. Powers -4: 1,-4,16,-64,256; 64 not. false. good.\n\nPotential hidden test: `issimplepower -64 -4`: -64%-4=0 ->16; 16%-4=0 -> -4; x==n true. true. good.\n\nPotential hidden test: `issimplepower 1 0` true as discussed. fine.\n\nPotential hidden test: `issimplepower 0 -2`: x!=1, x!=n, x==0 false. good.\n\nNow, maybe they expect false for x=0 even n=0? But no.\n\nCould there be integer division for negative values not exact? We only divide when remainder zero, so exact. Fine.\n\nNow, another implementation could use `if (== x n) true` before x==1? If x=1 n=1, both. If x=1 n=other, x==n only if n=1. no difference. x=1 n=0 first true while x==n false; good.\n\nNow, maybe if n=0 x=0, first x==1 false, x==n true. Good.\n\nLet's ensure no extra text. Final block only.",
+   "code": "fn spower x:i64 n:i64 -> bool\n ex spower 8 2 = true\n ex spower 3 2 = false\n if (== x 1) true (if (== x n) true (if (== x 0) false (if (or (< n -1) (> n 1)) (if (== (% x n) 0) (spower (/ x n) n) false) false)))\nfn issimplepower x:i64 n:i64 -> bool\n doc \"Your task is to write a function that returns true if a number x is a simple\\npower of n and false in other cases.\\nx is a simple power of n if n**int=x\\nFor example:\"\n ex issimplepower 1 4 = true\n ex issimplepower 2 2 = true\n ex issimplepower 8 2 = true\n ex issimplepower 3 2 = false\n ex issimplepower 3 1 = false\n ex issimplepower 5 3 = false\n spower x n\n"
   }
  },
  "queue": [
