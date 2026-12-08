@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:12:00+00:00",
+ "at": "2026-12-08T11:17:04+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 49,
+  "done": 55,
   "total": 156,
-  "first_pass": 41,
-  "final_pass": 46,
+  "first_pass": 47,
+  "final_pass": 52,
   "last": {
-   "problem": "HumanEval_52_below_threshold",
+   "problem": "HumanEval_58_common",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1183,
-   "reasoning_tail": "lter method relies lambda x and uses t from outer scope. Is closure over param allowed? `lam` higher-order arg likely captured variables okay. Yes examples use `lam i > else at xs i 0 t range...` where xs/t captured. So fine.\n\nCould do `== len filter lam x < x t l len l`. This counts elements strictly below t; all elements if len same. There can't be duplicates issue because filter preserves each element once. Good.\n\nUse equality of i64. `==` same primitive. Good.\n\nBut \"Return True if all numbers...\" True capital not a thing. bool true.\n\nLet's just output code. Need maybe \"doc\" uses string escaping; given. Final only code block.\n\nDouble-check canonical order: doc then ex lines then body. Yes.\n\nOne nuance: builtins `filter` takes function and list. Passing `lam x < x t` okay.\n\nCould there be type inference issue for `len l`? l list i64 => len returns i64. fine.\n\nAnswer exactly code block.",
-   "code": "fn belowthreshold l:list i64 t:i64 -> bool\n doc \"Return True if all numbers in the list l are below threshold t.\"\n ex belowthreshold [1 2 4 10] 100 = true\n ex belowthreshold [1 20 4 10] 5 = false\n == len filter lam x < x t l len l\n"
+   "reasoning_tokens": 3968,
+   "reasoning_tail": " code block. Ensure no trailing prose.\n\nNeed maybe include `nil`? For common returning list no. For member bool no.\n\nCheck given examples: `fn above xs:list i64 t:i64 -> list i64` body `filter lam i > else at xs i 0 t range 0 len xs`. It has no `let`. So our style.\n\nOne potential parsing issue: `sort uniq filter lam x member l2 x l1` - could parse `filter` lambda body as `member l2 x l1`? Since lambda body expression uses application with `member` arity 2, it consumes `l2` and `x`, then stops. `l1` is next arg for filter. Good.\n\nBut wait, lambda body could be parsed as `member l2 x` and then filter's list l1. Yes.\n\nNo parens.\n\nLet's think if maybe `member` as function name is also keyword? Keywords list includes match, lam, etc, not member. fine.\n\nPotential issue `n` maybe builtin? Builtin list has `not`, `now`, `neg`, no n. fine.\n\nPotential issue `y` binder is allowed. yes.\n\nNow answer.",
+   "code": "fn member xs:list i64 n:i64 -> bool\n ex member [1 2 3] 2 = true\n ex member [1 2 3] 4 = false\n > len filter lam y == y n xs 0\n\nfn common l1:list i64 l2:list i64 -> list i64\n doc \"Return sorted unique common elements for two lists.\"\n ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n ex common [5 3 2 8] [3 2] = [2 3]\n sort uniq filter lam x member l2 x l1\n"
   }
  },
  "queue": [
