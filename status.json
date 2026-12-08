@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T08:28:24+00:00",
+ "at": "2026-12-08T08:33:31+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 152,
+  "done": 154,
   "total": 156,
-  "first_pass": 125,
-  "final_pass": 147,
+  "first_pass": 127,
+  "final_pass": 149,
   "last": {
-   "problem": "HumanEval_159_eat",
+   "problem": "HumanEval_161_solve",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 548,
-   "reasoning_tail": "hermetic.\n\nPotential issue: ex expected values. eat 5 6 10: want=11, remaining>=need (10>=6) -> left 4 -> [11 4]. good. eat 4 8 9: 9>=8 -> want 12, left 1 -> [12 1]. eat 1 10 10 -> [11 0]. eat 2 11 5: 5<11 -> total 2+5=7 left 0 -> [7 0]. Good.\n\nNeed possibly helper functions each with at least one ex line — no helpers needed.\n\nLet's produce code only.\n\nEnsure `if` body line at one space indentation? Format examples show body lines one space. doc/ex lines col 0? In examples doc and ex are col 0 within fn items? Example:\n```\nfn demo -> unit\n ex sort [3 1 2] = [1 2 3]\n...\n nil\n```\nSo doc/ex at col 0? Actually \"Col 0 = item; one space = fn body line.\" doc/ex lines are body but start with one space. Yes shown one space.\n\nWe must keep doc line as given with embedded newlines: doc \"...\\n...\" using escapes. Given doc is a single line with \\n escapes likely. We reproduce.\n\nAnswer code block only.",
-   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n let want (+ number need)\n if (<= need remaining) [want (- remaining need)] [(+ number remaining) 0]\n"
+   "reasoning_tokens": 2638,
+   "reasoning_tail": "gument.\" We wrap. `if (isletter c) (if ...) c` is fine.\n\nPotential issue `or (!= (upper c) c) (!= (lower c) c)`: `or` short-circuit. fine.\n\nOne subtlety: `upper`/`lower` only ASCII. For c being empty string? split never yields empty for non-empty; for empty s, filter no elements, isletter not called. Good.\n\nAnother subtlety: The problem says if s[i] is a letter, reverse its case. It may consider any Unicode letter. But builtins ASCII only; likely tests ASCII. Could detect using `ord` and ranges? ord returns opt i64 maybe not first? If `ord` for string returns codepoint maybe any char. But no explicit string range. Could check codepoint ranges using ord. For non-ASCII letter, upper/lower don't work anyway, so cannot reverse case. So ASCII.\n\nNeed maybe if string contains no letters, reverse string by bytes or Unicode chars? Our split handles Unicode chars. Good.\n\nNow final only code block.",
+   "code": "fn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"1\" = false\n or (!= (upper c) c) (!= (lower c) c)\nfn swap c:str -> str\n ex swap \"a\" = \"A\"\n ex swap \"C\" = \"c\"\n ex swap \"1\" = \"1\"\n if (isletter c) (if (== c (upper c)) (lower c) (upper c)) c\nfn lettercount cs:list str -> i64\n ex lettercount [\"a\" \"1\" \"B\"] = 2\n len (filter @isletter cs)\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n if (== (lettercount cs) 0) (join (rev cs) \"\") (join (map @swap cs) \"\")\n"
   }
  },
  "queue": [
