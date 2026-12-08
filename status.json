@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:03:05+00:00",
+ "at": "2026-12-08T15:08:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 2,
+  "done": 9,
   "total": 156,
-  "first_pass": 1,
-  "final_pass": 2,
+  "first_pass": 6,
+  "final_pass": 9,
   "last": {
-   "problem": "HumanEval_1_separate_paren_groups",
-   "first": "no-compile",
+   "problem": "HumanEval_8_sum_product",
+   "first": "pass",
    "final": "pass",
-   "rounds": 3,
-   "reasoning_tokens": 21549,
-   "reasoning_tail": "on `(== (len cs) 0)` and second arg `acc` and third arg `(if ...)` is accepted. Yes.\n\nNow, maybe line 3 `let c else (at cs 0) \"\"` could have issues because `let` body lines are line-based. It is one line. Good.\n\nPotential issue: `let cur2 push cur c` one line. Good.\n\nPotential issue: `let depth2 (- depth 1)` one line. Good.\n\nNow, what about doc string line very long one line; okay.\n\nNeed maybe main function ex line includes expected list; okay.\n\nLet's final. But let's ensure no semicolon. Use code block only.\n\nWait, one more thought: P002 \"expected 3 found 1\" at line6 could be from `if` being parsed as a guard with 2 args? But now on one line with 3 args. Should be okay.\n\nHowever, maybe the language's body grammar *requires* each `if c E` guard as separate line; but a 3-arg if expression on one line is fine. Examples show `if (< n 2) n (...)` as final expression. Good.\n\nLet's final code.",
-   "code": "fn collectgroups cs:list str cur:list str depth:i64 acc:list str -> list str\n ex collectgroups [\"(\" \")\"] [] 0 [] = [\"()\"]\n let c else (at cs 0) \"\"\n let cur2 push cur c\n let depth2 (- depth 1)\n if (== (len cs) 0) acc (if (== c \" \") (collectgroups (slice cs 1 (len cs)) cur depth acc) (if (== c \"(\") (collectgroups (slice cs 1 (len cs)) cur2 (+ depth 1) acc) (if (== depth2 0) (collectgroups (slice cs 1 (len cs)) [] 0 (push acc (join cur2 \"\"))) (collectgroups (slice cs 1 (len cs)) cur2 depth2 acc))))\n\nfn separateparengroups parenstring:str -> list str\n doc \"Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\\nseparate those group into separate strings and return the list of those.\\nSeparate groups are balanced (each open brace is properly closed) and not nested within each other\\nIgnore any spaces in the input string.\"\n ex separateparengroups \"( ) (( )) (( )( ))\" = [\"()\" \"(())\" \"(()())\"]\n collectgroups (filter lam c (!= c \" \") (split parenstring \"\")) [] 0 []\n"
+   "rounds": 1,
+   "reasoning_tokens": 1030,
+   "reasoning_tail": "body and any helper functions (each with at least one ex line)\" Could use helper maybe not. Only answer complete code.\n\nNeed perhaps no parentheses around `tup0 0 1` in fold initial? Grouping not needed. We use `(tup0 0 1)` accepted and canonical removes. But \"check-clean\" examples use parens around nested call arguments. Parentheses group and don't change meaning; fmt removes. Either fine. In lambda body nested call as argument to fold? `fold lam ... (tup0 0 1) numbers` initial arg is a nested call, recommended parentheses. In examples `fold lam a x (+ a x) 0 [1 2 3 4]` no parentheses for 0. The lambda expression itself ends at body. Then initial `(tup0 0 1)`. Good.\n\nNeed ensure record constructor is named tup0 same as type, type name and ctor share name for records? Spec: `type NAME FIELD*` (field `f:T`; ctor `NAME a b`; `.f e`). So yes constructor tup0.\n\nLet's produce only code block.",
+   "code": "type tup0 a:i64 b:i64\nfn sumproduct numbers:list i64 -> tup0\n doc \"For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\\nEmpty sum should be equal to 0 and empty product should be equal to 1.\"\n ex sumproduct empty i64 = tup0 0 1\n ex sumproduct [1 2 3 4] = tup0 10 24\n fold lam acc x (tup0 (+ .a acc x) (* .b acc x)) (tup0 0 1) numbers\n"
   }
  },
  "queue": [
