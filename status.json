@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T03:27:32+00:00",
+ "at": "2026-12-08T03:32:36+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-python-fresh.jsonl",
-  "done": 111,
+  "done": 122,
   "total": 156,
-  "first_pass": 111,
-  "final_pass": 110,
+  "first_pass": 122,
+  "final_pass": 120,
   "last": {
-   "problem": "HumanEval_115_max_fill",
+   "problem": "HumanEval_127_intersection",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 129,
-   "reasoning_tail": "The user asks to complete the Python function. Simple: for each row, sum water units, number of bucket lowers = ceil(sum/capacity). Return total.\n\nAnswer with complete code in one python block and nothing else.\n\nThe system says \"You are a programmer. Answer with code only, as asked.\" So just the code block.\n\nNeed keep signature and docstring. Use math.ceil.\n\nCode:\n\nimport math\nfrom typing import List\n\ndef max_fill(grid, capacity):\n    \"\"\"...\"\"\"\n    return sum(math.ceil(sum(row)/capacity) for row in grid)\n\nHandle zero row -> 0.\n\nJust output code block.",
-   "code": "import math\nfrom typing import List\n\ndef max_fill(grid: List[List[int]], capacity: int) -> int:\n    \"\"\"\n    You are given a rectangular grid of wells. Each row represents a single well,\n    and each 1 in a row represents a single unit of water.\n    Each well has a corresponding bucket that can be used to extract water from it, \n    and all buckets have the same capacity.\n    Your task is to use the buckets to empty the wells.\n    Output the number of times you need to lower the buckets.\n\n    Example 1:\n    >>> max_fill([[0,0,1,0], [0,1,0,0], [1,1,1,1]], 1)\n    6\n\n    Example 2:\n    >>> max_fill([[0,0,1,1], [0,0,0,0], [1,1,1,1], [0,1,1,1]], 2)\n    5\n    \n    Example 3:\n    >>> max_fill([[0,0,0], [0,0,0]], 5)\n    0\n\n    Constraints:\n        * all wells have the same length\n        * 1 <= grid.length <= 10^2\n        * 1 <= grid[:,1].length <= 10^2\n        * grid[i][j] -> 0 | 1\n        * 1 <= capacity <= 10\n    \"\"\"\n    return sum(math.ceil(sum(row) / capacity) for row in grid)\n"
+   "reasoning_tokens": 224,
+   "reasoning_tail": "We need answer code only. Need understand length of intersection. This is HumanEval-like problem. Interval closed; length of intersection presumably number of integers? Examples: (1,2),(2,3) intersection point {2}? Length in terms of integer count? They say (-3,-1),(-5,5) intersection (-3,-1) length? If closed interval length = end-start? -1 - (-3) = 2 prime -> YES. If count integers 3 -> prime also YES. Example (1,2),(2,3): end-start = 0 not prime -> NO; count 1 not prime -> NO. (-1,1),(0,4): intersection (0,1) end-start=1 nonprime; count 2 would be prime -> they expect NO, so length is end - start, not count. Thus intersection = (max(starts), min(ends)); if lo > hi no intersection. length = hi - lo. Prime if length >=2 and prime.\n\nNeed complete code. Could import math? Standard. Provide code only.",
+   "code": "from typing import Tuple\n\n\ndef _is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    i = 3\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 2\n    return True\n\n\ndef intersection(interval1: Tuple[int, int], interval2: Tuple[int, int]) -> str:\n    \"\"\"You are given two intervals,\n    where each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\n    The given intervals are closed which means that the interval (start, end)\n    includes both start and end.\n    For each given interval, it is assumed that its start is less or equal its end.\n    Your task is to determine whether the length of intersection of these two \n    intervals is a prime number.\n    Example, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\n    which its length is 1, which not a prime number.\n    If the length of the intersection is a prime number, return \"YES\",\n    otherwise, return \"NO\".\n    If the two intervals don't intersect, return \"NO\".\n\n\n    [input/output] samples:\n    >>> intersection((1, 2), (2, 3))\n    \"NO\"\n    >>> intersection((-1, 1), (0, 4))\n    \"NO\"\n    >>> intersection((-3, -1), (-"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T03:19:45+00:00",
-   "thinking": "84 sessions at 03:19:43. Rate ~41 sessions in 12.3 min → 18s. Remaining 72 → ~22 min → ~03:42. Poll again in ~10-12 min.",
-   "last_tool": "bash: sleep 720; date -u; wc -l < .agent-tmp/t130-python-fresh.log; tail -2 .agent-tmp/t130-python-fresh.log",
+   "updated": "2026-12-08T03:31:51+00:00",
+   "thinking": "120 at 03:31:49. Remaining 36 → ~11 min → ~03:43. Poll at ~03:40 and then wait for completion. Also check whether pid still alive after done.",
+   "last_tool": "bash: sleep 600; date -u; wc -l < .agent-tmp/t130-python-fresh.log; tail -3 .agent-tmp/t130-python-fresh.log; if kill -0 \"$(cat .agent-tmp/t130-python-fresh.pid)\" 2>/dev/null; then echo RUNNING; else echo DONE; fi",
    "files_changed": 1
   }
  ]
