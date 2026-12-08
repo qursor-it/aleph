@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T05:01:01+00:00",
+ "at": "2026-12-08T05:08:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -87,9 +87,9 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T04:55:03+00:00",
-   "thinking": "Clippy clean (cached). Now cargo test with timeout 1800. Note the previous evidence of flaky cli.rs test under load. Load might be low now. Run it.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -40",
+   "updated": "2026-12-08T05:08:07+00:00",
+   "thinking": "EXP-002 approved; spec sha matches T-108's a818ccf8b8c7a096. All good.\n\nBefore launching, check that the `aleph` binary the runner uses: ALEPH env var? Let me check the harness; likely defaults to `target/debug/aleph` relative to repo root. Let me check where it invokes aleph and whether it needs ALEPH env.",
+   "last_tool": "bash: grep -n 'ALEPH\\|target/debug' experiments/tools/harness/humaneval_ab.py | head -20",
    "files_changed": 0
   }
  ]
