@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T05:38:12+00:00",
+ "at": "2026-12-08T05:43:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 34,
+  "done": 36,
   "total": 156,
-  "first_pass": 29,
-  "final_pass": 34,
+  "first_pass": 31,
+  "final_pass": 36,
   "last": {
-   "problem": "HumanEval_35_max_element",
+   "problem": "HumanEval_37_sort_even",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1615,
-   "reasoning_tail": "ody `(+ a x)` then next args `0` and list. How parser knows lambda ends? It uses arity: lam with 2 binders body expression consumes until fold remaining args? Presumably parser knows lam for fold has body expression, and then `0` and list are fold args. In body `(max a x)` followed by `(nth l 0) l`; parser might parse body as `(max a x)` then stop because application? Since parentheses delim. Good.\n\nCould we instead define helper function to avoid lambda? Not needed.\n\nOne more thought: There is builtin `max T,T->T` only 2 same numeric. Fine.\n\nShould we use `fold lam a x (max a x) (nth l 0) l` or `fold lam a x (if (> x a) x a) ...`? max simpler.\n\nPotential issue with `fold` type ordering: `fold (B,A->B),B,list A->B`. Our lambda has params a:B, x:A. max expects i64 i64. Good.\n\nThus final one block.\n\nWait, developer says \"Answer with code only, as asked.\" So no explanation, just code block.",
-   "code": "fn maxelement l:list i64 -> i64\n doc \"Return maximum element in the list.\"\n ex maxelement [1 2 3] = 3\n ex maxelement [5 3 -5 2 -3 3 9 0 123 1 -10] = 123\n fold lam a x (max a x) (nth l 0) l\n"
+   "reasoning_tokens": 2983,
+   "reasoning_tail": "/builtin name. In `evenvals`, lambda binder `i` and `j`; both not params? Param `l`. Fine. In `merge`, params `l`, `s`; lambda `i`. In ex lines no. Good.\n\nPotential issue `sorteven` parameter `l`; helper `merge` parameter `l`; same name across functions allowed? T005 \"may not reuse a param/local/fn/ctor/builtin name\" likely within same function scope, not globally. Functions can have same param name? Examples have multiple funcs with `n`, `r`, etc. Yes.\n\nPotential issue doc line before ex. Yes.\n\nPotential issue body of evenvals `map lam i (nth l i) (filter lam j (== (% j 2) 0) (range 0 (len l)))`. Need parse `map` arity 2: first `lam i (nth l i)`, second `(filter ...)`; parentheses group. Fine. But canonical form would remove parentheses maybe ambiguous? With arity known, map's first arg is lambda whose body is `nth l i`, then second arg filter. Fine.\n\nNo need main. Answer.\n\nLet's final.",
+   "code": "fn evenvals l:list i64 -> list i64\n ex evenvals [1 2 3] = [1 3]\n map lam i (nth l i) (filter lam j (== (% j 2) 0) (range 0 (len l)))\nfn merge l:list i64 s:list i64 -> list i64\n ex merge [5 6 3 4] [3 5] = [3 6 5 4]\n map lam i (if (== (% i 2) 0) (nth s (/ i 2)) (nth l i)) (range 0 (len l))\nfn sorteven l:list i64 -> list i64\n doc \"This function takes a list l and returns a list l' such that\\nl' is identical to l in the odd indicies, while its values at the even indicies are equal\\nto the values of the even indicies of l, but sorted.\"\n ex sorteven [1 2 3] = [1 2 3]\n ex sorteven [5 6 3 4] = [3 6 5 4]\n merge l (sort (evenvals l))\n"
   }
  },
  "queue": [
