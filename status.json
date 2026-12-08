@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T07:17:57+00:00",
+ "at": "2026-12-08T07:23:12+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 109,
+  "done": 113,
   "total": 156,
-  "first_pass": 88,
-  "final_pass": 105,
+  "first_pass": 91,
+  "final_pass": 108,
   "last": {
-   "problem": "HumanEval_113_odd_count",
+   "problem": "HumanEval_117_select_words",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6155,
-   "reasoning_tail": "keeps original lines at top. I'll choose this. Need no blank line issue. Add blank lines between items maybe.\n\nHowever, top-level item `fn oddcount` body result line `map @oddone lst` then next item. Parser knows body ends when column 0 item. Fine.\n\nCould helper order: isodd, countodd, phrased, oddone. `oddone` references earlier. Good. Even though oddcount before. Fine.\n\nLet's final.\n\nOne more concern: Does Aleph allow `ex` in helper with function name that appears after? Yes order free. `ex oddcount [...]` calls oddcount which references oddone defined later. During check, all globals resolved. At runtime ex executes after all definitions? Likely. Fine.\n\nAlternatively define helpers before oddcount so ex of oddcount maybe executes in order? The language interpreter likely collects all items. If it executes ex during parsing? No. The spec says examples hermetic. Fine.\n\nLet's final code.",
-   "code": "fn oddcount lst:list str -> list str\n doc \"Given a list of strings, where each string consists of only digits, return a list.\\nEach element i of the output should be \\\"the number of odd elements in the\\nstring i of the input.\\\" where all the i's should be replaced by the number\\nof odd digits in the i'th string of the input.\"\n ex oddcount [\"1234567\"] = [\"the number of odd elements 4n the str4ng 4 of the 4nput.\"]\n ex oddcount [\"3\" \"11111111\"] = [\"the number of odd elements 1n the str1ng 1 of the 1nput.\" \"the number of odd elements 8n the str8ng 8 of the 8nput.\"]\n map @oddone lst\n\nfn isodd c:str -> bool\n ex isodd \"3\" = true\n ex isodd \"4\" = false\n ex isodd \"a\" = false\n or (== c \"1\") (or (== c \"3\") (or (== c \"5\") (or (== c \"7\") (== c \"9\"))))\n\nfn countodd s:str -> i64\n ex countodd \"1234567\" = 4\n ex countodd \"11111111\" = 8\n ex countodd \"\" = 0\n len (filter @isodd (split s \"\"))\n\nfn phrased n:i64 -> str\n ex phrased 4 = \"the number of odd elements 4n the str4ng 4 of the 4nput.\"\n join (split \"the number of odd elements in the string i of the input.\" \"i\") (show n)\n\nfn oddone s:str -> str\n ex oddone \"1234567\" = \"the number of odd elements 4n the str4ng 4 of the 4nput.\"\n phrased (countodd s)\n"
+   "reasoning_tokens": 4021,
+   "reasoning_tail": "ifics to avoid hidden issue: `fields` returns list str, `filter` signature `filter (A->bool),list A->list A`. Passing a lambda directly as first arg. Example:\n```\nfilter lam i (> (else (at xs i) 0) t) (range 0 (len xs))\n```\nYes.\n\n`len (filter ...)`: nested call parenthesized. Good.\n\nCould `split w \"\"` return list of characters for empty string? Spec says `split s \"\"` -> Unicode chars (`split \"\" \"\"` -> `[]`). So for non-empty word fine.\n\nOne issue: `isvowel` uses `contains \"aeiou\" (lower c)`. `contains` checks if second string is substring of first. For c empty, true because empty substring? But no empty chars. Fine.\n\nPotential issue: If word contains only letters but maybe `fields` splits and returns words. Good.\n\nNeed maybe `n` natural number can be 0; then words with zero consonants (all vowels) included. Our count works.\n\nLet's formulate final with exact doc/ex. Ensure no extra lines.",
+   "code": "fn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"B\" = false\n contains \"aeiou\" (lower c)\nfn ncons w:str -> i64\n ex ncons \"Mary\" = 3\n ex ncons \"little\" = 4\n len (filter lam c (not (isvowel c)) (split w \"\"))\nfn selectwords s:str n:i64 -> list str\n doc \"Given a string s and a natural number n, you have been tasked to implement\\na function that returns a list of all words from string s that contain exactly\\nn consonants, in order these words appear in the string s.\\nIf the string s is empty then the function should return an empty list.\\nNote: you may assume the input string contains only letters and spaces.\\nExamples:\"\n ex selectwords \"Mary had a little lamb\" 4 = [\"little\"]\n ex selectwords \"Mary had a little lamb\" 3 = [\"Mary\" \"lamb\"]\n ex selectwords \"simple white space\" 2 = empty str\n ex selectwords \"Hello world\" 4 = [\"world\"]\n ex selectwords \"Uncle sam\" 3 = [\"Uncle\"]\n filter lam w (== (ncons w) n) (fields s)\n"
   }
  },
  "queue": [
@@ -106,8 +106,8 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T06:50:41+00:00",
-   "thinking": "88 at 1h42 → 69.6s/session → remaining 68 × 70s ≈ 1h19m → finish ~08:10. Timeout 08:43. Still fine.\n\nPoll again in 30 min.",
+   "updated": "2026-12-08T07:20:55+00:00",
+   "thinking": "111 at 2h12 → 71.5s/session → remaining 45 × 72s ≈ 54 min → finish ~08:15. Timeout 08:43. Still fine, but watch for a slow session (162 md5 can take 800s, like T-128). If one takes 13 min, finish ~08:28, still within timeout.\n\nPoll in 30 min.",
    "last_tool": "bash: sleep 1800; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -2 .agent-tmp/t110-parens-r2.log",
    "files_changed": 1
   }
