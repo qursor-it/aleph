@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T11:42:43+00:00",
+ "at": "2026-12-08T11:47:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 73,
+  "done": 76,
   "total": 156,
-  "first_pass": 64,
-  "final_pass": 70,
+  "first_pass": 67,
+  "final_pass": 73,
   "last": {
-   "problem": "HumanEval_76_is_simple_power",
+   "problem": "HumanEval_79_decimal_to_binary",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3157,
-   "reasoning_tail": "== n 1 == x 1 if == n 0 if == x 0 true == x 1 == x 1`, then b = `if < x 1 false simpleloop x n`. Yes.\n\nLet's verify token sequence:\n\n`if < n 2 if == n 1 == x 1 if == n 0 if == x 0 true == x 1 == x 1 if < x 1 false simpleloop x n`\n\nOuter cond: `< n 2`. Then parse a = `if == n 1 == x 1 if == n 0 if == x 0 true == x 1 == x 1`. Inner:\n- cond `== n 1`\n- a `== x 1`\n- b `if == n 0 if == x 0 true == x 1 == x 1`\nInner2:\n- cond `== n 0`\n- a `if == x 0 true == x 1`\n- b `== x 1`\nGood.\nThen outer b = `if < x 1 false simpleloop x n`, its cond `< x 1`, a false, b `simpleloop x n`. Good.\n\nNow simpleloop recursion: `if == x 1 true if == % x n 0 simpleloop / x n n false`. Outer cond `== x 1`, a `true`, b inner if cond `== % x n 0`, a `simpleloop / x n n`, b false. Good.\n\nPotential issue canonical `if` requires bool and same types. fine.\n\nCould just provide that. Use no comments. Final one code block only.",
-   "code": "fn issimplepower x:i64 n:i64 -> bool\n doc \"Your task is to write a function that returns true if a number x is a simple\\npower of n and false in other cases.\\nx is a simple power of n if n**int=x\\nFor example:\"\n ex issimplepower 1 4 = true\n ex issimplepower 2 2 = true\n ex issimplepower 8 2 = true\n ex issimplepower 3 2 = false\n ex issimplepower 3 1 = false\n ex issimplepower 5 3 = false\n if < n 2 if == n 1 == x 1 if == n 0 if == x 0 true == x 1 == x 1 if < x 1 false simpleloop x n\n\nfn simpleloop x:i64 n:i64 -> bool\n ex simpleloop 8 2 = true\n if == x 1 true if == % x n 0 simpleloop / x n n false\n"
+   "reasoning_tokens": 3407,
+   "reasoning_tail": "nonical form: two spaces? Aleph canonical uses one space for body; top-level items col 0. We use one space. Good.\n\nOne subtlety: `if == n 0 \"\" cat bits / n 2 if == % n 2 0 \"0\" \"1\"` — The false branch begins with `cat`. But `bits` recursion is in first argument. Is `cat bits / n 2 if ...` ambiguous because `cat`'s second argument could start with `if`, yes. Fine. But how does parser know `bits / n 2` ends before `if`? Because `/ n 2` fully consumes 2. Good.\n\nLet's consider alternative that `if` binds tighter? It doesn't matter: the false branch is `cat ...`, and the final inner if is inside cat second arg. Good.\n\nCould use `let` to make clearer and avoid potential parse issues:\n\n```\nfn bits n:i64 -> str\n ex bits 0 = \"\"\n ex bits 15 = \"1111\"\n if == n 0 \"\" cat bits / n 2 if == % n 2 0 \"0\" \"1\"\n```\n\nFine.\n\nNeed maybe `doc` should be after header, ex after doc. Yes.\n\nNow final answer code only.",
+   "code": "fn decimaltobinary decimal:i64 -> str\n doc \"You will be given a number in decimal form and your task is to convert it to\\nbinary format. The function should return a string, with each character representing a binary\\nnumber. Each character in the string will be '0' or '1'.\\n\\nThere will be an extra couple of characters 'db' at the beginning and at the end of the string.\\nThe extra characters are there to help with the format.\\n\\nExamples:\"\n ex decimaltobinary 15 = \"db1111db\"\n ex decimaltobinary 32 = \"db100000db\"\n if == decimal 0 \"db0db\" cat cat \"db\" bits decimal \"db\"\nfn bits n:i64 -> str\n ex bits 0 = \"\"\n ex bits 15 = \"1111\"\n if == n 0 \"\" cat bits / n 2 if == % n 2 0 \"0\" \"1\"\n"
   }
  },
  "queue": [
