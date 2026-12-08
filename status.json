@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T18:16:07+00:00",
+ "at": "2026-12-08T18:21:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -102,9 +102,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T18:09:10+00:00",
-   "thinking": "154 at 18:09. Two left: likely 162_string_to_md5 and 163_generate_integers (the known slow/error ones). Timeout ends ~18:32. md5 may take ~800-1100s (13-18 min) if it errors empty answer; 163 usually passes. So it might just finish or be cut. Poll 10 min.",
-   "last_tool": "bash: sleep 600; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -2 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || echo",
+   "updated": "2026-12-08T18:19:26+00:00",
+   "thinking": "sk produced numbers or needs a decision. Partial progress with no completed report — previous sessions (T-117, T-108) wrote a NOTE in TASKS and PROGRESS but not necessarily inbox. Let me see precedent: T-117 partial was noted in TASKS and inbox (there was an inbox report to reconcile a hold). For T-108's partial, PROGRESS had an entry. I'll add a partial PROGRESS entry and a NOTE in TASKS, commit the partial log + tools? Wait — the tools p2pool.py/test are new. If task is partial, should I commit them? They're part of T-112; committing them now with the partial log is fine and keeps the tree clean for next session. The commit message can say partial/resume.\n\nBut hold on: maybe the run finishes. md5 typically errors after ~800s (13 min) or 1115s (18.6 min). Started md5 at ~18:09-18:10. 18.6 min → 18:28. Then 163 needs ~1-2 min → ~18:30, within 18:32! Tight but possible. Let me poll 8 min.",
+   "last_tool": "bash: sleep 480; wc -l experiments/results/EXP-002-full-parens-r3.jsonl; tail -3 .agent-tmp/t112-parens-r3.log; date -u; timeout 2 flock -n experiments/results/EXP-002-full-parens-r3.jsonl.lock true && echo \"LOCK FREE\" || echo",
    "files_changed": 3
   }
  ]
