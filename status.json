@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T07:51:06+00:00",
+ "at": "2026-12-08T07:56:28+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 129,
+  "done": 133,
   "total": 156,
-  "first_pass": 104,
-  "final_pass": 124,
+  "first_pass": 107,
+  "final_pass": 128,
   "last": {
-   "problem": "HumanEval_134_check_if_last_char_is_a_letter",
+   "problem": "HumanEval_139_special_factorial",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3359,
-   "reasoning_tail": "(at cs (- n 1)) \"\")) (if (== n 1) true (== (else (at cs (- n 2)) \"\") \" \")) false)\nThis is simpler no not. But nested `if` with else order: if c a b, yes. This reads: if n==0 false, else if last is letter then (if n==1 true else prev == space) else false. Good. Let's use that.\n\nFinal:\nfn checkiflastcharisaletter txt:str -> bool\n doc ...\n ex ...\n let cs split txt \"\"\n let n len cs\n if (== n 0) false (if (isletter (else (at cs (- n 1)) \"\")) (if (== n 1) true (== (else (at cs (- n 2)) \"\") \" \")) false)\n\nfn isletter c:str -> bool\n ex ...\n let o ord c\n let n else o 0\n if (and (>= n 65) (<= n 90)) true (and (>= n 97) (<= n 122))\n\nNeed check body ordering: `let cs`, `let n`, result if. Good.\n\nOne thought: Aleph `and` short-circuit; `(and (>= n 65) (<= n 90))` okay. `and` 2 bool.\n\nShould we avoid helper name `isletter` maybe builtin includes `lower` etc, not isletter. Fine.\n\nNeed output only block.",
-   "code": "fn checkiflastcharisaletter txt:str -> bool\n doc \"Create a function that returns True if the last character\\nof a given string is an alphabetical character and is not\\na part of a word, and False otherwise.\\nNote: \\\"word\\\" is a group of characters separated by space.\\n\\nExamples:\"\n ex checkiflastcharisaletter \"apple pie\" = false\n ex checkiflastcharisaletter \"apple pi e\" = true\n ex checkiflastcharisaletter \"apple pi e \" = false\n ex checkiflastcharisaletter \"\" = false\n let cs split txt \"\"\n let n len cs\n if (== n 0) false (if (isletter (else (at cs (- n 1)) \"\")) (if (== n 1) true (== (else (at cs (- n 2)) \"\") \" \")) false)\n\nfn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"0\" = false\n let o ord c\n let n else o 0\n if (and (>= n 65) (<= n 90)) true (and (>= n 97) (<= n 122))\n"
+   "reasoning_tokens": 655,
+   "reasoning_tail": "ne. Could avoid helper, but requirement says \"add the body and any helper functions (each with at least one ex line)\" implies if helpers, each ex. We can just use one helper.\n\nNeed canonical style? Parentheses grouping recommended but fmt removes. Fine. Example `(* n (fact (- n 1)))`.\n\nNeed ensure `if` ternary. Body:\n```\nfn fact n:i64 -> i64\n ex fact 4 = 24\n if (< n 2) 1 (* n (fact (- n 1)))\nfn specialfactorial n:i64 -> i64\n doc ...\n ex specialfactorial 4 = 288\n if (< n 2) 1 (* (fact n) (specialfactorial (- n 1)))\n```\nWait `if (< n 2) 1 ...` for n=1 returns 1 = 1!*sf0? sf(0)=1. Fine. For n=0 returns 1.\n\nCould also define helper to compute recursively product. Good.\n\nCheck T005: params/lets/binders may not reuse fn/ctor/builtin name. `n` okay. `fact`, `specialfactorial` unique. No use.\n\nNeed consider integer overflow R001? Not relevant. Return i64. The header says n > 0.\n\nOnly code block.",
+   "code": "fn fact n:i64 -> i64\n ex fact 4 = 24\n if (< n 2) 1 (* n (fact (- n 1)))\nfn specialfactorial n:i64 -> i64\n doc \"The Brazilian factorial is defined as:\\nbrazilian_factorial(n) = n! * (n-1)! * (n-2)! * ... * 1!\\nwhere n > 0\\n\\nFor example:\\n\\nThe function will receive an integer as input and should return the special\\nfactorial of this integer.\"\n ex specialfactorial 4 = 288\n if (< n 2) 1 (* (fact n) (specialfactorial (- n 1)))\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T07:20:55+00:00",
-   "thinking": "111 at 2h12 → 71.5s/session → remaining 45 × 72s ≈ 54 min → finish ~08:15. Timeout 08:43. Still fine, but watch for a slow session (162 md5 can take 800s, like T-128). If one takes 13 min, finish ~08:28, still within timeout.\n\nPoll in 30 min.",
-   "last_tool": "bash: sleep 1800; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -2 .agent-tmp/t110-parens-r2.log",
+   "updated": "2026-12-08T07:51:17+00:00",
+   "thinking": "129 at 2h42 → 75.3s/session → remaining 27 × 75 ≈ 34 min → finish ~08:25. Timeout 08:43. Tight-ish; if a slow session (md5) adds 10 min, ~08:35, still within. Keep polling; 20 min next to see the tail.",
+   "last_tool": "bash: sleep 1200; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -2 .agent-tmp/t110-parens-r2.log",
    "files_changed": 1
   }
  ]
