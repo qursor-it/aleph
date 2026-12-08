@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T14:23:16+00:00",
+ "at": "2026-12-08T14:28:28+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-111"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "aleph",
+  "spec": "llms.txt",
+  "rep": "3",
+  "out": "experiments/results/EXP-002-full-base-r3.jsonl",
+  "done": 154,
+  "total": 156,
+  "first_pass": 133,
+  "final_pass": 149,
+  "last": {
+   "problem": "HumanEval_161_solve",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 4048,
+   "reasoning_tail": "en. It parses `join map @swapchar cs \"\"`. Since join consumes exactly 2 args, first arg `map @swapchar cs` consumes function and list, second `\"\"`. Then next token `join` belongs to else. Great.\n\nCould there be need for `else` keyword conflicts? no.\n\nNow maybe the function names `hasletter` etc. Are user fn names unique not builtin/type. Fine.\n\nPotential issue T005: \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" In `hasletter`, binder `acc` and `x`. `acc` maybe no builtin. `x` no. In islower param `c`, ordinary. Is `c` a type or builtin? No. In swapchar param `c`. Fine.\n\nCould `o` be a variable, not a builtin/type. Fine.\n\nNow, `hasletter` fold lambda references `islower` and `isupper`, both global functions. Fine.\n\nNow the requirement \"helper functions (each with at least one ex line)\" satisfied.\n\nNow final answer only block. Ensure no extra prose. Let's produce.",
+   "code": "fn islower c:str -> bool\n ex islower \"a\" = true\n ex islower \"A\" = false\n let o else ord c 0\n and >= o 97 <= o 122\n\nfn isupper c:str -> bool\n ex isupper \"A\" = true\n ex isupper \"a\" = false\n let o else ord c 0\n and >= o 65 <= o 90\n\nfn swapchar c:str -> str\n ex swapchar \"a\" = \"A\"\n ex swapchar \"A\" = \"a\"\n ex swapchar \"1\" = \"1\"\n if islower c upper c if isupper c lower c c\n\nfn hasletter cs:list str -> bool\n ex hasletter [\"1\" \"a\"] = true\n ex hasletter [\"1\" \"?\"] = false\n fold lam acc x or acc or islower x isupper x false cs\n\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n if hasletter cs join map @swapchar cs \"\" join rev cs \"\"\n"
+  }
+ },
  "queue": [
   {
    "id": "T-111",
@@ -83,9 +102,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T14:15:16+00:00",
-   "thinking": "It passes alone in 9 s — the earlier 392 s was sheer load. Now rerun the full suite; hopefully the load spike has passed. Check load first. Also, still waiting for T-111. Let me run the full test with timeout 1800.",
-   "last_tool": "bash: uptime; export PATH=\"$HOME/.cargo/bin:$PATH\"; cd compiler && timeout 1800 cargo test --all 2>&1 | grep -E \"test result|Running|FAILED|panicked\" | tail -30",
+   "updated": "2026-12-08T14:27:41+00:00",
+   "thinking": "o, I could check whether an `error: empty answer` session appears.\n\nWhile waiting, think about whether T-111 has any second part: \"Inbox report: n, pass@1, final, median and mean reasoning, tokens/solved (raw in + out + reasoning).\" No parens adoption for base. Also, TASKS mentions \"if it is cut short, commit the partial log, leave this task open and run the same command again next session\". Since we're finishing it now, we can mark done.\n\nNeed to also compare to rep 1 and rep 2 base. Perhaps the inbox report should include the rep-3 row and maybe mention pooled results are for T-112. T-112 will compute the pooled 3-rep table (after parens rep 3).\n\nAlso a question: T-111's run was launched by a previous session and I resumed it. In the commit messages, list agents: previous iterations ran 154 sessions, this session ran the last 2? And the role. I'll note that.\n\nLet me check run progress.",
+   "last_tool": "bash: cd <percorso> sleep 60; date -u; wc -l experiments/results/EXP-002-full-base-r3.jsonl; cat .agent-tmp/t111-base-r3-resume2.log; flock -n experiments/results/EXP-002-full-base-r3.j",
    "files_changed": 1
   }
  ]
