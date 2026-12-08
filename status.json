@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T23:48:16+00:00",
+ "at": "2026-12-08T23:52:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 9,
+  "done": 12,
   "total": 156,
-  "first_pass": 7,
-  "final_pass": 9,
+  "first_pass": 10,
+  "final_pass": 12,
   "last": {
-   "problem": "HumanEval_8_sum_product",
-   "first": "wrong",
+   "problem": "HumanEval_11_string_xor",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 11469,
-   "reasoning_tail": "c x tup0 0 1 numbers\n```\n\nPotential T005: lambda binder `x` maybe collides with something? No. `acc` no. There is field `a`, `b`; no.\n\nBut does a lambda returning a record require parentheses? no.\n\nLet's double-check parsing of fold's args with lambda and record. Could the parser use **arity from builtin signature** to parse fold's 3 args, but the **lambda's body** parse might stop earlier due to `tup0` constructor arity? It will parse tup0 with 2 args. Then next token is `tup0` (initial). So fold arg 2. Good.\n\nLet's maybe name lambda binders `a b`? T005 might conflict with field names? It says params/lets/binders may not reuse a param/local/fn/ctor/builtin name—fields not included. But `a` and `b` are type field names, not in list. Still, use `acc x` safe.\n\nOne more thought: In Aleph, `fold` lambda is `(B,A->B)` with **two binders**, and body can be record. Good.\n\nFinal only code block.",
-   "code": "type tup0 a:i64 b:i64\nfn sumproduct numbers:list i64 -> tup0\n doc \"For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\\nEmpty sum should be equal to 0 and empty product should be equal to 1.\"\n ex sumproduct empty i64 = tup0 0 1\n ex sumproduct [1 2 3 4] = tup0 10 24\n fold lam acc x tup0 + .a acc x * .b acc x tup0 0 1 numbers\n"
+   "rounds": 1,
+   "reasoning_tokens": 1922,
+   "reasoning_tail": "ets/binders may not reuse a param/local/fn/ctor/builtin name. In helper `let c` c not builtin? builtins list includes cat, chr, etc. c is fine. `let z`, `let x`, `let y`, fine. lambda none. In stringxor, params a,b. Helper params a,b separate function no issue. Wait T005 maybe globally? \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" Within helper, params a/b don't conflict with function names? There is maybe `a` not. Fine.\n\nBut helper ex lines: `ex xorbit \"0\" \"1\" = \"1\"` and `\"1\" \"1\" = \"0\"` maybe enough. They said each helper with at least one ex line, we have two. Good.\n\nCould there be issue `else int a 0` where `a` param shadows? no.\n\nLet's think if `chr` expects i64 and returns opt str. `chr + z 48` if z 0/1 -> 48/49. Good.\n\nNeed answer only code in ```aleph block and nothing else. Make sure no extra explanation. The final answer should be exactly a code block.",
+   "code": "fn xorbit a:str b:str -> str\n ex xorbit \"0\" \"1\" = \"1\"\n ex xorbit \"1\" \"1\" = \"0\"\n let x else int a 0\n let y else int b 0\n let z % + x y 2\n let c chr + z 48\n else c \"\"\n\nfn stringxor a:str b:str -> str\n doc \"Input are two strings a and b consisting only of 1s and 0s.\\nPerform binary XOR on these inputs and return result also as a string.\"\n ex stringxor \"010\" \"110\" = \"100\"\n join map2 @xorbit split a \"\" split b \"\" \"\"\n"
   }
  },
  "queue": [
