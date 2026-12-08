@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T01:56:08+00:00",
+ "at": "2026-12-08T02:01:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-python-batch.jsonl",
-  "done": 59,
+  "done": 77,
   "total": 156,
-  "first_pass": 59,
-  "final_pass": 58,
+  "first_pass": 77,
+  "final_pass": 76,
   "last": {
-   "problem": "HumanEval_62_derivative",
+   "problem": "HumanEval_80_is_happy",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 27,
-   "reasoning_tail": "Need code. return [i*xs[i] for i in range(1,len(xs))]. Include import. One block.",
-   "code": "from typing import List\n\ndef derivative(xs: List[int]) -> List[int]:\n    \"\"\" xs represent coefficients of a polynomial.\n    xs[0] + xs[1] * x + xs[2] * x^2 + ....\n     Return derivative of this polynomial in the same form.\n    >>> derivative([3, 1, 2, 4, 5])\n    [1, 4, 12, 20]\n    >>> derivative([1, 2, 3])\n    [2, 6]\n    \"\"\"\n    return [i * xs[i] for i in range(1, len(xs))]\n"
+   "reasoning_tokens": 44,
+   "reasoning_tail": "Need code only. Implement len>=3 and all len(set(s[i:i+3]))==3. Keep signature/docstring. Import List unused but user includes. Complete code with from typing import List maybe. Return.",
+   "code": "from typing import List\n\ndef is_happy(s: str) -> bool:\n    \"\"\"You are given a string s.\n    Your task is to check if the string is happy or not.\n    A string is happy if its length is at least 3 and every 3 consecutive letters are distinct\n    For example:\n    >>> is_happy(\"a\")\n    False\n    >>> is_happy(\"aa\")\n    False\n    >>> is_happy(\"abcd\")\n    True\n    >>> is_happy(\"aabb\")\n    False\n    >>> is_happy(\"adb\")\n    True\n    >>> is_happy(\"xyy\")\n    False\n    \"\"\"\n    if len(s) < 3:\n        return False\n\n    return all(len(set(s[i:i + 3])) == 3 for i in range(len(s) - 2))\n"
   }
  },
  "queue": [
