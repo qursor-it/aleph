@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:56:58+00:00",
+ "at": "2026-12-08T15:58:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 59,
+  "done": 61,
   "total": 156,
-  "first_pass": 50,
-  "final_pass": 57,
+  "first_pass": 52,
+  "final_pass": 59,
   "last": {
-   "problem": "HumanEval_62_derivative",
+   "problem": "HumanEval_64_vowels_count",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1167,
-   "reasoning_tail": "ed quotes. We need output actual code with quotes: `doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"`. Since inside code block, backslash n literal. Good.\n\nNeed think about whether `map lam i ...` parses. According to grammar, `lam x.. E` is expression, and function values only higher-order arg. Since map's first arg is function, `lam i body` should be acceptable. They use `filter lam x (> x 0) [-1 0 2]` example without parentheses. So yes.\n\nBut maybe `else (at xs i) 0` returns i64, and `* i ...` works. Good.\n\nPotential issue: `at` negative/oob -> none. Here i range 1 to len-1, no oob. Fine.\n\nAlternative use recursive helper with ex lines? Not needed.\n\nNeed perhaps use `map lam i (* i (else (at xs i) 0)) (range 1 (len xs))` but canonical formatting? Fine.\n\nNeed answer with complete code only.",
-   "code": "fn derivative xs:list i64 -> list i64\n doc \"xs represent coefficients of a polynomial.\\nxs[0] + xs[1] * x + xs[2] * x^2 + ....\\n Return derivative of this polynomial in the same form.\"\n ex derivative [3 1 2 4 5] = [1 4 12 20]\n ex derivative [1 2 3] = [2 6]\n map lam i (* i (else (at xs i) 0)) (range 1 (len xs))\n"
+   "reasoning_tokens": 2346,
+   "reasoning_tail": " E. So yes. The `let` line is `let w lower s` one space indent. Then result expression line.\n\nDoc/ex lines \"Keep its header, doc and ex lines\" means we must include same. Do that.\n\nCould define helper `vowel c:str -> bool` with ex line and use. But not needed. Lambdas okay.\n\nOne nuance: \"Here, 'y' is also a vowel, but only when it is at the end of the given word.\" If word is \"y\" -> count 1. Our code: lower \"y\" split -> [\"y\"], filter contains aeiou -> []; len 0; ends y -> 1. total 1. Good.\n\"yes\" -> y not end, e count 1. Good.\n\"xyz\" -> y not end, 0. Good.\n\"aeiouy\" -> 6. Good.\n\"AEIOUY\" -> lower -> 6.\nMaybe uppercase \"Y\" at end but word has uppercase \"A\" -> lower. good.\n\nPotential issue: `contains \"aeiou\" c` if c is uppercase? We lower w, so split yields lowercase. Good.\n\nPotential issue: `lower` ASCII only, input maybe Unicode; but task likely ASCII. Fine.\n\nNow final answer only code block.",
+   "code": "fn vowelscount s:str -> i64\n doc \"Write a function vowelscount which takes a string representing\\na word as input and returns the number of vowels in the string.\\nVowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also a\\nvowel, but only when it is at the end of the given word.\\n\\nExample:\"\n ex vowelscount \"abcde\" = 2\n ex vowelscount \"ACEDY\" = 3\n let w lower s\n + (len (filter lam c (contains \"aeiou\" c) (split w \"\"))) (if (ends w \"y\") 1 0)\n"
   }
  },
  "queue": [
