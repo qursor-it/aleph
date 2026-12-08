@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T00:24:44+00:00",
+ "at": "2026-12-08T00:29:52+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-002-e6-156-aleph-fresh.jsonl",
-  "done": 152,
+  "done": 154,
   "total": 156,
-  "first_pass": 134,
-  "final_pass": 149,
+  "first_pass": 135,
+  "final_pass": 151,
   "last": {
-   "problem": "HumanEval_159_eat",
+   "problem": "HumanEval_161_solve",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1259,
-   "reasoning_tail": "'re ... carrots,\\nbut now...\"`. Must keep exactly perhaps. We reproduce same with `\\n` escapes. Need Aleph string escapes `\\n \\t \\\\\" \\\\` weird format in spec: escapes `\\n \\t \\\\\" \\\\` likely `\\n`, `\\t`, `\\\"`, `\\\\`. We'll use \\n.\n\nNeed answer one aleph block and nothing else. Code only.\n\nBut consider maybe they expect avoiding `if`? valid. Need include `doc` before ex? canonical order body <=1 doc, ex E = E+, let/do/if, one result. Given doc then ex. Good.\n\nCould write:\n\nfn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"...\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if <= need remaining [ + number need - remaining need ] [ + number remaining 0 ]\n\nCheck plan: `if c E E` takes 3 expressions; our list literals each one expression. `<=` takes 2. Fine.\n\nNo helper. That's it. Need maybe formatting list with spaces. Good.\n\nLet's final.",
-   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if <= need remaining [ + number need - remaining need ] [ + number remaining 0 ]\n"
+   "reasoning_tokens": 8632,
+   "reasoning_tail": "`@f` fnref; only higher-order arg. `filter` is higher-order. Good.\n\nPotential issue: `len filter @isletter xs` parse: `len` arity 1, `filter` arity 2. Good.\n\nPotential issue: `> len filter @isletter xs 0` parse: `>` first arg `len filter @isletter xs`, second 0. Good.\n\nNow, is there a chance that `filter` returns a list and `len` works on str or list. Yes.\n\nNeed maybe `@isletter` not allowed because function refs only for named fns? It is named. Good.\n\nPotential issue: `ex isletter \"1\" = false` expected `false` keyword. Good.\n\nPotential issue: `ex anyletter [\"1\"] = false` list of one str. Good.\n\nPotential issue: `ex swapc \"1\" = \"1\"` tests non-letter. Good.\n\nPotential issue: body canonical order in helpers: doc absent, ex lines then let then result. For `anyletter`: ex then result. For `solve`: doc, ex, let, result. Good.\n\nNow final answer only code block. Ensure no extra text. Use final.",
+   "code": "fn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"1\" = false\n let n else ord c 0\n or and >= n 65 <= n 90 and >= n 97 <= n 122\n\nfn swapc d:str -> str\n ex swapc \"a\" = \"A\"\n ex swapc \"1\" = \"1\"\n let n else ord d 0\n if and >= n 65 <= n 90 lower d if and >= n 97 <= n 122 upper d d\n\nfn anyletter xs:list str -> bool\n ex anyletter [\"1\" \"a\"] = true\n ex anyletter [\"1\"] = false\n > len filter @isletter xs 0\n\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n if anyletter cs join map @swapc cs \"\" join rev cs \"\"\n"
   }
  },
  "queue": [
