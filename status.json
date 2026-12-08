@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T05:08:15+00:00",
+ "at": "2026-12-08T05:09:24+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,18 @@
   },
   "current_task": "T-110"
  },
- "run": null,
+ "run": {
+  "model": "DeepSeek v4.1 flash (opencode-go)",
+  "lang": "aleph",
+  "spec": "experiments/devprobe/llms-parens2.txt",
+  "rep": "2",
+  "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
+  "done": 0,
+  "total": 156,
+  "first_pass": 0,
+  "final_pass": 0,
+  "last": null
+ },
  "queue": [
   {
    "id": "T-110",
@@ -87,9 +98,9 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T05:08:07+00:00",
-   "thinking": "EXP-002 approved; spec sha matches T-108's a818ccf8b8c7a096. All good.\n\nBefore launching, check that the `aleph` binary the runner uses: ALEPH env var? Let me check the harness; likely defaults to `target/debug/aleph` relative to repo root. Let me check where it invokes aleph and whether it needs ALEPH env.",
-   "last_tool": "bash: grep -n 'ALEPH\\|target/debug' experiments/tools/harness/humaneval_ab.py | head -20",
+   "updated": "2026-12-08T05:09:21+00:00",
+   "thinking": "The runner is alive. But HEAD moved (8f8cd7d → c4faef20) since session start — let me inspect what happened.",
+   "last_tool": "bash: git log --oneline -6; git show --stat --oneline c4faef20 | head -20; git status --short | head",
    "files_changed": 0
   }
  ]
