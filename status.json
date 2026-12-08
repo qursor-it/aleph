@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T07:23:12+00:00",
+ "at": "2026-12-08T07:28:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 113,
+  "done": 118,
   "total": 156,
-  "first_pass": 91,
-  "final_pass": 108,
+  "first_pass": 95,
+  "final_pass": 113,
   "last": {
-   "problem": "HumanEval_117_select_words",
+   "problem": "HumanEval_122_add_elements",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4021,
-   "reasoning_tail": "ifics to avoid hidden issue: `fields` returns list str, `filter` signature `filter (A->bool),list A->list A`. Passing a lambda directly as first arg. Example:\n```\nfilter lam i (> (else (at xs i) 0) t) (range 0 (len xs))\n```\nYes.\n\n`len (filter ...)`: nested call parenthesized. Good.\n\nCould `split w \"\"` return list of characters for empty string? Spec says `split s \"\"` -> Unicode chars (`split \"\" \"\"` -> `[]`). So for non-empty word fine.\n\nOne issue: `isvowel` uses `contains \"aeiou\" (lower c)`. `contains` checks if second string is substring of first. For c empty, true because empty substring? But no empty chars. Fine.\n\nPotential issue: If word contains only letters but maybe `fields` splits and returns words. Good.\n\nNeed maybe `n` natural number can be 0; then words with zero consonants (all vowels) included. Our count works.\n\nLet's formulate final with exact doc/ex. Ensure no extra lines.",
-   "code": "fn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"B\" = false\n contains \"aeiou\" (lower c)\nfn ncons w:str -> i64\n ex ncons \"Mary\" = 3\n ex ncons \"little\" = 4\n len (filter lam c (not (isvowel c)) (split w \"\"))\nfn selectwords s:str n:i64 -> list str\n doc \"Given a string s and a natural number n, you have been tasked to implement\\na function that returns a list of all words from string s that contain exactly\\nn consonants, in order these words appear in the string s.\\nIf the string s is empty then the function should return an empty list.\\nNote: you may assume the input string contains only letters and spaces.\\nExamples:\"\n ex selectwords \"Mary had a little lamb\" 4 = [\"little\"]\n ex selectwords \"Mary had a little lamb\" 3 = [\"Mary\" \"lamb\"]\n ex selectwords \"simple white space\" 2 = empty str\n ex selectwords \"Hello world\" 4 = [\"world\"]\n ex selectwords \"Uncle sam\" 3 = [\"Uncle\"]\n filter lam w (== (ncons w) n) (fields s)\n"
+   "reasoning_tokens": 2034,
+   "reasoning_tail": "entation spaces inside doc? In source, doc string contains spaces after \\n. That's inside string. Keep. Header line exactly `fn addelements arr:list i64 k:i64 -> i64`. Ex line exactly. Yes.\n\nNeed answer \"one ```aleph block and nothing else.\" So final only code block.\n\nLet's think if `small` name could conflict builtin? No. \"small\" not keyword. Good.\n\nPotential concern: Ex for helper must be hermetic and globals only. `ex small 3 = true`, `ex small 4000 = false` okay. Maybe include a negative example? Not necessary but could. Each helper at least one ex. We have two. Good.\n\nShould we use helper `small` maybe ex `small 99 = true`, `small 100 = false`. Fine.\n\nPotential language subtlety: `abs` T->T (i64 or f64). For i64 literal works. `(< (abs n) 100)` good.\n\nPotential issue: `slice` with k maybe `k:i64`, returns list; `filter @small` returns list i64; `sum` returns i64. Good.\n\nLet's final.",
+   "code": "fn small n:i64 -> bool\n ex small 21 = true\n ex small 111 = false\n < (abs n) 100\n\nfn addelements arr:list i64 k:i64 -> i64\n doc \"Given a non-empty array of integers arr and an integer k, return\\nthe sum of the elements with at most two digits from the first k elements of arr.\\n\\nExample:\\n\\nConstraints:\\n    1. 1 <= len(arr) <= 100\\n    2. 1 <= k <= len(arr)\"\n ex addelements [111 21 3 4000 5 6 7 8 9] 4 = 24\n sum (filter @small (slice arr 0 k))\n"
   }
  },
  "queue": [
