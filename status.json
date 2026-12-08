@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T10:20:50+00:00",
+ "at": "2026-12-08T10:26:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 3,
+  "done": 9,
   "total": 156,
-  "first_pass": 2,
-  "final_pass": 3,
+  "first_pass": 8,
+  "final_pass": 9,
   "last": {
-   "problem": "HumanEval_2_truncate_number",
-   "first": "no-compile",
+   "problem": "HumanEval_8_sum_product",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 6401,
-   "reasoning_tail": "s ...` condition parsing: `starts` has 2 args. First arg `else at split text \"e\" 1 \"\"`; second arg `\"-\"`. So condition ends at \"-\". Then true arg `number`. Then false arg `0.0`. Good.\n\nBut in overall expression there are two consecutive `0.0` around boundary: inner false `0.0` and outer else starts `if`. Fine.\n\nLet's maybe add parentheses? No parens in Aleph. So rely arity.\n\nPotential issue `else at split text \"e\" 1 \"\"` parse: `else` arity 2. arg1 `at split text \"e\" 1` -> at (split text \"e\") 1. arg2 `\"\"`. Good.\n\nPotential issue `- number tof else int else at split text \".\" 0 \"0\" 0`: `-` arity2, arg1 number, arg2 `tof` arity1 of `else int ... 0`. Fine.\n\nNow maybe `contains text \"e\"` vs string \"e\" okay.\n\nCould avoid `starts` because exponent positive vs negative. For no exponent branch, parse `if contains text \".\"`. Fine.\n\nLet's produce final. Need exactly one aleph block and nothing else.",
-   "code": "fn truncatenumber number:f64 -> f64\n doc \"Given a positive floating point number, it can be decomposed into\\nand integer part (largest integer smaller than given number) and decimals\\n(leftover part always smaller than 1).\\n\\nReturn the decimal part of the number.\"\n ex truncatenumber 3.5 = 0.5\n let text show number\n if contains text \"e\" if starts else at split text \"e\" 1 \"\" \"-\" number 0.0 if contains text \".\" - number tof else int else at split text \".\" 0 \"0\" 0 0.0\n"
+   "rounds": 1,
+   "reasoning_tokens": 747,
+   "reasoning_tail": "05 lambda binder `a` and `x` okay. `numbers` used. This is robust. But `sum` on list i64. Great.\n\nCould define helper product with ex line maybe to satisfy \"any helper functions (each with at least one ex line)\" not required. They might be testing ability. Simpler is better.\n\nNeed answer complete code in one aleph block nothing else. Include type and fn, preserve header/doc/ex. The instruction \"Keep its header, doc and ex lines; add the body and any helper functions (each with at least one ex line).\" So include exact. We can implement one line.\n\nCheck: `tup0 sum numbers fold lam a x * a x 1 numbers` Parse: tup0 takes 2 args: `sum numbers` and `fold ...`. Fold takes 3 args: lambda, 1, numbers. Good. No parentheses due arity. Needs spacing/canonical? Fine.\n\nPotential issue `fold lam a x * a x 1 numbers`: lambda binds a x, body `* a x`, then 1. Correct.\n\nWould `sum` field name? no.\n\nAnswer.",
+   "code": "type tup0 a:i64 b:i64\nfn sumproduct numbers:list i64 -> tup0\n doc \"For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\\nEmpty sum should be equal to 0 and empty product should be equal to 1.\"\n ex sumproduct empty i64 = tup0 0 1\n ex sumproduct [1 2 3 4] = tup0 10 24\n tup0 sum numbers fold lam a x * a x 1 numbers\n"
   }
  },
  "queue": [
