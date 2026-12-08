@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T10:32:14+00:00",
+ "at": "2026-12-08T10:37:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-base-r3.jsonl",
-  "done": 18,
+  "done": 23,
   "total": 156,
-  "first_pass": 16,
-  "final_pass": 18,
+  "first_pass": 19,
+  "final_pass": 21,
   "last": {
-   "problem": "HumanEval_17_parse_music",
+   "problem": "HumanEval_23_strlen",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1403,
-   "reasoning_tail": "ph likely does. But to be safe, helper before function. Yet \"Complete the function below\" maybe they extract code? The expected answer probably full code. Order likely irrelevant. Could place noteval before parsemusic, then parsemusic. This guarantees no forward reference issue if any. But doc ex lines remain. Let's do helper first, then original function. Is there any rule that first item is function? no. Do helper ex line quote with `. |`? Use string \".|\". Fine.\n\nNeed consider name `noteval` maybe no uppercase. Fine.\n\nCheck `fields` splits on whitespace and returns list str. Good.\n\nAlternative parse manually would be more complex. Use builtins.\n\nCould inline if nested. Is nesting `if` in else branch ambiguous? Grammar `if c a b`, so nested if as b accepted. Fine.\n\nPotential issue with `==` string: spec says == 2 same primitive -> bool; str primitive. Fine.\n\nNeed answer only code block.",
-   "code": "fn noteval s:str -> i64\n ex noteval \"o\" = 4\n ex noteval \"o|\" = 2\n ex noteval \".|\" = 1\n if == s \"o\" 4 if == s \"o|\" 2 1\n\nfn parsemusic musicstring:str -> list i64\n doc \"Input to this function is a string representing musical notes in a special ASCII format.\\nYour task is to parse this string and return list of integers corresponding to how many beats does each\\nnot last.\\n\\nHere is a legend:\\n'o' - whole note, lasts four beats\\n'o|' - half note, lasts two beats\\n'.|' - quater note, lasts one beat\"\n ex parsemusic \"o o| .| o| o| .| .| .| .| o o\" = [4 2 1 2 2 1 1 1 1 4 4]\n map @noteval fields musicstring\n"
+   "reasoning_tokens": 222,
+   "reasoning_tail": "The task: implement strlen using len builtin. \"Return length of given string\", ex strlen \"\" = 0, ex strlen \"abc\" = 3. Answer code only.\n\nNeed to keep header, doc and ex lines; add body. Simple: `len string`.\n\nBut T005: params may not reuse builtin names? \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" Wait, param named `string` — is `string` a builtin? Builtins list: str is a type, not a name. No builtin function named `string`. So `string` is fine. But hmm, does it conflict? No.\n\nBody: `len string`.\n\nEach helper function with at least one ex line — no helpers needed.\n\nAnswer in one aleph block.\n\nCheck canonical: doc line, ex lines, result line. Output:\n\n```\nfn strlen string:str -> i64\n doc \"Return length of given string\"\n ex strlen \"\" = 0\n ex strlen \"abc\" = 3\n len string\n```",
+   "code": "fn strlen string:str -> i64\n doc \"Return length of given string\"\n ex strlen \"\" = 0\n ex strlen \"abc\" = 3\n len string\n"
   }
  },
  "queue": [
