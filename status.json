@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T05:49:48+00:00",
+ "at": "2026-12-08T05:54:47+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 40,
+  "done": 43,
   "total": 156,
-  "first_pass": 34,
-  "final_pass": 39,
+  "first_pass": 36,
+  "final_pass": 42,
   "last": {
-   "problem": "HumanEval_42_incr_list",
+   "problem": "HumanEval_45_triangle_area",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 252,
-   "reasoning_tail": "We need answer with complete Aleph code, only code block. Need implement incrlist. Options: map lam x (+ x 1) l, or map @helper. Need keep header, doc, ex lines; add body and any helper functions each with at least one ex line. Simplest no helper: map lam x (+ x 1) l. Need check syntax: fn incrlist l:list i64 -> list i64, doc, ex lines. Body expression map lam x (+ x 1) l. In Aleph, lambda syntax `lam x.. E`, so `lam x (+ x 1)`. No parens needed? Canonical no parens? Examples use `map @inc`, `filter lam x (> x 0) [-1 0 2]`, `fold lam a x (+ a x) 0 [1 2 3 4]`. So `map lam x (+ x 1) l`. Good. Need output only one aleph block.\n\nNeed ensure doc line placement: top-level fn body <=1 doc then exs. Header then doc then exs. Fine.\n\nCould use map @succ helper with ex. But simplest.\n\nAnswer code only.",
-   "code": "fn incrlist l:list i64 -> list i64\n doc \"Return list with elements incremented by 1.\"\n ex incrlist [1 2 3] = [2 3 4]\n ex incrlist [5 3 5 2 3 3 9 0 123] = [6 4 6 3 4 4 10 1 124]\n map lam x (+ x 1) l\n"
+   "reasoning_tokens": 363,
+   "reasoning_tail": "me type. Need produce f64: / (tof (* a h)) 2.0. Multiplication i64 could overflow but fine. Maybe use * (tof a) (tof h) then / 2.0. Signature f64. Need helper with ex line? We can avoid helpers: body ` / (* (tof a) (tof h)) 2.0`. But \"add the body and any helper functions (each with at least one ex line)\" means if helper, at least one ex line. We can no helper.\n\nNeed ensure canonical: no parens? They recommend parentheses. Function body one line starting one space. Doc and ex. Let's craft:\n\nfn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / (* (tof a) (tof h)) 2.0\n\nCheck precedence and arity. `*` takes f64 f64. Parenthesized nested call arguments. This is valid. Could alternatively `/ (tof (* a h)) 2.0`. Example ex 5 3 -> tof 5=5.0, tof3=3.0, 15.0/2.0=7.5. Good.\n\nNeed only a code block. Ensure no extra text.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / (* (tof a) (tof h)) 2.0\n"
   }
  },
  "queue": [
@@ -106,9 +106,9 @@
    "exploration": null,
    "title": "Aleph compiler: autonomous task run loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-08T05:24:47+00:00",
-   "thinking": "18/156 at ~52 s/session → ETA ≈ 07:20 UTC. Polling every ~25 min.",
-   "last_tool": "bash: sleep 1500; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -2 .agent-tmp/t110-parens-r2.log",
+   "updated": "2026-12-08T05:50:04+00:00",
+   "thinking": "40 in 41.4 min → 62s/session → remaining 116 × 62s ≈ 2h → finish ~07:50 UTC. Timeout at 05:07+3.61h = 08:43. OK.\n\nContinue polling. Meanwhile, maybe check the log for any error sessions and current pass rate. Not necessary each time. Poll every 30 min.",
+   "last_tool": "bash: sleep 1800; date -u; wc -l experiments/results/EXP-002-full-parens-r2.jsonl; ps -p \"$(cat .agent-tmp/t110.pid)\" -o pid,etime= 2>/dev/null || echo RUNNER_EXITED; tail -2 .agent-tmp/t110-parens-r2.log",
    "files_changed": 1
   }
  ]
