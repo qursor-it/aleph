@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:46:48+00:00",
+ "at": "2026-12-08T15:51:51+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 46,
+  "done": 55,
   "total": 156,
-  "first_pass": 37,
-  "final_pass": 44,
+  "first_pass": 46,
+  "final_pass": 53,
   "last": {
-   "problem": "HumanEval_48_is_palindrome",
+   "problem": "HumanEval_58_common",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 359,
-   "reasoning_tail": "emantics. rev [] -> []. join [] \"\" -> presumably \"\". Then == \"\" \"\" true. Good.\n\nNeed keep ex lines. The function body one expression. But requirement add body and any helper functions (each with at least one ex line). Could just no helpers. Body:\n\n== text (join (rev (split text \"\")) \"\")\n\nGrouping parentheses recommended. Need write types? Already signature. Full code:\n\nfn ispalindrome text:str -> bool\n doc \"Checks if given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n == text (join (rev (split text \"\")) \"\")\n\nNeed ensure canonical? Parentheses grouped. Could body with helper not needed. But maybe split text \"\" with text Unicode works. Note count/len str bytes, but split \"\" Unicode chars. Reverse Unicode chars is more correct for palindrome. Good.\n\nNeed answer only one aleph block. No prose.",
-   "code": "fn ispalindrome text:str -> bool\n doc \"Checks if given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n == text (join (rev (split text \"\")) \"\")\n"
+   "reasoning_tokens": 1388,
+   "reasoning_tail": "ound `uniq (...)` as argument to sort. Fine. But the lambda's `has` call is wrapped. Good.\n\nWould `uniq` accept list i64. yes.\n\nNo `try`, no effects.\n\nNeed maybe ex examples inside a function with body expression can reference globals only? ex sides see globals only, hermetic. Our ex calls common with list literals, fine. The body uses builtins, no params? ex evaluates function with args, okay.\n\nPotential subtlety: The function body uses l2 captured in lambda; allowed? Lambdas only higher-order arg, can close over? Spec says `@f`/`lam x.. E` fn value, only higher-order arg. No explicit restriction on closure. In examples `filter lam i (> (else (at xs i) 0) t) ...` captures xs and t. Yes.\n\nThus answer.\n\nBut let's consider if \"Complete the function below\" expects helper maybe for membership? It's fine.\n\nLet's craft final exactly. Ensure doc line quotes. Use one space indent. No extra text.",
+   "code": "fn common l1:list i64 l2:list i64 -> list i64\n doc \"Return sorted unique common elements for two lists.\"\n ex common [1 4 3 34 653 2 5] [5 7 1 5 9 653 121] = [1 5 653]\n ex common [5 3 2 8] [3 2] = [2 3]\n sort (uniq (filter lam x (has (index l2 x)) l1))\n"
   }
  },
  "queue": [
