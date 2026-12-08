@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T07:35:33+00:00",
+ "at": "2026-12-08T07:40:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 121,
+  "done": 123,
   "total": 156,
-  "first_pass": 98,
-  "final_pass": 116,
+  "first_pass": 100,
+  "final_pass": 118,
   "last": {
-   "problem": "HumanEval_126_is_sorted",
+   "problem": "HumanEval_128_prod_signs",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1856,
-   "reasoning_tail": ") (== (nth lst 1) (nth lst 2))) false\n notriple (slice lst 1 (len lst))\nfn issorted lst:list i64 -> bool\n doc \"...\"\n ex ...\n and (nondec lst) (notriple lst)\n```\n\nNeed doc string exactly as given with \\n escapes. The problem text shows doc \"Given a list of numbers, return whether or not they are sorted\\nin ascending order. If list has more than 1 duplicate of the same\\nnumber, return False. Assume no negative numbers and only integers.\\n\\nExamples\". In Aleph string escapes: `\\n`, `\\t`, `\\\"`, `\\\\`. So \\n works.\n\nLet me output exactly.\n\nDouble-check `slice` clamps: slice lst 1 (len lst) fine.\n\nEdge: empty list: nondec true, notriple true => true. Not in examples but sensible.\n\nAlso consider [1 1 1]? nondec true, triple => false. Good.\n\nOne more: might `and` evaluate both sides eagerly? Spec says short-circuit, fine.\n\nPotential naming: `ex` lines in helpers are fine.\n\nOutput only code block.",
-   "code": "fn nondec lst:list i64 -> bool\n ex nondec [1 2 2] = true\n ex nondec [2 1] = false\n ex nondec [5] = true\n if (< (len lst) 2) true\n if (> (nth lst 0) (nth lst 1)) false\n nondec (slice lst 1 (len lst))\nfn notriple lst:list i64 -> bool\n ex notriple [1 2 2 3 3 4] = true\n ex notriple [1 2 2 2 3 4] = false\n ex notriple [1 1] = true\n if (< (len lst) 3) true\n if (and (== (nth lst 0) (nth lst 1)) (== (nth lst 1) (nth lst 2))) false\n notriple (slice lst 1 (len lst))\nfn issorted lst:list i64 -> bool\n doc \"Given a list of numbers, return whether or not they are sorted\\nin ascending order. If list has more than 1 duplicate of the same\\nnumber, return False. Assume no negative numbers and only integers.\\n\\nExamples\"\n ex issorted [5] = true\n ex issorted [1 2 3 4 5] = true\n ex issorted [1 3 2 4 5] = false\n ex issorted [1 2 3 4 5 6] = true\n ex issorted [1 2 3 4 5 6 7] = true\n ex issorted [1 3 2 4 5 6 7] = false\n ex issorted [1 2 2 3 3 4] = true\n ex issorted [1 2 2 2 3 4] = false\n and (nondec lst) (notriple lst)\n"
+   "reasoning_tokens": 3528,
+   "reasoning_tail": "s requested.\n\nBut before final, let's scrutinize Aleph spec quirks: Body: <=1 doc, ex E = E+ (E001; unless main/effectful), let/do/if c E (return E if c)*, one result E. Our prodsigns body: doc, ex lines, then if result. Valid. Helpers: ex then result. Valid.\n\nCanonical order? Items order free.\n\nNow maybe `doc` must be first body line. In prodsigns, doc then ex then result; yes.\n\nWhat about helper functions placed before prodsigns after no doc. fine.\n\nOne question: \"ex sides see globals only; examples hermetic (effects -> R003, no args, output dropped).\" Our ex for sign, mag, prodsigns pure. fine.\n\nPotential issue with `@mag` in ex? no.\n\nPotential issue: use of `abs` in `mag` with an `ex mag -4 = 4`; abs builtin generic. Good.\n\nI think done.\n\nNeed maybe include `ex sign -4 = -1` and `ex sign 5 = 1`, but negative literal in `ex sign -4` parse as sign applied to -4? yes.\n\nNow final answer.",
+   "code": "fn sign n:i64 -> i64\n ex sign -4 = -1\n ex sign 0 = 0\n ex sign 5 = 1\n if (< n 0) -1 (if (> n 0) 1 0)\n\nfn mag n:i64 -> i64\n ex mag -4 = 4\n ex mag 5 = 5\n abs n\n\nfn prodsigns arr:list i64 -> opt i64\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n ex prodsigns [1 2 2 -4] = some -9\n ex prodsigns [0 1] = some 0\n ex prodsigns empty i64 = none i64\n if (== (len arr) 0) (none i64) (some (* (fold lam a x (* a (sign x)) 1 arr) (sum (map @mag arr))))\n"
   }
  },
  "queue": [
