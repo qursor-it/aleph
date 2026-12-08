@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T06:28:05+00:00",
+ "at": "2026-12-08T06:29:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 69,
+  "done": 71,
   "total": 156,
-  "first_pass": 58,
-  "final_pass": 67,
+  "first_pass": 60,
+  "final_pass": 69,
   "last": {
-   "problem": "HumanEval_72_will_it_fly",
+   "problem": "HumanEval_74_total_match",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1643,
-   "reasoning_tail": "ple fns? Should be fine. Maybe helper before main function? likely fine.\n\nNeed think about `ex pal [] = true`: empty list literal type inference from return? `ex` expected type maybe from function? It knows param list i64 from signature? `pal []` empty list T from context (param type list i64), so okay. `ex pal [1 2] = false` okay. `ex pal [3 2 3] = true`.\n\nPotential T005: function name `pal` and local `n` no conflict. In willitfly params q w. Fine.\n\nBut one subtlety: Aleph has no `&&`; `and` binary. `and (pal q) (<= (sum q) w)` grouping is okay.\n\nCould use `<= (sum q) w` as argument. Yes.\n\nLet's ensure doc string quotes: It's a string with apostrophe `it's`; within double quotes okay. Escapes \\n. In final answer, need include backslash-n sequences, not actual line breaks. But the final code block can contain one long line for doc. That matches prompt. Fine.\n\nNeed answer only code block.",
-   "code": "fn pal xs:list i64 -> bool\n ex pal [] = true\n ex pal [1 2] = false\n ex pal [3 2 3] = true\n let n len xs\n if (<= n 1) true (if (== (nth xs 0) (nth xs (- n 1))) (pal (slice xs 1 (- n 1))) false)\nfn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and (pal q) (<= (sum q) w)\n"
+   "reasoning_tokens": 3316,
+   "reasoning_tail": "ing higher-order; `lam` can only be used as higher-order arg, and here `lam s (count s)` is first arg to map. Good. `map` call itself is argument to `sum`, grouping parentheses used. The grammar: no parens needed for grouping? Parentheses only group and never change meaning; allowed. The parser may parse `sum (map ...)` fine. Good.\n\nLet's test mentally examples:\n- `totalmatch empty str empty str`: lst1, lst2 empty. a=0 b=0. <= true, returns lst1 = empty str. Expected empty str. Good.\n- second: a=7 b=4 false => lst2. Good.\n- third: a=7 b=16 true => lst1. Good.\n- fourth: a=7 b=6 false => lst2. Good.\n- fifth: a=1 b=5 true => lst1. Good.\n\nAll pass.\n\nBut maybe \"total number of chars in the all strings of the list less than other list\" if equal return first. yes.\n\nPotential issue source file outside strings only printable ASCII, doc includes `\\n` escapes not actual newline. Fine.\n\nLet's final.",
+   "code": "fn totalmatch lst1:list str lst2:list str -> list str\n doc \"Write a function that accepts two lists of strings and returns the list that has\\ntotal number of chars in the all strings of the list less than the other list.\\n\\nif the two lists have the same number of chars, return the first list.\\n\\nExamples\"\n ex totalmatch empty str empty str = empty str\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"Hi\"] = [\"hI\" \"Hi\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hi\" \"hi\" \"admin\" \"project\"] = [\"hi\" \"admin\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"hi\" \"hi\"] = [\"hI\" \"hi\" \"hi\"]\n ex totalmatch [\"4\"] [\"1\" \"2\" \"3\" \"4\" \"5\"] = [\"4\"]\n let a sum (map lam s (count s) lst1)\n let b sum (map lam s (count s) lst2)\n if (<= a b) lst1 lst2\n"
   }
  },
  "queue": [
