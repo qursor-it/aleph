@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:35:39+00:00",
+ "at": "2026-12-08T15:40:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 36,
+  "done": 43,
   "total": 156,
-  "first_pass": 29,
-  "final_pass": 35,
+  "first_pass": 35,
+  "final_pass": 42,
   "last": {
-   "problem": "HumanEval_37_sort_even",
-   "first": "no-compile",
+   "problem": "HumanEval_45_triangle_area",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 10797,
-   "reasoning_tail": "nc` directly: `map @inc [1 2 3]`. Good.\n\nCould there be issue with `else` inside lambda: `else (at l i) 0`. Good.\n\nCould there be issue with `if` branch types. Fine.\n\nPotential issue with `assemble` using `at s (/ i 2)` and `else` default. Fine.\n\nPotential issue with ex for helpers using `[5 6 3 4]` etc. Fine.\n\nPotential issue with no blank line between function body and next fn? We have blank lines. Fine.\n\nPotential issue with `let s sort (evenvals l)` where `s` maybe shadows a builtin? No.\n\nPotential issue with `sorteven` calling `evenvals` defined later. Spec order free. Fine.\n\nMaybe to be safer, move helpers before `sorteven`? The previous error was only lexical, so forward refs likely not evaluated yet. But after lexical pass, typecheck may run and order free. Either. Keep as is.\n\nNow, let's consider whether the `doc` string can contain apostrophe. Yes.\n\nNeed answer only code block.",
-   "code": "fn sorteven l:list i64 -> list i64\n doc \"This function takes a list l and returns a list l' such that\\nl' is identical to l in the odd indicies, while its values at the even indicies are equal\\nto the values of the even indicies of l, but sorted.\"\n ex sorteven [1 2 3] = [1 2 3]\n ex sorteven [5 6 3 4] = [3 6 5 4]\n let s sort (evenvals l)\n assemble l s\n\nfn iseven i:i64 -> bool\n ex iseven 0 = true\n ex iseven 3 = false\n == (% i 2) 0\n\nfn evenvals l:list i64 -> list i64\n ex evenvals [5 6 3 4] = [5 3]\n map lam i (else (at l i) 0) (filter @iseven (range 0 (len l)))\n\nfn assemble l:list i64 s:list i64 -> list i64\n ex assemble [5 6 3 4] [3 5] = [3 6 5 4]\n map lam i (if (== (% i 2) 0) (else (at s (/ i 2)) 0) (else (at l i) 0)) (range 0 (len l))\n"
+   "rounds": 1,
+   "reasoning_tokens": 349,
+   "reasoning_tail": " Can use tof and / 2.0. In Aleph float literal -?[0-9]+\\.[0-9]+. `tof` i64->f64. So body: `/ (tof (* a h)) 2.0` or `/ (tof a) 2.0`? Need multiplication first then tof. `* a h` i64 can overflow? Fine. Then `tof (* a h)`. Divide by 2.0. Could use `* (tof ( * a h)) 0.5`. Syntax no parens canonical? Parentheses recommended grouping nested calls. `/ (tof (* a h)) 2.0` should parse. Need ensure `/` numeric 2 same numeric f64. Yes.\n\nNeed add body and any helper functions each with ex line. No helper needed. Answer complete code in one aleph block and nothing else.\n\nCheck `trianglearea 5 3` = 7.5. 15/2=7.5.\n\nNeed maybe doc/ex lines kept. Body after ex. Canonical? likely blank? Example functions:\n\nfn demo -> unit\n ex ...\n nil\n\nSo:\n\nfn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / (tof (* a h)) 2.0\n\nOnly code block.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / (tof (* a h)) 2.0\n"
   }
  },
  "queue": [
