@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T17:45:32+00:00",
+ "at": "2026-12-08T17:50:38+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "3",
   "out": "experiments/results/EXP-002-full-parens-r3.jsonl",
-  "done": 138,
+  "done": 142,
   "total": 156,
-  "first_pass": 110,
-  "final_pass": 133,
+  "first_pass": 114,
+  "final_pass": 137,
   "last": {
-   "problem": "HumanEval_144_simplify",
-   "first": "no-compile",
+   "problem": "HumanEval_149_sorted_list_sum",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 3400,
-   "reasoning_tail": "must be single line with \\n escapes. We need output complete code. Preserve doc content but encode newlines as \\n. The given header string spans lines but lexer forbids. Need use one line. Ensure valid.\n\nWrite doc \"Your task ... expression\\nx * n. ... False\\notherwise. Both x and n, ... format,\\n<numerator>/<denominator> where ... numbers.\\n\\nYou can assume ... denominator.\"\n\nNeed be careful escaping in code block: literal backslash n. In answer, include `\\n`. Good.\n\nNow code. Need maybe check `else` precedence with int etc. Fine.\n\nBut maybe there is F001 if parentheses? They only report L002. Need compile.\n\nPotential issue helper names `num`, `den` maybe not valid? They are fine.\n\nBut let's consider that function references helpers defined later maybe check supports. Should. Alternatively put helpers before simplify but instruction keep header. Could keep simplify first.\n\nLet's produce.",
-   "code": "fn simplify x:str n:str -> bool\n doc \"Your task is to implement a function that will simplify the expression\\nx * n. The function returns True if x * n evaluates to a whole number and False\\notherwise. Both x and n, are string representation of a fraction, and have the following format,\\n<numerator>/<denominator> where both numerator and denominator are positive whole numbers.\\n\\nYou can assume that x, and n are valid fractions, and do not have zero as denominator.\"\n ex simplify \"1/5\" \"5/1\" = true\n ex simplify \"1/6\" \"2/1\" = false\n ex simplify \"7/10\" \"10/2\" = false\n let a num x\n let b den x\n let c num n\n let d den n\n let g1 gcd a b\n let g2 gcd c d\n let ar (/ a g1)\n let br (/ b g1)\n let cr (/ c g2)\n let dr (/ d g2)\n and (== (% cr br) 0) (== (% ar dr) 0)\nfn num f:str -> i64\n ex num \"3/4\" = 3\n else (int (nth (split f \"/\") 0)) 0\nfn den f:str -> i64\n ex den \"3/4\" = 4\n else (int (nth (split f \"/\") 1)) 0\nfn gcd a:i64 b:i64 -> i64\n ex gcd 12 18 = 6\n if (== b 0) a (gcd b (% a b))\n"
+   "rounds": 1,
+   "reasoning_tokens": 2836,
+   "reasoning_tail": "gth then alphabetically\" and \"You may assume that all words will have the same length\" is weird from maybe \"all words in array\" typo. In benchmark tests likely list mixed lengths. Filter odd and sort by length+alpha.\n\nPotential expected output for sorted_list_sum from Codewars: `[\"aa\",\"a\",\"aaa\"]` -> `[\"aa\"]`? Filter odd = \"aa\", yes. `[\"ab\",\"cd\",\"ef\",\"gh\"]` -> same alpha. Good.\n\nNeed maybe use `sortby lam s (len s) (sort evens)` returns stable sorted by len. Is sortby stable per spec yes. Good.\n\nLet's think if Aleph `filter` type (A->bool), list A -> list A and `lam s (evenlen s)` has inferred A. Fine.\n\nOne thing: `evenlen` function defined after sortedlistsum, and P001 unique, no issue. But function references later definition could be allowed? Top-level order free. Yes spec says layout/order free.\n\nCould maybe helper name `evenlen` not builtin. Good.\n\nNeed final with exactly code block.",
+   "code": "fn sortedlistsum lst:list str -> list str\n doc \"Write a function that accepts a list of strings as a parameter,\\ndeletes the strings that have odd lengths from it,\\nand returns the resulted list with a sorted order,\\nThe list is always a list of strings and never an array of numbers,\\nand it may contain duplicates.\\nThe order of the list should be ascending by length of each word, and you\\nshould return the list sorted by that rule.\\nIf two words have the same length, sort the list alphabetically.\\nThe function should return a list of strings in sorted order.\\nYou may assume that all words will have the same length.\\nFor example:\"\n ex sortedlistsum [\"ab\" \"abc\" \"cd\"] = [\"ab\" \"cd\"]\n ex sortedlistsum [\"ab\" \"ba\" \"aa\"] = [\"aa\" \"ab\" \"ba\"]\n ex sortedlistsum [\"a\" \"bb\" \"ccc\" \"dd\"] = [\"bb\" \"dd\"]\n let evens filter lam s (evenlen s) lst\n sortby lam s (len s) (sort evens)\n\nfn evenlen s:str -> bool\n ex evenlen \"ab\" = true\n ex evenlen \"abc\" = false\n == (% (len s) 2) 0\n"
   }
  },
  "queue": [
