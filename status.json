@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T05:58:01+00:00",
+ "at": "2026-12-08T06:03:20+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 44,
+  "done": 47,
   "total": 156,
-  "first_pass": 37,
-  "final_pass": 43,
+  "first_pass": 39,
+  "final_pass": 45,
   "last": {
-   "problem": "HumanEval_46_fib4",
+   "problem": "HumanEval_49_modp",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7973,
-   "reasoning_tail": "`.d` applied to `state` but since `state` is a let variable, yes.\n\nPotential issue: The type constructor `fib4acc` has field names a,b,c,d; when constructing `fib4acc (.b acc) ...`, the constructor expects 4 i64. Yes.\n\nPotential issue: Field access syntax `.a acc` maybe requires parentheses around `acc`? Examples `.x p` no. Good.\n\nPotential issue: No `main`, so `aleph check` maybe expects main? Spec says main no params -> unit or res unit str, but not necessarily every file? Examples functions only? \"All check-clean\" includes demo function without main. So okay.\n\nLet's see if `ex` can call function with n=5 etc. It can. Ex sides see globals only. `fib4` global. Good. The function is not effectful. Good.\n\nOne concern: The `doc` line contains \"Fib4\" and \"Fibbonacci\", no escaping issues. Apostrophe okay. Newline escapes okay. Two spaces in string okay. Good.\n\nNow final with only code block.",
-   "code": "type fib4acc a:i64 b:i64 c:i64 d:i64\nfn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n let state fold lam acc i (fib4acc (.b acc) (.c acc) (.d acc) (+ (+ (+ (.a acc) (.b acc)) (.c acc)) (.d acc))) (fib4acc 0 0 2 0) (range 4 (+ n 1))\n if (== n 2) 2 (.d state)\n"
+   "reasoning_tokens": 9487,
+   "reasoning_tail": "rive: mulmod(a,b) = mulmod(2a mod p, floor(b/2)) *? The recursive function computes (2a)^? Wait, standard Russian peasant:\n\nmulmod(a, b):\n if b=0 =>0\n h = mulmod(2a, b/2)\n if b even => h\n else => h + a\n\nThis works because for b even: h = (2a)*(b/2) = a*b. For b odd: h = (2a)*floor(b/2) = a*(b-1), then +a = a*b. Yes correct.\n\nNow, does `addmod` preserve modulo? yes.\n\nThus code correct.\n\nPotential improvement: reduce base in powmod `mulmod hh b p`; b invariant <p. Good.\n\nNow, final answer.\n\nWait, maybe the tests require no extra `ex` lines in helpers? Instruction says each helper with at least one ex, so okay.\n\nLet's think if `ex` lines count toward body check E001: \"ex E = E+ (E001; unless main/effectful)\" means `ex` allowed. Helpers are pure, so okay.\n\nNow, final.\n\nBut wait, the model is supposed to \"Answer with code only, as asked.\" So no explanation. Use one code block.\n\nLet's produce.",
+   "code": "fn modp n:i64 p:i64 -> i64\n doc \"Return 2^n modulo p (be aware of numerics).\"\n ex modp 3 5 = 3\n ex modp 1101 101 = 2\n ex modp 0 101 = 1\n ex modp 3 11 = 8\n ex modp 100 101 = 1\n powmod (% 2 p) n p\n\nfn addmod a:i64 b:i64 p:i64 -> i64\n ex addmod 4 5 7 = 2\n if (>= a (- p b)) (- a (- p b)) (+ a b)\n\nfn mulmod a:i64 b:i64 p:i64 -> i64\n ex mulmod 3 4 5 = 2\n if (== b 0) 0\n let h (mulmod (addmod a a p) (/ b 2) p)\n if (== (% b 2) 0) h (addmod h a p)\n\nfn powmod b:i64 e:i64 p:i64 -> i64\n ex powmod 2 10 1000 = 24\n if (== e 0) (% 1 p)\n let h (powmod b (/ e 2) p)\n let hh (mulmod h h p)\n if (== (% e 2) 0) hh (mulmod hh b p)\n"
   }
  },
  "queue": [
