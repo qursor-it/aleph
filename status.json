@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T08:01:41+00:00",
+ "at": "2026-12-08T08:04:47+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-parens2.txt",
   "rep": "2",
   "out": "experiments/results/EXP-002-full-parens-r2.jsonl",
-  "done": 134,
+  "done": 136,
   "total": 156,
-  "first_pass": 107,
-  "final_pass": 129,
+  "first_pass": 109,
+  "final_pass": 131,
   "last": {
-   "problem": "HumanEval_140_fix_spaces",
-   "first": "wrong",
+   "problem": "HumanEval_142_sum_squares",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 22007,
-   "reasoning_tail": ": In final code block, ensure `\\n` sequences remain (backslash n). I'll copy from canonical. The code block:\n\n```aleph\ntype scan out:str run:i64\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n...\n```\n\nNow, one concern: The canonical form may also remove parentheses in the type field? none. Good.\n\nLet's perhaps think about whether `flush` and `step` functions being after fixspaces is canonical. The canonical string from the error had exactly that order. So yes.\n\nNow, will the parser parse `scan cat flush s c 0` correctly given `scan` has 2 fields? It needs arity of cat (2) and flush (1) and scan (2). Given no parentheses, the parser must use signatures to parse. Yes, spec: \"No parens; arity from signatures/ctors/builtins.\" Good.\n\nNow, final.",
-   "code": "type scan out:str run:i64\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n flush fold lam s c step s c scan \"\" 0 split text \"\"\nfn flush s:scan -> str\n ex flush scan \"a\" 0 = \"a\"\n ex flush scan \"a\" 1 = \"a_\"\n ex flush scan \"a\" 2 = \"a__\"\n ex flush scan \"a\" 3 = \"a-\"\n if > .run s 2 cat .out s \"-\" cat .out s repeat \"_\" .run s\nfn step s:scan c:str -> scan\n ex .out step scan \"\" 0 \"a\" = \"a\"\n ex .run step scan \"\" 2 \" \" = 3\n ex .out step scan \"a\" 1 \"b\" = \"a_b\"\n ex .out step scan \"a\" 3 \"b\" = \"a-b\"\n if == c \" \" scan .out s + .run s 1 scan cat flush s c 0\n"
+   "rounds": 1,
+   "reasoning_tokens": 4599,
+   "reasoning_tail": "n raw LF; outside strings only printable ASCII and LF, inside strings escapes). So it must be `\\n`. The prompt just rendered it. I'll use `\\n`.\n\nBut there's a risk: maybe the doc in the given header is literally:\n```\n doc \"\\\"\\nThis function will take a list of integers. For all entries in the list, the function shall square the integer entry if its index is a\\nmultiple of 3 and will cube the integer entry if its index is a multiple of 4 and not a multiple of 3. The function will not\\nchange the entries in the list whose indexes are not a multiple of 3 or 4. The function shall then return the sum of all entries.\\n\\nExamples:\"\n```\nYes.\n\nLet me write the final code.\n\nDouble check `entry` body: `if (== (% i 3) 0) (* v v) (if (== (% i 4) 0) (* v (* v v)) v)`.\n\nFor i=4, v=-5: i%3=1 !=0, i%4=0 -> (* -5 (* -5 -5)) = (* -5 25) = -125 ✓.\nFor i=0, v=-1: i%3=0 -> (* -1 -1)=1 ✓.\n\nGood.\n\nFinal answer.",
+   "code": "fn sumsquares lst:list i64 -> i64\n doc \"\\\"\\nThis function will take a list of integers. For all entries in the list, the function shall square the integer entry if its index is a\\nmultiple of 3 and will cube the integer entry if its index is a multiple of 4 and not a multiple of 3. The function will not\\nchange the entries in the list whose indexes are not a multiple of 3 or 4. The function shall then return the sum of all entries.\\n\\nExamples:\"\n ex sumsquares [1 2 3] = 6\n ex sumsquares empty i64 = 0\n ex sumsquares [-1 -5 2 -1 -5] = -126\n sum (map2 @entry lst (range 0 (len lst)))\nfn entry v:i64 i:i64 -> i64\n ex entry 3 0 = 9\n ex entry 2 1 = 2\n ex entry 2 4 = 8\n ex entry 2 3 = 4\n if (== (% i 3) 0) (* v v) (if (== (% i 4) 0) (* v (* v v)) v)\n"
   }
  },
  "queue": [
