@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T08:27:06+00:00",
+ "at": "2026-12-09T08:29:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 11,
+  "done": 12,
   "total": 156,
-  "first_pass": 11,
-  "final_pass": 11,
+  "first_pass": 12,
+  "final_pass": 12,
   "last": {
-   "problem": "HumanEval_10_make_palindrome",
+   "problem": "HumanEval_11_string_xor",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5596,
-   "reasoning_tail": "else.\" So final only block.\n\nLet's ensure code is canonical-ish. Function order maybe main first then helpers. That's okay.\n\nLet's revisit exact syntax for function body with `if`: In examples:\n```\nfn fib n:i64 -> i64\n ex fib 0 = 0\n ex fib 1 = 1\n ex fib 10 = 55\n if < n 2 n + fib - n 1 fib - n 2\n```\nSo `if < n 2 n + fib - n 1 fib - n 2` is condition `< n 2`, then expression `n`, then fallback `+ (fib (- n 1)) (fib (- n 2))`? Wait parse: `if < n 2 n + fib - n 1 fib - n 2` => if (< n 2) n, then result `+ (fib (- n 1)) (fib (- n 2))`. Yes. So our `if` lines fine.\n\nBut in `pal`, after `if <= len xs 1 true`, fallback `and == ...` is a single expression. Fine.\n\nNow, let's consider whether `and` with recursive call to `pal` is tail? Not tail but fine.\n\nMaybe there's an issue with `and` short-circuit and recursion for lists where first and last equal but middle recursively. Fine.\n\nLet's generate.",
-   "code": "fn makepalindrome string:str -> str\n doc \"Find the shortest palindrome that begins with a supplied string.\\nAlgorithm idea is simple:\\n- Find the longest postfix of supplied string that is a palindrome.\\n- Append to the end of the string reverse of a string prefix that comes before the palindromic suffix.\"\n ex makepalindrome \"\" = \"\"\n ex makepalindrome \"cat\" = \"catac\"\n ex makepalindrome \"cata\" = \"catac\"\n join solve split string \"\" 0 \"\"\n\nfn pal xs:list str -> bool\n ex pal [\"a\" \"b\" \"a\"] = true\n ex pal [\"a\" \"b\"] = false\n if <= len xs 1 true\n and == else at xs 0 \"\" else at xs - len xs 1 \"\" pal slice xs 1 - len xs 1\n\nfn solve xs:list str i:i64 -> list str\n ex solve [\"c\" \"a\" \"t\"] 0 = [\"c\" \"a\" \"t\" \"a\" \"c\"]\n if pal slice xs i len xs cat xs rev slice xs 0 i\n solve xs + i 1\n"
+   "reasoning_tokens": 4064,
+   "reasoning_tail": " because all fn signatures available. But if forward reference not allowed, fail. Which risk higher? In Aleph, top-level items order free (\"Layout/order free\"). So forward refs likely okay, but \"order free\" refers layout not necessarily declaration resolution. Yet \"Items: use... type... fn...\" and example functions call builtins only. Self-recursion `fib` proves a function can refer to itself during its own definition; implementation may predeclare all function signatures. So forward refs almost certainly okay. Still helper before is safer for resolution. I'll put helper before. The instruction \"Keep its header, doc and ex lines\" is satisfied.\n\nCould avoid helper but use lambda; fewer top-level. But helper adds ex line requirement satisfied and reduces parser risk. Yes.\n\nWait: helper `bitxor` name might be considered \"not builtin\" okay. But function names unique, no issue.\n\nLet's output.",
+   "code": "fn bitxor x:str y:str -> str\n ex bitxor \"0\" \"0\" = \"0\"\n ex bitxor \"0\" \"1\" = \"1\"\n ex bitxor \"1\" \"1\" = \"0\"\n if == x y \"0\" \"1\"\n\nfn stringxor a:str b:str -> str\n doc \"Input are two strings a and b consisting only of 1s and 0s.\\nPerform binary XOR on these inputs and return result also as a string.\"\n ex stringxor \"010\" \"110\" = \"100\"\n join map2 @bitxor split a \"\" split b \"\" \"\"\n"
   }
  },
  "queue": [
