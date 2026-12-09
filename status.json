@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T14:29:11+00:00",
+ "at": "2026-12-09T14:34:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-python-r2.jsonl",
-  "done": 102,
+  "done": 122,
   "total": 156,
-  "first_pass": 100,
-  "final_pass": 100,
+  "first_pass": 119,
+  "final_pass": 119,
   "last": {
-   "problem": "HumanEval_106_f",
-   "first": "wrong",
+   "problem": "HumanEval_127_intersection",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 292,
-   "reasoning_tail": "We need find bug. Our factorial logic: factorial accumulates only on even i. For i=2 factorial=1*2=2 append 2. i=4 factorial was 2, multiply by 4 => 8, but factorial 4=24. Because missed multiplying odd numbers. Need independent factorial. Let's just compute factorial incrementally every i: fac *= i each iteration, and append fac if even else sum. For i=1 fac=1 odd append 1; i=2 fac=2 even append2; i=3 fac=6 odd append6; i=4 fac=24 even append24; i=5 fac=120 odd append15. Works. For n=0 return []. Signature List[int]. Good.\n\nNeed answer code only.",
-   "code": "from typing import List\n\ndef f(n: int) -> List[int]:\n    \"\"\" Implement the function f that takes n as a parameter,\n    and returns a list of size n, such that the value of the element at index i is the factorial of i if i is even\n    or the sum of numbers from 1 to i otherwise.\n    i starts from 1.\n    the factorial of i is the multiplication of the numbers from 1 to i (1 * 2 * ... * i).\n    Example:\n    >>> f(5)\n    [1, 2, 6, 24, 15]\n    \"\"\"\n    result = []\n    factorial = 1\n    for i in range(1, n + 1):\n        factorial *= i\n        if i % 2 == 0:\n            result.append(factorial)\n        else:\n            result.append(i * (i + 1) // 2)\n    return result\n"
+   "rounds": 1,
+   "reasoning_tokens": 270,
+   "reasoning_tail": "length = end-start, not number of integer points. (-3,-1),(-5,5): intersection (-3,-1), length 2, prime -> YES. (1,2),(2,3): intersection point (2,2), length 0 -> NO. (-1,1),(0,4): intersection (0,1), length 1 -> NO.\n\nImplement max starts, min ends; if l > r no intersect -> NO; length r-l; prime if >=2. Signatures. Return YES/NO.\n\nNeed code only in one python block and nothing else. Include imports? Tuple already imported in given snippet but answer complete code. They said keep signature and docstring, add body any imports/helpers. Provide complete code. Need perhaps avoid conflict with typing import. Write prime helper.\n\nNo hidden complexities. Prime checks deterministic simple sqrt. Input ints. Could length negative? no. If l>r no intersection. Note touching interval length 0 -> NO. Prime checker n <2 false.\n\nReturn complete code. Ensure docstring maintained. Use ```python block only.",
+   "code": "from typing import Tuple\n\n\ndef intersection(interval1: Tuple[int, int], interval2: Tuple[int, int]) -> str:\n    \"\"\"You are given two intervals,\n    where each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\n    The given intervals are closed which means that the interval (start, end)\n    includes both start and end.\n    For each given interval, it is assumed that its start is less or equal its end.\n    Your task is to determine whether the length of intersection of these two \n    intervals is a prime number.\n    Example, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\n    which its length is 1, which not a prime number.\n    If the length of the intersection is a prime number, return \"YES\",\n    otherwise, return \"NO\".\n    If the two intervals don't intersect, return \"NO\".\n\n\n    [input/output] samples:\n    >>> intersection((1, 2), (2, 3))\n    \"NO\"\n    >>> intersection((-1, 1), (0, 4))\n    \"NO\"\n    >>> intersection((-3, -1), (-5, 5))\n    \"YES\"\n    \"\"\"\n    start = max(interval1[0], interval2[0])\n    end = min(interval1[1], interval2[1])\n\n    if start > end:\n        return \"NO\"\n\n    length = end - start\n\n    if length < 2:\n        return \"NO\"\n\n "
   }
  },
  "queue": [
