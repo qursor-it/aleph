@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:11:28+00:00",
+ "at": "2026-12-09T10:16:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 95,
+  "done": 98,
   "total": 156,
-  "first_pass": 84,
-  "final_pass": 92,
+  "first_pass": 86,
+  "final_pass": 95,
   "last": {
-   "problem": "HumanEval_98_count_upper",
+   "problem": "HumanEval_101_words_string",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1923,
-   "reasoning_tail": "concern: `at cs i` returns opt str; `else` returns str. good.\n\nLet's maybe use helper to improve clarity? Not needed but could count via map? no.\n\nCould use `contains \"AEIOU\"` on empty string maybe false. fine.\n\nLet's produce.\n\nBut wait: Is `%` valid i64 modulo and precedence? yes.\n\nPotential issue: no parentheses means `== 0 % i 2` could parse as `== 0 (% i 2)` as desired. Good.\n\nPotential issue with prefix `and` and equality: `and == 0 % i 2 contains...` The parser's arity knows `and` requires 2 args. First arg is expression. Will it parse `== 0 % i 2` completely then second? It should. But consider `==` takes 2 args: 0 and `% i 2`. Then `contains...` second. fine.\n\nPotential alternative to avoid ambiguity: count each via map to i64? Hmm.\n\nCould do:\nlen filter lam i and == 0 % i 2 contains \"AEIOU\" else at cs i \"\" idxs\n\nYes.\n\nNeed ensure body line starts one space.\n\nFinal with ```aleph.",
-   "code": "fn countupper s:str -> i64\n doc \"Given a string s, count the number of uppercase vowels in even indices.\\n\\nFor example:\"\n ex countupper \"aBCdEf\" = 1\n ex countupper \"abcdefg\" = 0\n ex countupper \"dBBE\" = 0\n let cs split s \"\"\n let idxs range 0 len cs\n len filter lam i and == 0 % i 2 contains \"AEIOU\" else at cs i \"\" idxs\n"
+   "reasoning_tokens": 4893,
+   "reasoning_tail": "ields empty strings but filter in nonempty removes. Good.\n\nLet's maybe choose helper names `keepwords` and `splitwords` but not matter.\n\nNow, maybe hidden test expects `wordsstring \"Hi, my name is John\"` exactly. Good.\n\nLet's final code only.\n\nBut before final, let's reconsider whether `split s \",\"` and then splitting each on space preserves words when separators are spaces or commas but no comma: yes.\n\nWhat about input \"a b,c\" -> comma parts [\"a b\",\"c\"] -> [\"a\",\"b\",\"c\"]. Good.\n\nWhat about input \"a, b c\" -> [\"a\",\" b c\"] -> [\"a\",\"b\",\"c\"]. Good.\n\nPotential issue if words themselves contain punctuation like apostrophe; no.\n\nNow code block with doc/ex. Ensure no non-ASCII. All ASCII. Strings use double quotes. Escapes `\\n` in source. In answer block, because it's code fence, backslashes remain. Good.\n\nNeed no extra blank line before? \"```aleph\" then code then \"```\". Fine.\n\nLet's craft final.",
+   "code": "fn nonempty xs:list str -> list str\n ex nonempty [\"a\" \"\" \"b\"] = [\"a\" \"b\"]\n filter lam x > len x 0 xs\n\nfn partwords p:str -> list str\n ex partwords \"  my name  \" = [\"my\" \"name\"]\n nonempty split trim p \" \"\n\nfn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n let parts split s \",\"\n fold lam acc p cat acc partwords p empty str parts\n"
   }
  },
  "queue": [
@@ -94,8 +94,8 @@
    "exploration": null,
    "title": "Aleph compiler task iteration loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T09:34:49+00:00",
-   "thinking": "25 sessions in 30 min. Pace ~1.2 min/session. 96 remaining → ~115 min. ETA ~11:30 UTC. Continue.",
+   "updated": "2026-12-09T10:15:16+00:00",
+   "thinking": "97 done, 59 remain. Pace ~37 min for 37 sessions (~1 min/session). ETA ~11:15 UTC. Continue polling.",
    "last_tool": "bash: sleep 2400; wc -l < .agent-tmp/t118-bare-aleph-r3.log; tail -2 .agent-tmp/t118-bare-aleph-r3.log; date -u",
    "files_changed": 1
   }
