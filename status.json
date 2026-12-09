@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:41:37+00:00",
+ "at": "2026-12-09T00:46:43+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 63,
+  "done": 66,
   "total": 156,
-  "first_pass": 51,
-  "final_pass": 60,
+  "first_pass": 53,
+  "final_pass": 63,
   "last": {
-   "problem": "HumanEval_66_digitSum",
+   "problem": "HumanEval_69_search",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1712,
-   "reasoning_tail": ", so 67. Good. \"helloE\": E=69. \"woArBld\": A=65, B=66 =131. \"aAaaaXa\": A=65, X=88 =153. Good.\n\nPotential issue sum of empty list: sum [] = 0. `sum` list i64. `filter ...` empty list. Type inference might need T for empty? split returns list str, fine.\n\nOne possible parse ambiguity: `sum map @ascii filter @isupper split s \"\"` - Since all are builtins with known arity, parser consumes from left? In prefix notation with known arity: sum takes 1 expression; the expression is map with 2 args: first @ascii, second expression filter with 2 args: first @isupper, second expression split with 2 args: s and \"\". Yes.\n\nCould line be too nested but spec supports.\n\nHelper ex lines: at least one each; we include multiple. `ex isupper \"5\" = false` ord 53 not in 65..90. Good.\n\nNeed maybe helper name `isupper` lower-case starts with i, valid ident `[a-z][a-z0-9]*`, yes.\n\nNo use of `&&`. Fine.\n\nLet's answer.",
-   "code": "fn digitsum s:str -> i64\n doc \"Task\\nWrite a function that takes a string as input and returns the sum of the upper characters only'\\nASCII codes.\\n\\nExamples:\"\n ex digitsum \"\" = 0\n ex digitsum \"abAB\" = 131\n ex digitsum \"abcCd\" = 67\n ex digitsum \"helloE\" = 69\n ex digitsum \"woArBld\" = 131\n ex digitsum \"aAaaaXa\" = 153\n sum map @ascii filter @isupper split s \"\"\n\nfn isupper c:str -> bool\n ex isupper \"A\" = true\n ex isupper \"Z\" = true\n ex isupper \"a\" = false\n ex isupper \"5\" = false\n let n else ord c -1\n and >= n 65 <= n 90\n\nfn ascii c:str -> i64\n ex ascii \"A\" = 65\n ex ascii \"z\" = 122\n else ord c 0\n"
+   "reasoning_tokens": 4241,
+   "reasoning_tail": "ax for function definitions: `fn best d:dict i64 i64 -> i64` - parameter type `dict i64 i64` includes spaces. Okay. No parentheses.\n\nPotential issue: type grammar maybe `d:dict i64 i64` ambiguous with next params? But only one param. Fine.\n\nNow perhaps T005 says binders may not reuse a \"local\" name. In search, lambda `m` and `x` are in `fold`; local `d`, `g` declared before? Wait `let g` is after `let d`; lambda in `g` uses `k`; no conflict. In `best`, local `g` and lambda `k`; parameter `d`. Fine.\n\nPotential issue: In `search`, `let g`? We only have `let d`; helper computes g. No.\n\nCould search's lambda binder `x` conflict with something? Function param `lst`; local `d`; no. Good.\n\nPotential issue: Helper `best` uses lambda binder `k` and local `g`; no conflict with param `d`. Good.\n\nLet's think about runtime performance: dict fold over list. Fine.\n\nNow final code. Ensure no extra text.",
+   "code": "fn best d:dict i64 i64 -> i64\n ex best put dict i64 i64 2 2 = 2\n ex best put dict i64 i64 5 1 = -1\n let g filter lam k >= else get d k 0 k keys d\n if == len g 0 -1 nth sort g - len g 1\nfn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n let d fold lam m x put m x + else get m x 0 1 dict i64 i64 lst\n best d\n"
   }
  },
  "queue": [
