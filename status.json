@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T03:02:40+00:00",
+ "at": "2026-12-09T03:04:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 132,
+  "done": 134,
   "total": 156,
-  "first_pass": 103,
-  "final_pass": 125,
+  "first_pass": 105,
+  "final_pass": 127,
   "last": {
-   "problem": "HumanEval_138_is_equal_to_sum_even",
+   "problem": "HumanEval_140_fix_spaces",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 292,
-   "reasoning_tail": "We need answer code only in aleph block. Need complete function with header/doc/ex lines, body and helpers each at least one ex line. Need determine condition: n sum of exactly 4 positive even numbers. Let each = 2*a_i with a_i>=1, sum=2*sum a_i=n => n even and n/2 sum of 4 positive ints => n/2 >=4 => n>=8. Also any even n>=8 achievable? Yes 4 positive ints sum m=n/2, m>=4; choose 1,1,1,m-3 positive. So n even and n>=8. Check examples 4 false,6 false,8 true. So body: and (>= n 8) (== % n 2 0) maybe order. Aleph bool. `%` i64. Need no helper required. Keep header doc ex. Could simply:\n\nfn isequaltosumeven n:i64 -> bool\n doc \"...\"\n ex ...\n and >= n 8 == % n 2 0\n\nNeed parse: `and >= n 8 == % n 2 0` - operators prefix. `and` 2 bool, first `>= n 8`, second `== % n 2 0`. Yes.\n\nBut check `% n 2` 2; `== ... 0`. Good.\n\nLet's output exact.",
-   "code": "fn isequaltosumeven n:i64 -> bool\n doc \"Evaluate whether the given number n can be written as the sum of exactly 4 positive even numbers\\nExample\"\n ex isequaltosumeven 4 = false\n ex isequaltosumeven 6 = false\n ex isequaltosumeven 8 = true\n and >= n 8 == % n 2 0\n"
+   "reasoning_tokens": 8708,
+   "reasoning_tail": "then `cat out \"-\"`; else `cat out repeat \"_\" n`. yes.\n\nNow `ex finishrun \"a\" 0 = \"a\"`: `finishrun` arity 2, expected string. good.\n\nCould there be an issue that record fields `out` and `run` are not serializable? no.\n\nNow possible test input \" Example   3\" includes three spaces, output \"_Example-3\". yes.\n\nLet's consider an input with run of 2 then non-space then run of 3: works.\n\nNow, maybe \"if a string has more than 2 consecutive spaces\" could mean if any run >2, replace all spaces in whole string with \"-\"? No examples disprove: \" Example   3\" has leading single and run3; expected \"_Example-3\" not \"-Example-3\"; so per-run.\n\nNow final answer code only. Need decide whether to include helper doc lines. Not needed. But maybe doc for fixspaces exactly includes escaped newlines. We'll include as given.\n\nLet's produce final. Must be one ```aleph block and nothing else. Ensure no trailing text.",
+   "code": "type acc out:str run:i64\n\nfn finishrun out:str n:i64 -> str\n ex finishrun \"a\" 0 = \"a\"\n ex finishrun \"a\" 1 = \"a_\"\n ex finishrun \"a\" 2 = \"a__\"\n ex finishrun \"a\" 3 = \"a-\"\n if > n 2 cat out \"-\" cat out repeat \"_\" n\n\nfn step a:acc c:str -> acc\n ex step acc \"\" 0 \" \" = acc \"\" 1\n ex step acc \"x\" 1 \" \" = acc \"x\" 2\n ex step acc \"x\" 3 \"y\" = acc \"x-y\" 0\n if == c \" \" acc .out a + .run a 1 acc cat finishrun .out a .run a c 0\n\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n let z fold @step acc \"\" 0 split text \"\"\n finishrun .out z .run z\n"
   }
  },
  "queue": [
