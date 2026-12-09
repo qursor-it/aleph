@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T05:44:21+00:00",
+ "at": "2026-12-09T05:49:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 83,
+  "done": 88,
   "total": 156,
-  "first_pass": 78,
-  "final_pass": 82,
+  "first_pass": 83,
+  "final_pass": 87,
   "last": {
-   "problem": "HumanEval_86_anti_shuffle",
+   "problem": "HumanEval_91_is_bored",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1777,
-   "reasoning_tail": "sort list T->list T; split str,str->list str. Prefix: `join (sort (split w \"\")) \"\"`. Tokens: join sort split w \"\" \"\" \"\". There are 6 tokens after join? Let's parse with arity. Since no parens, grammar likely application by arity: for each expression, builtin/fn consumes fixed number of subexpressions. `join` consumes 2 expressions. First expression parse: `sort` consumes 1: `split` consumes 2: w and \"\". So sort [..]. Then second expression: \"\". Works. Good.\n\nBut wait sort `sort split w \"\"` — `split w \"\"` => list str. sort returns list str. join consumes. Good.\n\nAntishuffle: `join map @sortword split s \" \" \" \"`. join 2: first `map @sortword split s \" \"`: map consumes 2: @sortword and `split s \" \"` => split consumes s and \" \". Then join second \" \". Fine.\n\nCould also use `join map @sortword split s \" \" \" \"` exactly.\n\nNeed answer code only. Use code block aleph. No explanation.\n\nLet's final.",
-   "code": "fn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n ex sortword \"World!!!\" = \"!!!Wdlor\"\n join sort split w \"\" \"\"\n\nfn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join map @sortword split s \" \" \" \"\n"
+   "reasoning_tokens": 5239,
+   "reasoning_tail": "ody `+ a x`, then fold args 0 and list. So yes.\n\nNow maybe `if` with condition `or == c \"?\" == c \"!\"` could be parsed as `or (== c \"?\") (== c \"!\")`. The operator syntax prefix? Examples `ex and true false = false`, `if < n 2 n + fib - n 1 fib - n 2`. So `or` arity 2. Good.\n\nOne more subtlety: `\"?\"` is a string, and `c` is char string. `==` primitive str. Good.\n\nCould we avoid helper `norm` with `doc`? Not required.\n\nLet's think if `firstis` should use `has`? no.\n\nIf `fields` returns empty list for empty string, else at ... fine. If `fields` for \" \" returns [] maybe. trim first.\n\nPotential issue: `trim` removes spaces only? Suppose segment contains newline; fields would handle. first word fine even without trim. We trim anyway.\n\nNow, if `norm` changes `!`/`?` inside words? e.g., \"Hi!\" delimiter intended. Good. There are no string literals. Fine.\n\nLet's produce final. Ensure no extra text.",
+   "code": "fn norm s:str -> str\n ex norm \"I am? You!\" = \"I am. You.\"\n join map lam c if or == c \"?\" == c \"!\" \".\" c split s \"\" \"\"\n\nfn firstis s:str -> bool\n ex firstis \"I am\" = true\n ex firstis \"It is\" = false\n ex firstis \"  I\" = true\n == else at fields trim s 0 \"\" \"I\"\n\nfn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n sum map lam p if firstis p 1 0 split norm s \".\"\n"
   }
  },
  "queue": [
