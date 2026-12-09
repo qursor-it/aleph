@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T13:47:31+00:00",
+ "at": "2026-12-09T13:52:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-python-r1.jsonl",
-  "done": 95,
+  "done": 111,
   "total": 156,
-  "first_pass": 93,
-  "final_pass": 93,
+  "first_pass": 109,
+  "final_pass": 109,
   "last": {
-   "problem": "HumanEval_98_count_upper",
+   "problem": "HumanEval_115_max_fill",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 80,
-   "reasoning_tail": "We need answer code only. Need count uppercase vowels at even indices. Vowels A E I O U. Even indices 0,2,4. Example aBCdEf: indices 0 a no,2 C no,4 E yes =>1. dBBE: 0 d,2 B =>0. Straight.\n\nNeed complete code in one python block and nothing else.",
-   "code": "def count_upper(s: str) -> int:\n    \"\"\"\n    Given a string s, count the number of uppercase vowels in even indices.\n    \n    For example:\n    >>> count_upper('aBCdEf')\n    1\n    >>> count_upper('abcdefg')\n    0\n    >>> count_upper('dBBE')\n    0\n    \"\"\"\n    return sum(1 for i, ch in enumerate(s) if i % 2 == 0 and ch in \"AEIOU\")\n"
+   "reasoning_tokens": 130,
+   "reasoning_tail": "We need answer with complete code only in one python block. Need implement. Let's reason: For each row, sum of ones, number of bucket lowerings = ceil(sum/capacity). Sum over rows. Examples: ex1 rows sums 1,1,4 cap1 =>1+1+4=6. Ex2 sums2,0,4,3 cap2 =>1+0+2+2=5. Ex3 0. Use math.ceil or (s+capacity-1)//capacity. Include imports already. Provide full code including imports and function. Ensure signature/docstring preserved. Answer only code block.",
+   "code": "import math\nfrom typing import List\n\ndef max_fill(grid: List[List[int]], capacity: int) -> int:\n    \"\"\"\n    You are given a rectangular grid of wells. Each row represents a single well,\n    and each 1 in a row represents a single unit of water.\n    Each well has a corresponding bucket that can be used to extract water from it, \n    and all buckets have the same capacity.\n    Your task is to use the buckets to empty the wells.\n    Output the number of times you need to lower the buckets.\n\n    Example 1:\n    >>> max_fill([[0,0,1,0], [0,1,0,0], [1,1,1,1]], 1)\n    6\n\n    Example 2:\n    >>> max_fill([[0,0,1,1], [0,0,0,0], [1,1,1,1], [0,1,1,1]], 2)\n    5\n    \n    Example 3:\n    >>> max_fill([[0,0,0], [0,0,0]], 5)\n    0\n\n    Constraints:\n        * all wells have the same length\n        * 1 <= grid.length <= 10^2\n        * 1 <= grid[:,1].length <= 10^2\n        * grid[i][j] -> 0 | 1\n        * 1 <= capacity <= 10\n    \"\"\"\n    total = 0\n    for well in grid:\n        water = sum(well)\n        total += (water + capacity - 1) // capacity\n    return total\n"
   }
  },
  "queue": [
