@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T01:02:56+00:00",
+ "at": "2026-12-09T01:08:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 77,
+  "done": 84,
   "total": 156,
-  "first_pass": 63,
-  "final_pass": 74,
+  "first_pass": 70,
+  "final_pass": 81,
   "last": {
-   "problem": "HumanEval_80_is_happy",
+   "problem": "HumanEval_87_get_row",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3753,
-   "reasoning_tail": " slice 0 3 -> [\"a\",\"b\",\"c\"] uniq len3 !=3 false; i=1 slice 1 4 -> [\"b\",\"c\",\"d\"] len3 false; filter [] len0 ==0 true.\ns=\"aabb\": len4 range [0,1]; i0 [\"a\",\"a\",\"b\"] uniq [\"a\",\"b\"] len2 !=3 true; i1 [\"a\",\"b\",\"b\"] len2 true; filter [0,1] len2 ==0 false.\ns=\"adb\": len3 range 0 1 -> [0]; distinct true -> true.\ns=\"xyy\": len3 range [0]; uniq len2 !=3 true -> filter len1 ==0 false. Good.\ns=\"aaa\" false.\ns=\"abca\": windows abc true, bca true -> true (only consecutive triples distinct; yes).\ns=\"abac\": windows aba false, bac true -> false.\n\nNow, do hidden tests maybe expect length in bytes? split \"\" gives Unicode chars, likely desired. If string has multi-byte char, \"letters\" maybe chars. Fine.\n\nCould use `count s` bytes but then split mismatch. We use len cs chars.\n\nPotential issue `split s \"\"` for empty s returns [] per spec. len 0 false.\n\nLet's final code. Need only aleph block. Ensure no extra text.",
-   "code": "fn ishappy s:str -> bool\n doc \"You are given a string s.\\nYour task is to check if the string is happy or not.\\nA string is happy if its length is at least 3 and every 3 consecutive letters are distinct\\nFor example:\"\n ex ishappy \"a\" = false\n ex ishappy \"aa\" = false\n ex ishappy \"abcd\" = true\n ex ishappy \"aabb\" = false\n ex ishappy \"adb\" = true\n ex ishappy \"xyy\" = false\n let cs split s \"\"\n if < len cs 3 false == len filter lam i != 3 len uniq slice cs i + i 3 range 0 - len cs 2 0\n"
+   "reasoning_tokens": 5307,
+   "reasoning_tail": "nction. But in syntax `lam x.. E`, \"lam x.. E (1 binder map/filter/mapr/sortby, 2 fold/map2)\" so for fold, `lam acc i` correctly two binders. How does parser know number of binders? From expected function type? It says `lam x.. E` (1 binder map/filter/mapr/sortby, 2 fold/map2). So parser must know context. Fine.\n\nSimilarly inner `lam c` for map 1 binder, `lam k` for filter 1 binder. Good.\n\nPotential issue: `map lam c tup0 i c rev sort filter lam k ...` In `map`, first arg expected `(A->B)` one binder, so `lam c` one. Good.\n\nNow, could `rev sort` parse as `rev` applied to `sort` with missing arg? It parses `sort` expression consuming next expression `filter...range...`, resulting list, then rev. Good.\n\nLet's maybe include helper ex:\n`ex rowcoords 1 [1 2 3 4 1 6] 1 = [tup0 1 4 tup0 1 0]`\nBetter demonstrates. Use this.\n\nNeed maybe each helper with at least one ex, we have one.\n\nLet's final.",
+   "code": "type tup0 a:i64 b:i64\nfn getrow lst:list list i64 x:i64 -> list tup0\n doc \"You are given a 2 dimensional data, as a nested lists,\\nwhich is similar to matrix, however, unlike matrices,\\neach row may contain a different number of columns.\\nGiven lst, and integer x, find integers x in the list,\\nand return list of tuples, [(x1, y1), (x2, y2) ...] such that\\neach tuple is a coordinate - (row, columns), starting with 0.\\nSort coordinates initially by rows in ascending order.\\nAlso, sort coordinates of the row by columns in descending order.\\n\\nExamples:\"\n ex getrow [[1 2 3 4 5 6] [1 2 3 4 1 6] [1 2 3 4 5 1]] 1 = [tup0 0 0 tup0 1 4 tup0 1 0 tup0 2 5 tup0 2 0]\n ex getrow empty list i64 1 = empty tup0\n ex getrow [empty i64 [1] [1 2 3]] 3 = [tup0 2 2]\n fold lam acc i cat acc rowcoords i else at lst i empty i64 x empty tup0 range 0 len lst\nfn rowcoords i:i64 r:list i64 x:i64 -> list tup0\n ex rowcoords 1 [1 2 3 4 1 6] 1 = [tup0 1 4 tup0 1 0]\n map lam c tup0 i c rev sort filter lam k == else at r k 0 x range 0 len r\n"
   }
  },
  "queue": [
