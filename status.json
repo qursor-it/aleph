@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T08:20:49+00:00",
+ "at": "2026-12-09T08:21:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 4,
+  "done": 6,
   "total": 156,
-  "first_pass": 4,
-  "final_pass": 4,
+  "first_pass": 6,
+  "final_pass": 6,
   "last": {
-   "problem": "HumanEval_3_below_zero",
+   "problem": "HumanEval_5_intersperse",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2957,
-   "reasoning_tail": "list i64. Result scan. `.down` -> bool. Good.\n\nCould use `@step` with step declared before belowzero. fine.\n\nNeed maybe doc/ex lines must come directly after fn, no type/helper between? We place helper after type, then belowzero with its doc/ex. Good.\n\nOne thing: In Aleph, record constructor name is same as type, and fields declared `bal:i64 down:bool`; the constructor call `scan 0 false` works. In examples `point 1 2` and `shift point 1 2 10`; yes.\n\nPotential problem: function/ctor names unique, and `scan` type plus ctor maybe \"type\" name? Spec P001 \"fn/type/variant names unique, not builtin/type\". Actually \"`fn`/`type`/variant names unique, not builtin/type (P001).\" The type `scan` and constructor `scan` are same name but record ctor automatically same as type; allowed by example. Fine.\n\nCould define a sum? no.\n\nMaybe helper name `step` collides with no.\n\nLet's answer final block only.",
-   "code": "type scan bal:i64 down:bool\n\nfn step s:scan op:i64 -> scan\n ex .down step scan 0 false -1 = true\n ex .bal step scan 5 false 2 = 7\n let b + .bal s op\n scan b or .down s < b 0\n\nfn belowzero operations:list i64 -> bool\n doc \"You're given a list of deposit and withdrawal operations on a bank account that starts with\\nzero balance. Your task is to detect if at any point the balance of account fallls below zero, and\\nat that point function should return True. Otherwise it should return False.\"\n ex belowzero [1 2 3] = false\n ex belowzero [1 2 -4 5] = true\n .down fold @step scan 0 false operations\n"
+   "reasoning_tokens": 1397,
+   "reasoning_tail": "ter] [x] empty i64 numbers\n```\n\nNeed confirm canonical formatting maybe line length. Fine.\n\nBut wait, `cat acc [delimeter]` and `cat ... [x]`; potential parse of `cat cat acc [delimeter] [x]` if `cat` is a builtin with exact arity 2. Yes.\n\nIs there any issue with `acc` being list i64 and `len acc` i64. Good.\n\nHowever, could `fold` require function value only as first argument, and lambda can use `if` with no parentheses. Yes examples: `fold lam a x + a x 0 [1 2 3 4]`.\n\nOne subtlety: Aleph `if` is expression with 3 operands; our third operand `cat cat acc [delimeter] [x]` includes all remaining tokens. Good.\n\nNo helper needed. But user says \"add the body and any helper functions (each with at least one ex line)\" helper optional. Fine.\n\nCould there be issue with list literal `[x]` where x is variable i64; okay.\n\nLet's think if they expect no extra helper. Fine.\n\nNeed final only code block.",
+   "code": "fn intersperse numbers:list i64 delimeter:i64 -> list i64\n doc \"Insert a number 'delimeter' between every two consecutive elements of input list `numbers'\"\n ex intersperse empty i64 4 = empty i64\n ex intersperse [1 2 3] 4 = [1 4 2 4 3]\n fold lam acc x if == len acc 0 [x] cat cat acc [delimeter] [x] empty i64 numbers\n"
   }
  },
  "queue": [
