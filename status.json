@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T07:21:01+00:00",
+ "at": "2026-12-09T07:28:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 152,
+  "done": 153,
   "total": 156,
   "first_pass": 138,
-  "final_pass": 146,
+  "final_pass": 147,
   "last": {
-   "problem": "HumanEval_159_eat",
-   "first": "pass",
+   "problem": "HumanEval_160_do_algebra",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 459,
-   "reasoning_tail": "number need - remaining need]\n\nNeed nested list syntax arity. `[e..]` n>=1, expressions juxtaposed. `[ + number remaining 0]` is list of two expressions `+ number remaining` and `0`. Yes.\n\nBut if branch syntax `if c a b` on one line or multiline? Examples show `if < n 2 n + fib ...` single line. Block body could use nested indentation? Canonical body: `let`/`do`/`if c E` (return E if c)*, one result E. `if` as expression with 3 args likely same line, but can wrap? Better keep simple one line body:\n\n if < remaining need [ + number remaining 0] [ + number need - remaining need]\n\nNeed ensure `- remaining need` parses: `-` binary. Fine.\n\nNo helper needed. Only one block.\n\nPotential doc string contains \\n escapes; must keep exactly? We can include same. Note doc string spans in prompt with actual newline? It's shown within escaped `\\n`, likely one line. Keep as given.\n\nAnswer only code block.",
-   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n if < remaining need [ + number remaining 0] [ + number need - remaining need]\n"
+   "rounds": 3,
+   "reasoning_tokens": 47172,
+   "reasoning_tail": "h `if` is fine.\n\nLet's prepare final code. Ensure doc exactly.\n\nOne more check: `evalterm` ex `[\"*\" \"//\"] [8 2 2]`: lastmulat ops i=1 \"//\" -> 1. left evalterm ops [\"*\"] xs [8,2] -> lastmulat i=0 \"*\" -> split: left evalterm [] [8]=8; right evalpow [] [2]=2; applyop \"*\" 8 2=16. right evalpow [] [2]=2. applyop \"//\" 16 2 -> floordiv. q=8 r=0 ->8. ex correct.\n`evalexprsplit` ex i=2 ->9 verified.\n`evalpowsplit` ex 512. `ipow` 2 9 =512 (2^9). yes.\nBut wait `ipow 2 9`: recursion 2 * 2^8 ... =512. yes.\n\nNow, maybe hidden tests include `**` with exponent that causes `ipow` recursion >10000 because exponent is 10000; but result huge, likely not.\n\nNow, final answer only code.\n\nLet's consider if the problem's hidden tests might expect **`**` to be left-associative** which would make 2**3**2=64, but Python right. We keep right.\n\nNow, maybe **`//` with negative intermediate** not.\n\nOkay.\n\nLet's output.",
+   "code": "fn ipow b:i64 e:i64 -> i64\n ex ipow 2 3 = 8\n ex ipow 5 0 = 1\n if == e 0 1 * b ipow b - e 1\nfn floordiv a:i64 b:i64 -> i64\n ex floordiv 7 2 = 3\n let q / a b\n let r % a b\n if == r 0 q if and < a 0 > b 0 - q 1 if and > a 0 < b 0 - q 1 q\nfn applyop op:str a:i64 b:i64 -> i64\n ex applyop \"+\" 2 3 = 5\n ex applyop \"-\" 5 2 = 3\n ex applyop \"*\" 2 3 = 6\n ex applyop \"//\" 7 2 = 3\n ex applyop \"**\" 2 3 = 8\n if == op \"+\" + a b if == op \"-\" - a b if == op \"*\" * a b if == op \"//\" floordiv a b ipow a b\nfn lastaddat ops:list str i:i64 -> i64\n ex lastaddat [\"+\" \"*\"] 1 = 0\n ex lastaddat [\"*\" \"*\"] 1 = -1\n if < i 0 -1 if or == nth ops i \"+\" == nth ops i \"-\" i lastaddat ops - i 1\nfn lastmulat ops:list str i:i64 -> i64\n ex lastmulat [\"*\" \"//\"] 1 = 1\n ex lastmulat [\"**\" \"**\"] 1 = -1\n if < i 0 -1 if or == nth ops i \"*\" == nth ops i \"//\" i lastmulat ops - i 1\nfn firstpowat ops:list str i:i64 -> i64\n ex firstpowat [\"*\" \"**\"] 0 = 1\n ex firstpowat [\"*\"] 0 = -1\n if < i len ops if == nth ops i \"**\" i firstpowat ops + i 1 -1\nfn evalexpr ops:list str xs:list i64 -> i64\n ex evalexpr [\"+\" \"*\" \"-\"] [2 3 4 5] = 9\n let i lastaddat ops - len ops 1\n if < i 0 evalterm ops xs evalexprsplit ops xs i\nfn evalexprsplit ops:list str"
   }
  },
  "queue": [
@@ -94,9 +94,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T07:19:03+00:00",
-   "thinking": "152 at 07:18. 4 remaining. Wait a few minutes.",
-   "last_tool": "bash: cd <percorso> && sleep 480; date -u; timeout 10 tail -6 .agent-tmp/t118-bare-aleph-r2.log; echo \"records: $(wc -l < experiments/results/EXP-005-bare-aleph-r2.jsonl)\"; (flock -n exp",
+   "updated": "2026-12-09T07:27:15+00:00",
+   "thinking": "No progress in 8 minutes — likely stuck on one session (HumanEval_160). Each session has a timeout? The md5 case in r1 took 1115 s (18.6 min). So a long session is plausible. The overall timeout 13000s from ~04:11 kills at ~07:48. If the session is still stuck, the timeout will kill it and we commit 152/156 partial. Let me wait ~10 more min.",
+   "last_tool": "bash: cd <percorso> && sleep 600; date -u; timeout 10 tail -4 .agent-tmp/t118-bare-aleph-r2.log; echo \"records: $(wc -l < experiments/results/EXP-005-bare-aleph-r2.jsonl)\"; (flock -n exp",
    "files_changed": 1
   }
  ]
