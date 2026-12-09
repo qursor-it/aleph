@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:05:21+00:00",
+ "at": "2026-12-09T10:06:23+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 89,
+  "done": 90,
   "total": 156,
-  "first_pass": 79,
-  "final_pass": 87,
+  "first_pass": 80,
+  "final_pass": 88,
   "last": {
-   "problem": "HumanEval_92_any_int",
-   "first": "wrong",
-   "final": "wrong",
+   "problem": "HumanEval_93_encode",
+   "first": "pass",
+   "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4591,
-   "reasoning_tail": "arity is crucial.\n\nExpression: `and and and isint x isint y isint z or or == + x y z == + x z y == + y z x`\n\nLet's fully parse using prefix:\n- `and` (outer)\n  - arg1: `and` \n    - arg1: `and`\n      - arg1: `isint x`\n      - arg2: `isint y`\n    - arg2: `isint z`\n  - arg2: `or`\n    - arg1: `or`\n      - arg1: `== + x y z` => ==( + x y, z)\n      - arg2: `== + x z y` => ==( + x z, y)\n    - arg2: `== + y z x`\nYes.\n\nBoolean relation. Good.\n\nBut wait there is no `&&`; `and` is short-circuit. We put integer check first; if false returns false without evaluating rels. Fine.\n\nCheck `or or == ...` each `==` same f64. `+` f64.\n\nPotential issue division? none.\n\nLet's produce.\n\nBut before final, let's think if hidden tests inspect doc? no.\n\nCould there be requirement helper `isint` with doc? no.\n\nShould we name helper `whole` to avoid any builtin? \"isint\" not builtin. Good.\n\nNow output only code block.",
-   "code": "fn isint a:f64 -> bool\n ex isint 5.0 = true\n ex isint 2.5 = false\n ends show a \".0\"\n\nfn anyint x:f64 y:f64 z:f64 -> bool\n doc \"Create a function that takes 3 numbers.\\nReturns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\\nReturns false in any other cases.\\n\\nExamples\"\n ex anyint 5.0 2.0 7.0 = true\n ex anyint 3.0 2.0 2.0 = false\n ex anyint 3.0 -2.0 1.0 = true\n ex anyint 3.6 -2.2 2.0 = false\n and and and isint x isint y isint z or or == + x y z == + x z y == + y z x\n"
+   "reasoning_tokens": 7293,
+   "reasoning_tail": "ce `upper c` for lowercase \"a\" equals \"A\", so `== c upper c` false. Good. For uppercase \"A\", true. So swap case logic works.\n\nLet's consider the expected \"TGST\": original t lower, not vowel, upper -> T. e -> G. s -> S. t -> T. Good.\n\nLong string: original T uppercase non-vowel -> lower t. h -> H. i -> K. s -> S. space -> space. i -> K. s -> S. space. a -> C. space. m -> M. e -> G. s -> S. s -> S. a -> C. g -> G. e -> G. Result \"tHKS KS C MGSSCGG\". Yes.\n\nOne more thought: The prompt doc says \"replaces all vowels in the message with the letter that appears 2 places ahead of that vowel in the english alphabet.\" Maybe they want vowel replacement on the case-swapped string, so original lowercase e -> E then +2 -> G (our mapping). Original uppercase E -> e then +2 -> g (our mapping). Yes.\n\nNow final response. Ensure no extra text. Use ` ```aleph ` block. No trailing commentary.\n\nLet's produce.",
+   "code": "fn encode message:str -> str\n doc \"Write a function that takes a message, and encodes in such a\\nway that it swaps case of all letters, replaces all vowels in\\nthe message with the letter that appears 2 places ahead of that\\nvowel in the english alphabet.\\nAssume only letters.\\n\\nExamples:\"\n ex encode \"test\" = \"TGST\"\n ex encode \"This is a message\" = \"tHKS KS C MGSSCGG\"\n join map @encodechar split message \"\" \"\"\n\nfn encodechar c:str -> str\n ex encodechar \"a\" = \"C\"\n ex encodechar \"A\" = \"c\"\n ex encodechar \"z\" = \"Z\"\n if == c \"a\" \"C\" if == c \"e\" \"G\" if == c \"i\" \"K\" if == c \"o\" \"Q\" if == c \"u\" \"W\" if == c \"A\" \"c\" if == c \"E\" \"g\" if == c \"I\" \"k\" if == c \"O\" \"q\" if == c \"U\" \"w\" if == c upper c lower c upper c\n"
   }
  },
  "queue": [
