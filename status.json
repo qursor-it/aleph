@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T03:59:41+00:00",
+ "at": "2026-12-09T04:04:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-118"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 122,
-  "final_pass": 147,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 4736,
-   "reasoning_tail": "\"\" 0`.\n\nParse > arity2:\n- arg1: `len filter @isletter split s \"\"` -> len arity1 applied to filter(...). filter arity2: @isletter, split s \"\". Wait filter's second arg parse `split s \"\"` uses s and \"\". Good.\n- arg2: 0.\n\nGood.\n\nBut hold on: len signature `len T -> i64` arity 1. After len, parse application filter... fine.\n\nNow what about `join map @swapc split s \"\" \"\"` - join arity2:\narg1 `map @swapc split s \"\"` -> map arity2: @swapc, `split s \"\"`.\narg2 next token `\"\"`.\n\nGood.\n\nI'm fairly confident. Output.\n\nActually wait, one more subtle: In `swapc`, expression `if isupper c lower c if islower c upper c c`. T005 rule: no other issues. parse if arity3 cond `isupper c`, then `lower c`, else `if islower c upper c c`. Good.\n\nLet me write final with blank lines separated items as needed. Canonical might require no blank? Not important.\n\nAlso doc line must be the exact given text. Keep.\n\nFinal.",
-   "code": "fn code c:str -> i64\n ex code \"A\" = 65\n ex code \"1\" = 49\n else ord c 0\nfn isupper c:str -> bool\n ex isupper \"A\" = true\n ex isupper \"a\" = false\n and >= code c 65 <= code c 90\nfn islower c:str -> bool\n ex islower \"a\" = true\n ex islower \"A\" = false\n and >= code c 97 <= code c 122\nfn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"1\" = false\n or and >= code c 65 <= code c 90 and >= code c 97 <= code c 122\nfn swapc c:str -> str\n ex swapc \"a\" = \"A\"\n ex swapc \"1\" = \"1\"\n if isupper c lower c if islower c upper c c\nfn hasletter s:str -> bool\n ex hasletter \"1234\" = false\n ex hasletter \"ab\" = true\n > len filter @isletter split s \"\" 0\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n if hasletter s join map @swapc split s \"\" \"\" join rev split s \"\" \"\"\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-118",
@@ -84,8 +65,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-08T18-29-T-112.md",
-  "title": "T-112 EXP-002 full parens arm, rep 3, and pooled 3-rep report — done"
+  "file": "2026-12-09T04-04-T-118.md",
+  "title": "T-118 EXP-005 C2 bare feedback, Aleph, rep 1 — partial (rep 1 of 3 done)"
  },
  "workers": [
   {
@@ -94,10 +75,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T03:57:47+00:00",
-   "thinking": "154 records; the last 2 are likely 162 (md5, slow/empty answers) and 163. Current 04:57 local = 03:57 UTC. The md5 session previously took 18.5 min (T-111) or more. Wait another interval. Let me poll again 14 min.",
-   "last_tool": "bash: python3 - <<'EOF'\nimport fcntl, json, time, os\np='experiments/results/EXP-005-bare-aleph-r1.jsonl'; lock=p+'.lock'\ndef count():\n    with open(p) as f: return sum(1 for l in f if l.strip())\ndef held():\n    f=open(lock,'a'",
-   "files_changed": 1
+   "updated": "2026-12-09T04:04:40+00:00",
+   "thinking": "Now append PROGRESS.md. Check the exact end of PROGRESS to append properly.",
+   "last_tool": "bash: {}",
+   "files_changed": 3
   }
  ]
 }
