@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T02:01:50+00:00",
+ "at": "2026-12-09T02:02:52+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 107,
+  "done": 109,
   "total": 156,
-  "first_pass": 86,
-  "final_pass": 102,
+  "first_pass": 88,
+  "final_pass": 104,
   "last": {
-   "problem": "HumanEval_111_histogram",
-   "first": "no-compile",
+   "problem": "HumanEval_113_odd_count",
+   "first": "pass",
    "final": "pass",
-   "rounds": 4,
-   "reasoning_tokens": 54808,
-   "reasoning_tail": "ld `fold` with a dict accumulator have a **bug in the compiler**? Maybe, but the benchmark expects a working solution, perhaps using a different approach avoiding fold for dict. We could use recursion instead of fold, but recursion needs dict and list args, and a helper function with `if`/`empty`/`at`/`len` etc. That might avoid fold. Let's consider a recursive helper:\n```\nfn countwords words:list str acc:dict str i64 -> dict str i64\n ex get countwords [\"a\" \"b\" \"a\"] (empty? dict) \"a\" = some 2\n if == len words 0 acc\n let token nth words 0\n countwords slice words 1 len words put acc token + else get acc token 0 1\n```\nBut recursion needs empty dict literal and `nth`/`slice`; more complex. Also needs helper ex lines, and `ex` sides see globals only; helper ex can call helper with a dict literal. Still empty dict.\nCould use `fold` simpler.\n\nNo.\n\nLet's go with minimal fold version. Final code.",
-   "code": "fn histogram test:str -> dict str i64\n doc \"Given a string representing a space separated lowercase letters, return a dictionary\\nof the letter with the most repetition and containing the corresponding count.\\nIf several letters have the same occurrence, return all of them.\\n\\nExample:\"\n ex keys histogram \"a b c\" = [\"a\" \"b\" \"c\"]\n ex vals histogram \"a b c\" = [1 1 1]\n ex keys histogram \"a b b a\" = [\"a\" \"b\"]\n ex vals histogram \"a b b a\" = [2 2]\n ex keys histogram \"a b c a b\" = [\"a\" \"b\"]\n ex vals histogram \"a b c a b\" = [2 2]\n ex keys histogram \"b b b b a\" = [\"b\"]\n ex vals histogram \"b b b b a\" = [4]\n ex keys histogram \"\" = empty str\n ex vals histogram \"\" = empty i64\n let tally fold lam acc token if == token \"\" acc put acc token + else get acc token 0 1 dict str i64 fields test\n let peak fold lam best key1 if > else get tally key1 0 best else get tally key1 0 best 0 keys tally\n fold lam acc2 key2 if == else get tally key2 0 peak put acc2 key2 else get tally key2 0 acc2 dict str i64 keys tally\n"
+   "rounds": 1,
+   "reasoning_tokens": 3168,
+   "reasoning_tail": "ctly. In code block, string quotes and backslashes. Since markdown doesn't alter backslashes. Let's compose.\n\nDouble-check doc line: `doc \"Given a list of strings, where each string consists of only digits, return a list.\\nEach element i of the output should be \\\"the number of odd elements in the\\nstring i of the input.\\\" where all the i's should be replaced by the number\\nof odd digits in the i'th string of the input.\"` That's exactly.\n\nEx lines:\n` ex oddcount [\"1234567\"] = [\"the number of odd elements 4n the str4ng 4 of the 4nput.\"]`\n` ex oddcount [\"3\" \"11111111\"] = [\"the number of odd elements 1n the str1ng 1 of the 1nput.\" \"the number of odd elements 8n the str8ng 8 of the 8nput.\"]`\n\nNeed no comma between list elements (Aleph list uses spaces). Correct.\n\nHelper ex maybe `ex oddstr \"3\" = ...` at least one. We can use same as first example. But function ex hermetic. Fine.\n\nLet's final.",
+   "code": "fn oddcount lst:list str -> list str\n doc \"Given a list of strings, where each string consists of only digits, return a list.\\nEach element i of the output should be \\\"the number of odd elements in the\\nstring i of the input.\\\" where all the i's should be replaced by the number\\nof odd digits in the i'th string of the input.\"\n ex oddcount [\"1234567\"] = [\"the number of odd elements 4n the str4ng 4 of the 4nput.\"]\n ex oddcount [\"3\" \"11111111\"] = [\"the number of odd elements 1n the str1ng 1 of the 1nput.\" \"the number of odd elements 8n the str8ng 8 of the 8nput.\"]\n map @oddstr lst\n\nfn oddstr s:str -> str\n ex oddstr \"1234567\" = \"the number of odd elements 4n the str4ng 4 of the 4nput.\"\n let c len filter lam ch contains \"13579\" ch split s \"\"\n join split \"the number of odd elements in the string i of the input.\" \"i\" show c\n"
   }
  },
  "queue": [
