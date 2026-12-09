@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:16:37+00:00",
+ "at": "2026-12-09T10:17:43+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 98,
+  "done": 101,
   "total": 156,
-  "first_pass": 86,
-  "final_pass": 95,
+  "first_pass": 89,
+  "final_pass": 98,
   "last": {
-   "problem": "HumanEval_101_words_string",
+   "problem": "HumanEval_105_by_length",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4893,
-   "reasoning_tail": "ields empty strings but filter in nonempty removes. Good.\n\nLet's maybe choose helper names `keepwords` and `splitwords` but not matter.\n\nNow, maybe hidden test expects `wordsstring \"Hi, my name is John\"` exactly. Good.\n\nLet's final code only.\n\nBut before final, let's reconsider whether `split s \",\"` and then splitting each on space preserves words when separators are spaces or commas but no comma: yes.\n\nWhat about input \"a b,c\" -> comma parts [\"a b\",\"c\"] -> [\"a\",\"b\",\"c\"]. Good.\n\nWhat about input \"a, b c\" -> [\"a\",\" b c\"] -> [\"a\",\"b\",\"c\"]. Good.\n\nPotential issue if words themselves contain punctuation like apostrophe; no.\n\nNow code block with doc/ex. Ensure no non-ASCII. All ASCII. Strings use double quotes. Escapes `\\n` in source. In answer block, because it's code fence, backslashes remain. Good.\n\nNeed no extra blank line before? \"```aleph\" then code then \"```\". Fine.\n\nLet's craft final.",
-   "code": "fn nonempty xs:list str -> list str\n ex nonempty [\"a\" \"\" \"b\"] = [\"a\" \"b\"]\n filter lam x > len x 0 xs\n\nfn partwords p:str -> list str\n ex partwords \"  my name  \" = [\"my\" \"name\"]\n nonempty split trim p \" \"\n\nfn wordsstring s:str -> list str\n doc \"You will be given a string of words separated by commas or spaces. Your task is\\nto split the string into words and return an array of the words.\\n\\nFor example:\"\n ex wordsstring \"Hi, my name is John\" = [\"Hi\" \"my\" \"name\" \"is\" \"John\"]\n ex wordsstring \"One, two, three, four, five, six\" = [\"One\" \"two\" \"three\" \"four\" \"five\" \"six\"]\n let parts split s \",\"\n fold lam acc p cat acc partwords p empty str parts\n"
+   "reasoning_tokens": 969,
+   "reasoning_tail": "n` escape and `\\\"`. Use as is. Need preserve.\n\nNeed maybe helper ex line at least one. We can add two.\n\nCould there be issue helper not used except @name. Fine.\n\nLet's make final.\n\nBut let's thoroughly verify Aleph semantics: Filter on i64 list with lambda returns bool. sort i64 okay. rev list i64. map @name. Result list str.\n\nCould alternatively avoid helper recursion with manually filter. Helper if chain acceptable.\n\nNeed ensure expression `and <= 1 x <= x 9`: In language no parens, `and` has 2 args. First arg `<= 1 x`, second `<= x 9`. Since operators prefix with fixed arity, yes.\n\nPotential issue T005: lambda binder x may not reuse local/fn/ctor/builtin. x okay. In helper param n. fine.\n\nPotential issue function name `name` maybe field? no.\n\nPotential issue `ex bylength [1 -1 55]` parse list with negative numbers. fine.\n\nNeed maybe `ex name 5 = \"Five\"`.\n\nLet's answer only code block.",
+   "code": "fn name n:i64 -> str\n ex name 1 = \"One\"\n ex name 5 = \"Five\"\n ex name 9 = \"Nine\"\n if == n 1 \"One\" if == n 2 \"Two\" if == n 3 \"Three\" if == n 4 \"Four\" if == n 5 \"Five\" if == n 6 \"Six\" if == n 7 \"Seven\" if == n 8 \"Eight\" \"Nine\"\n\nfn bylength arr:list i64 -> list str\n doc \"Given an array of integers, sort the integers that are between 1 and 9 inclusive,\\nreverse the resulting array, and then replace each digit by its corresponding name from\\n\\\"One\\\", \\\"Two\\\", \\\"Three\\\", \\\"Four\\\", \\\"Five\\\", \\\"Six\\\", \\\"Seven\\\", \\\"Eight\\\", \\\"Nine\\\".\\n\\nFor example:\\n\\n  If the array is empty, return an empty array:\\n\\n  If the array has any strange number ignore it:\"\n ex bylength [2 1 1 4 5 8 2 3] = [\"Eight\" \"Five\" \"Four\" \"Three\" \"Two\" \"Two\" \"One\" \"One\"]\n ex bylength empty i64 = empty str\n ex bylength [1 -1 55] = [\"One\"]\n map @name rev sort filter lam x and <= 1 x <= x 9 arr\n"
   }
  },
  "queue": [
