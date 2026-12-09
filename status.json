@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T21:36:03+00:00",
+ "at": "2026-12-09T21:41:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -67,7 +67,7 @@
    "exploration": null,
    "title": "Aleph autonomous compiler iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T21:10:17+00:00",
+   "updated": "2026-12-09T21:40:30+00:00",
    "thinking": "At 21:10: 6 sessions, 4 passes, 19 rounds. The valid run is going much better than the invalid one (which had 0 passes). Pace ~24 min for 2.5 sessions over 90 min.\n\nContinue polling. Next 21:40.",
    "last_tool": "bash: sleep 1800; date -u; tail -4 .agent-tmp/t121-hard-aleph-resume.log; python3 - <<'EOF'\nimport json\nrows=[json.loads(l) for l in open(\"experiments/results/EXP-005-hard-deepseek-aleph.jsonl\")]\ns=[r for r in rows if r[\"event",
    "files_changed": 2
