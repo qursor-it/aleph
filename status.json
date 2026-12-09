@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:06:23+00:00",
+ "at": "2026-12-09T10:11:28+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 90,
+  "done": 95,
   "total": 156,
-  "first_pass": 80,
-  "final_pass": 88,
+  "first_pass": 84,
+  "final_pass": 92,
   "last": {
-   "problem": "HumanEval_93_encode",
+   "problem": "HumanEval_98_count_upper",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7293,
-   "reasoning_tail": "ce `upper c` for lowercase \"a\" equals \"A\", so `== c upper c` false. Good. For uppercase \"A\", true. So swap case logic works.\n\nLet's consider the expected \"TGST\": original t lower, not vowel, upper -> T. e -> G. s -> S. t -> T. Good.\n\nLong string: original T uppercase non-vowel -> lower t. h -> H. i -> K. s -> S. space -> space. i -> K. s -> S. space. a -> C. space. m -> M. e -> G. s -> S. s -> S. a -> C. g -> G. e -> G. Result \"tHKS KS C MGSSCGG\". Yes.\n\nOne more thought: The prompt doc says \"replaces all vowels in the message with the letter that appears 2 places ahead of that vowel in the english alphabet.\" Maybe they want vowel replacement on the case-swapped string, so original lowercase e -> E then +2 -> G (our mapping). Original uppercase E -> e then +2 -> g (our mapping). Yes.\n\nNow final response. Ensure no extra text. Use ` ```aleph ` block. No trailing commentary.\n\nLet's produce.",
-   "code": "fn encode message:str -> str\n doc \"Write a function that takes a message, and encodes in such a\\nway that it swaps case of all letters, replaces all vowels in\\nthe message with the letter that appears 2 places ahead of that\\nvowel in the english alphabet.\\nAssume only letters.\\n\\nExamples:\"\n ex encode \"test\" = \"TGST\"\n ex encode \"This is a message\" = \"tHKS KS C MGSSCGG\"\n join map @encodechar split message \"\" \"\"\n\nfn encodechar c:str -> str\n ex encodechar \"a\" = \"C\"\n ex encodechar \"A\" = \"c\"\n ex encodechar \"z\" = \"Z\"\n if == c \"a\" \"C\" if == c \"e\" \"G\" if == c \"i\" \"K\" if == c \"o\" \"Q\" if == c \"u\" \"W\" if == c \"A\" \"c\" if == c \"E\" \"g\" if == c \"I\" \"k\" if == c \"O\" \"q\" if == c \"U\" \"w\" if == c upper c lower c upper c\n"
+   "reasoning_tokens": 1923,
+   "reasoning_tail": "concern: `at cs i` returns opt str; `else` returns str. good.\n\nLet's maybe use helper to improve clarity? Not needed but could count via map? no.\n\nCould use `contains \"AEIOU\"` on empty string maybe false. fine.\n\nLet's produce.\n\nBut wait: Is `%` valid i64 modulo and precedence? yes.\n\nPotential issue: no parentheses means `== 0 % i 2` could parse as `== 0 (% i 2)` as desired. Good.\n\nPotential issue with prefix `and` and equality: `and == 0 % i 2 contains...` The parser's arity knows `and` requires 2 args. First arg is expression. Will it parse `== 0 % i 2` completely then second? It should. But consider `==` takes 2 args: 0 and `% i 2`. Then `contains...` second. fine.\n\nPotential alternative to avoid ambiguity: count each via map to i64? Hmm.\n\nCould do:\nlen filter lam i and == 0 % i 2 contains \"AEIOU\" else at cs i \"\" idxs\n\nYes.\n\nNeed ensure body line starts one space.\n\nFinal with ```aleph.",
+   "code": "fn countupper s:str -> i64\n doc \"Given a string s, count the number of uppercase vowels in even indices.\\n\\nFor example:\"\n ex countupper \"aBCdEf\" = 1\n ex countupper \"abcdefg\" = 0\n ex countupper \"dBBE\" = 0\n let cs split s \"\"\n let idxs range 0 len cs\n len filter lam i and == 0 % i 2 contains \"AEIOU\" else at cs i \"\" idxs\n"
   }
  },
  "queue": [
