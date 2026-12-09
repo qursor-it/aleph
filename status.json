@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T09:42:58+00:00",
+ "at": "2026-12-09T09:45:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 67,
+  "done": 69,
   "total": 156,
-  "first_pass": 60,
-  "final_pass": 66,
+  "first_pass": 62,
+  "final_pass": 68,
   "last": {
-   "problem": "HumanEval_70_strange_sort_list",
+   "problem": "HumanEval_72_will_it_fly",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2537,
-   "reasoning_tail": "put same plus body. Need ensure all ASCII. Yes.\n\nShould we add helper? Maybe no. But requirement \"add the body and any helper functions (each with at least one ex line)\" no helper needed.\n\nLet's consider if `else` expects opt/res and default T, okay.\n\nPotential parse issue with `if == % i 2 0 / i 2 - - n 1 / i 2` inside at. Let's lay out:\nat\n  s\n  if\n    == % i 2 0\n    / i 2\n    - - n 1 / i 2\n\nThen else:\nelse\n  at s (if ...)\n  0\n\nThen map:\nmap\n  lam i (else ...)\n  range 0 n\n\nThis is syntactically valid.\n\nWait `%` operator is prefix `% i 2`. `== % i 2 0` good.\n\n`- - n 1 / i 2`: outer minus takes `- n 1` and `/ i 2`. Good.\n\nNeed maybe no parentheses. Fine.\n\nPotential issue: `sort` may not be allowed in ex because ex sides see globals only; sort builtin. Fine.\n\nCould add a helper `pick` to simplify and meet style, but extra helper ex could be tricky. Direct is fine.\n\nLet's output code only.",
-   "code": "fn strangesortlist lst:list i64 -> list i64\n doc \"Given list of integers, return list in strange order.\\nStrange sorting, is when you start with the minimum value,\\nthen maximum of the remaining integers, then minimum and so on.\\n\\nExamples:\"\n ex strangesortlist [1 2 3 4] = [1 4 2 3]\n ex strangesortlist [5 5 5 5] = [5 5 5 5]\n ex strangesortlist empty i64 = empty i64\n let n len lst\n let s sort lst\n map lam i else at s if == % i 2 0 / i 2 - - n 1 / i 2 0 range 0 n\n"
+   "reasoning_tokens": 842,
+   "reasoning_tail": "inside double quotes okay. Need doc line:\n\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n\nThen ex lines.\n\nPotential issue sums: sum may overflow? irrelevant.\n\nCould also implement helper palindrome for clarity and ex. But using show is concise and correct. Is `show` showable for list i64 yes. Good.\n\nNeed maybe `== show q show rev q` if show q returns string and show rev q string. Good.\n\nLet's produce final only.",
+   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and == show q show rev q <= sum q w\n"
   }
  },
  "queue": [
