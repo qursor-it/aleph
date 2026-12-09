@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T09:50:09+00:00",
+ "at": "2026-12-09T09:55:13+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 74,
+  "done": 81,
   "total": 156,
-  "first_pass": 66,
-  "final_pass": 73,
+  "first_pass": 73,
+  "final_pass": 80,
   "last": {
-   "problem": "HumanEval_77_iscube",
+   "problem": "HumanEval_84_solve",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5610,
-   "reasoning_tail": "9223372036854775808. Good.\n\nWhat about m=2097151: m*m = 4,398,045,? compute 2097151^2 = 4,398,045,? Actually 2,097,151^2 = 4,398,041,? Let's compute: (2,097,152 -1)^2 = 4,398,046,511,104 - 4,194,304 + 1 = 4,398,042,316,801. times 2,097,151 ~ 9,223,371,487,098,961,921 < max. Good.\n\nNo higher positive mid.\n\nOne concern: Because search includes negative side and positive side, c monotonic. For a positive, mid initial 0, c=0 < a so lo=1, then positive range. For a negative, mid 0, c=0 > a so hi=-1, then negative range. Fine. For a=0, mid 0 true immediately. Good.\n\nMaybe use high 2097152? No because c overflow for m=2097152 positive. We set high=2097151. Good.\n\nPotential issue for negative a below min? Not possible.\n\nNow the instruction says \"add the body and any helper functions (each with at least one ex line)\". Our helper has 2 ex. Good.\n\nNeed answer exactly one aleph block. Use code only.",
-   "code": "fn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n cubeq a -2097152 2097151\n\nfn cubeq a:i64 lo:i64 hi:i64 -> bool\n ex cubeq 64 -2097152 2097151 = true\n ex cubeq 180 -2097152 2097151 = false\n ex cubeq -27 -2097152 2097151 = true\n if > lo hi false\n let m / + lo hi 2\n let c * * m m m\n if == c a true\n if < c a cubeq a + m 1 hi cubeq a lo - m 1\n"
+   "reasoning_tokens": 1581,
+   "reasoning_tail": "tal sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\nBut ASCII restriction outside strings only; unicode ≤ inside string okay? Source UTF-8, outside strings printable ASCII. Strings can contain unicode. Keep as is. `@N` inside string okay. We must keep doc line exactly.\n\nNeed think about binary of 0? sumdigits 0 =0; binary 0: if < 0 2 show 0 returns \"0\". Constraint positive. fine.\n\nCould there be issue with `show` producing f64 etc no.\n\nNeed maybe use `else`? no.\n\nCould define helper `digitsum` with name not builtin. `sumdigits` okay.\n\nEx lines in helper with at least one. We have two. But example lines for helper are hermetic? no effects.\n\nPotential issue: `ex` sides see globals only; calls to helpers okay. Good.\n\nNeed final only code block and nothing else. Ensure no prose. Let's craft.",
+   "code": "fn solve n:i64 -> str\n doc \"Given a positive integer N, return the total sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\n ex solve 1000 = \"1\"\n ex solve 150 = \"110\"\n ex solve 147 = \"1100\"\n binary sumdigits n\n\nfn sumdigits n:i64 -> i64\n ex sumdigits 147 = 12\n ex sumdigits 150 = 6\n if < n 10 n + % n 10 sumdigits / n 10\n\nfn binary n:i64 -> str\n ex binary 12 = \"1100\"\n ex binary 6 = \"110\"\n if < n 2 show n cat binary / n 2 show % n 2\n"
   }
  },
  "queue": [
