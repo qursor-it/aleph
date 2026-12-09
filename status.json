@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T07:39:31+00:00",
+ "at": "2026-12-09T07:44:45+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-118"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "2",
-  "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 139,
-  "final_pass": 148,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 4771,
-   "reasoning_tail": "eed maybe include helper `isletter` and use `filter`? Our equality trick fine. But is there a flaw: If input contains only letters that toggle case and result equals original due to something? No, each ASCII letter toggles to different character. So t != s. If input contains no letters, t == s. So equivalence exact.\n\nBut what if input contains a letter whose toggle is same due to `upper`/`lower` ASCII only? For ASCII letters always different. Good.\n\nOne concern: The `toggle` helper's condition uses `ord c` after `let n else ord c -1`. If `ord c` returns `some 65`, else yields 65. good. If `ord c` returns `none`, n = -1. But no char like that.\n\nLet's maybe avoid `let` and use `else ord c -1` directly in comparisons? Repetition. Let is fine. But T005: local `n` may conflict with builtin? There is builtin `nth`, `now`, no `n`. Fine.\n\nCould `c` conflict with builtin? no. `s` no.\n\nNow output.",
-   "code": "fn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let t join map @toggle split s \"\" \"\"\n if == t s join rev split s \"\" \"\" t\nfn toggle c:str -> str\n ex toggle \"a\" = \"A\"\n ex toggle \"Z\" = \"z\"\n ex toggle \"1\" = \"1\"\n let n else ord c -1\n if and >= n 65 <= n 90 lower c if and >= n 97 <= n 122 upper c c\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-118",
