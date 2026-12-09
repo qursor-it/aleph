@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:23:12+00:00",
+ "at": "2026-12-09T00:27:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 46,
+  "done": 47,
   "total": 156,
-  "first_pass": 38,
-  "final_pass": 43,
+  "first_pass": 39,
+  "final_pass": 44,
   "last": {
-   "problem": "HumanEval_48_is_palindrome",
+   "problem": "HumanEval_49_modp",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1777,
-   "reasoning_tail": "f given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n == text join rev split text \"\" \"\"\n```\n\nNeed verify `join` signature list str,str->str. Good.\n\nBut wait: Could `split text \"\"` be parsed as `split text`? split arity2, so empty string second. Good.\n\nPotential concern: canonical body format when calling zero-arg? No.\n\nLet's maybe test mentally ex \"zbcd\": split -> [\"z\",\"b\",\"c\",\"d\"], rev -> [\"d\",\"c\",\"b\",\"z\"], join -> \"dcbz\", compare text \"zbcd\" false. \"aba\" -> rev [\"a\",\"b\",\"a\"], join \"aba\" true.\n\nAll good.\n\nBut let's think if spaces before operators. `== text join rev split text \"\" \"\"` valid.\n\nOne subtlety: T005 says binders may not reuse builtin name. Param `text` fine.\n\nCould there be a need for helper to reverse string because `rev` only works list? We use split.\n\nLet's answer only code.",
-   "code": "fn ispalindrome text:str -> bool\n doc \"Checks if given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n == text join rev split text \"\" \"\"\n"
+   "reasoning_tokens": 8856,
+   "reasoning_tail": "2 0 d addmod d a m   # final result expression\nThis matches. `addmod` body has ex then result `if ...`. `pow2` has ex, guard, lets, result if. Good.\n\nPotential issue: Does an early return `if c E` count as a body statement only if the function returns any type? Yes. Good.\n\nPotential issue: In `mulmod`, after early return guard, local lets; if b not 0. Good.\n\nNow, one concern: The spec says \"Body: <=1 `doc`, `ex E = E`+ (E001; unless `main`/effectful), `let`/`do`/`if c E` (return E if c)*, one result `E`.\" It says `ex E = E`+ maybe examples. Helper functions have ex. Good.\n\nAnother concern: Examples in doc for modp: `ex modp 1101 101 = 2`. Our code should produce. Let's verify more to be safe:\n2^1101 mod101. Fermat 2^100 ≡1 mod101? 101 prime, 2^100 ≡1. 1101 mod100 =1, so 2^1101 ≡2^1=2 mod101. Yes.\n\n`2^100 mod101 =1` yes.\n\nEverything good.\n\nNeed maybe consider p=1 and ex? no.\n\nLet's final.",
+   "code": "fn addmod a:i64 b:i64 m:i64 -> i64\n ex addmod 5 6 7 = 4\n if >= a - m b - a - m b + a b\nfn mulmod a:i64 b:i64 m:i64 -> i64\n ex mulmod 5 6 7 = 2\n if == b 0 0\n let h mulmod a / b 2 m\n let d addmod h h m\n if == % b 2 0 d addmod d a m\nfn pow2 n:i64 p:i64 -> i64\n ex pow2 3 5 = 3\n if == n 0 % 1 p\n let h pow2 / n 2 p\n let s mulmod h h p\n if == % n 2 0 s addmod s s p\nfn modp n:i64 p:i64 -> i64\n doc \"Return 2^n modulo p (be aware of numerics).\"\n ex modp 3 5 = 3\n ex modp 1101 101 = 2\n ex modp 0 101 = 1\n ex modp 3 11 = 8\n ex modp 100 101 = 1\n pow2 n p\n"
   }
  },
  "queue": [
