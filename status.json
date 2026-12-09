@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T11:47:22+00:00",
+ "at": "2026-12-09T11:52:38+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-118"
  },
- "run": {
-  "model": "DeepSeek v4.1 flash (opencode-go)",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 135,
-  "total": 156,
-  "first_pass": 117,
-  "final_pass": 131,
-  "last": {
-   "problem": "HumanEval_141_file_name_check",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 10080,
-   "reasoning_tail": "Then \"Yes\" then \"No\". Good.\n\nPotential problem: In `countdigits`, `len filter @isdigit split s \"\"`: `len` arity 1, its arg expression parse `filter @isdigit split s \"\"`. filter arity 2, arg1 `@isdigit`, arg2 parse `split s \"\"` -> split arity2. Good. Great.\n\nPotential problem: `let cs split s \"\"` and `let c else at cs 0 \"\"`; then result match. Good.\n\nCould there be warning P001 about unused? No.\n\nNeed consider if `isdigit` name starts with `is` maybe keyword? `is` not keyword, `isok` is builtin but `isdigit` not exact. Good.\n\nOne thought: The language says `ident [a-z][a-z0-9]*`; function names can include digits. `isdigit`, `countdigits` fine.\n\nPotential issue: In `startsletter`, first char c could be multiple bytes; ord returns codepoint. fine.\n\nPotential issue: `countdigits` counts digits in entire string via split \"\" Unicode. For ASCII digits, works.\n\nNow final answer only code block.",
-   "code": "fn filenamecheck filename:str -> str\n doc \"Create a function which takes a string representing a file's name, and returns\\n'Yes' if the the file's name is valid, and returns 'No' otherwise.\\nA file's name is considered to be valid if and only if all the following conditions\\nare met:\\n- There should not be more than three digits ('0'-'9') in the file's name.\\n- The file's name contains exactly one dot '.'\\n- The substring before the dot should not be empty, and it starts with a letter from the latin alphapet ('a'-'z' and 'A'-'Z').\\n- The substring after the dot should be one of these: ['txt', 'exe', 'dll']\\nExamples:\"\n ex filenamecheck \"example.txt\" = \"Yes\"\n ex filenamecheck \"1example.dll\" = \"No\"\n let parts split filename \".\"\n let digits countdigits filename\n let before else at parts 0 \"\"\n let ext else at parts 1 \"\"\n if and == len parts 2 and <= digits 3 and > count before 0 and startsletter before goodext ext \"Yes\" \"No\"\nfn isdigit c:str -> bool\n ex isdigit \"5\" = true\n ex isdigit \"x\" = false\n match ord c some n and >= n 48 <= n 57 none false\nfn countdigits s:str -> i64\n ex countdigits \"a1b2c3\" = 3\n ex countdigits \"abc\" = 0\n len filter @isdigit split s \"\"\nfn startsletter s:str -> bo"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-118",
