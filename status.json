@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:56:51+00:00",
+ "at": "2026-12-09T01:01:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 69,
+  "done": 76,
   "total": 156,
-  "first_pass": 55,
-  "final_pass": 66,
+  "first_pass": 62,
+  "final_pass": 73,
   "last": {
-   "problem": "HumanEval_72_will_it_fly",
+   "problem": "HumanEval_79_decimal_to_binary",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1023,
-   "reasoning_tail": "e. [3] true sum3<=5.\n\nNo helper. Answer code only.\n\nNeed think Aleph syntax for doc string escapes. Must keep doc line exactly. Return code. No extra text. Ensure the doc string contains `\\n` escapes. In prompt the doc is single line with `\\n` sequences. We reproduce.\n\nNeed make sure `ex` lines precede body. Body \"and == show q show rev q <= sum q w\". Is function body one expression. Good.\n\nPotential subtlety: `show q` uses show for list of i64 works. `show rev q`: Does `show` consume `rev q`? Since rev is arity 1. Yes.\n\nCould write helper `pal xs:list i64 -> bool` with ex, and `light xs:list i64 w:i64 -> bool`. But unnecessary. Don't risk naming issue. Body only.\n\nHowever maybe expression parser for `and` expects args at \"unary\" precedence, and `== show q show rev q` works. Examples use nested ops without parens: `ok + n 1`, `if < n 2 n + fib - n 1 fib - n 2`. So yes.\n\nFinal with block.",
-   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and == show q show rev q <= sum q w\n"
+   "reasoning_tokens": 3067,
+   "reasoning_tail": "ative. Could be \"Decimal to binary\" and they just test 0,1,2,15,32, etc. No negative.\n\nNeed consider Rust i64 division with n 0? Base case handles <2. Good.\n\nLet's write final.\n\nNeed ensure no `let` in decimaltobinary. Body just expression.\n\nCould use helper name `toBin`? idents lowercase only. `binary` okay.\n\nOne more subtlety: The checker may disallow using `binary` because `bin`? No.\n\nCould use `dbinary` to avoid conflict? binary not builtin. Fine.\n\nPotential issue `show` of i64 n when n<2. For n=0/1. Good.\n\nLet's final code block.\n\nWait, should helper include doc? Not required. \"add the body and any helper functions (each with at least one ex line)\" means each helper must have at least one `ex`. We have ex. Good.\n\nNeed maybe include `doc` for helper? No.\n\nLet's ensure `ex binary 0 = \"0\"` not causing issue because helper's exs are global and hermetic. Fine.\n\nNow final only code block.",
+   "code": "fn decimaltobinary decimal:i64 -> str\n doc \"You will be given a number in decimal form and your task is to convert it to\\nbinary format. The function should return a string, with each character representing a binary\\nnumber. Each character in the string will be '0' or '1'.\\n\\nThere will be an extra couple of characters 'db' at the beginning and at the end of the string.\\nThe extra characters are there to help with the format.\\n\\nExamples:\"\n ex decimaltobinary 15 = \"db1111db\"\n ex decimaltobinary 32 = \"db100000db\"\n cat \"db\" cat binary decimal \"db\"\n\nfn binary n:i64 -> str\n ex binary 0 = \"0\"\n ex binary 5 = \"101\"\n ex binary 32 = \"100000\"\n if < n 2 show n cat binary / n 2 show % n 2\n"
   }
  },
  "queue": [
