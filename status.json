@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T04:57:37+00:00",
+ "at": "2026-12-09T05:00:41+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 46,
+  "done": 47,
   "total": 156,
-  "first_pass": 45,
-  "final_pass": 45,
+  "first_pass": 46,
+  "final_pass": 46,
   "last": {
-   "problem": "HumanEval_48_is_palindrome",
+   "problem": "HumanEval_49_modp",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 276,
-   "reasoning_tail": "sal: Aleph has split s \"\" -> Unicode chars, rev list T, join list str, \"\". ispalindrome text -> == text join rev split text \"\" \"\" maybe. split string \"\" -> list of Unicode chars. rev. join list str with \"\". So body `== text join rev split text \"\" \"\"`. Need parse arity: split str,str -> list str; split text \"\" = list chars. rev list. join list str, str. join rev split text \"\" \"\" => join (rev (split text \"\")) \"\". Then == text ... .\n\nCheck ex empty: split \"\" \"\" -> [] per spec, rev [] = [], join [] \"\" = \"\", == \"\" \"\" true. Works. \"aba\" true, \"zbcd\" false. Unicode? count bytes but split unicode chars, reversing chars, correct likely. No helper needed. Ensure no parentheses. Could use `== text join rev split text \"\" \"\"` yes.\n\nBut possible no implicit parens and parser arity should parse. Let's craft code complete.\n\nNeed keep header doc ex lines, add body. Exactly in ```aleph block nothing else.",
-   "code": "fn ispalindrome text:str -> bool\n doc \"Checks if given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n == text join rev split text \"\" \"\"\n"
+   "reasoning_tokens": 20222,
+   "reasoning_tail": " Good.\n\nNow let's think if `ex` lines for addmod `ex addmod 4 3 5 = 2` call addmod, which has if statement. Good.\n\nPotential issue `ex mulmod 0 9 7 = 0`: b=9, q=4, h=mulmod0 4 7. Let's compute: a=0. mulmod0 4 7 -> q=2,h=mulmod0 2 7 -> q=1,h=mulmod0 1 7 -> q=0,h=mulmod0 0 7 -> b=0 returns0; d=addmod0 0 7=0; b=1 odd -> addmod0 0 7=0. So h=0, d=0, b=2 even ->0. Then b=4 even ->0; b=9 odd -> addmod0 0 7=0. Good.\n\nPotential issue `ex mulmod 1 6 7 = 6` we computed.\n\nNow, what if the benchmark expects no helper `doc`, fine.\n\nLet's consider token count and style. Answer only code.\n\nOne more thought: The language has `doc` and `ex` lines; \"ex E = E+\" maybe an ex line is `ex E = E` where left and right are expressions with globals only. Our helper ex lines call user functions. Good.\n\nNow is `^` in doc string allowed? Strings can contain printable ASCII. `^` is printable ASCII 94. Good.\n\nNow final.",
+   "code": "fn addmod a:i64 b:i64 p:i64 -> i64\n ex addmod 4 3 5 = 2\n ex addmod 0 0 7 = 0\n if >= a - p b - a - p b\n + a b\nfn mulmod a:i64 b:i64 p:i64 -> i64\n ex mulmod 3 4 5 = 2\n ex mulmod 0 9 7 = 0\n ex mulmod 1 6 7 = 6\n if == b 0 0\n let q / b 2\n let h mulmod a q p\n let d addmod h h p\n if == % b 2 0 d\n addmod d a p\nfn pow2mod e:i64 p:i64 -> i64\n ex pow2mod 3 5 = 3\n ex pow2mod 1101 101 = 2\n ex pow2mod 0 101 = 1\n ex pow2mod 3 11 = 8\n ex pow2mod 100 101 = 1\n if == e 0 1\n let half / e 2\n let h pow2mod half p\n let s mulmod h h p\n if == % e 2 0 s\n addmod s s p\nfn modp n:i64 p:i64 -> i64\n doc \"Return 2^n modulo p (be aware of numerics).\"\n ex modp 3 5 = 3\n ex modp 1101 101 = 2\n ex modp 0 101 = 1\n ex modp 3 11 = 8\n ex modp 100 101 = 1\n pow2mod n p\n"
   }
  },
  "queue": [
