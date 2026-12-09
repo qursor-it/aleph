@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T04:27:05+00:00",
+ "at": "2026-12-09T04:28:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 21,
+  "done": 23,
   "total": 156,
-  "first_pass": 21,
-  "final_pass": 21,
+  "first_pass": 23,
+  "final_pass": 23,
   "last": {
-   "problem": "HumanEval_20_find_closest_elements",
+   "problem": "HumanEval_23_strlen",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 8893,
-   "reasoning_tail": ".0,1.5,2.0]\n- nth xs - i 1 = nth xs 1 = 1.5 (returns T, no opt)\n- nth xs i = nth xs 2 = 2.0\n- tup0 1.5 2.0\ncloser acc tup0(1.5,2): p diff .5, q diff .5? Wait .b p = 2.0, .a p = 1.0 => diff 1.0. q diff .5. So closer returns q because <= 1.0 0.5 false -> else q. Yes tup0 1.5 2.0. Good.\n\npairat ex: `[1.0 2.0]` i=1 -> nth 0=1.0, nth1=2.0 -> tup0 1.0 2.0. Good.\n\ncloser ex1: p=(1,2) diff1, q=(3,4) diff1. <= 1 1 true -> p. ex expects p. Good.\ncloser ex2: p=(1,2) diff1, q=(1.5,1.8) diff 0.30000000000000004, <=1 0.3 false -> q. Good.\n\nfind ex1 as above. Ex2 sorted [1,2,2,3,4,5], init pairat 1 = [1,2] diff1, fold:\ni=2 pair (2,2) diff0 => closer <=1 0 false -> q (2,2)\ni=3 pair (2,3) diff1 <=0? false -> acc (2,2)\ni=4 (3,4) diff1 <=0 false\ni=5 (4,5) diff1 false -> (2,2). Good.\nAll valid.\n\nOne subtlety: `ex` examples for helper `step` use `tup0` constructor, but `step` returns tup0. Good.\n\nNow output.",
-   "code": "type tup0 a:f64 b:f64\nfn pairat xs:list f64 i:i64 -> tup0\n ex pairat [1.0 2.0] 1 = tup0 1.0 2.0\n tup0 nth xs - i 1 nth xs i\nfn closer p:tup0 q:tup0 -> tup0\n ex closer tup0 1.0 2.0 tup0 3.0 4.0 = tup0 1.0 2.0\n ex closer tup0 1.0 2.0 tup0 1.5 1.8 = tup0 1.5 1.8\n if <= - .b p .a p - .b q .a q p q\nfn step xs:list f64 acc:tup0 i:i64 -> tup0\n ex step [1.0 1.5 2.0] tup0 1.0 2.0 2 = tup0 1.5 2.0\n closer acc pairat xs i\nfn findclosestelements numbers:list f64 -> tup0\n doc \"From a supplied list of numbers (of length at least two) select and return two that are the closest to each\\nother and return them in order (smaller number, larger number).\"\n ex findclosestelements [1.0 2.0 3.0 4.0 5.0 2.2] = tup0 2.0 2.2\n ex findclosestelements [1.0 2.0 3.0 4.0 5.0 2.0] = tup0 2.0 2.0\n let xs sort numbers\n let first pairat xs 1\n fold lam acc i step xs acc i first range 2 len xs\n"
+   "reasoning_tokens": 82,
+   "reasoning_tail": "We need answer code only, complete function with header/doc/ex. Need implement strlen in Aleph. Likely `len string`. Body after ex lines: `len string`. Need helper? Not necessary. Must keep header, doc, ex. Answer one ```aleph block only.\n\nCheck syntax: fn strlen string:str -> i64\n doc \"...\"\n ex ...\n len string\n\nNeed ensure no extra.",
+   "code": "fn strlen string:str -> i64\n doc \"Return length of given string\"\n ex strlen \"\" = 0\n ex strlen \"abc\" = 3\n len string\n"
   }
  },
  "queue": [
