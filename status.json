@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T02:27:11+00:00",
+ "at": "2026-12-09T02:31:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 119,
+  "done": 122,
   "total": 156,
-  "first_pass": 94,
-  "final_pass": 113,
+  "first_pass": 97,
+  "final_pass": 116,
   "last": {
-   "problem": "HumanEval_123_get_odd_collatz",
+   "problem": "HumanEval_127_intersection",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3941,
-   "reasoning_tail": "ut is `if == n 1 [1]` recognized as `if` statement with only true branch? The grammar phrase \"if c E (return E if c)*\" means early return if c. This is likely syntax from language: `if c E` returns E if c else continue. Good.\n\nPotential issue in `let next if == % n 2 0 / n 2 + * 3 n 1`: Since `if` expression has 3 args; parsing after `let next` might consume all. `next` inferred. No trailing ambiguity because let expects one E, if consumes cond, then, else. Good.\n\nPotential issue `sort filter @odd collatz n`: sort 1 arg, filter 2 args. @odd fn. Yes.\n\nLet's think of edge case n=1: getoddcollatz 1 -> collatz 1 = [1], filter odd -> [1], sort -> [1]. Good.\n\nn=2: collatz 2 = [2 1] (since even -> 1), odd -> [1], sorted [1]. Good.\n\nn=3: [3 10 5 16 8 4 2 1], odd [3 5 1], sort [1 3 5]. Good.\n\nPotential issue with `sort` stability not relevant.\n\nNeed only code. Ensure no extra prose. Let's answer.",
-   "code": "fn odd x:i64 -> bool\n ex odd 5 = true\n ex odd 2 = false\n == % x 2 1\nfn collatz n:i64 -> list i64\n ex collatz 1 = [1]\n ex collatz 5 = [5 16 8 4 2 1]\n if == n 1 [1]\n let next if == % n 2 0 / n 2 + * 3 n 1\n cat [n] collatz next\nfn getoddcollatz n:i64 -> list i64\n doc \"Given a positive integer n, return a sorted list that has the odd numbers in collatz sequence.\\n\\nThe Collatz conjecture is a conjecture in mathematics that concerns a sequence defined\\nas follows: start with any positive integer n. Then each term is obtained from the\\nprevious term as follows: if the previous term is even, the next term is one half of\\nthe previous term. If the previous term is odd, the next term is 3 times the previous\\nterm plus 1. The conjecture is that no matter what value of n, the sequence will always reach 1.\\n\\nNote:\\n    1. Collatz(1) is [1].\\n    2. returned list sorted in increasing order.\\n\\nFor example:\\ngetoddcollatz(5) returns [1, 5] # The collatz sequence for 5 is [5, 16, 8, 4, 2, 1], so the odd numbers are only 1, and 5.\"\n ex getoddcollatz 5 = [1 5]\n sort filter @odd collatz n\n"
+   "reasoning_tokens": 7186,
+   "reasoning_tail": "tart, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"`\n\nNeed preserve \"which its length\" (grammatical error) as given. Yes.\n\nEx lines exactly:\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n\nNow final code only. Ensure code block language aleph. No extra text.",
+   "code": "type tup0 a:i64 b:i64\nfn isprime n:i64 d:i64 -> bool\n ex isprime 2 2 = true\n ex isprime 1 2 = false\n ex isprime 9 2 = false\n ex isprime 7 2 = true\n if < n 2 false\n if == n 2 true\n if > d / n d true\n if == % n d 0 false\n isprime n + d 1\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime number.\\nExample, the intersection of the intervals (1, 3), (2, 4) is (2, 3)\\nwhich its length is 1, which not a prime number.\\nIf the length of the intersection is a prime number, return \\\"YES\\\",\\notherwise, return \\\"NO\\\".\\nIf the two intervals don't intersect, return \\\"NO\\\".\\n\\n[input/output] samples:\"\n ex intersection tup0 1 2 tup0 2 3 = \"NO\"\n ex intersection tup0 -1 1 tup0 0 4 = \"NO\"\n ex intersection tup0 -3 -1 tup0 -5 5 = \"YES\"\n let s max .a interval1 .a interval2\n let e min .b interval1 .b i"
   }
  },
  "queue": [
