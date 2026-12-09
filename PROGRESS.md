@@ -1416,3 +1416,11 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: cargo fmt `--check` clean, clippy `-D warnings` clean, `cargo test --all` green at session start (no Rust change).
 - decisions: no ADR, no spec/compiler change. Inbox `inbox/2026-12-09T07-53-T-118.md`; blog `blog/2026-12-09-0753-ritentativi-alla-cieca.md`.
 - next: T-118 rep 3 (same command, `--rep 3`, `EXP-005-bare-aleph-r3.jsonl`, `timeout 13000`), then T-119 (Python control + H5.4 difference-in-differences), then T-121 (C3 harder suite) in TASKS order.
+
+## 2026-12-09T11:54 T-118 partial (autonoma)
+- Full check at session start: `cargo fmt --check` clean, clippy `-D warnings` clean, `cargo test --all` green (no Rust change).
+- EXP-005 C2 bare feedback, Aleph, rep 3, partial: the run started 08:14 UTC and `timeout 13000` cut it at 11:51 UTC after 138/156 sessions (~3 h 37 min; one session on the tail took ~20 min). Log `experiments/results/EXP-005-bare-aleph-r3.jsonl`, runner output `.agent-tmp/t118-bare-aleph-r3.log` (gitignored). 138 unique problems, no duplicates, no `error` sessions, 122x1 / 10x2 / 4x3 / 2x5 rounds, all `commit=c2d73f5`, `llms_sha256=7b2ae6d7381731af`, `overhead=8623`, `feedback=bare`.
+- No numbers on the partial subset (the sorted-name prefix is not the full 156); the T-107 table and the H5.4 rep-3 row wait for the complete rep, resuming the identical command next session (the runner skips done sessions; ~30-50 min at the observed pace).
+- decisions: no ADR, no spec/compiler change. No inbox report (no experimental result yet, no decision); no blog (process note only).
+- tests: see full check above; `timeout 1800` on `cargo test --all`, exit 0.
+- next: resume T-118 rep 3 with `python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --rep 3 --feedback bare --llms llms.txt --overhead 8623 --out experiments/results/EXP-005-bare-aleph-r3.jsonl`; then the T-119 Python control and H5.4 difference-in-differences.
