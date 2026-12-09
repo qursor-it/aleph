@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T09:16:18+00:00",
+ "at": "2026-12-09T09:20:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 40,
+  "done": 43,
   "total": 156,
-  "first_pass": 35,
-  "final_pass": 40,
+  "first_pass": 38,
+  "final_pass": 43,
   "last": {
-   "problem": "HumanEval_42_incr_list",
+   "problem": "HumanEval_45_triangle_area",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 185,
-   "reasoning_tail": "We need write Aleph code. Need complete function header doc ex lines, add body and helper functions each with at least one ex line.\n\nNeed increment list elements by 1. Builtins map with lam or @helper. Need helper function with ex. Could just map lam x + x 1 l. No helper needed? \"add the body and any helper functions (each with at least one ex line)\" means helpers optional. Keep header doc ex lines; add body. Simplest:\n\nfn incrlist l:list i64 -> list i64\n doc \"...\"\n ex ...\n ex ...\n map lam x + x 1 l\n\nNeed ensure no naming conflict? lam binder x okay. Could use @inc helper but no need. They said \"and any helper functions (each with at least one ex line)\" so if helper then ex. Use direct map lam.\n\nNeed answer only code in aleph block.",
-   "code": "fn incrlist l:list i64 -> list i64\n doc \"Return list with elements incremented by 1.\"\n ex incrlist [1 2 3] = [2 3 4]\n ex incrlist [5 3 5 2 3 3 9 0 123] = [6 4 6 3 4 4 10 1 124]\n map lam x + x 1 l\n"
+   "reasoning_tokens": 253,
+   "reasoning_tail": "We need answer with Aleph code. Need complete function trianglearea a:i64 h:i64 -> f64, area = a*h/2. Need keep header doc ex. Implement using arithmetic. Since a,h i64, multiplication then division? Return f64. Need conversion. `tof i64 -> f64`. Could do `/ tof * a h 2.0`? Operators no parens, arity inferred. Need careful parse: `/ (tof (* a h)) 2.0`. In prefix without parens: `/ tof * a h 2.0`? Arity: `/` 2 same numeric. First arg `tof * a h` -> tof takes 1, then `* a h`. So `/ tof * a h 2.0` likely parses as / (tof (* a h)) 2.0. Need f64 literal 2.0. Or `* tof a / tof h 2.0`? Better `/ tof * a h 2.0`.\n\nCould directly float? a*h i64 then tof. Integer division avoided. Good.\n\nOnly body, maybe no helpers. Answer one aleph block.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / tof * a h 2.0\n"
   }
  },
  "queue": [
