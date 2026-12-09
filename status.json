@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T14:46:25+00:00",
+ "at": "2026-12-09T14:51:30+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-python-r3.jsonl",
-  "done": 18,
+  "done": 44,
   "total": 156,
-  "first_pass": 18,
-  "final_pass": 18,
+  "first_pass": 44,
+  "final_pass": 44,
   "last": {
-   "problem": "HumanEval_17_parse_music",
+   "problem": "HumanEval_46_fib4",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 28,
-   "reasoning_tail": "We need answer code only. Need complete function. Parse tokens separated by spaces, map. Straightforward.\n\nNeed one python block nothing else.",
-   "code": "from typing import List\n\n\ndef parse_music(music_string: str) -> List[int]:\n    \"\"\" Input to this function is a string representing musical notes in a special ASCII format.\n    Your task is to parse this string and return list of integers corresponding to how many beats does each\n    not last.\n\n    Here is a legend:\n    'o' - whole note, lasts four beats\n    'o|' - half note, lasts two beats\n    '.|' - quater note, lasts one beat\n\n    >>> parse_music('o o| .| o| o| .| .| .| .| o o')\n    [4, 2, 1, 2, 2, 1, 1, 1, 1, 4, 4]\n    \"\"\"\n    beats = {'o': 4, 'o|': 2, '.|': 1}\n    return [beats[note] for note in music_string.split()]\n"
+   "reasoning_tokens": 194,
+   "reasoning_tail": "We need answer code only in one python block. Need implement fib4 iteratively. Need keep signature/docstring. Let's verify examples: fib4(0)=0,1=0,2=2,3=0, 4 = f3+f2+f1+f0=0+2+0+0=2, 5=f4+f3+f2+f1=2+0+2+0=4, 6=f5+f4+f3+f2=4+2+0+2=8, 7=8+4+2+0? Wait f6+f5+f4+f3=8+4+2+0=14 yes.\n\nImplement straightforward loop or closed form. Efficiency O(n). Should handle negative? Not specified. Could return 0 for negative? Standard HumanEval solution. Probably use iterative rolling. Need include imports/helpers if needed, none.\n\nAnswer only code block.",
+   "code": "def fib4(n: int) -> int:\n    \"\"\"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\n    fib4(0) -> 0\n    fib4(1) -> 0\n    fib4(2) -> 2\n    fib4(3) -> 0\n    fib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\n    Please write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\n    >>> fib4(5)\n    4\n    >>> fib4(6)\n    8\n    >>> fib4(7)\n    14\n    \"\"\"\n    if n < 4:\n        return (0, 0, 2, 0)[n]\n    a, b, c, d = 0, 0, 2, 0\n    for _ in range(4, n + 1):\n        a, b, c, d = b, c, d, a + b + c + d\n    return d\n"
   }
  },
  "queue": [
