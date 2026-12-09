@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T04:49:28+00:00",
+ "at": "2026-12-09T04:50:30+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 40,
+  "done": 43,
   "total": 156,
-  "first_pass": 40,
-  "final_pass": 40,
+  "first_pass": 43,
+  "final_pass": 43,
   "last": {
-   "problem": "HumanEval_42_incr_list",
+   "problem": "HumanEval_45_triangle_area",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 196,
-   "reasoning_tail": "We need answer with Aleph code only in block. Need complete function incrlist. Keep header, doc, ex. Add body and helper functions each with at least one ex. Could simply use map with lam + x 1. Body: map lam x + x 1 l. No helper needed. Need ensure syntax: `map lam x + x 1 l`. In examples: `map lam x * x 3 [3] 4`? Wait the line `print show above cat [5 1] map lam x * x 3 [3] 4` is weird. But map usage `map @inc [1 2 3]`, `filter lam x > x 0 [-1 0 2]`. So `map lam x + x 1 l`. Need \"add the body and any helper functions\" helper optional. Just body.\n\nNeed be careful doc and ex lines preserved. Output only code block.",
-   "code": "fn incrlist l:list i64 -> list i64\n doc \"Return list with elements incremented by 1.\"\n ex incrlist [1 2 3] = [2 3 4]\n ex incrlist [5 3 5 2 3 3 9 0 123] = [6 4 6 3 4 4 10 1 124]\n map lam x + x 1 l\n"
+   "reasoning_tokens": 413,
+   "reasoning_tail": "plied to `* a h`; `/` applied to that and 2.0. No parens. ` / tof * a h 2.0` parses as / (tof (* a h)) 2.0 likely. Need body E. Could simply:\n\nfn trianglearea a:i64 h:i64 -> f64\n doc ...\n ex ...\n / tof * a h 2.0\n\nNeed ensure no helper. Complete. But maybe multiplication could overflow i64 though test small. Alternative convert first: `* tof a tof h` then divide. ` / * tof a tof h 2.0` parses ambiguous? Arity: `/` needs 2 operands; first operand expression `* tof a tof h`? Actually `*` is binary, left operand `tof a`, right operand `tof h`, yes. Then `/ (that) 2.0`. Good. But `tof a` applies to a, then `* tof a tof h`: Could parse as * (tof a) (tof h). Since no parens and arity known, yes.\n\nSimplest ` / tof * a h 2.0`. But possible `tof` takes i64, `* a h` i64. Good.\n\nNeed answer one block and nothing else. Ensure doc and ex lines preserved exactly. Could include no helpers. Let's output.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / tof * a h 2.0\n"
   }
  },
  "queue": [
