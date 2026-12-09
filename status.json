@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:00:17+00:00",
+ "at": "2026-12-09T10:05:21+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 85,
+  "done": 89,
   "total": 156,
-  "first_pass": 76,
-  "final_pass": 84,
+  "first_pass": 79,
+  "final_pass": 87,
   "last": {
-   "problem": "HumanEval_88_sort_array",
-   "first": "pass",
-   "final": "pass",
+   "problem": "HumanEval_92_any_int",
+   "first": "wrong",
+   "final": "wrong",
    "rounds": 1,
-   "reasoning_tokens": 1813,
-   "reasoning_tail": " `nth list T,i64->T`; yes. Then 2. Fine. `!= % nth array 0 2 % nth array - len array 1 2`: Need parse for `!=` two args:\narg1: `% nth array 0 2` -> `% (nth array 0) 2`\narg2: `% nth array - len array 1 2` -> `% (nth array (- len array 1)) 2`.\nThen `!=`. Good.\n\nFull:\n\nfn sortarray array:list i64 -> list i64\n doc \"...\"\n ex sortarray empty i64 = empty i64\n ex sortarray [5] = [5]\n ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n if == len array 0 empty i64 if != % nth array 0 2 % nth array - len array 1 2 sort array rev sort array\n\nCould there be issue with `len array` and `nth array 0` evaluated even when len 0 due to if? In strict evaluation, `if` only evaluates branch. Condition only len. Good. In else branch only when len >0.\n\nBut perhaps `if` expression syntax requires all three on one line? Fine.\n\nNeed answer only code in aleph block. No extra.",
-   "code": "fn sortarray array:list i64 -> list i64\n doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n ex sortarray empty i64 = empty i64\n ex sortarray [5] = [5]\n ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n if == len array 0 empty i64 if != % nth array 0 2 % nth array - len array 1 2 sort array rev sort array\n"
+   "reasoning_tokens": 4591,
+   "reasoning_tail": "arity is crucial.\n\nExpression: `and and and isint x isint y isint z or or == + x y z == + x z y == + y z x`\n\nLet's fully parse using prefix:\n- `and` (outer)\n  - arg1: `and` \n    - arg1: `and`\n      - arg1: `isint x`\n      - arg2: `isint y`\n    - arg2: `isint z`\n  - arg2: `or`\n    - arg1: `or`\n      - arg1: `== + x y z` => ==( + x y, z)\n      - arg2: `== + x z y` => ==( + x z, y)\n    - arg2: `== + y z x`\nYes.\n\nBoolean relation. Good.\n\nBut wait there is no `&&`; `and` is short-circuit. We put integer check first; if false returns false without evaluating rels. Fine.\n\nCheck `or or == ...` each `==` same f64. `+` f64.\n\nPotential issue division? none.\n\nLet's produce.\n\nBut before final, let's think if hidden tests inspect doc? no.\n\nCould there be requirement helper `isint` with doc? no.\n\nShould we name helper `whole` to avoid any builtin? \"isint\" not builtin. Good.\n\nNow output only code block.",
+   "code": "fn isint a:f64 -> bool\n ex isint 5.0 = true\n ex isint 2.5 = false\n ends show a \".0\"\n\nfn anyint x:f64 y:f64 z:f64 -> bool\n doc \"Create a function that takes 3 numbers.\\nReturns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\\nReturns false in any other cases.\\n\\nExamples\"\n ex anyint 5.0 2.0 7.0 = true\n ex anyint 3.0 2.0 2.0 = false\n ex anyint 3.0 -2.0 1.0 = true\n ex anyint 3.6 -2.2 2.0 = false\n and and and isint x isint y isint z or or == + x y z == + x z y == + y z x\n"
   }
  },
  "queue": [
