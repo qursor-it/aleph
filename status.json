@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:19:02+00:00",
+ "at": "2026-12-09T00:21:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 43,
+  "done": 44,
   "total": 156,
   "first_pass": 37,
-  "final_pass": 41,
+  "final_pass": 42,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
-   "first": "pass",
+   "problem": "HumanEval_46_fib4",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 493,
-   "reasoning_tail": "rse. Need produce `7.5`. Options: `/ tof * a h 2.0` maybe. Expression: `/` takes two args. First arg `tof * a h`; second `2.0`. Since ops prefix with fixed arity. `tof` unary consumes expression `* a h`. Then `/ <that> 2.0`. So `/ tof * a h 2.0`. Is `tof` keyword? builtin. Fine.\n\nDo we need helper? no. Body just expression. Could also `* tof a tof h` then /2. But `/ tof * a h 2.0` yields (float)(a*h)/2.0.\n\nNeed ensure float division allowed `/` numeric same. f64 / f64. Good.\n\nAnswer only code block. Keep exact header doc/ex. Need no ex helper. Complete.\n\nPotential issue integer overflow in a*h before conversion. Could convert first: `/ * tof a tof h 2.0` = tof(a)*tof(h)/2.0. This avoids i64 overflow and gives correct. But due arity, `* tof a tof h` = (* (tof a) (tof h)). `/ that 2.0`. Good. Use that.\n\nMaybe `tof a` then multiplication. Let's output.\n\nNeed one ```aleph block nothing else.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
+   "rounds": 3,
+   "reasoning_tokens": 13234,
+   "reasoning_tail": "ge 4 n would need n-3 steps. For n=4 empty -> d=fib4(3)=0 wrong, so we'd need range 4 n+1. Using [0 2 0 2] is correct for range 4 n. Great.\n\nLet's test helper ex with [0 2 0 2]: t=0+2+0+2=4; result [2,0,2,4]. fib4(5)=4. Good.\n\nFor n=7, range [4,5,6] steps:\n- start [0,2,0,2] = (f1,f2,f3,f4)\n- step1 -> [2,0,2,4] = (f2,f3,f4,f5)\n- step2 -> t=2+0+2+4=8 -> [0,2,4,8] = (f3,f4,f5,f6)\n- step3 -> t=0+2+4+8=14 -> [2,4,8,14] = (f4,f5,f6,f7). d=14. correct.\n\nGood.\n\nPotential issue: For n=4, outer if false (4<4 false), else fold over empty range returns initial [0 2 0 2], nth 3=2. correct.\n\nPotential issue: If n is enormous, range list allocation huge; but no recursion. Fine.\n\nNow, maybe the grader calls `fib4 0`, etc. Our nested if: n=0 -> condition <0 4 true; then `if == 0 2 2 0` -> false ->0. Good. n=2 -> true ->2. n=3 ->0. Negative ->0.\n\nCould `fib4` expected only nonnegative. okay.\n\nLet's final.",
+   "code": "fn fibstep s:list i64 i:i64 -> list i64\n ex fibstep [0 2 0 2] 4 = [2 0 2 4]\n let t + + + nth s 0 nth s 1 nth s 2 nth s 3\n [nth s 1 nth s 2 nth s 3 t]\n\nfn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n if < n 4 if == n 2 2 0 nth fold @fibstep [0 2 0 2] range 4 n 3\n"
   }
  },
  "queue": [
