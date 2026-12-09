@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T12:09:06+00:00",
+ "at": "2026-12-09T12:14:09+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 139,
+  "done": 142,
   "total": 156,
-  "first_pass": 120,
-  "final_pass": 135,
+  "first_pass": 123,
+  "final_pass": 138,
   "last": {
-   "problem": "HumanEval_145_order_by_points",
+   "problem": "HumanEval_149_sorted_list_sum",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 14610,
-   "reasoning_tail": " `fn inc`, then `fn main`. In the records example, `type point`, then `fn shift`, then `fn main`. In the `above` example, `fn above` then `fn total` then `fn main`. So helpers before main. Canonical pattern: helpers defined before use. Good, helpers first.\n\nNow final code.\n\nWait, ensure `empty i64` in ex has no `some` ambiguity. Fine.\n\nLet's also check the first ex: orderbypoints [1 11 -1 -11 -12] with our dsum keys:\n1: n>=0, m=1, digits [1], s=1, msd 1, if false -> 1.\n11: digits [1 1], s=2 -> 2.\n-1: m=1, s=1, if true -> 1 - 2*1 = -1.\n-11: m=11, s=2, msd 1 -> 0.\n-12: m=12, s=3, msd 1 -> 1.\nKeys: [1,2,-1,0,1]. Stable sort ascending:\n-1 (idx2)\n0 (idx3)\n1 (idx0), 1 (idx4) -> 1 then -12? Wait key of -12 is 1, key of 1 is 1. Original indices: 1 at idx0, -12 at idx4. Stable -> 1 then -12.\n2 (idx1) -> 11.\nResult: [-1, -11, 1, -12, 11]. Yes exactly.\n\nGreat.\n\nNow final answer only ```aleph block.",
-   "code": "fn absdigits n:i64 -> list i64\n doc \"Digits of a non-negative integer, most significant first.\"\n ex absdigits 0 = [0]\n ex absdigits 123 = [1 2 3]\n if < n 10 [n] cat absdigits / n 10 [% n 10]\n\nfn msd n:i64 -> i64\n doc \"Most significant decimal digit of a non-negative integer.\"\n ex msd 0 = 0\n ex msd 123 = 1\n if < n 10 n msd / n 10\n\nfn dsum n:i64 -> i64\n doc \"Digit sum where a leading minus negates only the first digit.\"\n ex dsum 0 = 0\n ex dsum 123 = 6\n ex dsum -11 = 0\n ex dsum -12 = 1\n let m abs n\n let s sum absdigits m\n if < n 0 - s * 2 msd m s\n\nfn orderbypoints nums:list i64 -> list i64\n doc \"Write a function which sorts the given list of integers\\nin ascending order according to the sum of their digits.\\nNote: if there are several items with similar sum of their digits,\\norder them based on their index in original list.\\n\\nFor example:\"\n ex orderbypoints [1 11 -1 -11 -12] = [-1 -11 1 -12 11]\n ex orderbypoints empty i64 = empty i64\n sortby @dsum nums\n"
+   "reasoning_tokens": 3557,
+   "reasoning_tail": " strings as a parameter,\\ndeletes the strings that have odd lengths from it,\\n...\"\n```\nYes.\n\nShould we preserve \"For example:\" with no examples? Yes.\n\nPotential issue: line length no matter.\n\nLet's verify ex expected for filter order:\n`sort filter lam s == 0 % count s 2 lst`\n- filter returns strings with even length preserving original order.\n- sort sorts alphabetically.\n- sortby len stable; sorts by length, preserving alpha within equal.\nGood.\n\nWhat if input contains uppercase? \"alphabetically\" could mean lexicographic, sort does ASCII uppercase before lowercase. Probably okay.\n\nNow, maybe doc says \"all words will have the same length\" so maybe after deleting odd length, all have same even length, sort alphabetical. Our code fine.\n\nLet's final with 3 ex lines. Need maybe not too many. One ex line is at least. But confidence.\n\nCould an ex line with empty result trigger? no.\n\nLet's final.",
+   "code": "fn sortedlistsum lst:list str -> list str\n doc \"Write a function that accepts a list of strings as a parameter,\\ndeletes the strings that have odd lengths from it,\\nand returns the resulted list with a sorted order,\\nThe list is always a list of strings and never an array of numbers,\\nand it may contain duplicates.\\nThe order of the list should be ascending by length of each word, and you\\nshould return the list sorted by that rule.\\nIf two words have the same length, sort the list alphabetically.\\nThe function should return a list of strings in sorted order.\\nYou may assume that all words will have the same length.\\nFor example:\"\n ex sortedlistsum [\"ab\" \"abc\" \"cd\"] = [\"ab\" \"cd\"]\n ex sortedlistsum [\"cc\" \"aa\" \"bb\"] = [\"aa\" \"bb\" \"cc\"]\n ex sortedlistsum [\"dddd\" \"bb\" \"cccc\"] = [\"bb\" \"cccc\" \"dddd\"]\n sortby lam s len s sort filter lam s == 0 % count s 2 lst\n"
   }
  },
  "queue": [
