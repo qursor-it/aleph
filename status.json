@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:13:55+00:00",
+ "at": "2026-12-09T00:19:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 37,
+  "done": 43,
   "total": 156,
-  "first_pass": 31,
-  "final_pass": 35,
+  "first_pass": 37,
+  "final_pass": 41,
   "last": {
-   "problem": "HumanEval_39_prime_fib",
-   "first": "wrong",
-   "final": "wrong",
+   "problem": "HumanEval_45_triangle_area",
+   "first": "pass",
+   "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7263,
-   "reasoning_tail": " include a helper ex for `primecheck` with multiple cases to satisfy type inference? No.\n\nI can make `primecheck` ex `ex primecheck 13 3 = true` returns true because 3*3=9 >13 true. It doesn't test divisibility, but at least one. Could add `ex primecheck 9 3 = false`. But requirement at least one, adding more maybe no downside. But fewer ex means less chance of issue. Keep one. However maybe checker requires each ex line expected, and our primecheck ex with 13 3 = true is correct. Good.\n\nWould it be safer to have `ex primecheck 15 3 = false`, tests divisibility? Both fine. Maybe include both? Not necessary.\n\nOne more subtlety: `isprime` for n=2 returns true. `primecheck` is only called for odd n >=3. okay.\n\nCould `pfs` loop forever for n<=0? If n 0, it would search until overflow. But ex only positive. Task n positive. Fine. If user calls primefib 0, no. Not specified.\n\nNow final answer.",
-   "code": "fn primefib n:i64 -> i64\n doc \"primefib returns n-th number that is a Fibonacci number and it's also prime.\"\n ex primefib 1 = 2\n ex primefib 2 = 3\n ex primefib 3 = 5\n ex primefib 4 = 13\n ex primefib 5 = 89\n pfs 0 0 1 0 n\nfn pfs i:i64 a:i64 b:i64 found:i64 target:i64 -> i64\n ex pfs 0 0 1 0 1 = 2\n let isp isprime a\n let nf if isp + found 1 found\n if and isp == nf target a pfs + i 1 b + a b nf target\nfn isprime n:i64 -> bool\n ex isprime 13 = true\n ex isprime 8 = false\n if < n 2 false if == n 2 true if == % n 2 0 false primecheck n 3\nfn primecheck n:i64 d:i64 -> bool\n ex primecheck 13 3 = true\n if > * d d n true if == % n d 0 false primecheck n + d 2\n"
+   "reasoning_tokens": 493,
+   "reasoning_tail": "rse. Need produce `7.5`. Options: `/ tof * a h 2.0` maybe. Expression: `/` takes two args. First arg `tof * a h`; second `2.0`. Since ops prefix with fixed arity. `tof` unary consumes expression `* a h`. Then `/ <that> 2.0`. So `/ tof * a h 2.0`. Is `tof` keyword? builtin. Fine.\n\nDo we need helper? no. Body just expression. Could also `* tof a tof h` then /2. But `/ tof * a h 2.0` yields (float)(a*h)/2.0.\n\nNeed ensure float division allowed `/` numeric same. f64 / f64. Good.\n\nAnswer only code block. Keep exact header doc/ex. Need no ex helper. Complete.\n\nPotential issue integer overflow in a*h before conversion. Could convert first: `/ * tof a tof h 2.0` = tof(a)*tof(h)/2.0. This avoids i64 overflow and gives correct. But due arity, `* tof a tof h` = (* (tof a) (tof h)). `/ that 2.0`. Good. Use that.\n\nMaybe `tof a` then multiplication. Let's output.\n\nNeed one ```aleph block nothing else.",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / * tof a tof h 2.0\n"
   }
  },
  "queue": [
