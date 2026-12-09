@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T04:50:30+00:00",
+ "at": "2026-12-09T04:52:34+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 43,
+  "done": 44,
   "total": 156,
-  "first_pass": 43,
-  "final_pass": 43,
+  "first_pass": 44,
+  "final_pass": 44,
   "last": {
-   "problem": "HumanEval_45_triangle_area",
+   "problem": "HumanEval_46_fib4",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 413,
-   "reasoning_tail": "plied to `* a h`; `/` applied to that and 2.0. No parens. ` / tof * a h 2.0` parses as / (tof (* a h)) 2.0 likely. Need body E. Could simply:\n\nfn trianglearea a:i64 h:i64 -> f64\n doc ...\n ex ...\n / tof * a h 2.0\n\nNeed ensure no helper. Complete. But maybe multiplication could overflow i64 though test small. Alternative convert first: `* tof a tof h` then divide. ` / * tof a tof h 2.0` parses ambiguous? Arity: `/` needs 2 operands; first operand expression `* tof a tof h`? Actually `*` is binary, left operand `tof a`, right operand `tof h`, yes. Then `/ (that) 2.0`. Good. But `tof a` applies to a, then `* tof a tof h`: Could parse as * (tof a) (tof h). Since no parens and arity known, yes.\n\nSimplest ` / tof * a h 2.0`. But possible `tof` takes i64, `* a h` i64. Good.\n\nNeed answer one block and nothing else. Ensure doc and ex lines preserved exactly. Could include no helpers. Let's output.",
-   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n / tof * a h 2.0\n"
+   "reasoning_tokens": 5014,
+   "reasoning_tail": " can't add ex. Could write `fold lam s i fibstate ... fibstate 0 0 2 0 range 4 + n 1`, avoiding helper. But then no helper ex needed. Would this be simpler? Let's see:\n```\nfn fib4 n:i64 -> i64\n doc ...\n ex ...\n if < n 1 0 if < n 2 0 if < n 3 2 if < n 4 0 .d fold lam s i fibstate .b s .c s .d s + + + .a s .b s .c s .d s fibstate 0 0 2 0 range 4 + n 1\n```\nBut lambda body parsing: `lam s i fibstate ...` 2 binders per spec for fold. Body is `fibstate ...` constructor. However ambiguity: `lam s i fibstate .b s ...` parse binder names `s` and `i`, then expression. Fine. But inline lambda nested in fold, and field access after. It may be more complex. Helper with ex is more robust and satisfies \"each with at least one ex line\". Keep helper.\n\nNeed maybe cannot use `i` because `i` may be a builtin? Builtins list no `i`. Good.\n\nLet's ensure no `use` needed. no.\n\nNow final answer in one code block.",
+   "code": "type fibstate a:i64 b:i64 c:i64 d:i64\n\nfn step s:fibstate i:i64 -> fibstate\n ex step fibstate 0 0 2 0 4 = fibstate 0 2 0 2\n fibstate .b s .c s .d s + + + .a s .b s .c s .d s\n\nfn fib4 n:i64 -> i64\n doc \"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\\nfib4(0) -> 0\\nfib4(1) -> 0\\nfib4(2) -> 2\\nfib4(3) -> 0\\nfib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\\nPlease write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\"\n ex fib4 5 = 4\n ex fib4 6 = 8\n ex fib4 7 = 14\n if < n 1 0 if < n 2 0 if < n 3 2 if < n 4 0 .d fold @step fibstate 0 0 2 0 range 4 + n 1\n"
   }
  },
  "queue": [
