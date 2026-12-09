@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:03:36+00:00",
+ "at": "2026-12-09T00:08:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 26,
+  "done": 34,
   "total": 156,
-  "first_pass": 22,
-  "final_pass": 25,
+  "first_pass": 29,
+  "final_pass": 33,
   "last": {
-   "problem": "HumanEval_26_remove_duplicates",
+   "problem": "HumanEval_35_max_element",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1868,
-   "reasoning_tail": "da body might greedily include the final `numbers` as part of something? Let's simulate expression parsing with arity.\n\nExpression grammar likely: application by juxtaposition, each operator/builtin/fn has known arity; parse E as head then exactly n subexpressions. Head tokens: `filter` arity 2. First subexpr: `lam x <body>` where lam body is an expression? Actually lam itself is a syntactic construct: `lam` binders then E. The body E is parsed by expression parser. It starts with `==` arity 2. First operand `1`. Second operand starts `len`, arity 1, operand `filter` arity 2: first `lam y <body>`, body `== x y`; second `numbers`. Then len done. `==` done. Lambda done. Outer filter second arg `numbers`. Perfect. No ambiguity.\n\nBut note: inner lambda body `== x y`: `==` operands x and y. Fine.\n\nSo final.\n\nMaybe ensure `doc` line does not exceed? Not relevant.\n\nLet's answer with code block.",
-   "code": "fn removeduplicates numbers:list i64 -> list i64\n doc \"From a list of integers, remove all elements that occur more than once.\\nKeep order of elements left the same as in the input.\"\n ex removeduplicates [1 2 3 2 4] = [1 3 4]\n filter lam x == 1 len filter lam y == x y numbers numbers\n"
+   "reasoning_tokens": 612,
+   "reasoning_tail": "\nCould maybe use `sort` and at? `else at rev sort l 0 0` has negative issue none? `nth sort l - 1`? There is len and rev. Simpler fold.\n\nNeed add helper? not necessary. They ask add helper functions (each with at least one ex line) if any. none.\n\nNeed complete code includes header, doc, ex lines, body. Answer one aleph block nothing else.\n\nDouble-check canonical syntax: function lines body one leading space. ex line likely in body at top. The user gave lines no indentation? We should output as typical:\n\nfn maxelement l:list i64 -> i64\n doc \"...\"\n ex ...\n ex ...\n fold lam a x max a x nth l 0 l\n\nYes.\n\nNeed consider `max` builtin expects numeric and lambda binder inferred? Fine.\n\nPotential issue T005: binders may not reuse a param/local/fn/ctor/builtin name. `a`, `x` okay.\n\nCan we fold with nth l 0, then fold over l includes first again harmless.\n\nNeed preserve exact doc? Yes.\n\nLet's final.",
+   "code": "fn maxelement l:list i64 -> i64\n doc \"Return maximum element in the list.\"\n ex maxelement [1 2 3] = 3\n ex maxelement [5 3 -5 2 -3 3 9 0 123 1 -10] = 123\n fold lam a x max a x nth l 0 l\n"
   }
  },
  "queue": [
