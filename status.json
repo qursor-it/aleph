@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T01:19:11+00:00",
+ "at": "2026-12-09T01:26:16+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 90,
+  "done": 91,
   "total": 156,
   "first_pass": 74,
-  "final_pass": 86,
+  "final_pass": 87,
   "last": {
-   "problem": "HumanEval_93_encode",
-   "first": "pass",
+   "problem": "HumanEval_94_skjkasdkd",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 9151,
-   "reasoning_tail": "nclude blank lines. Fine.\n\nLet's maybe think about whether `else` is allowed in helper `shiftv` with `chr` optional. The type of `else chr + else ord c 0 2 \"\"`: `chr` returns `opt str`, default `\"\"` str. yes.\n\nCould there be an issue that `ord` and `chr` are not in v0.1? They are in builtins. yes.\n\nAlternative shiftv via `if == c \"a\" \"c\" ...` would be long but avoids optional. The optional approach is elegant and valid. Let's double-check `ord str->opt i64`. `chr i64->opt str`. Good. `else e d` works on opt/res. `else ord c 0` returns i64. `+` i64. `chr` opt str. `else` returns str. Good.\n\nPotential issue: `+` on i64 can overflow? Only small. Fine.\n\nPotential issue: `chr` returns `none` for invalid; for 99 valid. Good.\n\nPotential issue: If c is not letter, shiftv not called. But ex shiftv \"E\" and \"a\" only vowels. Good.\n\nNow, final answer only code block. Let's ensure no extra commentary.",
-   "code": "fn encode message:str -> str\n doc \"Write a function that takes a message, and encodes in such a\\nway that it swaps case of all letters, replaces all vowels in\\nthe message with the letter that appears 2 places ahead of that\\nvowel in the english alphabet.\\nAssume only letters.\\n\\nExamples:\"\n ex encode \"test\" = \"TGST\"\n ex encode \"This is a message\" = \"tHKS KS C MGSSCGG\"\n join map @encchar split message \"\" \"\"\n\nfn vowel c:str -> bool\n ex vowel \"a\" = true\n ex vowel \"E\" = true\n ex vowel \"t\" = false\n contains \"aeiouAEIOU\" c\n\nfn swapc c:str -> str\n ex swapc \"a\" = \"A\"\n ex swapc \"T\" = \"t\"\n ex swapc \" \" = \" \"\n if == c lower c upper c lower c\n\nfn shiftv c:str -> str\n ex shiftv \"a\" = \"c\"\n ex shiftv \"E\" = \"G\"\n else chr + else ord c 0 2 \"\"\n\nfn encchar c:str -> str\n ex encchar \"a\" = \"C\"\n ex encchar \"E\" = \"g\"\n ex encchar \"t\" = \"T\"\n ex encchar \" \" = \" \"\n if vowel c swapc shiftv c swapc c\n"
+   "rounds": 2,
+   "reasoning_tokens": 48930,
+   "reasoning_tail": "type `res i64 str`. So B=i64, T=str. Good. `else` first arg `res (list i64) str`, second `empty i64` type `list i64`. The `else` builtin signature is `opt T | res T U, E -> res T E`? Wait, spec says `else e d` 2 opt/res default T. For `res T E`, `else` returns T. So `else` on `res (list i64) str` with default `list i64` returns `list i64`. Good.\n\nNow, `sum` returns i64. Good.\n\nEverything checks out.\n\nLet's consider if the compiler requires a `doc` on helper functions? none.\n\nFinal code:\n\n```\nfn skjkasdkd lst:list i64 -> i64\n doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"\n ex skjkasdkd [...] = 10\n ...\n let p fold lam acc cur if > cur acc cur acc 0 filter lam cand and > cand 1 == len filter lam div == % cand div 0 range 2 cand 0 lst\n sum else mapr lam ch int ch split show p \"\" empty i64\n```\n\nI'll output that.",
+   "code": "fn skjkasdkd lst:list i64 -> i64\n doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"\n ex skjkasdkd [0 3 2 1 3 5 7 4 5 5 5 2 181 32 4 32 3 2 32 324 4 3] = 10\n ex skjkasdkd [1 0 1 8 2 4597 2 1 3 40 1 2 1 2 4 2 5 1] = 25\n ex skjkasdkd [1 3 1 32 5107 34 83278 109 163 23 2323 32 30 1 9 3] = 13\n ex skjkasdkd [0 724 32 71 99 32 6 0 5 91 83 0 5 6] = 11\n ex skjkasdkd [0 81 12 3 1 21] = 3\n ex skjkasdkd [0 8 1 2 1 7] = 7\n let p fold lam acc cur if > cur acc cur acc 0 filter lam cand and > cand 1 == len filter lam div == % cand div 0 range 2 cand 0 lst\n sum else mapr lam ch int ch split show p \"\" empty i64\n"
   }
  },
  "queue": [
