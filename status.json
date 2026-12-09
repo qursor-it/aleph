@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T20:36:27+00:00",
+ "at": "2026-12-09T20:41:56+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -67,7 +67,7 @@
    "exploration": null,
    "title": "Aleph autonomous compiler iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T20:09:43+00:00",
+   "updated": "2026-12-09T20:40:02+00:00",
    "thinking": "Progress at 20:09 (26 min): account-merge (done before, 2 rounds), bank-queue (1 round, passed), islands (5 rounds, failed). So ~13 min per failed session, ~5 min per pass. The arm is running well.\n\nLet me continue polling every ~25-30 min. I'll use sleeps of 1500-1800s. Next at ~20:39.\n\nActually let me think about timing: I started the session ~19:26 UTC; run launched 19:43. If the iteration cap is ~4h from 19:26, end ~23:26. Stop the runner at ~23:00-23:05 and wrap up. Poll at 20:39, 21:09, 21:39, 22:09, 22:39, 23:05.\n\nLet me also consider: is it better to not sleep long but do useful work? There's no other work; the task is the run. I'll poll.",
    "last_tool": "bash: sleep 1800; date -u; tail -4 .agent-tmp/t121-hard-aleph-resume.log; python3 - <<'EOF'\nimport json\nrows=[json.loads(l) for l in open(\"experiments/results/EXP-005-hard-deepseek-aleph.jsonl\")]\ns=[r for r in rows if r[\"event",
    "files_changed": 2
