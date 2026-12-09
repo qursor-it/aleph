@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T05:38:12+00:00",
+ "at": "2026-12-09T05:43:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 74,
+  "done": 81,
   "total": 156,
-  "first_pass": 69,
-  "final_pass": 73,
+  "first_pass": 76,
+  "final_pass": 80,
   "last": {
-   "problem": "HumanEval_77_iscube",
-   "first": "no-compile",
+   "problem": "HumanEval_84_solve",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 9870,
-   "reasoning_tail": "ere. Good catch. Use `cuble`.\n\nCould there be other underscore? none. So likely only that.\n\nBut maybe function name `cube_le` definitely invalid. Rename `cuble`. Check ex references. Update root call `cuble`.\n\nNeed consider if `root` helper name fine. Yes.\n\nAny other possible issue: `square` fine.\n\nLet's produce corrected complete code with cuble.\n\nLet's double-check all identifiers lowercase alnum:\niscube, a, isabs, neg, square, x, cuble, m, n, root, lo, hi, mid, r. All valid.\n\nNeed answer only aleph block.\n\nBut maybe there is another hidden issue: `doc` contains \"ingeger\" typo preserved, fine.\n\nLet's think if helper ex lines with `cuble` okay. Yes.\n\nPotential additional issue: `ex` lines in helpers are evaluated with globals only; they call `cuble`, square, root globals. Fine.\n\nPotential issue: `ex root 0 3 8 = 2` uses root which calls cuble and square; all globals. fine.\n\nLet's final.",
-   "code": "fn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n if < a -9223372036854775807 true if < a 0 isabs neg a isabs a\nfn square x:i64 -> i64\n ex square 0 = 0\n ex square 3 = 9\n * x x\nfn cuble m:i64 n:i64 -> bool\n ex cuble 0 0 = true\n ex cuble 2 8 = true\n ex cuble 2 7 = false\n ex cuble 3 27 = true\n if == m 0 true <= m / n square m\nfn root lo:i64 hi:i64 n:i64 -> i64\n ex root 0 3 8 = 2\n ex root 0 3 7 = 1\n ex root 0 4 27 = 3\n let mid / + lo hi 2\n if <= - hi lo 1 lo if cuble mid n root mid hi n root lo mid n\nfn isabs n:i64 -> bool\n ex isabs 0 = true\n ex isabs 1 = true\n ex isabs 8 = true\n ex isabs 9 = false\n ex isabs 180 = false\n let r root 0 2097152 n\n == * r square r n\n"
+   "rounds": 1,
+   "reasoning_tokens": 4550,
+   "reasoning_tail": "arse_expr for first arg. It sees `tobin`, arity 1, calls parse_expr for arg. Sees `/`, arity 2, parses n and 2. Returns `/ n 2`. `tobin` complete. First arg = `tobin / n 2`. Then cat calls parse_expr for second arg. Sees `show`, arity 1, parses `% n 2`. Complete. Good.\n\nNow, could `show % n 2` be parsed as `show` argument `% n 2`; yes.\n\nI think final is good.\n\nBut maybe there is a hidden expected output subtlety: \"total sum of its digits in binary\" Could also mean sum of binary digits? But examples confirm digit sum decimal -> binary. Let's verify 1000 binary digit sum would be 6 -> \"110\", not \"1\". So yes decimal digit sum then binary.\n\nLet's ensure example solve 150 = \"110\": digit sum 6 -> binary 110. solve 147 = digit sum 12 -> 1100. Good.\n\nNeed maybe handle N=0: output \"0\". We do.\n\nCould there be issue `show n` for n<2 at n=0 returns \"0\"; yes.\n\nNow final code only. Need no extra text.",
+   "code": "fn digitsum n:i64 -> i64\n ex digitsum 1000 = 1\n ex digitsum 150 = 6\n ex digitsum 147 = 12\n ex digitsum 0 = 0\n if < n 10 n + digitsum / n 10 % n 10\nfn tobin n:i64 -> str\n ex tobin 0 = \"0\"\n ex tobin 1 = \"1\"\n ex tobin 6 = \"110\"\n ex tobin 12 = \"1100\"\n if < n 2 show n cat tobin / n 2 show % n 2\nfn solve n:i64 -> str\n doc \"Given a positive integer N, return the total sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\n ex solve 1000 = \"1\"\n ex solve 150 = \"110\"\n ex solve 147 = \"1100\"\n tobin digitsum n\n"
   }
  },
  "queue": [
@@ -94,8 +94,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T05:08:18+00:00",
-   "thinking": " the runner continue to the timeout, then next session reports. But the instructions say after the task update files and commit. A partial run should be committed.\n\nI think the plan: keep polling until the runner exits (either completes or timeout at ~07:48), then finalize: verify log, compute no new full report (partial), commit partial log + PROGRESS + TASKS note. Inbox: probably skip (no numbers; but there is a progress count; AGENTS says write inbox after every task that produces numbers. Partial run has numbers (pass@1 so far)? The T-117 partial wrote an inbox when a decision was needed. For T-118, the inbox report was already written for rep 1. A partial rep 2 needs no decision. I could skip inbox; but maybe better to include a brief inbox note? The orchestrator reads PROGRESS anyway. Prior T-111 partial sessions didn't write inbox for partials presumably.\n\nLet me continue polling.",
+   "updated": "2026-12-09T05:38:26+00:00",
+   "thinking": "75 records at 05:38; started 04:11 → 87 min for 75 ≈ 1.16 min/session. Rate fluctuates. Projection: remaining 81 sessions ~1.6-2.5 h → completion between 07:15 and 08:10. The timeout at 07:48 might cut just before the end if slow. Continue.",
    "last_tool": "bash: cd <percorso> && sleep 1800; date -u; timeout 10 tail -2 .agent-tmp/t118-bare-aleph-r2.log; echo \"records: $(wc -l < experiments/results/EXP-005-bare-aleph-r2.jsonl)\"; (flock -n ex",
    "files_changed": 1
   }
