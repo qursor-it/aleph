@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T06:24:49+00:00",
+ "at": "2026-12-09T06:29:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 113,
+  "done": 119,
   "total": 156,
-  "first_pass": 104,
-  "final_pass": 109,
+  "first_pass": 109,
+  "final_pass": 115,
   "last": {
-   "problem": "HumanEval_117_select_words",
+   "problem": "HumanEval_123_get_odd_collatz",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4502,
-   "reasoning_tail": "rder irrelevant by spec. I think either. I lean helper after because the user asked complete function and helpers can follow. But maybe a grader extracts answer and checks they kept header first? Not likely. Use helper after to keep original header at top. But if canonical order expects declarations? The spec says top-level item order free. Good.\n\nNeed maybe helper name not \"consonants\" because in Codewars original solution common helper `consonants`? Fine.\n\nLet's also consider whether `split lower w \"\"` on a word with uppercase works. Yes.\n\nLet's think about `split` on empty string special: `split \"\" \"\" -> []`; but with word nonempty no issue. If word empty, returns [] and len 0.\n\nPotential issue `contains \"aeiou\" lower c` when c is \"A\" -> lower \"a\"; contains true; not false. Good.\n\nCould there be multi-byte? Input only letters and spaces, likely ASCII. Fine.\n\nNow final only code block.",
-   "code": "fn selectwords s:str n:i64 -> list str\n doc \"Given a string s and a natural number n, you have been tasked to implement\\na function that returns a list of all words from string s that contain exactly\\nn consonants, in order these words appear in the string s.\\nIf the string s is empty then the function should return an empty list.\\nNote: you may assume the input string contains only letters and spaces.\\nExamples:\"\n ex selectwords \"Mary had a little lamb\" 4 = [\"little\"]\n ex selectwords \"Mary had a little lamb\" 3 = [\"Mary\" \"lamb\"]\n ex selectwords \"simple white space\" 2 = empty str\n ex selectwords \"Hello world\" 4 = [\"world\"]\n ex selectwords \"Uncle sam\" 3 = [\"Uncle\"]\n if == s \"\" empty str filter lam w and not == w \"\" == consonants w n split s \" \"\n\nfn consonants w:str -> i64\n ex consonants \"Mary\" = 3\n len filter lam c not contains \"aeiou\" lower c split lower w \"\"\n"
+   "reasoning_tokens": 4919,
+   "reasoning_tail": "cond expression begins with `collatzodd` which consumes one argument, so all consumed. Good.\n\nOne subtlety: `if == n 1 [1] if ...` The parser may interpret first `if` condition as `== n 1`, then true branch as `[1]`, else branch as `if ...`. yes.\n\nPotential issue: The body final result must not be a guard clause if parsing as body? In getoddcollatz body `sort collatzodd n` okay.\n\nCould helper ex `ex collatzodd 5 = [5 1]` be in canonical order? The expected output for helper internal unsorted. Fine.\n\nShould we add another helper ex for even n? Not required. \n\nMaybe all helper functions each with at least one ex line. We have helper one with two ex.\n\nNeed maybe include no comments. Fine.\n\nLet's consider if Aleph requires `ex` for all functions including helper, yes. Provided.\n\nCould there be issue with `sort` needing `list T` where T primitive. i64 yes.\n\nLet's final with single code block.",
+   "code": "fn getoddcollatz n:i64 -> list i64\n doc \"Given a positive integer n, return a sorted list that has the odd numbers in collatz sequence.\\n\\nThe Collatz conjecture is a conjecture in mathematics that concerns a sequence defined\\nas follows: start with any positive integer n. Then each term is obtained from the\\nprevious term as follows: if the previous term is even, the next term is one half of\\nthe previous term. If the previous term is odd, the next term is 3 times the previous\\nterm plus 1. The conjecture is that no matter what value of n, the sequence will always reach 1.\\n\\nNote:\\n    1. Collatz(1) is [1].\\n    2. returned list sorted in increasing order.\\n\\nFor example:\\ngetoddcollatz(5) returns [1, 5] # The collatz sequence for 5 is [5, 16, 8, 4, 2, 1], so the odd numbers are only 1, and 5.\"\n ex getoddcollatz 5 = [1 5]\n sort collatzodd n\nfn collatzodd n:i64 -> list i64\n ex collatzodd 5 = [5 1]\n ex collatzodd 1 = [1]\n if == n 1 [1] if == % n 2 0 collatzodd / n 2 cat [n] collatzodd + * 3 n 1\n"
   }
  },
  "queue": [
