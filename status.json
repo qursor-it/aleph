@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T06:03:31+00:00",
+ "at": "2026-12-09T06:04:34+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 90,
+  "done": 91,
   "total": 156,
-  "first_pass": 84,
-  "final_pass": 88,
+  "first_pass": 85,
+  "final_pass": 89,
   "last": {
-   "problem": "HumanEval_93_encode",
+   "problem": "HumanEval_94_skjkasdkd",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 8676,
-   "reasoning_tail": "false. For c = \"1\", upper \"1\" = \"1\" true; lower \"1\" = \"1\" false -> false. Good. But what about c = \"\"? split never empty. fine.\n\nPotential issue `and` short-circuit but both are bool; okay.\n\nPotential issue variable `c` in `swapcase` conflicts with `codechar` global? T005 restriction \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" Does \"fn name\" scope global? If global functions include `codechar`, params c not. No conflict. Reusing param name `c` across different functions allowed. yes.\n\nNow final. Need maybe include code block only. The requested \"Answer with the complete code in one ```aleph block and nothing else.\" So final exactly block.\n\nLet's write with doc escaped. Ensure code lines use one leading space for body. Top-level no indentation. Helper bodies one space. Good.\n\nLet's ensure `fn encode message:str -> str` param syntax matches. Good.\n\nFinal answer.",
-   "code": "fn encode message:str -> str\n doc \"Write a function that takes a message, and encodes in such a\\nway that it swaps case of all letters, replaces all vowels in\\nthe message with the letter that appears 2 places ahead of that\\nvowel in the english alphabet.\\nAssume only letters.\\n\\nExamples:\"\n ex encode \"test\" = \"TGST\"\n ex encode \"This is a message\" = \"tHKS KS C MGSSCGG\"\n join map @codechar split message \"\" \"\"\n\nfn codechar c:str -> str\n ex codechar \"a\" = \"C\"\n ex codechar \"B\" = \"b\"\n shiftvow swapcase c\n\nfn swapcase c:str -> str\n ex swapcase \"a\" = \"A\"\n ex swapcase \"B\" = \"b\"\n if isupper c lower c if islower c upper c c\n\nfn isupper c:str -> bool\n ex isupper \"A\" = true\n ex isupper \"a\" = false\n and == c upper c != c lower c\n\nfn islower c:str -> bool\n ex islower \"a\" = true\n ex islower \"A\" = false\n and == c lower c != c upper c\n\nfn shiftvow c:str -> str\n ex shiftvow \"a\" = \"c\"\n ex shiftvow \"E\" = \"G\"\n ex shiftvow \"B\" = \"B\"\n let l lower c\n if contains \"aeiou\" l if isupper c upper shiftlow l shiftlow l c\n\nfn shiftlow c:str -> str\n ex shiftlow \"a\" = \"c\"\n ex shiftlow \"e\" = \"g\"\n ex shiftlow \"u\" = \"w\"\n if == c \"a\" \"c\" if == c \"e\" \"g\" if == c \"i\" \"k\" if == c \"o\" \"q\" if == c \"u\" \"w\" c\n"
+   "reasoning_tokens": 6756,
+   "reasoning_tail": "l, but safe version better. Need update ex still works.\n\nPotential overflow in `+ d 2` if n huge and d eventually near max? For n up to i64 max, sqrt ~3e9, +2 fine. Fine.\n\nNow digitsum: `% n 10` and `/ n 10` safe positive. `+` might be fine digits sum small.\n\nCould `digitsum` be called with n=0. good.\n\nNeed maybe use `if < n 2 false` etc. The early-return style means the final `primecheck n 3` is the result. Good.\n\nLet's verify body format: Each line starts with one space indent after fn header. In final markdown, ensure one space, not tabs. Need exactly one space. I'll produce.\n\nNeed no comments.\n\nOne more consideration: `doc` line says `doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"`. The original user displays actual line with `\\n` escape? yes. We'll reproduce.\n\nNeed maybe final block only. Let's answer.",
+   "code": "fn skjkasdkd lst:list i64 -> i64\n doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"\n ex skjkasdkd [0 3 2 1 3 5 7 4 5 5 5 2 181 32 4 32 3 2 32 324 4 3] = 10\n ex skjkasdkd [1 0 1 8 2 4597 2 1 3 40 1 2 1 2 4 2 5 1] = 25\n ex skjkasdkd [1 3 1 32 5107 34 83278 109 163 23 2323 32 30 1 9 3] = 13\n ex skjkasdkd [0 724 32 71 99 32 6 0 5 91 83 0 5 6] = 11\n ex skjkasdkd [0 81 12 3 1 21] = 3\n ex skjkasdkd [0 8 1 2 1 7] = 7\n digitsum fold lam a x if and isprime x > x a x a 0 lst\n\nfn isprime n:i64 -> bool\n ex isprime 1 = false\n ex isprime 2 = true\n ex isprime 13 = true\n ex isprime 15 = false\n if < n 2 false\n if == n 2 true\n if == % n 2 0 false\n primecheck n 3\n\nfn primecheck n:i64 d:i64 -> bool\n ex primecheck 9 3 = false\n ex primecheck 11 3 = true\n if > d / n d true\n if == % n d 0 false\n primecheck n + d 2\n\nfn digitsum n:i64 -> i64\n ex digitsum 0 = 0\n ex digitsum 123 = 6\n if < n 10 n + % n 10 digitsum / n 10\n"
   }
  },
  "queue": [
