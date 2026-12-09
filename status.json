@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T06:39:01+00:00",
+ "at": "2026-12-09T06:42:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 127,
+  "done": 129,
   "total": 156,
-  "first_pass": 117,
-  "final_pass": 123,
+  "first_pass": 118,
+  "final_pass": 124,
   "last": {
-   "problem": "HumanEval_132_is_nested",
-   "first": "pass",
-   "final": "pass",
+   "problem": "HumanEval_134_check_if_last_char_is_a_letter",
+   "first": "wrong",
+   "final": "wrong",
    "rounds": 1,
-   "reasoning_tokens": 7832,
-   "reasoning_tail": "s. Need ensure each helper has at least one ex line; we have 7.\n\nPotential risk: `@step` closure references helper defined before; ex hermetic. Fine.\n\nPotential risk: `let chars split string \"\"` variable named `chars`, but `chars` is not a builtin. Good.\n\nPotential risk: `string` parameter maybe reserved? Keywords list does not include string. Good.\n\nCould the checker require T005 no local `chars` same as fn? no.\n\nOne concern: In Aleph, `fold` body function signature `(B,A->B)` maybe function values only map/filter/mapr/sortby/fold/map2. @step okay.\n\nOne concern: Is `if` usable in helper with condition `== ch \"]\"` after first `if` false branch? The `ch` is str; yes.\n\nOne concern: The spec says `+ - * / %` 2 same numeric, `%` i64. `+ state 1` okay.\n\nLet's maybe consider an alternative no helper using regex? Not available. Helper good.\n\nNeed no use. Good.\n\nLet's final with code block only.",
-   "code": "fn step state:i64 ch:str -> i64\n ex step 0 \"[\" = 1\n ex step 1 \"[\" = 2\n ex step 2 \"[\" = 2\n ex step 2 \"]\" = 3\n ex step 3 \"]\" = 4\n ex step 0 \"]\" = 0\n ex step 1 \"]\" = 1\n if == ch \"[\" if < state 2 + state 1 state if == ch \"]\" if == state 2 3 if == state 3 4 state state\nfn isnested string:str -> bool\n doc \"Create a function that takes a string as input which contains only square brackets.\\nThe function should return True if and only if there is a valid subsequence of brackets\\nwhere at least one bracket in the subsequence is nested.\"\n ex isnested \"[[]]\" = true\n ex isnested \"[]]]]]]][[[[[]\" = false\n ex isnested \"[][]\" = false\n ex isnested \"[]\" = false\n ex isnested \"[[][]]\" = true\n ex isnested \"[[]][[\" = true\n let chars split string \"\"\n == fold @step 0 chars 4\n"
+   "reasoning_tokens": 10512,
+   "reasoning_tail": "example files show `fn demo` then `fn main`. Order as written. Canonical order might sort by name? ADR-0003 says canonical text; we don't know if it reorders items. The examples put `fn inc` before `fn main`, `fn fib` before `fn main`, etc. Alphabetical? inc < main, fib < main. Not conclusive. Our `checkiflastcharisaletter` < `isalpha` alphabetically, so main first then helper is alphabetical anyway. Good.\n\nWait, \"checkiflastcharisaletter\" vs \"isalpha\": c < i, so check... first is alphabetical. Good.\n\nNow, is there a required blank line between items? Examples show none. Fine.\n\nAlso, does `doc` need to be exactly `doc \"...\"`? Yes.\n\nLet me finalize the answer.\n\nActually one more thought: The doc string says \"returns True\" with capital T; that's just prose.\n\nAlso the helper's ex lines: `ex isalpha \"Z\" = true`. ord \"Z\" = 90, between 65 and 90 -> true. Good.\n\nI'll output only the code block.",
+   "code": "fn checkiflastcharisaletter txt:str -> bool\n doc \"Create a function that returns True if the last character\\nof a given string is an alphabetical character and is not\\na part of a word, and False otherwise.\\nNote: \\\"word\\\" is a group of characters separated by space.\\n\\nExamples:\"\n ex checkiflastcharisaletter \"apple pie\" = false\n ex checkiflastcharisaletter \"apple pi e\" = true\n ex checkiflastcharisaletter \"apple pi e \" = false\n ex checkiflastcharisaletter \"\" = false\n let chars split txt \"\"\n let idx - len chars 1\n let lc else at chars idx \"\"\n let prev else at chars - idx 1 \"\"\n and isalpha lc == prev \" \"\nfn isalpha c:str -> bool\n ex isalpha \"a\" = true\n ex isalpha \"Z\" = true\n ex isalpha \"1\" = false\n let o else ord c 0\n or and >= o 97 <= o 122 and >= o 65 <= o 90\n"
   }
  },
  "queue": [
