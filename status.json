@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T01:34:29+00:00",
+ "at": "2026-12-09T01:36:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 92,
+  "done": 94,
   "total": 156,
-  "first_pass": 74,
-  "final_pass": 87,
+  "first_pass": 75,
+  "final_pass": 89,
   "last": {
-   "problem": "HumanEval_95_check_dict_case",
-   "first": "wrong",
-   "final": "wrong",
+   "problem": "HumanEval_97_multiply",
+   "first": "pass",
+   "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1934,
-   "reasoning_tail": "string. Keep.\n\nOne issue: In expression `or alllower keys dictx allupper keys dictx`, how does parser know `alllower keys dictx` consumes `keys dictx` not `keys dictx allupper`? `keys` builtin arity 1 so consumes dictx. alllower arity 1 consumes keys dictx. Fine.\n\nPotential issue no parentheses, `if` parses condition then then else by arity based. `if` 3. Condition `== size dictx 0` bool; then `false`; else `or ...`. Good.\n\nDo we need helper ex line at least one, yes two.\n\nCould use `eq`? no.\n\nNeed perhaps all keys lower case test \"a\" \"b\" works. Uppercase \"A\" \"B\" works. Mixed false. Non-letter keys e.g. \"12345\": upper == same and lower == same so true if all. For dictionary with \"STATE\",\"ZIP\": both all uppercase true. Mixed \"Name\",\"Age\",\"City\" -> alllower? Name != name false; allupper? Name != NAME false. false. Empty -> false. Good.\n\nLet's final code. Ensure no extra text outside block.",
-   "code": "fn checkdictcase dictx:dict str str -> bool\n doc \"Given a dictionary, return True if all keys are strings in lower\\ncase or all keys are strings in upper case, else return False.\\nThe function should return False is the given dictionary is empty.\\nExamples:\"\n ex checkdictcase put put dict str str \"a\" \"apple\" \"b\" \"banana\" = true\n ex checkdictcase put put put dict str str \"a\" \"apple\" \"A\" \"banana\" \"B\" \"banana\" = false\n ex checkdictcase put put put dict str str \"Name\" \"John\" \"Age\" \"36\" \"City\" \"Houston\" = false\n ex checkdictcase put put dict str str \"STATE\" \"NC\" \"ZIP\" \"12345\" = true\n if == size dictx 0 false or alllower keys dictx allupper keys dictx\n\nfn alllower ks:list str -> bool\n ex alllower [\"a\" \"b\"] = true\n ex alllower [\"a\" \"B\"] = false\n fold lam a k and a == lower k k true ks\n\nfn allupper ks:list str -> bool\n ex allupper [\"A\" \"B\"] = true\n ex allupper [\"A\" \"b\"] = false\n fold lam a k and a == upper k k true ks\n"
+   "reasoning_tokens": 249,
+   "reasoning_tail": "We need answer code only in aleph block. Need implement multiply unit digits. Need helpers with at least one ex each if used. Need be careful language semantics, no parens, arity. Unit digit of a and b: can use % 10. For negative, -15 % 10? Semantics unknown; likely Rust remainder negative -> -5. Unit digit product should 20 from 4*5. Need abs of remainders. Could use if < x 0 neg x x. Function helper `ud n:i64 -> i64` with ex. `%` i64. Define:\n\nfn ud n:i64 -> i64\n ex ud 148 = 8\n ex ud -15 = 5\n let r % n 10\n if < r 0 neg r r\n\nfn multiply a:i64 b:i64 -> i64\n doc ...\n ex ...\n * ud a ud b\n\nNeed ensure `let` body allowed and order. Yes.\n\nPotential issue calling `ud a ud b` arity parse: `* ud a ud b` parsed as `* (ud a) (ud b)`, builtins/arity known. Fine.\n\nNeed no comments. Answer only block.",
+   "code": "fn ud n:i64 -> i64\n ex ud 148 = 8\n ex ud -15 = 5\n let r % n 10\n if < r 0 neg r r\n\nfn multiply a:i64 b:i64 -> i64\n doc \"Complete the function that takes two integers and returns\\nthe product of their unit digits.\\nAssume the input is always valid.\\nExamples:\"\n ex multiply 148 412 = 16\n ex multiply 19 28 = 72\n ex multiply 2020 1851 = 0\n ex multiply 14 -15 = 20\n * ud a ud b\n"
   }
  },
  "queue": [
