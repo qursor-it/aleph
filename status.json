@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T20:05:24+00:00",
+ "at": "2026-12-09T20:10:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -67,9 +67,9 @@
    "exploration": null,
    "title": "Aleph autonomous compiler iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T19:44:15+00:00",
-   "thinking": " ~20 min, then check progress. Meanwhile, let me verify the log lock/rows.\n\nActually, let me think about how long to let it run. Start 19:43 UTC. If iteration budget ~4h, end ~23:40. I'll stop the runner at ~23:10 UTC (3h27) to leave 30 min for wrap-up. That's ~5.5h? No: 23:10 - 19:43 = 3h27. Good. The runner's timeout 13000 = 3h37 -> would end 23:20. I can just let the timeout bound it and check at 23:20, then commit by 23:40. That leaves 20 min. Slightly tight but okay. Alternatively kill at 23:00. Let me plan to kill at 23:05 (3h22 after start), then wrap up. I'll poll every ~25-30 min.\n\nWhile waiting, I could draft the TASKS.md note and PROGRESS entry text, but the final numbers come later. Let me wait.\n\nOne more thing: the Python arm might be worth starting after the Aleph arm within this same session? No, total time too long. One run at a time. Leave it.\n\nLet me poll in 25 minutes.",
-   "last_tool": "bash: sleep 1500; date -u; tail -5 .agent-tmp/t121-hard-aleph-resume.log; python3 - <<'EOF'\nimport json\nrows=[json.loads(l) for l in open(\"experiments/results/EXP-005-hard-deepseek-aleph.jsonl\")]\ns=[r for r in rows if r[\"event",
+   "updated": "2026-12-09T20:09:43+00:00",
+   "thinking": "Progress at 20:09 (26 min): account-merge (done before, 2 rounds), bank-queue (1 round, passed), islands (5 rounds, failed). So ~13 min per failed session, ~5 min per pass. The arm is running well.\n\nLet me continue polling every ~25-30 min. I'll use sleeps of 1500-1800s. Next at ~20:39.\n\nActually let me think about timing: I started the session ~19:26 UTC; run launched 19:43. If the iteration cap is ~4h from 19:26, end ~23:26. Stop the runner at ~23:00-23:05 and wrap up. Poll at 20:39, 21:09, 21:39, 22:09, 22:39, 23:05.\n\nLet me also consider: is it better to not sleep long but do useful work? There's no other work; the task is the run. I'll poll.",
+   "last_tool": "bash: sleep 1800; date -u; tail -4 .agent-tmp/t121-hard-aleph-resume.log; python3 - <<'EOF'\nimport json\nrows=[json.loads(l) for l in open(\"experiments/results/EXP-005-hard-deepseek-aleph.jsonl\")]\ns=[r for r in rows if r[\"event",
    "files_changed": 2
   }
  ]
