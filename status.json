@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T05:49:25+00:00",
+ "at": "2026-12-09T06:01:29+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 88,
+  "done": 89,
   "total": 156,
   "first_pass": 83,
   "final_pass": 87,
   "last": {
-   "problem": "HumanEval_91_is_bored",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 5239,
-   "reasoning_tail": "ody `+ a x`, then fold args 0 and list. So yes.\n\nNow maybe `if` with condition `or == c \"?\" == c \"!\"` could be parsed as `or (== c \"?\") (== c \"!\")`. The operator syntax prefix? Examples `ex and true false = false`, `if < n 2 n + fib - n 1 fib - n 2`. So `or` arity 2. Good.\n\nOne more subtlety: `\"?\"` is a string, and `c` is char string. `==` primitive str. Good.\n\nCould we avoid helper `norm` with `doc`? Not required.\n\nLet's think if `firstis` should use `has`? no.\n\nIf `fields` returns empty list for empty string, else at ... fine. If `fields` for \" \" returns [] maybe. trim first.\n\nPotential issue: `trim` removes spaces only? Suppose segment contains newline; fields would handle. first word fine even without trim. We trim anyway.\n\nNow, if `norm` changes `!`/`?` inside words? e.g., \"Hi!\" delimiter intended. Good. There are no string literals. Fine.\n\nLet's produce final. Ensure no extra text.",
-   "code": "fn norm s:str -> str\n ex norm \"I am? You!\" = \"I am. You.\"\n join map lam c if or == c \"?\" == c \"!\" \".\" c split s \"\" \"\"\n\nfn firstis s:str -> bool\n ex firstis \"I am\" = true\n ex firstis \"It is\" = false\n ex firstis \"  I\" = true\n == else at fields trim s 0 \"\" \"I\"\n\nfn isbored s:str -> i64\n doc \"You'll be given a string of words, and your task is to count the number\\nof boredoms. A boredom is a sentence that starts with the word \\\"I\\\".\\nSentences are delimited by '.', '?' or '!'.\\n\\nFor example:\"\n ex isbored \"Hello world\" = 0\n ex isbored \"The sky is blue. The sun is shining. I love this weather\" = 1\n sum map lam p if firstis p 1 0 split norm s \".\"\n"
+   "problem": "HumanEval_92_any_int",
+   "first": "wrong",
+   "final": "wrong",
+   "rounds": 5,
+   "reasoning_tokens": 59668,
+   "reasoning_tail": "nt \"\" -1 -> -1; nx false; ox false; len px 1 -> true. Good.\nIf `show` for 3.6 is \"3.6\": px [\"3\",\"6\"], fx \"6\", vx 6, nx false, ox false, len 2 -> `== 6 0` false. Good.\nIf `show` for 0.1 is \"0.1\": vx 1 false.\nIf `show` for 0.0 is \"0.0\": vx 0 true.\nIf `show` for 1e20 is \"1e20\": nx false, ox true -> true.\nIf `show` for 1e-7 is \"1e-7\": nx true -> false.\nAll good.\n\nLet's maybe avoid computing `vx` for e cases? Harmless.\n\nThis is likely to compile with a more complete set of demonstrated builtins. Let's final.\n\nBut wait, the second submitted code used `repeat` and `count`, which are in the spec but not examples. The third used `ends`, not examples. The first helper same. The new uses `int`, which is in the `total` example. Good. `split`, `at`, `else`, `contains`, `len`, `show` all demonstrated. This minimizes risk.\n\nOne more: `int` in the example is used as `okor int t t`, so yes.\n\nLet's final.",
+   "code": "fn anyint x:f64 y:f64 z:f64 -> bool\n doc \"Create a function that takes 3 numbers.\\nReturns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\\nReturns false in any other cases.\\n\\nExamples\"\n ex anyint 5.0 2.0 7.0 = true\n ex anyint 3.0 2.0 2.0 = false\n ex anyint 3.0 -2.0 1.0 = true\n ex anyint 3.6 -2.2 2.0 = false\n let sx show x\n let px split sx \".\"\n let fx else at px 1 \"\"\n let vx else int fx -1\n let nx contains sx \"e-\"\n let ox contains sx \"e\"\n let ix if nx false if ox true if == len px 1 true == vx 0\n let sy show y\n let py split sy \".\"\n let fy else at py 1 \"\"\n let vy else int fy -1\n let ny contains sy \"e-\"\n let oy contains sy \"e\"\n let iy if ny false if oy true if == len py 1 true == vy 0\n let sz show z\n let pz split sz \".\"\n let fz else at pz 1 \"\"\n let vz else int fz -1\n let nz contains sz \"e-\"\n let oz contains sz \"e\"\n let iz if nz false if oz true if == len pz 1 true == vz 0\n or and ix and iy iz or == x + y z or == y + x z == z + x y\n"
   }
  },
  "queue": [
