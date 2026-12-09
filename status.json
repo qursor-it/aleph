@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T06:01:29+00:00",
+ "at": "2026-12-09T06:03:31+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 89,
+  "done": 90,
   "total": 156,
-  "first_pass": 83,
-  "final_pass": 87,
+  "first_pass": 84,
+  "final_pass": 88,
   "last": {
-   "problem": "HumanEval_92_any_int",
-   "first": "wrong",
-   "final": "wrong",
-   "rounds": 5,
-   "reasoning_tokens": 59668,
-   "reasoning_tail": "nt \"\" -1 -> -1; nx false; ox false; len px 1 -> true. Good.\nIf `show` for 3.6 is \"3.6\": px [\"3\",\"6\"], fx \"6\", vx 6, nx false, ox false, len 2 -> `== 6 0` false. Good.\nIf `show` for 0.1 is \"0.1\": vx 1 false.\nIf `show` for 0.0 is \"0.0\": vx 0 true.\nIf `show` for 1e20 is \"1e20\": nx false, ox true -> true.\nIf `show` for 1e-7 is \"1e-7\": nx true -> false.\nAll good.\n\nLet's maybe avoid computing `vx` for e cases? Harmless.\n\nThis is likely to compile with a more complete set of demonstrated builtins. Let's final.\n\nBut wait, the second submitted code used `repeat` and `count`, which are in the spec but not examples. The third used `ends`, not examples. The first helper same. The new uses `int`, which is in the `total` example. Good. `split`, `at`, `else`, `contains`, `len`, `show` all demonstrated. This minimizes risk.\n\nOne more: `int` in the example is used as `okor int t t`, so yes.\n\nLet's final.",
-   "code": "fn anyint x:f64 y:f64 z:f64 -> bool\n doc \"Create a function that takes 3 numbers.\\nReturns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\\nReturns false in any other cases.\\n\\nExamples\"\n ex anyint 5.0 2.0 7.0 = true\n ex anyint 3.0 2.0 2.0 = false\n ex anyint 3.0 -2.0 1.0 = true\n ex anyint 3.6 -2.2 2.0 = false\n let sx show x\n let px split sx \".\"\n let fx else at px 1 \"\"\n let vx else int fx -1\n let nx contains sx \"e-\"\n let ox contains sx \"e\"\n let ix if nx false if ox true if == len px 1 true == vx 0\n let sy show y\n let py split sy \".\"\n let fy else at py 1 \"\"\n let vy else int fy -1\n let ny contains sy \"e-\"\n let oy contains sy \"e\"\n let iy if ny false if oy true if == len py 1 true == vy 0\n let sz show z\n let pz split sz \".\"\n let fz else at pz 1 \"\"\n let vz else int fz -1\n let nz contains sz \"e-\"\n let oz contains sz \"e\"\n let iz if nz false if oz true if == len pz 1 true == vz 0\n or and ix and iy iz or == x + y z or == y + x z == z + x y\n"
+   "problem": "HumanEval_93_encode",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 8676,
+   "reasoning_tail": "false. For c = \"1\", upper \"1\" = \"1\" true; lower \"1\" = \"1\" false -> false. Good. But what about c = \"\"? split never empty. fine.\n\nPotential issue `and` short-circuit but both are bool; okay.\n\nPotential issue variable `c` in `swapcase` conflicts with `codechar` global? T005 restriction \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" Does \"fn name\" scope global? If global functions include `codechar`, params c not. No conflict. Reusing param name `c` across different functions allowed. yes.\n\nNow final. Need maybe include code block only. The requested \"Answer with the complete code in one ```aleph block and nothing else.\" So final exactly block.\n\nLet's write with doc escaped. Ensure code lines use one leading space for body. Top-level no indentation. Helper bodies one space. Good.\n\nLet's ensure `fn encode message:str -> str` param syntax matches. Good.\n\nFinal answer.",
+   "code": "fn encode message:str -> str\n doc \"Write a function that takes a message, and encodes in such a\\nway that it swaps case of all letters, replaces all vowels in\\nthe message with the letter that appears 2 places ahead of that\\nvowel in the english alphabet.\\nAssume only letters.\\n\\nExamples:\"\n ex encode \"test\" = \"TGST\"\n ex encode \"This is a message\" = \"tHKS KS C MGSSCGG\"\n join map @codechar split message \"\" \"\"\n\nfn codechar c:str -> str\n ex codechar \"a\" = \"C\"\n ex codechar \"B\" = \"b\"\n shiftvow swapcase c\n\nfn swapcase c:str -> str\n ex swapcase \"a\" = \"A\"\n ex swapcase \"B\" = \"b\"\n if isupper c lower c if islower c upper c c\n\nfn isupper c:str -> bool\n ex isupper \"A\" = true\n ex isupper \"a\" = false\n and == c upper c != c lower c\n\nfn islower c:str -> bool\n ex islower \"a\" = true\n ex islower \"A\" = false\n and == c lower c != c upper c\n\nfn shiftvow c:str -> str\n ex shiftvow \"a\" = \"c\"\n ex shiftvow \"E\" = \"G\"\n ex shiftvow \"B\" = \"B\"\n let l lower c\n if contains \"aeiou\" l if isupper c upper shiftlow l shiftlow l c\n\nfn shiftlow c:str -> str\n ex shiftlow \"a\" = \"c\"\n ex shiftlow \"e\" = \"g\"\n ex shiftlow \"u\" = \"w\"\n if == c \"a\" \"c\" if == c \"e\" \"g\" if == c \"i\" \"k\" if == c \"o\" \"q\" if == c \"u\" \"w\" c\n"
   }
  },
  "queue": [
