@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T09:36:45+00:00",
+ "at": "2026-12-09T09:41:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 62,
+  "done": 66,
   "total": 156,
-  "first_pass": 55,
-  "final_pass": 61,
+  "first_pass": 59,
+  "final_pass": 65,
   "last": {
-   "problem": "HumanEval_65_circular_shift",
+   "problem": "HumanEval_69_search",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6248,
-   "reasoning_tail": "'s produce.\n\nBut wait: \"add the body and any helper functions (each with at least one ex line)\". No helpers. Fine.\n\nOne concern: In Aleph, `let` inferred and types. `let s show x` -> str. `let cs split s \"\"` -> list str. `let n len cs` -> i64. `if` returns str. Fine.\n\nPotential canonical source formatting: F001 warnings if not canonical, but answer need check-clean presumably. `aleph fmt` canonical. Are our lines canonical? Need determine canonical format ADR-0003 not fully. Given examples use one space before body lines. Our `if` line one space. But nested expression line length no issue. Canonical maybe line breaks? We don't have exact canonical rules, but likely exactly as examples. The body statements each one line. Fine.\n\nCould an `if` expression that is result be written as one line. Yes.\n\nLet's ensure `join rev cs \"\"` has empty string. In Aleph string empty `\"\"`. Good.\n\nNow final.",
-   "code": "fn circularshift x:i64 shift:i64 -> str\n doc \"Circular shift the digits of the integer x, shift the digits right by shift\\nand return the result as a string.\\nIf shift > number of digits, return digits reversed.\"\n ex circularshift 12 1 = \"21\"\n ex circularshift 12 2 = \"12\"\n let s show x\n let cs split s \"\"\n let n len cs\n if > shift n join rev cs \"\" join cat slice cs - n shift n slice cs 0 - n shift \"\"\n"
+   "reasoning_tokens": 11160,
+   "reasoning_tail": "ine breaks. We'll copy.\n\nOne concern: The function `scan` ex line references `scan` before its body; okay.\n\nAnother concern: Could the parser treat `fn scan` after `search` as part of search body because search's final expression line is `scan ys 1 v0 1 -1` and then next line `fn scan...` at col 0, so item starts. Good.\n\nNow, maybe the canonical body requires `let`/`do`/`if` statements before result, and our `let x` then final if is okay. The final if is result. Good.\n\nLet's maybe add a doc to helper? Not required. \"each with at least one ex line\" only.\n\nNow, let's consider an alternative that avoids `let x` in scan maybe no matter. Fine.\n\nPotential issue with `if` expression and recursion: The final if's else branch includes `scan` calls. Good.\n\nNow, will `clippy` etc not relevant.\n\nLet's ensure no non-ASCII characters in code except doc? The doc has only ASCII. Good.\n\nNow final answer.",
+   "code": "fn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n let ys sort lst\n let v0 else at ys 0 0\n scan ys 1 v0 1 -1\n\nfn scan xs:list i64 i:i64 v:i64 c:i64 b:i64 -> i64\n ex scan [1 1 2 2 2] 1 1 1 -1 = 2\n let x else at xs i 0\n if >= i len xs if >= c v max b v b if == x v scan xs + i 1 v + c 1 b scan xs + i 1 x 1 if >= c v max b v b\n"
   }
  },
  "queue": [
