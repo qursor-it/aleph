@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T06:57:22+00:00",
+ "at": "2026-12-09T07:02:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 143,
+  "done": 145,
   "total": 156,
-  "first_pass": 130,
-  "final_pass": 137,
+  "first_pass": 132,
+  "final_pass": 139,
   "last": {
-   "problem": "HumanEval_150_x_or_y",
+   "problem": "HumanEval_152_compare",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1131,
-   "reasoning_tail": " order maybe functions? Top-level order free. But canonical order maybe docs attached? Let's produce:\n\nfn primefrom n:i64 d:i64 -> bool\n ex primefrom 7 2 = true\n ex primefrom 15 2 = false\n if > * d d n true if == % n d 0 false primefrom n + d 1\n\nfn prime n:i64 -> bool\n ex prime 7 = true\n ex prime 15 = false\n ex prime 1 = false\n if < n 2 false primefrom n 2\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"...\"\n ex ...\n if prime n x y\n\nCheck syntax for nested `if`: `if c a b`, where b is `primefrom...` yes. `if > * d d n true if == % n d 0 false primefrom n + d 1` parses as if (d*d>n) true (if (% n d ==0) false (primefrom n (+ d 1))). Arity and prefix likely. `% n d` okay.\n\nNeed maybe helper ex line must not call function defined later? Ex can see globals, order free. fine.\n\nCould use `n` binder in xory already param. `prime n` fine.\n\nNeed ensure `ex prime 1 = false` valid. yes.\n\nReturn only block.",
-   "code": "fn primefrom n:i64 d:i64 -> bool\n ex primefrom 7 2 = true\n ex primefrom 15 2 = false\n if > * d d n true if == % n d 0 false primefrom n + d 1\n\nfn prime n:i64 -> bool\n ex prime 7 = true\n ex prime 15 = false\n ex prime 1 = false\n if < n 2 false primefrom n 2\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if prime n x y\n"
+   "reasoning_tokens": 723,
+   "reasoning_tail": "en compare `map2 @diff game guess`. But maybe helpers not needed. They say \"add the body and any helper functions (each with at least one ex line)\" means if helper functions, each with ex. A single expression body is fine. Does compare itself require ex lines (yes provided). No helper. Answer.\n\nNeed be careful: function body is one result expression. `map2 lam a b abs - a b game guess` maybe parse binder names? `a`, `b` okay. Could `abs` of difference. Good.\n\nBut let's consider whether lambda can contain `abs - a b` without parentheses. From examples: `filter lam x > x 0 [-1 0 2]`, `fold lam a x + a x 0 [1 2 3 4]`, `map lam x * x 3 [3] 4`. So yes.\n\nPotential issue T005: binders may not reuse param/local/fn/ctor/builtin name. `a`,`b` no conflict. `game`, `guess` params. Fine.\n\nPotential issue `map2` expects function with two binders, and lambda syntax `lam x.. E`. Yes.\n\nAnswer only block.",
+   "code": "fn compare game:list i64 guess:list i64 -> list i64\n doc \"I think we all remember that feeling when the result of some long-awaited\\nevent is finally known. The feelings and thoughts you have at that moment are\\ndefinitely worth noting down and comparing.\\nYour task is to determine if a person correctly guessed the results of a number of matches.\\nYou are given two arrays of scores and guesses of equal length, where each index shows a match.\\nReturn an array of the same length denoting how far off each guess was. If they have guessed correctly,\\nthe value is 0, and if not, the value is the absolute difference between the guess and the score.\\n\\nexample:\"\n ex compare [1 2 3 4 5 1] [1 2 3 4 2 -2] = [0 0 0 0 3 3]\n ex compare [0 5 0 0 0 4] [4 1 1 0 0 -2] = [4 4 1 0 0 6]\n map2 lam a b abs - a b game guess\n"
   }
  },
  "queue": [
