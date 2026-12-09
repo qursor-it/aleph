@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T12:07:03+00:00",
+ "at": "2026-12-09T12:09:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 138,
+  "done": 139,
   "total": 156,
-  "first_pass": 119,
-  "final_pass": 134,
+  "first_pass": 120,
+  "final_pass": 135,
   "last": {
-   "problem": "HumanEval_144_simplify",
+   "problem": "HumanEval_145_order_by_points",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3200,
-   "reasoning_tail": " names. Maybe clearer:\nlet ac * a c\nlet bd * b d\n== 0 % ac bd\nThis avoids nested prefix ambiguity entirely. More lines, fine. Also locals unique. Let's use that. In helper ex, okay.\n\nThen simplify body:\n let a num x\n let b den x\n let c num n\n let d den n\n let ac * a c\n let bd * b d\n == 0 % ac bd\n\nAll locals unique within function, but `ac` and `bd` not params. Good.\n\nCould maybe overflow on * a c for large but no.\n\nNeed helper ex line expected values. For den 12/5 = 5. fine.\n\nLet's consider canonical order: body max one result; let lines then result. yes.\n\nPotential \"doc\" must be first body item. yes each helper no doc.\n\nLet's produce.\n\nWait, maybe `doc` line is too long? no.\n\nCheck \"ex simplify...\" all preserved exact. We need include original doc with line breaks as escaped. The prompt shows `doc \"Your task ... expression\\nx * n. ...\"`; keep.\n\nI should only output one code block. Done.",
-   "code": "fn num s:str -> i64\n ex num \"12/5\" = 12\n let p split s \"/\"\n let t nth p 0\n else int t 0\n\nfn den s:str -> i64\n ex den \"12/5\" = 5\n let p split s \"/\"\n let t nth p 1\n else int t 0\n\nfn simplify x:str n:str -> bool\n doc \"Your task is to implement a function that will simplify the expression\\nx * n. The function returns True if x * n evaluates to a whole number and False\\notherwise. Both x and n, are string representation of a fraction, and have the following format,\\n<numerator>/<denominator> where both numerator and denominator are positive whole numbers.\\n\\nYou can assume that x, and n are valid fractions, and do not have zero as denominator.\"\n ex simplify \"1/5\" \"5/1\" = true\n ex simplify \"1/6\" \"2/1\" = false\n ex simplify \"7/10\" \"10/2\" = false\n let a num x\n let b den x\n let c num n\n let d den n\n let ac * a c\n let bd * b d\n == 0 % ac bd\n"
+   "reasoning_tokens": 14610,
+   "reasoning_tail": " `fn inc`, then `fn main`. In the records example, `type point`, then `fn shift`, then `fn main`. In the `above` example, `fn above` then `fn total` then `fn main`. So helpers before main. Canonical pattern: helpers defined before use. Good, helpers first.\n\nNow final code.\n\nWait, ensure `empty i64` in ex has no `some` ambiguity. Fine.\n\nLet's also check the first ex: orderbypoints [1 11 -1 -11 -12] with our dsum keys:\n1: n>=0, m=1, digits [1], s=1, msd 1, if false -> 1.\n11: digits [1 1], s=2 -> 2.\n-1: m=1, s=1, if true -> 1 - 2*1 = -1.\n-11: m=11, s=2, msd 1 -> 0.\n-12: m=12, s=3, msd 1 -> 1.\nKeys: [1,2,-1,0,1]. Stable sort ascending:\n-1 (idx2)\n0 (idx3)\n1 (idx0), 1 (idx4) -> 1 then -12? Wait key of -12 is 1, key of 1 is 1. Original indices: 1 at idx0, -12 at idx4. Stable -> 1 then -12.\n2 (idx1) -> 11.\nResult: [-1, -11, 1, -12, 11]. Yes exactly.\n\nGreat.\n\nNow final answer only ```aleph block.",
+   "code": "fn absdigits n:i64 -> list i64\n doc \"Digits of a non-negative integer, most significant first.\"\n ex absdigits 0 = [0]\n ex absdigits 123 = [1 2 3]\n if < n 10 [n] cat absdigits / n 10 [% n 10]\n\nfn msd n:i64 -> i64\n doc \"Most significant decimal digit of a non-negative integer.\"\n ex msd 0 = 0\n ex msd 123 = 1\n if < n 10 n msd / n 10\n\nfn dsum n:i64 -> i64\n doc \"Digit sum where a leading minus negates only the first digit.\"\n ex dsum 0 = 0\n ex dsum 123 = 6\n ex dsum -11 = 0\n ex dsum -12 = 1\n let m abs n\n let s sum absdigits m\n if < n 0 - s * 2 msd m s\n\nfn orderbypoints nums:list i64 -> list i64\n doc \"Write a function which sorts the given list of integers\\nin ascending order according to the sum of their digits.\\nNote: if there are several items with similar sum of their digits,\\norder them based on their index in original list.\\n\\nFor example:\"\n ex orderbypoints [1 11 -1 -11 -12] = [-1 -11 1 -12 11]\n ex orderbypoints empty i64 = empty i64\n sortby @dsum nums\n"
   }
  },
  "queue": [
@@ -97,7 +97,7 @@
    "updated": "2026-12-09T12:05:29+00:00",
    "thinking": "Lock is free, 138/156 unique sessions, llms sha matches. Resuming the identical T-118 rep 3 command under `timeout 13000`.",
    "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --rep 3 --feedback bare --llms llms.txt --overhead 8",
-   "files_changed": 0
+   "files_changed": 1
   }
  ]
 }
