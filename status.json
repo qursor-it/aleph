@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T12:14:09+00:00",
+ "at": "2026-12-09T12:19:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 142,
+  "done": 145,
   "total": 156,
-  "first_pass": 123,
-  "final_pass": 138,
+  "first_pass": 125,
+  "final_pass": 141,
   "last": {
-   "problem": "HumanEval_149_sorted_list_sum",
+   "problem": "HumanEval_152_compare",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3557,
-   "reasoning_tail": " strings as a parameter,\\ndeletes the strings that have odd lengths from it,\\n...\"\n```\nYes.\n\nShould we preserve \"For example:\" with no examples? Yes.\n\nPotential issue: line length no matter.\n\nLet's verify ex expected for filter order:\n`sort filter lam s == 0 % count s 2 lst`\n- filter returns strings with even length preserving original order.\n- sort sorts alphabetically.\n- sortby len stable; sorts by length, preserving alpha within equal.\nGood.\n\nWhat if input contains uppercase? \"alphabetically\" could mean lexicographic, sort does ASCII uppercase before lowercase. Probably okay.\n\nNow, maybe doc says \"all words will have the same length\" so maybe after deleting odd length, all have same even length, sort alphabetical. Our code fine.\n\nLet's final with 3 ex lines. Need maybe not too many. One ex line is at least. But confidence.\n\nCould an ex line with empty result trigger? no.\n\nLet's final.",
-   "code": "fn sortedlistsum lst:list str -> list str\n doc \"Write a function that accepts a list of strings as a parameter,\\ndeletes the strings that have odd lengths from it,\\nand returns the resulted list with a sorted order,\\nThe list is always a list of strings and never an array of numbers,\\nand it may contain duplicates.\\nThe order of the list should be ascending by length of each word, and you\\nshould return the list sorted by that rule.\\nIf two words have the same length, sort the list alphabetically.\\nThe function should return a list of strings in sorted order.\\nYou may assume that all words will have the same length.\\nFor example:\"\n ex sortedlistsum [\"ab\" \"abc\" \"cd\"] = [\"ab\" \"cd\"]\n ex sortedlistsum [\"cc\" \"aa\" \"bb\"] = [\"aa\" \"bb\" \"cc\"]\n ex sortedlistsum [\"dddd\" \"bb\" \"cccc\"] = [\"bb\" \"cccc\" \"dddd\"]\n sortby lam s len s sort filter lam s == 0 % count s 2 lst\n"
+   "reasoning_tokens": 1022,
+   "reasoning_tail": "doc \"I think we all remember that feeling when the result of some long-awaited\\nevent is finally known. The feelings and thoughts you have at that moment are\\ndefinitely worth noting down and comparing.\\nYour task is to determine if a person correctly guessed the results of a number of matches.\\nYou are given two arrays of scores and guesses of equal length, where each index shows a match.\\nReturn an array of the same length denoting how far off each guess was. If they have guessed correctly,\\nthe value is 0, and if not, the value is the absolute difference between the guess and the score.\\n\\nexample:\"\n\nNeed output in code block with backslash n sequences literally, not actual line breaks inside string. In final should be exact. Since markdown code block, \\n remains text. Ensure no line break inside doc string. It's very long but okay.\n\nNeed only code in one aleph block and nothing else.",
+   "code": "fn compare game:list i64 guess:list i64 -> list i64\n doc \"I think we all remember that feeling when the result of some long-awaited\\nevent is finally known. The feelings and thoughts you have at that moment are\\ndefinitely worth noting down and comparing.\\nYour task is to determine if a person correctly guessed the results of a number of matches.\\nYou are given two arrays of scores and guesses of equal length, where each index shows a match.\\nReturn an array of the same length denoting how far off each guess was. If they have guessed correctly,\\nthe value is 0, and if not, the value is the absolute difference between the guess and the score.\\n\\nexample:\"\n ex compare [1 2 3 4 5 1] [1 2 3 4 2 -2] = [0 0 0 0 3 3]\n ex compare [0 5 0 0 0 4] [4 1 1 0 0 -2] = [4 4 1 0 0 6]\n map2 @diff game guess\n\nfn diff a:i64 b:i64 -> i64\n ex diff 5 2 = 3\n ex diff 2 5 = 3\n abs - a b\n"
   }
  },
  "queue": [
