@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T01:47:44+00:00",
+ "at": "2026-12-09T01:48:46+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 105,
+  "done": 106,
   "total": 156,
   "first_pass": 86,
-  "final_pass": 100,
+  "final_pass": 101,
   "last": {
-   "problem": "HumanEval_109_move_one_ball",
-   "first": "pass",
+   "problem": "HumanEval_110_exchange",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 6816,
-   "reasoning_tail": "struction \"Keep its header, doc and ex lines\" may mean they expect the doc exactly as given including line breaks? We can also output the doc as a raw multiline string without escapes. But if we output raw line breaks, the `doc` would span lines and then the parser might treat continuation lines as top-level items or body lines with no indentation. Since the original doc's continuation lines start at col 0, which would be top-level items, invalid. Unless strings can span lines and lexer consumes until closing quote, in which case indentation irrelevant. But canonical form? The original doc as given includes closing quote at end of last line, so if strings can contain LF, it's a single token across lines. Could be valid. But spec says string escapes \\n, probably raw LF not allowed. Better to use escapes.\n\nI should maybe not overthink. Final code only.\n\nLet's ensure no trailing commentary.",
-   "code": "fn moveoneball arr:list i64 -> bool\n doc \"We have an array 'arr' of N integers arr[1], arr[2], ..., arr[N].The\\nnumbers in the array will be randomly ordered. Your task is to determine if\\nit is possible to get an array sorted in non-decreasing order by performing\\nthe following operation on the given array:\\n    You are allowed to perform right shift operation any number of times.\\n\\nOne right shift operation means shifting all elements of the array by one\\nposition in the right direction. The last element of the array will be moved to\\nthe starting position in the array i.e. 0th index.\\n\\nIf it is possible to obtain the sorted array by performing the above operation\\nthen return True else return False.\\nIf the given array is empty then return True.\\n\\nNote: The given list is guaranteed to have unique elements.\\n\\nFor Example:\\n\\nExplanation: By performin 2 right shift operations, non-decreasing order can\\n             be achieved for the given array.\\nExplanation:It is not possible to get non-decreasing order for the given\\n            array by performing any number of right shift operations.\"\n ex moveoneball [3 4 5 1 2] = true\n ex moveoneball [3 5 4 1 2] = false\n let n len arr\n "
+   "rounds": 3,
+   "reasoning_tokens": 13804,
+   "reasoning_tail": "). Inline lambda is also shown. Both.\n\nI think helper approach with `<=` and robust odd/even is safe. But helper function names could collide? Low. Inline avoids. Let's use inline with distinct binders; if parser handles nested lambdas as shown, fine. The condition is long but okay.\n\nLet's mentally check with the exact original examples:\n- ex exchange [1 2 3 4] [1 2 3 4]: odd lst1 = 1,3 => 2. even lst2 = 2,4 =>2. 2 <= 2 YES.\n- ex exchange [1 2 3 4] [1 5 3 4]: odd=2. even lst2=4 only =>1. 2 <= 1 false -> NO.\nGood.\n\nNegative:\n- lst1 [-1] odd: -1%2 = -1 != 0 true =>1. lst2 [2] even: 0 ==0 true =>1. 1<=1 YES. Good.\n- lst1 [-2] odd: -2%2=0 !=0 false =>0. lst2 [] even=0. 0<=0 YES. Good.\n- lst1 [-1] lst2 []: 1<=0 NO. Good.\n\nLet's write final. Use `a` and `b`. No helper ex lines needed.\n\nOne more consideration: Does Aleph allow `lam` body to use `!=` with `%`? yes.\n\nFinal answer only code block.",
+   "code": "fn exchange lst1:list i64 lst2:list i64 -> str\n doc \"In this problem, you will implement a function that takes two lists of numbers,\\nand determines whether it is possible to perform an exchange of elements\\nbetween them to make lst1 a list of only even numbers.\\nThere is no limit on the number of exchanged elements between lst1 and lst2.\\nIf it is possible to exchange elements between the lst1 and lst2 to make\\nall the elements of lst1 to be even, return \\\"YES\\\".\\nOtherwise, return \\\"NO\\\".\\nFor example:\\nIt is assumed that the input lists will be non-empty.\"\n ex exchange [1 2 3 4] [1 2 3 4] = \"YES\"\n ex exchange [1 2 3 4] [1 5 3 4] = \"NO\"\n if <= len filter lam a != % a 2 0 lst1 len filter lam b == % b 2 0 lst2 \"YES\" \"NO\"\n"
   }
  },
  "queue": [
