@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T04:44:25+00:00",
+ "at": "2026-12-09T04:49:28+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 36,
+  "done": 40,
   "total": 156,
-  "first_pass": 36,
-  "final_pass": 36,
+  "first_pass": 40,
+  "final_pass": 40,
   "last": {
-   "problem": "HumanEval_37_sort_even",
+   "problem": "HumanEval_42_incr_list",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3684,
-   "reasoning_tail": "/filter/mapr/sortby, 2 fold/map2; no try): fn value, only higher-order arg. It likely captures environment. The reference example indeed uses capture. So yes.\n\nNeed perhaps test with `aleph check`? We can't run, no tool. But could maybe compile? Not available. Just answer.\n\nHowever, let's think deeply about Aleph syntax and potential type issue with `if` branches: `nth evens / i 2` is valid only if even branch index < len evens. For i even from 0 to len l -1. If len l odd, i max even = len l -1, i/2 = (len l -1)/2. evens length = (len l +1)/2. Valid. If len l even, even i max = len l -2, i/2 = len l/2 -1; evens length = len l/2. Valid. Good.\n\nOdd branch `nth l i` valid. Fine.\n\nCould `map` over range 0 len l with lambda capturing evens: okay.\n\nNo `try` inside lambda. good.\n\nPotential issue the doc string starts with a quote and contains `l'` apostrophe. Fine.\n\nNow final answer only block.",
-   "code": "fn sorteven l:list i64 -> list i64\n doc \"This function takes a list l and returns a list l' such that\\nl' is identical to l in the odd indicies, while its values at the even indicies are equal\\nto the values of the even indicies of l, but sorted.\"\n ex sorteven [1 2 3] = [1 2 3]\n ex sorteven [5 6 3 4] = [3 6 5 4]\n let evens sort map lam k nth l k filter lam q == % q 2 0 range 0 len l\n map lam i if == % i 2 0 nth evens / i 2 nth l i range 0 len l\n"
+   "reasoning_tokens": 196,
+   "reasoning_tail": "We need answer with Aleph code only in block. Need complete function incrlist. Keep header, doc, ex. Add body and helper functions each with at least one ex. Could simply use map with lam + x 1. Body: map lam x + x 1 l. No helper needed. Need ensure syntax: `map lam x + x 1 l`. In examples: `map lam x * x 3 [3] 4`? Wait the line `print show above cat [5 1] map lam x * x 3 [3] 4` is weird. But map usage `map @inc [1 2 3]`, `filter lam x > x 0 [-1 0 2]`. So `map lam x + x 1 l`. Need \"add the body and any helper functions\" helper optional. Just body.\n\nNeed be careful doc and ex lines preserved. Output only code block.",
+   "code": "fn incrlist l:list i64 -> list i64\n doc \"Return list with elements incremented by 1.\"\n ex incrlist [1 2 3] = [2 3 4]\n ex incrlist [5 3 5 2 3 3 9 0 123] = [6 4 6 3 4 4 10 1 124]\n map lam x + x 1 l\n"
   }
  },
  "queue": [
