@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:36:08+00:00",
+ "at": "2026-12-09T10:41:13+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 111,
+  "done": 113,
   "total": 156,
-  "first_pass": 96,
-  "final_pass": 108,
+  "first_pass": 97,
+  "final_pass": 110,
   "last": {
-   "problem": "HumanEval_115_max_fill",
+   "problem": "HumanEval_117_select_words",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6427,
-   "reasoning_tail": "on header first? It probably compiles entire file. No issue. However, some benchmark might compare behavior by injecting code into a file expecting maxfill at top? Unlikely. Usually extracts code block and runs. Helper first fine.\n\nLet's consider \"Keep its header, doc and ex lines\" means do not remove/reorder those lines within maxfill, not necessarily function order. Good.\n\nLet's output:\n```aleph\nfn fillrow row:list i64 cap:i64 -> i64\n ex fillrow [] 1 = 0\n ex fillrow [1 1 1] 2 = 2\n let s sum row\n / + s - cap 1 cap\nfn maxfill grid:list list i64 capacity:i64 -> i64\n doc \"...\"\n ex ...\n sum map lam row fillrow row capacity grid\n```\nDouble-check helper ex `fillrow [1 1 1] 2 = 2`: sum=3, (3+2-1)/2=4/2=2. yes.\n\nMaybe `ex fillrow [] 1 = 0`: sum=0, (0+1-1)/1=0. yes.\n\nOne possible concern: In Aleph, `ex E = E` examples expected expressions; function name `fillrow` can be called. Good.\n\nNow final.",
-   "code": "fn fillrow row:list i64 cap:i64 -> i64\n ex fillrow [] 1 = 0\n ex fillrow [1 1 1] 2 = 2\n let s sum row\n / + s - cap 1 cap\nfn maxfill grid:list list i64 capacity:i64 -> i64\n doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n ex maxfill [[0 0 1 0] [0 1 0 0] [1 1 1 1]] 1 = 6\n ex maxfill [[0 0 1 1] [0 0 0 0] [1 1 1 1] [0 1 1 1]] 2 = 5\n ex maxfill [[0 0 0] [0 0 0]] 5 = 0\n sum map lam row fillrow row capacity grid\n"
+   "reasoning_tokens": 7099,
+   "reasoning_tail": "` arity 1 type. So parse `if` condition = `== s \"\"`, then true branch `empty str`, then false branch `filter ...`. Good. No ambiguity because `empty str` consumes str. Fine.\n\nPotential issue: `if` condition `== s \"\"` consumes s and empty string. Great.\n\nNow let's think if `lower` of a char string could return entire string; yes.\n\nCould `contains` argument order: contains str,str -> bool, e.g. `contains \"abc\" \"b\"` true (haystack first). We use contains \"aeiou\" lower c -> true if char in vowels. Good.\n\nNow maybe a consonant like \"Y\" should be counted? Examples show Mary -> M,r,y =3 so yes. Good.\n\nLet's maybe consider \"Mary\" lower letters: m (cons), a (vowel), r (cons), y (cons) =3. Exactly.\n\nNow final.\n\nBut wait the developer instructions say \"You are a programmer. Answer with code only, as asked.\" No other commentary. So final only code block.\n\nLet's ensure not to include any explanation.",
+   "code": "fn selectwords s:str n:i64 -> list str\n doc \"Given a string s and a natural number n, you have been tasked to implement\\na function that returns a list of all words from string s that contain exactly\\nn consonants, in order these words appear in the string s.\\nIf the string s is empty then the function should return an empty list.\\nNote: you may assume the input string contains only letters and spaces.\\nExamples:\"\n ex selectwords \"Mary had a little lamb\" 4 = [\"little\"]\n ex selectwords \"Mary had a little lamb\" 3 = [\"Mary\" \"lamb\"]\n ex selectwords \"simple white space\" 2 = empty str\n ex selectwords \"Hello world\" 4 = [\"world\"]\n ex selectwords \"Uncle sam\" 3 = [\"Uncle\"]\n if == s \"\" empty str filter lam w == consonants w n fields s\nfn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"B\" = false\n contains \"aeiou\" lower c\nfn iscons c:str -> bool\n ex iscons \"b\" = true\n ex iscons \"A\" = false\n not isvowel c\nfn consonants w:str -> i64\n ex consonants \"little\" = 4\n len filter @iscons split w \"\"\n"
   }
  },
  "queue": [
