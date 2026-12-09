@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T01:08:03+00:00",
+ "at": "2026-12-09T01:09:05+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 84,
+  "done": 85,
   "total": 156,
-  "first_pass": 70,
-  "final_pass": 81,
+  "first_pass": 71,
+  "final_pass": 82,
   "last": {
-   "problem": "HumanEval_87_get_row",
+   "problem": "HumanEval_88_sort_array",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5307,
-   "reasoning_tail": "nction. But in syntax `lam x.. E`, \"lam x.. E (1 binder map/filter/mapr/sortby, 2 fold/map2)\" so for fold, `lam acc i` correctly two binders. How does parser know number of binders? From expected function type? It says `lam x.. E` (1 binder map/filter/mapr/sortby, 2 fold/map2). So parser must know context. Fine.\n\nSimilarly inner `lam c` for map 1 binder, `lam k` for filter 1 binder. Good.\n\nPotential issue: `map lam c tup0 i c rev sort filter lam k ...` In `map`, first arg expected `(A->B)` one binder, so `lam c` one. Good.\n\nNow, could `rev sort` parse as `rev` applied to `sort` with missing arg? It parses `sort` expression consuming next expression `filter...range...`, resulting list, then rev. Good.\n\nLet's maybe include helper ex:\n`ex rowcoords 1 [1 2 3 4 1 6] 1 = [tup0 1 4 tup0 1 0]`\nBetter demonstrates. Use this.\n\nNeed maybe each helper with at least one ex, we have one.\n\nLet's final.",
-   "code": "type tup0 a:i64 b:i64\nfn getrow lst:list list i64 x:i64 -> list tup0\n doc \"You are given a 2 dimensional data, as a nested lists,\\nwhich is similar to matrix, however, unlike matrices,\\neach row may contain a different number of columns.\\nGiven lst, and integer x, find integers x in the list,\\nand return list of tuples, [(x1, y1), (x2, y2) ...] such that\\neach tuple is a coordinate - (row, columns), starting with 0.\\nSort coordinates initially by rows in ascending order.\\nAlso, sort coordinates of the row by columns in descending order.\\n\\nExamples:\"\n ex getrow [[1 2 3 4 5 6] [1 2 3 4 1 6] [1 2 3 4 5 1]] 1 = [tup0 0 0 tup0 1 4 tup0 1 0 tup0 2 5 tup0 2 0]\n ex getrow empty list i64 1 = empty tup0\n ex getrow [empty i64 [1] [1 2 3]] 3 = [tup0 2 2]\n fold lam acc i cat acc rowcoords i else at lst i empty i64 x empty tup0 range 0 len lst\nfn rowcoords i:i64 r:list i64 x:i64 -> list tup0\n ex rowcoords 1 [1 2 3 4 1 6] 1 = [tup0 1 4 tup0 1 0]\n map lam c tup0 i c rev sort filter lam k == else at r k 0 x range 0 len r\n"
+   "reasoning_tokens": 2204,
+   "reasoning_tail": "gative integers\" but not matter.\n\nNeed answer code only. Let's maybe also consider if `first` and `last` are names allowed? `last` not keyword. Builtin? no. `first` no. Good.\n\nCould use no helpers; each ex line preserved.\n\nWait spec body: `<=1 doc`, `ex E = E`+, unless main/effectful, body `let`/`do`/`if c E` (return E if c)*, one result E. Meaning `if c E` is early return? \"return E if c\" so body may include multiple ifs? Our final if is result expression. Good.\n\nBut is `let first else at array 0 0` valid? `else` is builtin with two args. It expects opt T or res T U and default. `at array 0` -> opt i64, 0 -> i64. Fine.\n\nPotential parse `let last else at rev array 0 0`: else's first arg is `at rev array 0` then 0. `at` has two args: rev array and 0. Fine.\n\nNeed ensure no `main` needed? This is just function answer. Usually these tasks expect code only with function. Fine.\n\nLet's produce.",
+   "code": "fn sortarray array:list i64 -> list i64\n doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n ex sortarray empty i64 = empty i64\n ex sortarray [5] = [5]\n ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n let first else at array 0 0\n let last else at rev array 0 0\n if == % + first last 2 1 sort array rev sort array\n"
   }
  },
  "queue": [
