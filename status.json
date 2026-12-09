@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T12:49:40+00:00",
+ "at": "2026-12-09T12:54:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 152,
+  "done": 154,
   "total": 156,
   "first_pass": 132,
-  "final_pass": 148,
+  "final_pass": 149,
   "last": {
-   "problem": "HumanEval_159_eat",
-   "first": "pass",
+   "problem": "HumanEval_161_solve",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 944,
-   "reasoning_tail": "eed + number remaining if <= need remaining - remaining need 0 ]\n\nWait in list syntax, elements separated by whitespace. First element is `if ...`. Second element is `if ...`. Fine.\n\nBut consider parser sees list `[ if <= need remaining + number need + number remaining if <= need remaining - remaining need 0 ]`. The first `if` takes condition `<= need remaining`, then a `+ number need`, then b `+ number remaining`. Then next token `if` starts second element. Works.\n\nWould `<= need remaining` be condition; then `+ number need`; yes.\n\nPotential issue: no parentheses, `if <= need remaining + number need + number remaining` could parse a as `+ number need`; parser uses arity. fine.\n\nWe may need a helper for readability? Not required. The instruction \"add the body and any helper functions (each with at least one ex line)\" means if helpers, each needs ex. We add none.\n\nLet's respond code only.",
-   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n [if <= need remaining + number need + number remaining if <= need remaining - remaining need 0]\n"
+   "rounds": 2,
+   "reasoning_tokens": 6816,
+   "reasoning_tail": "r `revstring \"\" = \"\"` create parsing ambiguity? `ex revstring \"\" = \"\"` fine.\n\nMaybe `ex flipchar \"a\" = \"A\"` etc fine.\n\nNow response should be complete code in one aleph block and nothing else. We will do.\n\nBut let's double-check whether `map` expects `(A->B),list A` and function ref must have exactly one parameter. flipchar yes.\n\nPotential issue in Aleph there is no operator precedence and function application binds by arity; `if != upper c c upper c if != lower c c lower c c` might parse `upper c c`? `upper` arity 1, so no. Good.\n\nLet's think about canonical form for an if expression with nested if as else: maybe no parentheses. Fine.\n\nPotential F001 from doc? The given header exactly. Good.\n\nOne more thought: The lexical rule says \"outside strings only printable ASCII and LF.\" Our doc contains `\\n` escapes not actual newline, fine. The apostrophe? no. \"vise versa\" exact.\n\nLet's answer.",
+   "code": "fn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let t join map @flipchar split s \"\" \"\"\n if == t s revstring t t\n\nfn flipchar c:str -> str\n ex flipchar \"a\" = \"A\"\n ex flipchar \"B\" = \"b\"\n ex flipchar \"1\" = \"1\"\n if != upper c c upper c if != lower c c lower c c\n\nfn revstring w:str -> str\n ex revstring \"abc\" = \"cba\"\n ex revstring \"\" = \"\"\n join rev split w \"\" \"\"\n"
   }
  },
  "queue": [
