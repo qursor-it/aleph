@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T09:24:31+00:00",
+ "at": "2026-12-09T09:29:35+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 46,
+  "done": 53,
   "total": 156,
-  "first_pass": 40,
-  "final_pass": 45,
+  "first_pass": 46,
+  "final_pass": 52,
   "last": {
-   "problem": "HumanEval_48_is_palindrome",
+   "problem": "HumanEval_56_correct_bracketing",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 519,
-   "reasoning_tail": "me\"\n ex ...\n```\nSo one leading space.\n\nWe need answer only code block. Ensure expression is one result. Test examples: \"\" -> split \"\" \"\" = [], rev = [], join = \"\", == true. \"aba\" split -> [\"a\",\"b\",\"a\"], rev same. \"zbcd\" false.\n\nCould just `== text join rev split text \"\" \"\"`. Parsing ambiguity? Let's formalize grammar absent but expressions prefix. `==` takes 2 expressions. First `text`, second `join rev split text \"\" \"\"`? Function application is juxtaposition with arity from signature. `join` arity 2; parse first arg `rev split text \"\"` and second `\"\"`. `rev` arity 1, arg `split text \"\"`. Yes.\n\nNeed no helper. Must preserve ex lines exactly. Return code only. Could alternative use recursive but no.\n\nCheck builtins generic user fn? join signature list str,str->str. Good.\n\nPotential issue `split text \"\"` Unicode chars. Fine.\n\nMaybe canonical formatting strips? Answer plain.\n\nLet's produce.",
-   "code": "fn ispalindrome text:str -> bool\n doc \"Checks if given string is a palindrome\"\n ex ispalindrome \"\" = true\n ex ispalindrome \"aba\" = true\n ex ispalindrome \"aaaaa\" = true\n ex ispalindrome \"zbcd\" = false\n == text join rev split text \"\" \"\"\n"
+   "reasoning_tokens": 3449,
+   "reasoning_tail": "lexer int includes -.\n\nLet's ensure no need for `do` returns. Fine.\n\nBut maybe there is a restriction: function body result must be single expression; our last line `== depth 0`, okay.\n\nNow consider if `depth` is -1 and final `== depth 0` returns false. Good.\n\nCould perhaps use bool fold with pair? No.\n\nLet's maybe make helper for state? No.\n\nOne more thought: The doc says \"return True if every opening bracket has a corresponding closing bracket.\" It might not require proper nesting, just each opening has a closing somewhere? But examples: \"<<><>>\" true, \"><<>\" false. A mere count would give \"><<>\" length 4, equal opens/closes could be true if just every opening has a closing. They expect false due to prefix? \"><<>\" has 2 opens 2 closes; if only corresponding any closing, true. So they mean proper sequence. Our stack depth correct.\n\nNeed no helper ex. Good.\n\nLet's answer only code block.",
+   "code": "fn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"<\\\" and \\\">\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"<\" = false\n ex correctbracketing \"<>\" = true\n ex correctbracketing \"<<><>>\" = true\n ex correctbracketing \"><<>\" = false\n let chars split brackets \"\"\n let depth fold lam d c if < d 0 -1 if == c \"<\" + d 1 - d 1 0 chars\n == depth 0\n"
   }
  },
  "queue": [
