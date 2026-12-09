@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T07:07:30+00:00",
+ "at": "2026-12-09T07:12:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 147,
+  "done": 150,
   "total": 156,
-  "first_pass": 134,
-  "final_pass": 141,
+  "first_pass": 137,
+  "final_pass": 144,
   "last": {
-   "problem": "HumanEval_154_cycpattern_check",
+   "problem": "HumanEval_157_right_angle_triangle",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 7336,
-   "reasoning_tail": "rncheck(\"efef\",\"eeff\") == False\nassert cycpatterncheck(\"himenss\",\"simen\") == True\n```\nThis looks like a generated dataset from \"MBXP\"? Maybe \"CyberNative\"? The canonical solution might be:\n```\ndef cycpatterncheck(a, b):\n    for i in range(len(b)):\n        if b[i:] + b[:i] in a:\n            return True\n    return False\n```\nFor empty b returns False. So our false matches. Good.\n\nCould there be rotations by bytes vs chars? Python uses Unicode chars. Our use len split handles chars. Good.\n\nNow, one concern: `split b \"\"` for Unicode returns list of chars as strings, but `len chars` counts list elements. Great.\n\nAnother concern: `split s \"\"` for string with multi-byte characters and `join` reconstructs. Good. Rotations by chars. Good.\n\nNow, can `len` be applied to list of str? Yes.\n\nLet's ensure `range` not needed.\n\nNow final only code. Need no extra text. Use ```aleph block. Ensure code only.",
-   "code": "fn rotate s:str n:i64 -> str\n ex rotate \"abc\" 1 = \"bca\"\n let chars split s \"\"\n join cat slice chars n len chars slice chars 0 n \"\"\n\nfn anyrot a:str b:str i:i64 n:i64 -> bool\n ex anyrot \"abab\" \"baa\" 0 3 = true\n if >= i n false if contains a rotate b i true anyrot a b + i 1 n\n\nfn cycpatterncheck a:str b:str -> bool\n doc \"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\"\n ex cycpatterncheck \"abcd\" \"abd\" = false\n ex cycpatterncheck \"hello\" \"ell\" = true\n ex cycpatterncheck \"whassup\" \"psus\" = false\n ex cycpatterncheck \"abab\" \"baa\" = true\n ex cycpatterncheck \"efef\" \"eeff\" = false\n ex cycpatterncheck \"himenss\" \"simen\" = true\n anyrot a b 0 len split b \"\"\n"
+   "reasoning_tokens": 3960,
+   "reasoning_tail": "orean implies. If sides positive. For 1 1 1? false. For 2 2 2? false. For 5 5 7.07 not int. Good.\n\nPotential hidden test: `rightangletriangle 0 3 3`? false. If they consider 0 invalid. Good.\n\nPotential hidden test negative? false due positivity.\n\nCould hidden test order arbitrary e.g. 5 3 4 -> true. Our any-side works. Good.\n\nPotential hidden test 1 1 2 -> 1+1=2 not square equality; false. Good.\n\nNow, is `doc` string containing literal newline escapes okay. Yes.\n\nNeed output one code block nothing else. Ensure no extra blank lines maybe okay. Let's answer.\n\nBut let's consider if `let` inside function after `ex` lines is allowed: yes body lines start with one space. The doc is one line. The body has 4 lines. Good.\n\nMaybe canonical order: `doc`, `ex`, `let`, result. Yes.\n\nLet's ensure \"Keep its header, doc and ex lines\" means don't add helper before? We keep header first. Good.\n\nNow final.",
+   "code": "fn rightangletriangle a:i64 b:i64 c:i64 -> bool\n doc \"Given the lengths of the three sides of a triangle. Return True if the three\\nsides form a right-angled triangle, False otherwise.\\nA right-angled triangle is a triangle in which one angle is right angle or\\n90 degree.\\nExample:\"\n ex rightangletriangle 3 4 5 = true\n ex rightangletriangle 1 2 3 = false\n let aa * a a\n let bb * b b\n let cc * c c\n and and > a 0 and > b 0 > c 0 or == aa + bb cc or == bb + aa cc == cc + aa bb\n"
   }
  },
  "queue": [
