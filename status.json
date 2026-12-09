@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:36:33+00:00",
+ "at": "2026-12-09T00:41:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 57,
+  "done": 63,
   "total": 156,
-  "first_pass": 46,
-  "final_pass": 54,
+  "first_pass": 51,
+  "final_pass": 60,
   "last": {
-   "problem": "HumanEval_60_sum_to_n",
+   "problem": "HumanEval_66_digitSum",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 212,
-   "reasoning_tail": "We need answer code only in aleph block. Need write function sumton recursive or formula. Need keep header doc ex. Add body and any helper with at least one ex line. Simplest formula: if <= n 0 0 else / * n + n 1 2. Need numeric operations integer division. Function signature i64. For n=0? Could produce 0. `if <= n 0 0 / * n + n 1 2`. Check no parens. `<=` 2 numeric. fine. No helper needed? \"add the body and any helper functions (each with at least one ex line)\" means helpers optional. We can just body. Need doc and ex lines preserved. Body result expression. Maybe expected summation from 1 to n. Use if. Formula avoids recursion. Ensure canonical syntax. Let's craft:\n\nfn sumton n:i64 -> i64\n doc ...\n ex ...\n if <= n 0 0 / * n + n 1 2\n\nOnly code block.",
-   "code": "fn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n if <= n 0 0 / * n + n 1 2\n"
+   "reasoning_tokens": 1712,
+   "reasoning_tail": ", so 67. Good. \"helloE\": E=69. \"woArBld\": A=65, B=66 =131. \"aAaaaXa\": A=65, X=88 =153. Good.\n\nPotential issue sum of empty list: sum [] = 0. `sum` list i64. `filter ...` empty list. Type inference might need T for empty? split returns list str, fine.\n\nOne possible parse ambiguity: `sum map @ascii filter @isupper split s \"\"` - Since all are builtins with known arity, parser consumes from left? In prefix notation with known arity: sum takes 1 expression; the expression is map with 2 args: first @ascii, second expression filter with 2 args: first @isupper, second expression split with 2 args: s and \"\". Yes.\n\nCould line be too nested but spec supports.\n\nHelper ex lines: at least one each; we include multiple. `ex isupper \"5\" = false` ord 53 not in 65..90. Good.\n\nNeed maybe helper name `isupper` lower-case starts with i, valid ident `[a-z][a-z0-9]*`, yes.\n\nNo use of `&&`. Fine.\n\nLet's answer.",
+   "code": "fn digitsum s:str -> i64\n doc \"Task\\nWrite a function that takes a string as input and returns the sum of the upper characters only'\\nASCII codes.\\n\\nExamples:\"\n ex digitsum \"\" = 0\n ex digitsum \"abAB\" = 131\n ex digitsum \"abcCd\" = 67\n ex digitsum \"helloE\" = 69\n ex digitsum \"woArBld\" = 131\n ex digitsum \"aAaaaXa\" = 153\n sum map @ascii filter @isupper split s \"\"\n\nfn isupper c:str -> bool\n ex isupper \"A\" = true\n ex isupper \"Z\" = true\n ex isupper \"a\" = false\n ex isupper \"5\" = false\n let n else ord c -1\n and >= n 65 <= n 90\n\nfn ascii c:str -> i64\n ex ascii \"A\" = 65\n ex ascii \"z\" = 122\n else ord c 0\n"
   }
  },
  "queue": [
