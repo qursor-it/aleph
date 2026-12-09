@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T01:48:46+00:00",
+ "at": "2026-12-09T02:01:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 106,
+  "done": 107,
   "total": 156,
   "first_pass": 86,
-  "final_pass": 101,
+  "final_pass": 102,
   "last": {
-   "problem": "HumanEval_110_exchange",
-   "first": "wrong",
+   "problem": "HumanEval_111_histogram",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 3,
-   "reasoning_tokens": 13804,
-   "reasoning_tail": "). Inline lambda is also shown. Both.\n\nI think helper approach with `<=` and robust odd/even is safe. But helper function names could collide? Low. Inline avoids. Let's use inline with distinct binders; if parser handles nested lambdas as shown, fine. The condition is long but okay.\n\nLet's mentally check with the exact original examples:\n- ex exchange [1 2 3 4] [1 2 3 4]: odd lst1 = 1,3 => 2. even lst2 = 2,4 =>2. 2 <= 2 YES.\n- ex exchange [1 2 3 4] [1 5 3 4]: odd=2. even lst2=4 only =>1. 2 <= 1 false -> NO.\nGood.\n\nNegative:\n- lst1 [-1] odd: -1%2 = -1 != 0 true =>1. lst2 [2] even: 0 ==0 true =>1. 1<=1 YES. Good.\n- lst1 [-2] odd: -2%2=0 !=0 false =>0. lst2 [] even=0. 0<=0 YES. Good.\n- lst1 [-1] lst2 []: 1<=0 NO. Good.\n\nLet's write final. Use `a` and `b`. No helper ex lines needed.\n\nOne more consideration: Does Aleph allow `lam` body to use `!=` with `%`? yes.\n\nFinal answer only code block.",
-   "code": "fn exchange lst1:list i64 lst2:list i64 -> str\n doc \"In this problem, you will implement a function that takes two lists of numbers,\\nand determines whether it is possible to perform an exchange of elements\\nbetween them to make lst1 a list of only even numbers.\\nThere is no limit on the number of exchanged elements between lst1 and lst2.\\nIf it is possible to exchange elements between the lst1 and lst2 to make\\nall the elements of lst1 to be even, return \\\"YES\\\".\\nOtherwise, return \\\"NO\\\".\\nFor example:\\nIt is assumed that the input lists will be non-empty.\"\n ex exchange [1 2 3 4] [1 2 3 4] = \"YES\"\n ex exchange [1 2 3 4] [1 5 3 4] = \"NO\"\n if <= len filter lam a != % a 2 0 lst1 len filter lam b == % b 2 0 lst2 \"YES\" \"NO\"\n"
+   "rounds": 4,
+   "reasoning_tokens": 54808,
+   "reasoning_tail": "ld `fold` with a dict accumulator have a **bug in the compiler**? Maybe, but the benchmark expects a working solution, perhaps using a different approach avoiding fold for dict. We could use recursion instead of fold, but recursion needs dict and list args, and a helper function with `if`/`empty`/`at`/`len` etc. That might avoid fold. Let's consider a recursive helper:\n```\nfn countwords words:list str acc:dict str i64 -> dict str i64\n ex get countwords [\"a\" \"b\" \"a\"] (empty? dict) \"a\" = some 2\n if == len words 0 acc\n let token nth words 0\n countwords slice words 1 len words put acc token + else get acc token 0 1\n```\nBut recursion needs empty dict literal and `nth`/`slice`; more complex. Also needs helper ex lines, and `ex` sides see globals only; helper ex can call helper with a dict literal. Still empty dict.\nCould use `fold` simpler.\n\nNo.\n\nLet's go with minimal fold version. Final code.",
+   "code": "fn histogram test:str -> dict str i64\n doc \"Given a string representing a space separated lowercase letters, return a dictionary\\nof the letter with the most repetition and containing the corresponding count.\\nIf several letters have the same occurrence, return all of them.\\n\\nExample:\"\n ex keys histogram \"a b c\" = [\"a\" \"b\" \"c\"]\n ex vals histogram \"a b c\" = [1 1 1]\n ex keys histogram \"a b b a\" = [\"a\" \"b\"]\n ex vals histogram \"a b b a\" = [2 2]\n ex keys histogram \"a b c a b\" = [\"a\" \"b\"]\n ex vals histogram \"a b c a b\" = [2 2]\n ex keys histogram \"b b b b a\" = [\"b\"]\n ex vals histogram \"b b b b a\" = [4]\n ex keys histogram \"\" = empty str\n ex vals histogram \"\" = empty i64\n let tally fold lam acc token if == token \"\" acc put acc token + else get acc token 0 1 dict str i64 fields test\n let peak fold lam best key1 if > else get tally key1 0 best else get tally key1 0 best 0 keys tally\n fold lam acc2 key2 if == else get tally key2 0 peak put acc2 key2 else get tally key2 0 acc2 dict str i64 keys tally\n"
   }
  },
  "queue": [
