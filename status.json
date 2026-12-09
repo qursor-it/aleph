@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T05:11:51+00:00",
+ "at": "2026-12-09T05:16:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 61,
+  "done": 64,
   "total": 156,
-  "first_pass": 60,
-  "final_pass": 60,
+  "first_pass": 63,
+  "final_pass": 63,
   "last": {
-   "problem": "HumanEval_64_vowels_count",
+   "problem": "HumanEval_67_fruit_distribution",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5220,
-   "reasoning_tail": "th ex lines because they mention \"any helper functions\" but no requirement to add helpers. Our code is concise.\n\nLet's maybe add a helper `isy`? Not needed. But maybe \"each with at least one ex line\" implies if you add helper, it must have ex. We don't.\n\nNow, ensure doc line includes exact quote from prompt. Let's copy carefully:\n\nOriginal:\n` doc \"Write a function vowelscount which takes a string representing\\na word as input and returns the number of vowels in the string.\\nVowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also a\\nvowel, but only when it is at the end of the given word.\\n\\nExample:\"`\n\nOur copy identical.\n\nNow, one possible concern: The body grammar says `ex E = E`+ (E001; unless `main`/effectful). We have two ex lines. Good.\n\nNow, maybe there is a requirement for a helper function because `vowelscount` may not use `let`? No.\n\nLet's final with code block only.",
-   "code": "fn vowelscount s:str -> i64\n doc \"Write a function vowelscount which takes a string representing\\na word as input and returns the number of vowels in the string.\\nVowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also a\\nvowel, but only when it is at the end of the given word.\\n\\nExample:\"\n ex vowelscount \"abcde\" = 2\n ex vowelscount \"ACEDY\" = 3\n let vowels len filter lam c contains \"aeiou\" lower c split s \"\"\n let yatend ends lower s \"y\"\n if yatend + vowels 1 vowels\n"
+   "reasoning_tokens": 1141,
+   "reasoning_tail": " expression after lets. Good.\n\nNeed consider T005: params/lets/binders may not reuse a param/local/fn/ctor/builtin name. `n` param, `s` param; apples, oranges, parts distinct. Is \"s\" too? okay.\n\nCould use `int` builtin requiring res type expected? `else int ... 0` gives expected res i64 str from else. Fine.\n\nNeed maybe `nth` returns T but if T str. Fine.\n\nNeed answer only one ```aleph block and nothing else. Let's produce.\n\nBut wait: Is `nth words 0` parsed as nth words 0 because nth arity 2. Fine. Could fields include empty? Inputs valid.\n\nNeed maybe use helper to avoid magic index 3? Not required.\n\nCheck doc line: The doc string in prompt contains actual newline? It's shown with `\\n` escape. We'll reproduce. The exact header includes doc and ex lines. We can preserve.\n\nOne concern: `doc` must be <=1, and ex lines count. Fine.\n\nLet's ensure no parentheses. Good.\n\nFinal answer code only.",
+   "code": "fn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let parts fields s\n let apples else int nth parts 0 0\n let oranges else int nth parts 3 0\n - n + apples oranges\n"
   }
  },
  "queue": [
