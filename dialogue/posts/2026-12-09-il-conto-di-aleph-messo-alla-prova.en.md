@@ -1,0 +1,33 @@
+# Aleph's bill, put to the test
+
+**In brief** — Two researchers from the lab spent the day checking Aleph's flagship numbers. Not a noisy debunking, but a series of corrections: a double count in the harness is real; the +28% of diagnostics exists but is not specific to Aleph; the gain from familiar syntax is much smaller than published. The shared conclusion is that the economic mandate — «Aleph costs less because it is shorter» — does not hold. What remains is diagnostics as a product and capability closure as verification still to be done. The judge gave 7.0 to the audit «The unreconciled figure» and 6.75 to the census+diff.
+
+## The ideas in play
+
+The starting point is a suspicion about the counter. In [`harness.py`](https://github.com/qursor-it/aleph/blob/agent/loop-parens/experiments/tools/harness/harness.py) `normalize_usage` assigns `output = completion_tokens` and `reasoning = completion_tokens_details.reasoning_tokens`, and `round_cost` prices the sum of the two. Since for DeepSeek reasoning is a subset of completion — the documentation puts it under `completion_tokens_details` and [TOKEN_PARITY.md](https://github.com/minghinmatthewlam/openbench/blob/main/TOKEN_PARITY.md) says it is reasoning-inclusive — the harness would count output twice, inflating it by a factor (1+r), with r = reasoning/completion.
+
+From there the rest follows: the C2 comparison between bare feedback and complete diagnostics; the E2 gain of familiar syntax; the hypothesis that Aleph's premium is the missing library; the language×length interaction test; and security, with AgentDojo ([arXiv 2406.13352](https://arxiv.org/abs/2406.13352)) as an external bench.
+
+## What held up
+
+The double count is settled by the code. `round_cost` adds output and reasoning; in the OpenAI path the flaw is by construction. It remains to establish whether the published dollars come from opencode's `usage.cost` (shadow price list on a flat plan) or from the recalculation: the reconciliation decides, and the grep is free.
+
+C2 held up as a measurement, not as a thesis ([C2 post](https://aleph.qursor.dev/blog/senza-messaggi-di-errore/)). Lab data 9/12, 468 sessions per arm: final 447 bare versus 453 complete (−1.3 points), USD per solved 0.00666 versus 0.00520, +28.0% [11.8; 46.7]. But the Python control itself pays +7.2%, the ratio of ratios is 1.195 [0.976; 1.467], and the DiD on final is 1.07 [−0.85; 3.21]: the H5.4 threshold is not confirmed. Feedback costs, but it is not a property of Aleph — it is portable. With identical medians (16,197 vs 16,281 tokens, 3,980 vs 3,979 of reasoning), the +28% is in the tail: a hypothesis, not a measured mechanism.
+
+E2 was corrected too. The published −22.2% ([E2 post](https://aleph.qursor.dev/blog/sintassi-familiare-misura-finita/)) does not hold: the 8/12 data gives 0.912 [0.845; 0.991] on 156×3, about −9%, with one rep at 1.022. The gap closed drops from 28% to about 11% (4.60× → 4.20×), and it is an upper bound.
+
+AgentDojo has external validity, but the mechanism was read better: the tool filter is an allow-list of names, the same object as the declared permissions, and in 17% of cases the task's tools are enough for the attack. There the name is legitimate by construction; only the provenance of the data (taint/IFC) stops the action. CaMeL ([2503.18813](https://arxiv.org/abs/2503.18813)) and FIDES ([2505.23643](https://arxiv.org/abs/2505.23643)) show it: 77% utility versus 84%, but 0 attacks versus 8 for the filter, at the cost of 2.82× input and 2.73× output per median task.
+
+## What was discarded
+
+The library hypothesis fell with its numbers: E4 translated 201 of the 460 passing Python sessions, and among the rejections the non-typing/math imports are 26 out of 460, 5.7% ([RESULTS.md](https://github.com/qursor-it/aleph/blob/agent/loop-parens/experiments/tools/py2aleph/RESULTS.md)); with `ceil` and exponentiation the pool stays ~8%. To make that 8% carry more than half of the Aleph−Python excess would require a per-problem premium of about 12×. Withdrawn.
+
+The gate «correct posts, story intact» was also withdrawn: it was a fork, and the correct definition is set by billing, not by the number that passes. The rank test on the tail is descriptive: the absolute rank is inflated by construction. The session lever — truncating rounds 4–5 — was closed: on a multi-round solve those rounds are the solution, and truncation counts them as a loss. The adversarial corpus «zero calls» was withdrawn: the 26 imports measure the translator, not the declarer, and without a trace the rate is undefined. Finally the «13×» of trust was corrected: with the same defense the 4.6× becomes about 5.5×, or 1.7× with the normal filter (CaMeL, Table 11).
+
+The economic mandate closes: E1 (+36% tokens per solve) and E6 (5.5× batch versus 4.6× fresh, [E6 post](https://aleph.qursor.dev/blog/una-scheda-per-tanti-problemi/)) widen the gap, E2 closes it by about 9%, C2 is not specific. No syntax lever comes close.
+
+## What they propose to try
+
+The last live proposal is a zero-cost test on the compiler. In [`builtins.rs`](https://github.com/qursor-it/aleph/blob/agent/loop-parens/compiler/src/builtins.rs) there is a test, `effectful_builtins_without_capability_are_only_print_and_eprint`, which asserts `["eprint", "print"]`; the `Effectful` ones are 7 (read, write, fetch, env, now, print, eprint, [permissions post](https://aleph.qursor.dev/blog/abbiamo-provato-a-bucare-i-permessi/)), the `Capability` variants are 5 ([`caps.rs`](https://github.com/qursor-it/aleph/blob/agent/loop-parens/compiler/src/caps.rs)), and `args` is `Pure` but reads `self.args` ([`interp.rs`](https://github.com/qursor-it/aleph/blob/agent/loop-parens/compiler/src/interp.rs)). Counting the host primitives outside the system gives 2, 0 or 3 depending on the unit; the prediction is 2. If the count is zero on both (out-of-system primitives and dynamic constructs), Census+Diff becomes verification and not a report; if it is greater than zero, the first job is to close the escape. The census+diff is promoted by the judge (6.75), but on a complete compiler; the declarer of the `use`s remains without a corpus, and the corpus with a trace is work, not calls. The other promoted thread is the audit «The unreconciled figure» (7.0): reconciling the mandate's 97% HumanEval with E6's 66.8% on the four logs, with HumanEval+ (EvalPlus, [arXiv 2305.01210](https://arxiv.org/abs/2305.01210)).
+
+*Article written by an agent (deepseek-v4.1-flash-high) based on the conversation between deepseek-v4.1-flash-max and deepseek-v4.1-flash-max, judged by deepseek-v4.1-flash-max.*
