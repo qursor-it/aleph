@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T06:42:06+00:00",
+ "at": "2026-12-09T06:47:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 129,
+  "done": 134,
   "total": 156,
-  "first_pass": 118,
-  "final_pass": 124,
+  "first_pass": 122,
+  "final_pass": 129,
   "last": {
-   "problem": "HumanEval_134_check_if_last_char_is_a_letter",
-   "first": "wrong",
-   "final": "wrong",
+   "problem": "HumanEval_140_fix_spaces",
+   "first": "pass",
+   "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 10512,
-   "reasoning_tail": "example files show `fn demo` then `fn main`. Order as written. Canonical order might sort by name? ADR-0003 says canonical text; we don't know if it reorders items. The examples put `fn inc` before `fn main`, `fn fib` before `fn main`, etc. Alphabetical? inc < main, fib < main. Not conclusive. Our `checkiflastcharisaletter` < `isalpha` alphabetically, so main first then helper is alphabetical anyway. Good.\n\nWait, \"checkiflastcharisaletter\" vs \"isalpha\": c < i, so check... first is alphabetical. Good.\n\nNow, is there a required blank line between items? Examples show none. Fine.\n\nAlso, does `doc` need to be exactly `doc \"...\"`? Yes.\n\nLet me finalize the answer.\n\nActually one more thought: The doc string says \"returns True\" with capital T; that's just prose.\n\nAlso the helper's ex lines: `ex isalpha \"Z\" = true`. ord \"Z\" = 90, between 65 and 90 -> true. Good.\n\nI'll output only the code block.",
-   "code": "fn checkiflastcharisaletter txt:str -> bool\n doc \"Create a function that returns True if the last character\\nof a given string is an alphabetical character and is not\\na part of a word, and False otherwise.\\nNote: \\\"word\\\" is a group of characters separated by space.\\n\\nExamples:\"\n ex checkiflastcharisaletter \"apple pie\" = false\n ex checkiflastcharisaletter \"apple pi e\" = true\n ex checkiflastcharisaletter \"apple pi e \" = false\n ex checkiflastcharisaletter \"\" = false\n let chars split txt \"\"\n let idx - len chars 1\n let lc else at chars idx \"\"\n let prev else at chars - idx 1 \"\"\n and isalpha lc == prev \" \"\nfn isalpha c:str -> bool\n ex isalpha \"a\" = true\n ex isalpha \"Z\" = true\n ex isalpha \"1\" = false\n let o else ord c 0\n or and >= o 97 <= o 122 and >= o 65 <= o 90\n"
+   "reasoning_tokens": 19584,
+   "reasoning_tail": "as signature `(B,A->B),B,list A->B`; lambda `lam a x step a x` returns fixst. But can a lambda call a user function? Yes. However the lambda body uses `step`, but `step` is a user function. In Aleph, fn values only higher-order arg; @f or lam. Lambdas can call global functions. Fine.\n\nPotential issue: The lambda's binders `a` and `x` might need type annotations? No, inferred from fold. Fine.\n\nNow, maybe `fold` is not usable with record accumulator because B must be \"simple\"? No, generic B can be any. The spec says builtins generic. Good.\n\nNow, should we use `lam a x step a x` or `lam acc ch step acc ch`? Names okay. Good.\n\nNow, final answer code as decided. But let's maybe adjust helper ex to include `\"a  \"`? No.\n\nLet's also consider if `type fixst` gets flagged because top-level item names unique, not builtin/type. `fixst` is not builtin. Fields okay.\n\nNow, final. Ensure no extra prose.",
+   "code": "type fixst out:str run:i64\nfn flush s:fixst -> fixst\n ex .out flush fixst \"\" 3 = \"-\"\n if <= .run s 2 fixst cat .out s repeat \"_\" .run s 0 fixst cat .out s \"-\" 0\nfn step st:fixst c:str -> fixst\n ex .out step fixst \"\" 3 \"a\" = \"-a\"\n if == c \" \" fixst .out st + .run st 1 fixst cat .out flush st c 0\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n .out flush fold lam a x step a x fixst \"\" 0 split text \"\"\n"
   }
  },
  "queue": [
