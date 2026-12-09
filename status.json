@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T07:28:08+00:00",
+ "at": "2026-12-09T07:33:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 153,
+  "done": 154,
   "total": 156,
-  "first_pass": 138,
-  "final_pass": 147,
+  "first_pass": 139,
+  "final_pass": 148,
   "last": {
-   "problem": "HumanEval_160_do_algebra",
-   "first": "wrong",
+   "problem": "HumanEval_161_solve",
+   "first": "pass",
    "final": "pass",
-   "rounds": 3,
-   "reasoning_tokens": 47172,
-   "reasoning_tail": "h `if` is fine.\n\nLet's prepare final code. Ensure doc exactly.\n\nOne more check: `evalterm` ex `[\"*\" \"//\"] [8 2 2]`: lastmulat ops i=1 \"//\" -> 1. left evalterm ops [\"*\"] xs [8,2] -> lastmulat i=0 \"*\" -> split: left evalterm [] [8]=8; right evalpow [] [2]=2; applyop \"*\" 8 2=16. right evalpow [] [2]=2. applyop \"//\" 16 2 -> floordiv. q=8 r=0 ->8. ex correct.\n`evalexprsplit` ex i=2 ->9 verified.\n`evalpowsplit` ex 512. `ipow` 2 9 =512 (2^9). yes.\nBut wait `ipow 2 9`: recursion 2 * 2^8 ... =512. yes.\n\nNow, maybe hidden tests include `**` with exponent that causes `ipow` recursion >10000 because exponent is 10000; but result huge, likely not.\n\nNow, final answer only code.\n\nLet's consider if the problem's hidden tests might expect **`**` to be left-associative** which would make 2**3**2=64, but Python right. We keep right.\n\nNow, maybe **`//` with negative intermediate** not.\n\nOkay.\n\nLet's output.",
-   "code": "fn ipow b:i64 e:i64 -> i64\n ex ipow 2 3 = 8\n ex ipow 5 0 = 1\n if == e 0 1 * b ipow b - e 1\nfn floordiv a:i64 b:i64 -> i64\n ex floordiv 7 2 = 3\n let q / a b\n let r % a b\n if == r 0 q if and < a 0 > b 0 - q 1 if and > a 0 < b 0 - q 1 q\nfn applyop op:str a:i64 b:i64 -> i64\n ex applyop \"+\" 2 3 = 5\n ex applyop \"-\" 5 2 = 3\n ex applyop \"*\" 2 3 = 6\n ex applyop \"//\" 7 2 = 3\n ex applyop \"**\" 2 3 = 8\n if == op \"+\" + a b if == op \"-\" - a b if == op \"*\" * a b if == op \"//\" floordiv a b ipow a b\nfn lastaddat ops:list str i:i64 -> i64\n ex lastaddat [\"+\" \"*\"] 1 = 0\n ex lastaddat [\"*\" \"*\"] 1 = -1\n if < i 0 -1 if or == nth ops i \"+\" == nth ops i \"-\" i lastaddat ops - i 1\nfn lastmulat ops:list str i:i64 -> i64\n ex lastmulat [\"*\" \"//\"] 1 = 1\n ex lastmulat [\"**\" \"**\"] 1 = -1\n if < i 0 -1 if or == nth ops i \"*\" == nth ops i \"//\" i lastmulat ops - i 1\nfn firstpowat ops:list str i:i64 -> i64\n ex firstpowat [\"*\" \"**\"] 0 = 1\n ex firstpowat [\"*\"] 0 = -1\n if < i len ops if == nth ops i \"**\" i firstpowat ops + i 1 -1\nfn evalexpr ops:list str xs:list i64 -> i64\n ex evalexpr [\"+\" \"*\" \"-\"] [2 3 4 5] = 9\n let i lastaddat ops - len ops 1\n if < i 0 evalterm ops xs evalexprsplit ops xs i\nfn evalexprsplit ops:list str"
+   "rounds": 1,
+   "reasoning_tokens": 4771,
+   "reasoning_tail": "eed maybe include helper `isletter` and use `filter`? Our equality trick fine. But is there a flaw: If input contains only letters that toggle case and result equals original due to something? No, each ASCII letter toggles to different character. So t != s. If input contains no letters, t == s. So equivalence exact.\n\nBut what if input contains a letter whose toggle is same due to `upper`/`lower` ASCII only? For ASCII letters always different. Good.\n\nOne concern: The `toggle` helper's condition uses `ord c` after `let n else ord c -1`. If `ord c` returns `some 65`, else yields 65. good. If `ord c` returns `none`, n = -1. But no char like that.\n\nLet's maybe avoid `let` and use `else ord c -1` directly in comparisons? Repetition. Let is fine. But T005: local `n` may conflict with builtin? There is builtin `nth`, `now`, no `n`. Fine.\n\nCould `c` conflict with builtin? no. `s` no.\n\nNow output.",
+   "code": "fn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let t join map @toggle split s \"\" \"\"\n if == t s join rev split s \"\" \"\" t\nfn toggle c:str -> str\n ex toggle \"a\" = \"A\"\n ex toggle \"Z\" = \"z\"\n ex toggle \"1\" = \"1\"\n let n else ord c -1\n if and >= n 65 <= n 90 lower c if and >= n 97 <= n 122 upper c c\n"
   }
  },
  "queue": [
