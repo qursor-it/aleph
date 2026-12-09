@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T12:20:18+00:00",
+ "at": "2026-12-09T12:25:21+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 146,
+  "done": 152,
   "total": 156,
-  "first_pass": 126,
-  "final_pass": 142,
+  "first_pass": 132,
+  "final_pass": 148,
   "last": {
-   "problem": "HumanEval_153_Strongest_Extension",
+   "problem": "HumanEval_159_eat",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 9400,
-   "reasoning_tail": "st, then helpers. If static checker resolves all functions, fine. Most languages allow forward references? Aleph likely does because top-level order free. The spec says layout/order free; so forward references should work. Good.\n\nNeed maybe no blank lines. Fine.\n\nLet's produce final. But before final, let's think if there is a hidden issue with `doc` string containing actual `\\n` escapes and the prompt has `\\n` inside. We keep them. Good.\n\nPotential issue: The doc string contains \"ClassName.StrongestExtensionName.\" and \"Slices.SErviNGSliCes\" etc. Fine.\n\nNow, final code block only.\n\nLet's ensure the final answer is exactly one ```aleph block and nothing else. No commentary. Use triple backticks. Good.\n\nDouble-check all lines start with one space for body. The `doc` line starts one space. `ex` one space. `let` one space. Result one space. Helper `fn` at col 0. Good.\n\nLet's write carefully.",
-   "code": "fn strongestextension classname:str extensions:list str -> str\n doc \"You will be given the name of a class (a string) and a list of extensions.\\nThe extensions are to be used to load additional classes to the class. The\\nstrength of the extension is as follows: Let CAP be the number of the uppercase\\nletters in the extension's name, and let SM be the number of lowercase letters\\nin the extension's name, the strength is given by the fraction CAP - SM.\\nYou should find the strongest extension and return a string in this\\nformat: ClassName.StrongestExtensionName.\\nIf there are two or more extensions with the same strength, you should\\nchoose the one that comes first in the list.\\nFor example, if you are given \\\"Slices\\\" as the class and a list of the\\nextensions: ['SErviNGSliCes', 'Cheese', 'StuFfed'] then you should\\nreturn 'Slices.SErviNGSliCes' since 'SErviNGSliCes' is the strongest extension\\n(its strength is -1).\\nExample:\"\n ex strongestextension \"my_class\" [\"AA\" \"Be\" \"CC\"] = \"my_class.AA\"\n let sorted sortby lam e neg strength e extensions\n dot classname nth sorted 0\nfn isupper c:str -> bool\n ex isupper \"A\" = true\n ex isupper \"a\" = false\n let n else ord c 0\n and >= n 65 <= n 90\nf"
+   "reasoning_tokens": 944,
+   "reasoning_tail": "eed + number remaining if <= need remaining - remaining need 0 ]\n\nWait in list syntax, elements separated by whitespace. First element is `if ...`. Second element is `if ...`. Fine.\n\nBut consider parser sees list `[ if <= need remaining + number need + number remaining if <= need remaining - remaining need 0 ]`. The first `if` takes condition `<= need remaining`, then a `+ number need`, then b `+ number remaining`. Then next token `if` starts second element. Works.\n\nWould `<= need remaining` be condition; then `+ number need`; yes.\n\nPotential issue: no parentheses, `if <= need remaining + number need + number remaining` could parse a as `+ number need`; parser uses arity. fine.\n\nWe may need a helper for readability? Not required. The instruction \"add the body and any helper functions (each with at least one ex line)\" means if helpers, each needs ex. We add none.\n\nLet's respond code only.",
+   "code": "fn eat number:i64 need:i64 remaining:i64 -> list i64\n doc \"You're a hungry rabbit, and you already have eaten a certain number of carrots,\\nbut now you need to eat more carrots to complete the day's meals.\\nyou should return an array of [ total number of eaten carrots after your meals,\\n                                the number of carrots left after your meals ]\\nif there are not enough remaining carrots, you will eat all remaining carrots, but will still be hungry.\\n\\nExample:\\n\\nVariables:\\n@number : integer\\n    the number of carrots that you have eaten.\\n@need : integer\\n    the number of carrots that you need to eat.\\n@remaining : integer\\n    the number of remaining carrots thet exist in stock\\n\\nConstrain:\\n* 0 <= number <= 1000\\n* 0 <= need <= 1000\\n* 0 <= remaining <= 1000\\n\\nHave fun :)\"\n ex eat 5 6 10 = [11 4]\n ex eat 4 8 9 = [12 1]\n ex eat 1 10 10 = [11 0]\n ex eat 2 11 5 = [7 0]\n [if <= need remaining + number need + number remaining if <= need remaining - remaining need 0]\n"
   }
  },
  "queue": [
