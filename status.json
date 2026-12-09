@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:27:22+00:00",
+ "at": "2026-12-09T00:32:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 47,
+  "done": 52,
   "total": 156,
-  "first_pass": 39,
-  "final_pass": 44,
+  "first_pass": 43,
+  "final_pass": 49,
   "last": {
-   "problem": "HumanEval_49_modp",
+   "problem": "HumanEval_55_fib",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 8856,
-   "reasoning_tail": "2 0 d addmod d a m   # final result expression\nThis matches. `addmod` body has ex then result `if ...`. `pow2` has ex, guard, lets, result if. Good.\n\nPotential issue: Does an early return `if c E` count as a body statement only if the function returns any type? Yes. Good.\n\nPotential issue: In `mulmod`, after early return guard, local lets; if b not 0. Good.\n\nNow, one concern: The spec says \"Body: <=1 `doc`, `ex E = E`+ (E001; unless `main`/effectful), `let`/`do`/`if c E` (return E if c)*, one result `E`.\" It says `ex E = E`+ maybe examples. Helper functions have ex. Good.\n\nAnother concern: Examples in doc for modp: `ex modp 1101 101 = 2`. Our code should produce. Let's verify more to be safe:\n2^1101 mod101. Fermat 2^100 ≡1 mod101? 101 prime, 2^100 ≡1. 1101 mod100 =1, so 2^1101 ≡2^1=2 mod101. Yes.\n\n`2^100 mod101 =1` yes.\n\nEverything good.\n\nNeed maybe consider p=1 and ex? no.\n\nLet's final.",
-   "code": "fn addmod a:i64 b:i64 m:i64 -> i64\n ex addmod 5 6 7 = 4\n if >= a - m b - a - m b + a b\nfn mulmod a:i64 b:i64 m:i64 -> i64\n ex mulmod 5 6 7 = 2\n if == b 0 0\n let h mulmod a / b 2 m\n let d addmod h h m\n if == % b 2 0 d addmod d a m\nfn pow2 n:i64 p:i64 -> i64\n ex pow2 3 5 = 3\n if == n 0 % 1 p\n let h pow2 / n 2 p\n let s mulmod h h p\n if == % n 2 0 s addmod s s p\nfn modp n:i64 p:i64 -> i64\n doc \"Return 2^n modulo p (be aware of numerics).\"\n ex modp 3 5 = 3\n ex modp 1101 101 = 2\n ex modp 0 101 = 1\n ex modp 3 11 = 8\n ex modp 100 101 = 1\n pow2 n p\n"
+   "reasoning_tokens": 280,
+   "reasoning_tail": "The task: complete `fib`. The examples already show fib. Just implement:\n\nfn fib n:i64 -> i64\n doc \"Return n-th Fibonacci number.\"\n ex fib 10 = 55\n ex fib 1 = 1\n ex fib 8 = 21\n if < n 2 n + fib - n 1 fib - n 2\n\nCheck: fib 1 = 1? if < 1 2 -> n = 1. Good. fib 10 = 55. Ai: 0 1 1 2 3 5 8 13 21 34 55. fib10 = 55? fib0=0,fib1=1,fib2=1,fib3=2,fib4=3,fib5=5,fib6=8,fib7=13,fib8=21,fib9=34,fib10=55. Yes.\n\nRequires helper functions each with at least one ex line—but no helper needed. Just body.\n\nCheck syntax: `if < n 2 n + fib - n 1 fib - n 2`. No parens; arity from signatures. `< n 2` bool, then three args to if. `+ fib - n 1 fib - n 2` — fine.\n\nAnswer in aleph block only.",
+   "code": "fn fib n:i64 -> i64\n doc \"Return n-th Fibonacci number.\"\n ex fib 10 = 55\n ex fib 1 = 1\n ex fib 8 = 21\n if < n 2 n + fib - n 1 fib - n 2\n"
   }
  },
  "queue": [
