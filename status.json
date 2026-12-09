@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T09:55:13+00:00",
+ "at": "2026-12-09T10:00:17+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 81,
+  "done": 85,
   "total": 156,
-  "first_pass": 73,
-  "final_pass": 80,
+  "first_pass": 76,
+  "final_pass": 84,
   "last": {
-   "problem": "HumanEval_84_solve",
+   "problem": "HumanEval_88_sort_array",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1581,
-   "reasoning_tail": "tal sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\nBut ASCII restriction outside strings only; unicode ≤ inside string okay? Source UTF-8, outside strings printable ASCII. Strings can contain unicode. Keep as is. `@N` inside string okay. We must keep doc line exactly.\n\nNeed think about binary of 0? sumdigits 0 =0; binary 0: if < 0 2 show 0 returns \"0\". Constraint positive. fine.\n\nCould there be issue with `show` producing f64 etc no.\n\nNeed maybe use `else`? no.\n\nCould define helper `digitsum` with name not builtin. `sumdigits` okay.\n\nEx lines in helper with at least one. We have two. But example lines for helper are hermetic? no effects.\n\nPotential issue: `ex` sides see globals only; calls to helpers okay. Good.\n\nNeed final only code block and nothing else. Ensure no prose. Let's craft.",
-   "code": "fn solve n:i64 -> str\n doc \"Given a positive integer N, return the total sum of its digits in binary.\\n\\nExample\\n\\nVariables:\\n    @N integer\\n         Constraints: 0 ≤ N ≤ 10000.\\nOutput:\\n     a string of binary number\"\n ex solve 1000 = \"1\"\n ex solve 150 = \"110\"\n ex solve 147 = \"1100\"\n binary sumdigits n\n\nfn sumdigits n:i64 -> i64\n ex sumdigits 147 = 12\n ex sumdigits 150 = 6\n if < n 10 n + % n 10 sumdigits / n 10\n\nfn binary n:i64 -> str\n ex binary 12 = \"1100\"\n ex binary 6 = \"110\"\n if < n 2 show n cat binary / n 2 show % n 2\n"
+   "reasoning_tokens": 1813,
+   "reasoning_tail": " `nth list T,i64->T`; yes. Then 2. Fine. `!= % nth array 0 2 % nth array - len array 1 2`: Need parse for `!=` two args:\narg1: `% nth array 0 2` -> `% (nth array 0) 2`\narg2: `% nth array - len array 1 2` -> `% (nth array (- len array 1)) 2`.\nThen `!=`. Good.\n\nFull:\n\nfn sortarray array:list i64 -> list i64\n doc \"...\"\n ex sortarray empty i64 = empty i64\n ex sortarray [5] = [5]\n ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n if == len array 0 empty i64 if != % nth array 0 2 % nth array - len array 1 2 sort array rev sort array\n\nCould there be issue with `len array` and `nth array 0` evaluated even when len 0 due to if? In strict evaluation, `if` only evaluates branch. Condition only len. Good. In else branch only when len >0.\n\nBut perhaps `if` expression syntax requires all three on one line? Fine.\n\nNeed answer only code in aleph block. No extra.",
+   "code": "fn sortarray array:list i64 -> list i64\n doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n ex sortarray empty i64 = empty i64\n ex sortarray [5] = [5]\n ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n if == len array 0 empty i64 if != % nth array 0 2 % nth array - len array 1 2 sort array rev sort array\n"
   }
  },
  "queue": [
