@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T06:53:17+00:00",
+ "at": "2026-12-09T06:57:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 138,
+  "done": 143,
   "total": 156,
-  "first_pass": 125,
-  "final_pass": 132,
+  "first_pass": 130,
+  "final_pass": 137,
   "last": {
-   "problem": "HumanEval_144_simplify",
-   "first": "wrong",
-   "final": "wrong",
+   "problem": "HumanEval_150_x_or_y",
+   "first": "pass",
+   "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3935,
-   "reasoning_tail": "x). yes.\n\nPotential parse of `else int nth parts i 0`: tokens else, int, nth, parts, i, 0. else arity 2; first expr `int nth parts i` (int arity 1, nth arity 2), second expr 0. yes.\n\nPotential parse of `and == b / g2 1 == d / g1 1`: tokens and, ==, b, /, g2, 1, ==, d, /, g1, 1. and arity 2, first expr `== b / g2 1`, second `== d / g1 1`. yes.\n\nCould there be issue that `/` is integer division for i64 but no floor? positive yes.\n\nNow perhaps they expect `simplify` function name conflicts with builtin? No builtin `simplify`.\n\nWe might need ensure helper each has at least one ex line; yes.\n\nI think final only code.\n\nBut let's consider whether Aleph supports `let parts split s \"/\"` and then `nth parts i`; yes nth signature list T,i64->T.\n\nNo semicolon.\n\nOne more thought: In Aleph, item order canonical maybe type/use/fn etc. Fn order free. Fine.\n\nCould mention no `use`, no effect.\n\nNow final.",
-   "code": "fn simplify x:str n:str -> bool\n doc \"Your task is to implement a function that will simplify the expression\\nx * n. The function returns True if x * n evaluates to a whole number and False\\notherwise. Both x and n, are string representation of a fraction, and have the following format,\\n<numerator>/<denominator> where both numerator and denominator are positive whole numbers.\\n\\nYou can assume that x, and n are valid fractions, and do not have zero as denominator.\"\n ex simplify \"1/5\" \"5/1\" = true\n ex simplify \"1/6\" \"2/1\" = false\n ex simplify \"7/10\" \"10/2\" = false\n let a part x 0\n let b part x 1\n let c part n 0\n let d part n 1\n let g1 gcd a d\n let g2 gcd c b\n and == b / g2 1 == d / g1 1\n\nfn part s:str i:i64 -> i64\n ex part \"1/5\" 0 = 1\n let parts split s \"/\"\n else int nth parts i 0\n\nfn gcd a:i64 b:i64 -> i64\n ex gcd 12 8 = 4\n if == b 0 a gcd b % a b\n"
+   "reasoning_tokens": 1131,
+   "reasoning_tail": " order maybe functions? Top-level order free. But canonical order maybe docs attached? Let's produce:\n\nfn primefrom n:i64 d:i64 -> bool\n ex primefrom 7 2 = true\n ex primefrom 15 2 = false\n if > * d d n true if == % n d 0 false primefrom n + d 1\n\nfn prime n:i64 -> bool\n ex prime 7 = true\n ex prime 15 = false\n ex prime 1 = false\n if < n 2 false primefrom n 2\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"...\"\n ex ...\n if prime n x y\n\nCheck syntax for nested `if`: `if c a b`, where b is `primefrom...` yes. `if > * d d n true if == % n d 0 false primefrom n + d 1` parses as if (d*d>n) true (if (% n d ==0) false (primefrom n (+ d 1))). Arity and prefix likely. `% n d` okay.\n\nNeed maybe helper ex line must not call function defined later? Ex can see globals, order free. fine.\n\nCould use `n` binder in xory already param. `prime n` fine.\n\nNeed ensure `ex prime 1 = false` valid. yes.\n\nReturn only block.",
+   "code": "fn primefrom n:i64 d:i64 -> bool\n ex primefrom 7 2 = true\n ex primefrom 15 2 = false\n if > * d d n true if == % n d 0 false primefrom n + d 1\n\nfn prime n:i64 -> bool\n ex prime 7 = true\n ex prime 15 = false\n ex prime 1 = false\n if < n 2 false primefrom n 2\n\nfn xory n:i64 x:i64 y:i64 -> i64\n doc \"A simple program which should return the value of x if n is\\na prime number and should return the value of y otherwise.\\n\\nExamples:\"\n ex xory 7 34 12 = 34\n ex xory 15 8 5 = 5\n if prime n x y\n"
   }
  },
  "queue": [
