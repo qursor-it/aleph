@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T09:11:11+00:00",
+ "at": "2026-12-09T09:16:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 35,
+  "done": 40,
   "total": 156,
-  "first_pass": 31,
-  "final_pass": 35,
+  "first_pass": 35,
+  "final_pass": 40,
   "last": {
-   "problem": "HumanEval_36_fizz_buzz",
+   "problem": "HumanEval_42_incr_list",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 8662,
-   "reasoning_tail": " \"7\" 1\n\nfn fizzbuzz n:i64 -> i64\n doc ...\n ex ...\n let xs filter lam i or == 0 % i 11 == 0 % i 13 range 0 n\n sum map @sevens xs\n```\nBut T005 maybe global uniqueness: functions can't have same param name as existing? `n` used in both functions. \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name\" Could be interpreted as globally across program? That would mean can't reuse `n` in different scopes? That seems too strict and would prevent common params. More likely per scope. But to be extra safe, name helper param `x` or `k` instead of n. Use `fn sevens x:i64`. Then no duplicate param names. Good. And in fizzbuzz keep n. Lambda i. no collisions. Use `ex sevens 77` etc.\n\nCould also avoid helper name `sevens` maybe okay.\n\nLet's verify `- len split show x \"7\" 1` parse. Fine.\n\nLet's output.\n\nNeed \"nothing else\" means no prose outside code block. Use final with code block only.",
-   "code": "fn sevens x:i64 -> i64\n ex sevens 0 = 0\n ex sevens 77 = 2\n ex sevens 78 = 1\n ex sevens 789 = 1\n - len split show x \"7\" 1\n\nfn fizzbuzz n:i64 -> i64\n doc \"Return the number of times the digit 7 appears in integers less than n which are divisible by 11 or 13.\"\n ex fizzbuzz 50 = 0\n ex fizzbuzz 78 = 2\n ex fizzbuzz 79 = 3\n let xs filter lam i or == 0 % i 11 == 0 % i 13 range 0 n\n sum map @sevens xs\n"
+   "reasoning_tokens": 185,
+   "reasoning_tail": "We need write Aleph code. Need complete function header doc ex lines, add body and helper functions each with at least one ex line.\n\nNeed increment list elements by 1. Builtins map with lam or @helper. Need helper function with ex. Could just map lam x + x 1 l. No helper needed? \"add the body and any helper functions (each with at least one ex line)\" means helpers optional. Keep header doc ex lines; add body. Simplest:\n\nfn incrlist l:list i64 -> list i64\n doc \"...\"\n ex ...\n ex ...\n map lam x + x 1 l\n\nNeed ensure no naming conflict? lam binder x okay. Could use @inc helper but no need. They said \"and any helper functions (each with at least one ex line)\" so if helper then ex. Use direct map lam.\n\nNeed answer only code in aleph block.",
+   "code": "fn incrlist l:list i64 -> list i64\n doc \"Return list with elements incremented by 1.\"\n ex incrlist [1 2 3] = [2 3 4]\n ex incrlist [5 3 5 2 3 3 9 0 123] = [6 4 6 3 4 4 10 1 124]\n map lam x + x 1 l\n"
   }
  },
  "queue": [
