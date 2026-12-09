@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T04:17:59+00:00",
+ "at": "2026-12-09T04:23:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 7,
+  "done": 15,
   "total": 156,
-  "first_pass": 7,
-  "final_pass": 7,
+  "first_pass": 15,
+  "final_pass": 15,
   "last": {
-   "problem": "HumanEval_6_parse_nested_parens",
+   "problem": "HumanEval_14_all_prefixes",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6122,
-   "reasoning_tail": " = cur-1; second `.peak s`. Good.\n\nCould use `max` with `.peak s` and `+ .cur s 1`.\n\nAll set.\n\nBut let's think if the task asks \"Complete the function below\" maybe we shouldn't include a `doc` for helper? It's okay. No doc for helpers needed.\n\nAnswer with code only.\n\nLet's produce:\n\n```aleph\ntype nest cur:i64 peak:i64\n\nfn step s:nest c:str -> nest\n ex .peak step nest 0 0 \"(\" = 1\n ex .cur step nest 1 2 \")\" = 0\n if == c \"(\" nest + .cur s 1 max .peak s + .cur s 1 if == c \")\" nest - .cur s 1 .peak s s\n\nfn maxdepth g:str -> i64\n ex maxdepth \"((()))\" = 3\n ex maxdepth \"()()\" = 1\n .peak fold @step nest 0 0 split g \"\"\n\nfn parsenestedparens parenstring:str -> list i64\n doc \"Input ...\"\n ex ... = [2 3 1 3]\n map @maxdepth split parenstring \" \"\n```\n\nOne more consideration: `ex maxdepth \"()()\"` computes max nesting 1, correct.\n\nPotential T005: In `maxdepth`, `g` param. In ex, literal. Fine.\n\nNow final.",
-   "code": "type nest cur:i64 peak:i64\n\nfn step s:nest c:str -> nest\n ex .peak step nest 0 0 \"(\" = 1\n ex .cur step nest 1 2 \")\" = 0\n if == c \"(\" nest + .cur s 1 max .peak s + .cur s 1 if == c \")\" nest - .cur s 1 .peak s s\n\nfn maxdepth g:str -> i64\n ex maxdepth \"((()))\" = 3\n ex maxdepth \"()()\" = 1\n .peak fold @step nest 0 0 split g \"\"\n\nfn parsenestedparens parenstring:str -> list i64\n doc \"Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\\nFor each of the group, output the deepest level of nesting of parentheses.\\nE.g. (()()) has maximum two levels of nesting while ((())) has three.\"\n ex parsenestedparens \"(()()) ((())) () ((())()())\" = [2 3 1 3]\n map @maxdepth split parenstring \" \"\n"
+   "reasoning_tokens": 1599,
+   "reasoning_tail": "ing \"\"` if string empty -> [] as spec. Great.\n\nNeed output only complete code in ```aleph block and nothing else. We can include function only. But maybe doc line and ex line. Let's ensure exact syntax and no parentheses. Use `allprefixes` as name.\n\nCould there be issue with `string` identifier? ident `[a-z][a-z0-9]*` yes. But `string` not a keyword. Fine.\n\nPotential T005: local `chars` unique. `i` binder unique. Fine.\n\nCould use `map` with lam. Does `lam` inside map body with `let` okay. Need no `try`.\n\nCheck allprefixes \"abc\": chars [\"a\",\"b\",\"c\"]; len 3; range 1 4 => [1 2 3]; map lam i join slice chars 0 i \"\" => for i=1 slice [a] join \"\" -> \"a\"; i2 \"ab\"; i3 \"abc\". Good.\n\nFor \"\" chars []; range 1 1 -> []; map -> [].\n\nFor single \"a\": [1], \"a\".\n\nCould hidden tests expect all prefixes including empty string? Example says \"abc\" -> [\"a\" \"ab\" \"abc\"] so not empty. Good.\n\nNeed answer code only.",
+   "code": "fn allprefixes string:str -> list str\n doc \"Return list of all prefixes from shortest to longest of the input string\"\n ex allprefixes \"abc\" = [\"a\" \"ab\" \"abc\"]\n let chars split string \"\"\n map lam i join slice chars 0 i \"\" range 1 + len chars 1\n"
   }
  },
  "queue": [
