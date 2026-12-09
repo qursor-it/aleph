@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T03:09:47+00:00",
+ "at": "2026-12-09T03:13:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 134,
+  "done": 135,
   "total": 156,
   "first_pass": 105,
-  "final_pass": 127,
+  "final_pass": 128,
   "last": {
-   "problem": "HumanEval_140_fix_spaces",
-   "first": "pass",
+   "problem": "HumanEval_141_file_name_check",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 8708,
-   "reasoning_tail": "then `cat out \"-\"`; else `cat out repeat \"_\" n`. yes.\n\nNow `ex finishrun \"a\" 0 = \"a\"`: `finishrun` arity 2, expected string. good.\n\nCould there be an issue that record fields `out` and `run` are not serializable? no.\n\nNow possible test input \" Example   3\" includes three spaces, output \"_Example-3\". yes.\n\nLet's consider an input with run of 2 then non-space then run of 3: works.\n\nNow, maybe \"if a string has more than 2 consecutive spaces\" could mean if any run >2, replace all spaces in whole string with \"-\"? No examples disprove: \" Example   3\" has leading single and run3; expected \"_Example-3\" not \"-Example-3\"; so per-run.\n\nNow final answer code only. Need decide whether to include helper doc lines. Not needed. But maybe doc for fixspaces exactly includes escaped newlines. We'll include as given.\n\nLet's produce final. Must be one ```aleph block and nothing else. Ensure no trailing text.",
-   "code": "type acc out:str run:i64\n\nfn finishrun out:str n:i64 -> str\n ex finishrun \"a\" 0 = \"a\"\n ex finishrun \"a\" 1 = \"a_\"\n ex finishrun \"a\" 2 = \"a__\"\n ex finishrun \"a\" 3 = \"a-\"\n if > n 2 cat out \"-\" cat out repeat \"_\" n\n\nfn step a:acc c:str -> acc\n ex step acc \"\" 0 \" \" = acc \"\" 1\n ex step acc \"x\" 1 \" \" = acc \"x\" 2\n ex step acc \"x\" 3 \"y\" = acc \"x-y\" 0\n if == c \" \" acc .out a + .run a 1 acc cat finishrun .out a .run a c 0\n\nfn fixspaces text:str -> str\n doc \"Given a string text, replace all spaces in it with underscores,\\nand if a string has more than 2 consecutive spaces,\\nthen replace all consecutive spaces with -\"\n ex fixspaces \"Example\" = \"Example\"\n ex fixspaces \"Example 1\" = \"Example_1\"\n ex fixspaces \" Example 2\" = \"_Example_2\"\n ex fixspaces \" Example   3\" = \"_Example-3\"\n let z fold @step acc \"\" 0 split text \"\"\n finishrun .out z .run z\n"
+   "rounds": 3,
+   "reasoning_tokens": 30815,
+   "reasoning_tail": "se `dotcount`. Fine.\n\nNow, possible issue: `contains` is safe. But our `isletter` alphabet string includes all letters; no issue.\n\nLet's ensure one-line `if`:\n` if and gooddots and gooddigits and goodprefix goodext \"Yes\" \"No\"`\nParse: if arity3 condition `and ...`; then \"Yes\"; then \"No\". Good.\n\nNow, do we need to include `doc` backslashes? yes.\n\nLet's consider removing `let gooddots` etc maybe keep. Fine.\n\nOne more potential line-oriented issue: `let prefix else at parts 0 \"\"` etc are one line. good.\n\nMaybe the compiler doesn't support `let` after `ex` and doc? yes.\n\nLet's produce final.\n\nWait, let's think again about the helper `validprefix` body result `and > len cs 0 isletter else at cs 0 \"\"`. If `else at cs 0 \"\"` is a complete expression, but the `isletter` function call and `else` on one line, okay.\n\nNow, if no blank lines, code less readable but valid.\n\nLet's output only code block.",
+   "code": "fn isdigit c:str -> bool\n ex isdigit \"5\" = true\n ex isdigit \"a\" = false\n ex isdigit \"\" = false\n and > len c 0 contains \"0123456789\" c\nfn isletter c:str -> bool\n ex isletter \"a\" = true\n ex isletter \"Z\" = true\n ex isletter \"1\" = false\n ex isletter \"\" = false\n and > len c 0 contains \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\" c\nfn isext e:str -> bool\n ex isext \"txt\" = true\n ex isext \"exe\" = true\n ex isext \"dll\" = true\n ex isext \"TXT\" = false\n or == e \"txt\" or == e \"exe\" == e \"dll\"\nfn digitcount s:str -> i64\n ex digitcount \"abc1234\" = 4\n ex digitcount \"abc\" = 0\n len filter lam c isdigit c split s \"\"\nfn dotcount s:str -> i64\n ex dotcount \"a.b.c\" = 2\n ex dotcount \"abc\" = 0\n len filter lam c == c \".\" split s \"\"\nfn validprefix p:str -> bool\n ex validprefix \"example\" = true\n ex validprefix \"1example\" = false\n ex validprefix \"\" = false\n let cs split p \"\"\n and > len cs 0 isletter else at cs 0 \"\"\nfn filenamecheck filename:str -> str\n doc \"Create a function which takes a string representing a file's name, and returns\\n'Yes' if the the file's name is valid, and returns 'No' otherwise.\\nA file's name is considered to be valid if and only if all the following conditions\\nare met:\\n- The"
   }
  },
  "queue": [
