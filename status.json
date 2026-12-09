@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:25:55+00:00",
+ "at": "2026-12-09T10:31:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 105,
+  "done": 108,
   "total": 156,
-  "first_pass": 91,
-  "final_pass": 102,
+  "first_pass": 94,
+  "final_pass": 105,
   "last": {
-   "problem": "HumanEval_109_move_one_ball",
+   "problem": "HumanEval_112_reverse_delete",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4693,
-   "reasoning_tail": "n and `if` stops? Actually parser consumes expression for arg2; `true` is atomic; next token `==` belongs to arg3. So fine.\n\nNeed maybe condition `n < 2` returns true, then third arg not evaluated. For n=0 and n=1. Good.\n\nCould use `if < n 2 true` then the else as next line if we parenthesize? Aleph no parens. So keep one line.\n\nLet's verify with examples:\nn=5 [3 4 5 1 2], map over i 0..4:\ni0: 3>4 false 0\ni1: 4>5 false\ni2: 5>1 true 1\ni3: 1>2 false\ni4: 2> at arr (5%5=0)=3 false\nsum=1 ==1 true.\n[3 5 4 1 2]:\ni0 3>5 0\ni1 5>4 1\ni2 4>1 1\ni3 1>2 0\ni4 2>3 0 sum2 false. Good.\n\nCould there be duplicate? Guaranteed unique.\n\nNow, need maybe add helper functions? Not necessary. But perhaps the evaluator expects function only. We'll include just function.\n\nNeed answer code only in ```aleph block and nothing else. Ensure code block not containing triple backticks inside doc. Fine.\n\nLet's produce final.",
-   "code": "fn moveoneball arr:list i64 -> bool\n doc \"We have an array 'arr' of N integers arr[1], arr[2], ..., arr[N].The\\nnumbers in the array will be randomly ordered. Your task is to determine if\\nit is possible to get an array sorted in non-decreasing order by performing\\nthe following operation on the given array:\\n    You are allowed to perform right shift operation any number of times.\\n\\nOne right shift operation means shifting all elements of the array by one\\nposition in the right direction. The last element of the array will be moved to\\nthe starting position in the array i.e. 0th index.\\n\\nIf it is possible to obtain the sorted array by performing the above operation\\nthen return True else return False.\\nIf the given array is empty then return True.\\n\\nNote: The given list is guaranteed to have unique elements.\\n\\nFor Example:\\n\\nExplanation: By performin 2 right shift operations, non-decreasing order can\\n             be achieved for the given array.\\nExplanation:It is not possible to get non-decreasing order for the given\\n            array by performing any number of right shift operations.\"\n ex moveoneball [3 4 5 1 2] = true\n ex moveoneball [3 5 4 1 2] = false\n let n len arr\n "
+   "reasoning_tokens": 3360,
+   "reasoning_tail": "\nNeed at least one ex line per helper. We have one each.\n\nLet's think if `filter lam ch not contains c ch split s \"\"` could be interpreted as `filter (lam ch (not (contains c ch) (split s \"\")))` if parser ignores arity? But spec says arity from signatures/builtins, so expression application is not general juxtaposition; each operator/builtin has fixed arity. `not` expects one expression, it parses `contains c ch`; cannot have trailing. Good.\n\nOne more nuance: `let r keep s c` then `let t join r \"\"`; `join` named r, fine. `let t` maybe `t` is builtin? no.\n\nCould define `pal` using `rev` and `join`; `rev split s \"\"` no parentheses. good.\n\nShould we use `cat` instead of join? join list str, \"\" works. `join [] \"\"` returns? For empty result \"\": split \"\" \"\" -> [], rev [], join [] \"\" -> \"\", compare == \"\" \"\" true. Good.\n\nNeed maybe `split s \"\"` when s empty returns [].\n\nLet's produce final code.",
+   "code": "type tup0 a:str b:bool\nfn keep s:str c:str -> list str\n ex keep \"abcde\" \"ae\" = [\"b\" \"c\" \"d\"]\n filter lam ch not contains c ch split s \"\"\nfn pal s:str -> bool\n ex pal \"cdedc\" = true\n == s join rev split s \"\" \"\"\nfn reversedelete s:str c:str -> tup0\n doc \"Task\\nWe are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c\\nthen check if the result string is palindrome.\\nA string is called palindrome if it reads the same backward as forward.\\nYou should return a tuple containing the result string and True/False for the check.\\nExample\"\n ex reversedelete \"abcde\" \"ae\" = tup0 \"bcd\" false\n ex reversedelete \"abcdef\" \"b\" = tup0 \"acdef\" false\n ex reversedelete \"abcdedcba\" \"ab\" = tup0 \"cdedc\" true\n let r keep s c\n let t join r \"\"\n tup0 t pal t\n"
   }
  },
  "queue": [
