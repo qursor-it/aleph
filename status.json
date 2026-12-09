@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T09:41:54+00:00",
+ "at": "2026-12-09T09:42:58+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 66,
+  "done": 67,
   "total": 156,
-  "first_pass": 59,
-  "final_pass": 65,
+  "first_pass": 60,
+  "final_pass": 66,
   "last": {
-   "problem": "HumanEval_69_search",
+   "problem": "HumanEval_70_strange_sort_list",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 11160,
-   "reasoning_tail": "ine breaks. We'll copy.\n\nOne concern: The function `scan` ex line references `scan` before its body; okay.\n\nAnother concern: Could the parser treat `fn scan` after `search` as part of search body because search's final expression line is `scan ys 1 v0 1 -1` and then next line `fn scan...` at col 0, so item starts. Good.\n\nNow, maybe the canonical body requires `let`/`do`/`if` statements before result, and our `let x` then final if is okay. The final if is result. Good.\n\nLet's maybe add a doc to helper? Not required. \"each with at least one ex line\" only.\n\nNow, let's consider an alternative that avoids `let x` in scan maybe no matter. Fine.\n\nPotential issue with `if` expression and recursion: The final if's else branch includes `scan` calls. Good.\n\nNow, will `clippy` etc not relevant.\n\nLet's ensure no non-ASCII characters in code except doc? The doc has only ASCII. Good.\n\nNow final answer.",
-   "code": "fn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n let ys sort lst\n let v0 else at ys 0 0\n scan ys 1 v0 1 -1\n\nfn scan xs:list i64 i:i64 v:i64 c:i64 b:i64 -> i64\n ex scan [1 1 2 2 2] 1 1 1 -1 = 2\n let x else at xs i 0\n if >= i len xs if >= c v max b v b if == x v scan xs + i 1 v + c 1 b scan xs + i 1 x 1 if >= c v max b v b\n"
+   "reasoning_tokens": 2537,
+   "reasoning_tail": "put same plus body. Need ensure all ASCII. Yes.\n\nShould we add helper? Maybe no. But requirement \"add the body and any helper functions (each with at least one ex line)\" no helper needed.\n\nLet's consider if `else` expects opt/res and default T, okay.\n\nPotential parse issue with `if == % i 2 0 / i 2 - - n 1 / i 2` inside at. Let's lay out:\nat\n  s\n  if\n    == % i 2 0\n    / i 2\n    - - n 1 / i 2\n\nThen else:\nelse\n  at s (if ...)\n  0\n\nThen map:\nmap\n  lam i (else ...)\n  range 0 n\n\nThis is syntactically valid.\n\nWait `%` operator is prefix `% i 2`. `== % i 2 0` good.\n\n`- - n 1 / i 2`: outer minus takes `- n 1` and `/ i 2`. Good.\n\nNeed maybe no parentheses. Fine.\n\nPotential issue: `sort` may not be allowed in ex because ex sides see globals only; sort builtin. Fine.\n\nCould add a helper `pick` to simplify and meet style, but extra helper ex could be tricky. Direct is fine.\n\nLet's output code only.",
+   "code": "fn strangesortlist lst:list i64 -> list i64\n doc \"Given list of integers, return list in strange order.\\nStrange sorting, is when you start with the minimum value,\\nthen maximum of the remaining integers, then minimum and so on.\\n\\nExamples:\"\n ex strangesortlist [1 2 3 4] = [1 4 2 3]\n ex strangesortlist [5 5 5 5] = [5 5 5 5]\n ex strangesortlist empty i64 = empty i64\n let n len lst\n let s sort lst\n map lam i else at s if == % i 2 0 / i 2 - - n 1 / i 2 0 range 0 n\n"
   }
  },
  "queue": [
