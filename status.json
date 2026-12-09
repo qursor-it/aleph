@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:51:26+00:00",
+ "at": "2026-12-09T10:54:30+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 121,
+  "done": 123,
   "total": 156,
-  "first_pass": 105,
-  "final_pass": 118,
+  "first_pass": 107,
+  "final_pass": 120,
   "last": {
-   "problem": "HumanEval_126_is_sorted",
+   "problem": "HumanEval_128_prod_signs",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 17260,
-   "reasoning_tail": "` with default 0 allowed? Yes, `else e d` 2 opt/res default T. `at` returns opt i64. Good.\n\nNow, the helper line `if and == cur nxt and > len lst + i 2 == cur else at lst + i 2 0 false`\nMaybe parse `> len lst + i 2` as `> (len lst) (+ i 2)` correct because > arity 2. But note `+` arity 2 and precedence: `len lst` consumes `lst` as arg; then `+ i 2`. Good.\n\nCould there be ambiguous because `> len lst + i 2` maybe parse as `> (len lst) (+ i 2)` yes.\n\nNow, the helper line `if >= + i 1 len lst true`: `>=` arg1 `+ i 1`, arg2 `len lst`. Good.\n\nNow, final `issortedat lst + i 1`: `issortedat` arity2: arg1 lst, arg2 `+ i 1`. Good.\n\nNow, the original `issortedat lst 0` call. Good.\n\nLet's consider canonical order: Items: `fn issorted` then `fn issortedat`. The spec says item order free. Good.\n\nOne possible issue: Top-level items canonical order maybe type, fn, etc. Not relevant.\n\nNow, final answer.",
-   "code": "fn issorted lst:list i64 -> bool\n doc \"Given a list of numbers, return whether or not they are sorted\\nin ascending order. If list has more than 1 duplicate of the same\\nnumber, return False. Assume no negative numbers and only integers.\\n\\nExamples\"\n ex issorted [5] = true\n ex issorted [1 2 3 4 5] = true\n ex issorted [1 3 2 4 5] = false\n ex issorted [1 2 3 4 5 6] = true\n ex issorted [1 2 3 4 5 6 7] = true\n ex issorted [1 3 2 4 5 6 7] = false\n ex issorted [1 2 2 3 3 4] = true\n ex issorted [1 2 2 2 3 4] = false\n issortedat lst 0\n\nfn issortedat lst:list i64 i:i64 -> bool\n ex issortedat [1 2 3] 0 = true\n ex issortedat [1 1 1] 0 = false\n let cur else at lst i 0\n let nxt else at lst + i 1 0\n if >= i len lst true\n if >= + i 1 len lst true\n if > cur nxt false\n if and == cur nxt and > len lst + i 2 == cur else at lst + i 2 0 false\n issortedat lst + i 1\n"
+   "reasoning_tokens": 3225,
+   "reasoning_tail": " sign arity 1. Good.\n\nAnother subtlety: `sum` expects list i64; map lam v abs v arr -> list i64. Good.\n\nOne concern: `if == len arr 0 none i64 some * ...` The then branch `none i64` and else branch `some * ...`; `if` type same opt i64. Good.\n\nCould the body be interpreted as multiple \"if c E\" lines? Body grammar: `let`/`do`/`if c E` (return E if c)*, one result E. Our single expression begins with `if c then else` which is an expression, not the statement form `if c E` (which has no else?). Actually body allows `if c E` with no else as early return, then result. But our `if` has 3 args, expression. The parser may distinguish by arity. Should be fine as result. Examples body `if < n 2 n + fib - n 1 fib - n 2` is 3 args, result. Yes.\n\nWhat about `ex prodsigns [...]` uses original header. We preserve `doc` exactly; ensure no extra indentation? The whole code block as provided.\n\nLet's final.",
+   "code": "fn sign n:i64 -> i64\n ex sign 0 = 0\n ex sign 5 = 1\n ex sign neg 5 = -1\n if == n 0 0 if < n 0 -1 1\n\nfn prodsigns arr:list i64 -> opt i64\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n ex prodsigns [1 2 2 -4] = some -9\n ex prodsigns [0 1] = some 0\n ex prodsigns empty i64 = none i64\n if == len arr 0 none i64 some * sum map lam v abs v arr fold lam acc y * acc sign y 1 arr\n"
   }
  },
  "queue": [
