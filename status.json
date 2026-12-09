@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T19:15:54+00:00",
+ "at": "2026-12-09T19:21:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -67,9 +67,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous iteration loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T19:15:33+00:00",
-   "thinking": "~200s/session at round 1, reasoning-heavy. Launching the full Aleph arm (50 tasks × 3 reps), bounded by `timeout 13000`; it is resumable.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; ALEPH=target/debug/aleph timeout 13000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:opencode-",
+   "updated": "2026-12-09T19:19:24+00:00",
+   "thinking": "Round-1 program actually passes 7/7 with the right binary. Log preserved. Now one corrected session end-to-end (task 1, rep 1) into the real log.",
+   "last_tool": "bash: unset ALEPH; timeout 2400 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur 1 --prices experim",
    "files_changed": 1
   }
  ]
