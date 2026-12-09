@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T01:14:09+00:00",
+ "at": "2026-12-09T01:19:11+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 87,
+  "done": 90,
   "total": 156,
-  "first_pass": 72,
-  "final_pass": 84,
+  "first_pass": 74,
+  "final_pass": 86,
   "last": {
-   "problem": "HumanEval_90_next_smallest",
+   "problem": "HumanEval_93_encode",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 276,
-   "reasoning_tail": "We need to write Aleph code. Need 2nd smallest distinct? Examples: [1 2 3 4 5] -> 2; [5 1 4 3 2] -> 2; [1 1] -> none. So second smallest distinct value. Need return opt i64.\n\nWe need to implement using available builtins. Sort, uniq, at. Steps: sort lst, uniq, at 1. But `at` needs list T and i64 -> opt T. `uniq list T -> list T` (T primitive). sort works primitive. So:\n\nfn nextsmallest lst:list i64 -> opt i64\n doc ...\n ex ...\n at uniq sort lst 1\n\nWait arity: `at` is `list T,i64->opt T`, so `at uniq sort lst 1` parses as at (uniq (sort lst)) 1. Yes.\n\nBut need `none i64` works. Good.\n\nShould we keep doc/ex lines. Answer only code block.\n\nMaybe helper not needed. Ensure canonical style? doesn't matter.\n\nLet's verify: [1 1] sort [1 1], uniq [1], at index 1 -> none i64. Good.\n\nNo base fn main needed.\n\nAnswer one aleph block.",
-   "code": "fn nextsmallest lst:list i64 -> opt i64\n doc \"You are given a list of integers.\\nWrite a function nextsmallest() that returns the 2nd smallest element of the list.\\nReturn None if there is no such element.\"\n ex nextsmallest [1 2 3 4 5] = some 2\n ex nextsmallest [5 1 4 3 2] = some 2\n ex nextsmallest empty i64 = none i64\n ex nextsmallest [1 1] = none i64\n at uniq sort lst 1\n"
+   "reasoning_tokens": 9151,
+   "reasoning_tail": "nclude blank lines. Fine.\n\nLet's maybe think about whether `else` is allowed in helper `shiftv` with `chr` optional. The type of `else chr + else ord c 0 2 \"\"`: `chr` returns `opt str`, default `\"\"` str. yes.\n\nCould there be an issue that `ord` and `chr` are not in v0.1? They are in builtins. yes.\n\nAlternative shiftv via `if == c \"a\" \"c\" ...` would be long but avoids optional. The optional approach is elegant and valid. Let's double-check `ord str->opt i64`. `chr i64->opt str`. Good. `else e d` works on opt/res. `else ord c 0` returns i64. `+` i64. `chr` opt str. `else` returns str. Good.\n\nPotential issue: `+` on i64 can overflow? Only small. Fine.\n\nPotential issue: `chr` returns `none` for invalid; for 99 valid. Good.\n\nPotential issue: If c is not letter, shiftv not called. But ex shiftv \"E\" and \"a\" only vowels. Good.\n\nNow, final answer only code block. Let's ensure no extra commentary.",
+   "code": "fn encode message:str -> str\n doc \"Write a function that takes a message, and encodes in such a\\nway that it swaps case of all letters, replaces all vowels in\\nthe message with the letter that appears 2 places ahead of that\\nvowel in the english alphabet.\\nAssume only letters.\\n\\nExamples:\"\n ex encode \"test\" = \"TGST\"\n ex encode \"This is a message\" = \"tHKS KS C MGSSCGG\"\n join map @encchar split message \"\" \"\"\n\nfn vowel c:str -> bool\n ex vowel \"a\" = true\n ex vowel \"E\" = true\n ex vowel \"t\" = false\n contains \"aeiouAEIOU\" c\n\nfn swapc c:str -> str\n ex swapc \"a\" = \"A\"\n ex swapc \"T\" = \"t\"\n ex swapc \" \" = \" \"\n if == c lower c upper c lower c\n\nfn shiftv c:str -> str\n ex shiftv \"a\" = \"c\"\n ex shiftv \"E\" = \"G\"\n else chr + else ord c 0 2 \"\"\n\nfn encchar c:str -> str\n ex encchar \"a\" = \"C\"\n ex encchar \"E\" = \"g\"\n ex encchar \"t\" = \"T\"\n ex encchar \" \" = \" \"\n if vowel c swapc shiftv c swapc c\n"
   }
  },
  "queue": [
