@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T04:38:15+00:00",
+ "at": "2026-12-09T04:39:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 25,
+  "done": 26,
   "total": 156,
-  "first_pass": 25,
-  "final_pass": 25,
+  "first_pass": 26,
+  "final_pass": 26,
   "last": {
-   "problem": "HumanEval_25_factorize",
+   "problem": "HumanEval_26_remove_duplicates",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 25945,
-   "reasoning_tail": "canonical only one space per body line, perhaps same. Examples use one-line if. Good.\n\nCould canonical form require `empty i64` instead of `[]`, we use empty.\n\nLet's final. But before final, let's consider if hidden tests check `factorize 8` etc through `aleph test`. Our ex lines exactly as prompt. Body returns [2 2 2]. Good.\n\n`ex factorize 25 = [5 5]`: helper d increments 2,3,4,5. At d=5, 25%5=0 -> cat [5] factors 5 5. factors 5 5: *5 5=25 > 5 true -> [5]. result [5 5]. Good.\n`ex factorize 70`: [2 5 7]. Good.\n\nNow, if hidden test `factorize 97` (prime): factors 97 2 loops d=2..10? At d=10, 100>97 true -> [97]. It never checks d=10? Actually sequence: d=2..9 no divide; d=10: 100>97 true -> [97]. Correct. It returns before checking 10. Good.\n`factorize 1`: early empty. Good.\n`factorize 4`: [2 2]. Good.\n`factorize 9`: [3 3]. Good.\n`factorize 12`: [2 2 3]. Good.\n\nFine.\n\nLet's produce final.",
-   "code": "fn factorize n:i64 -> list i64\n doc \"Return list of prime factors of given integer in the order from smallest to largest.\\nEach of the factors should be listed number of times corresponding to how many times it appeares in factorization.\\nInput number should be equal to the product of all factors\"\n ex factorize 8 = [2 2 2]\n ex factorize 25 = [5 5]\n ex factorize 70 = [2 5 7]\n if < n 2 empty i64 factors n 2\nfn factors m:i64 d:i64 -> list i64\n ex factors 12 2 = [2 2 3]\n if > * d d m [m] if == % m d 0 cat [d] factors / m d d factors m + d 1\n"
+   "reasoning_tokens": 15937,
+   "reasoning_tail": "st is better. Most compilers allow. I'd prioritize compiling. Helpers first.\n\nHowever, does the name `occurrences` conflict with anything? No.\n\nLet's also maybe rename `pick` to `keep`? `pick` is fine.\n\nLet's check T005: \"params/lets/binders may not reuse a param/local/fn/ctor/builtin name.\" In `pick`, parameter `all` maybe could be considered a local? No. In `removeduplicates`, parameter `numbers`; no helper local named numbers. Fine.\n\nOne thought: The function name `pick` could be used as a parameter in `occurrences`? No.\n\nNow, is `empty i64` allowed as a result expression in a function returning list i64? Yes, `empty T` returns list T. The example `ex ... empty i64` maybe not explicitly typed but `show` accepts list. Good.\n\nLet's maybe write `empty i64` in `pick` base. Good.\n\nPotential issue: In Aleph, `empty` is a keyword but syntax `empty T`; type `i64` is keyword. Good.\n\nNow final.",
+   "code": "fn occurrences x:i64 xs:list i64 -> i64\n ex occurrences 2 [1 2 2] = 2\n len filter lam y == y x xs\n\nfn pick i:i64 xs:list i64 all:list i64 -> list i64\n ex pick 0 [1 2 3 2 4] [1 2 3 2 4] = [1 3 4]\n if >= i len xs empty i64 if == occurrences nth xs i all 1 cat [nth xs i] pick + i 1 xs all pick + i 1 xs all\n\nfn removeduplicates numbers:list i64 -> list i64\n doc \"From a list of integers, remove all elements that occur more than once.\\nKeep order of elements left the same as in the input.\"\n ex removeduplicates [1 2 3 2 4] = [1 3 4]\n pick 0 numbers numbers\n"
   }
  },
  "queue": [
@@ -95,8 +95,8 @@
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
    "updated": "2026-12-09T04:38:15+00:00",
-   "thinking": "Run is alive and progressing. Polling while it runs.",
-   "last_tool": "bash: cd <percorso> && sleep 1500; date -u; timeout 10 tail -3 .agent-tmp/t118-bare-aleph-r2.log; echo \"records: $(wc -l < experiments/results/EXP-005-bare-aleph-r2.jsonl)\"; (flock -n ex",
+   "thinking": "25 records in 27 minutes → ~1.08 min/session, faster than rep 1 (1.7 min/session). At this rate 156 sessions ≈ 2h50m, which may fit within timeout 13000 (3h37) and this session. Continue polling.",
+   "last_tool": "bash: cd <percorso> && sleep 1800; date -u; timeout 10 tail -2 .agent-tmp/t118-bare-aleph-r2.log; echo \"records: $(wc -l < experiments/results/EXP-005-bare-aleph-r2.jsonl)\"; (flock -n ex",
    "files_changed": 1
   }
  ]
