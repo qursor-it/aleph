@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:32:27+00:00",
+ "at": "2026-12-09T00:36:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 52,
+  "done": 57,
   "total": 156,
-  "first_pass": 43,
-  "final_pass": 49,
+  "first_pass": 46,
+  "final_pass": 54,
   "last": {
-   "problem": "HumanEval_55_fib",
+   "problem": "HumanEval_60_sum_to_n",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 280,
-   "reasoning_tail": "The task: complete `fib`. The examples already show fib. Just implement:\n\nfn fib n:i64 -> i64\n doc \"Return n-th Fibonacci number.\"\n ex fib 10 = 55\n ex fib 1 = 1\n ex fib 8 = 21\n if < n 2 n + fib - n 1 fib - n 2\n\nCheck: fib 1 = 1? if < 1 2 -> n = 1. Good. fib 10 = 55. Ai: 0 1 1 2 3 5 8 13 21 34 55. fib10 = 55? fib0=0,fib1=1,fib2=1,fib3=2,fib4=3,fib5=5,fib6=8,fib7=13,fib8=21,fib9=34,fib10=55. Yes.\n\nRequires helper functions each with at least one ex line—but no helper needed. Just body.\n\nCheck syntax: `if < n 2 n + fib - n 1 fib - n 2`. No parens; arity from signatures. `< n 2` bool, then three args to if. `+ fib - n 1 fib - n 2` — fine.\n\nAnswer in aleph block only.",
-   "code": "fn fib n:i64 -> i64\n doc \"Return n-th Fibonacci number.\"\n ex fib 10 = 55\n ex fib 1 = 1\n ex fib 8 = 21\n if < n 2 n + fib - n 1 fib - n 2\n"
+   "reasoning_tokens": 212,
+   "reasoning_tail": "We need answer code only in aleph block. Need write function sumton recursive or formula. Need keep header doc ex. Add body and any helper with at least one ex line. Simplest formula: if <= n 0 0 else / * n + n 1 2. Need numeric operations integer division. Function signature i64. For n=0? Could produce 0. `if <= n 0 0 / * n + n 1 2`. Check no parens. `<=` 2 numeric. fine. No helper needed? \"add the body and any helper functions (each with at least one ex line)\" means helpers optional. We can just body. Need doc and ex lines preserved. Body result expression. Maybe expected summation from 1 to n. Use if. Formula avoids recursion. Ensure canonical syntax. Let's craft:\n\nfn sumton n:i64 -> i64\n doc ...\n ex ...\n if <= n 0 0 / * n + n 1 2\n\nOnly code block.",
+   "code": "fn sumton n:i64 -> i64\n doc \"sumton is a function that sums numbers from 1 to n.\"\n ex sumton 30 = 465\n ex sumton 100 = 5050\n ex sumton 5 = 15\n ex sumton 10 = 55\n ex sumton 1 = 1\n if <= n 0 0 / * n + n 1 2\n"
   }
  },
  "queue": [
