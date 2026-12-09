@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T06:09:37+00:00",
+ "at": "2026-12-09T06:14:43+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 97,
+  "done": 104,
   "total": 156,
-  "first_pass": 90,
-  "final_pass": 94,
+  "first_pass": 96,
+  "final_pass": 101,
   "last": {
-   "problem": "HumanEval_100_make_a_pile",
+   "problem": "HumanEval_108_count_nums",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3144,
-   "reasoning_tail": "uld be at column 0 etc. The doc line starts with one space ` doc \"`. The continuation lines in prompt start at column 0 (\"The first...\"). That would violate item layout? Inside string maybe okay, but parser must know. If I output actual newlines, it might be interpreted as item lines outside string if parser not multiline. To be safe, use `\\n`.\n\nBut \"Keep its header, doc and ex lines\" maybe exact doc line breaks not needed. We can preserve content. Use escaped newlines.\n\nOne concern: The spec says `doc` is an item line at indentation one? \"Col 0 = item; one space = fn body line.\" Top-level item `fn` at col 0, body lines one space. In prompt `fn makeapile` at col 0, ` doc` one space. Good. Our output same.\n\nLet's final.\n\nWait maybe include helper function because \"add the body and any helper functions (each with at least one ex line)\" — no helper needed. Fine.\n\nLet's produce exactly code.",
-   "code": "fn makeapile n:i64 -> list i64\n doc \"Given a positive integer n, you have to make a pile of n levels of stones.\\nThe first level has n stones.\\nThe number of stones in the next level is:\\n    - the next odd number if n is odd.\\n    - the next even number if n is even.\\nReturn the number of stones in each level in a list, where element at index\\ni represents the number of stones in the level (i+1).\\n\\nExamples:\"\n ex makeapile 3 = [3 5 7]\n ex makeapile 4 = [4 6 8 10]\n map lam i + n * 2 i range 0 n\n"
+   "reasoning_tokens": 4389,
+   "reasoning_tail": "od.\n\nPotential problem: `ex ds -11 = 0` grammar: `ex E = E`; expression `-11` is int negative literal? Lexer int supports `-?[1-9][0-9]*` but `-11` might tokenize as int -11 or binary minus then 11? In examples `ex neg 5 = -5` uses negative literal in expected. `ex countnums [-1 11 -11]`. So okay.\n\nPotential issue `if < n 0 - pdig neg n * 2 lead neg n pdig n` when n=0 not <0 so pdig 0 =0. Good.\n\nCould `%` of negative? We only call pdig on positive. Good.\n\nCould `lead` called with 0 when n negative? impossible; lead positive.\n\nMaybe test `countnums [-123]` returns 1? Yes should.\n\nLet's consider if problem semantics maybe sum of digits with negative first only; yes. Our code correct.\n\nBut maybe the intended Codewars challenge counts number of elements with sum of digits >0, and for negative number sum of signed digits where first digit negative. Example 11 etc. Good.\n\nNeed final only code.",
+   "code": "fn pdig n:i64 -> i64\n ex pdig 123 = 6\n ex pdig 0 = 0\n if == n 0 0 + % n 10 pdig / n 10\n\nfn lead n:i64 -> i64\n ex lead 123 = 1\n ex lead 0 = 0\n if < n 10 n lead / n 10\n\nfn ds n:i64 -> i64\n ex ds 11 = 2\n ex ds -11 = 0\n ex ds -123 = 4\n ex ds 0 = 0\n if < n 0 - pdig neg n * 2 lead neg n pdig n\n\nfn countnums arr:list i64 -> i64\n doc \"Write a function countnums which takes an array of integers and returns\\nthe number of elements which has a sum of digits > 0.\\nIf a number is negative, then its first signed digit will be negative:\\ne.g. -123 has signed digits -1, 2, and 3.\"\n ex countnums empty i64 = 0\n ex countnums [-1 11 -11] = 1\n ex countnums [1 1 2] = 3\n fold lam acc x if > ds x 0 + acc 1 acc 0 arr\n"
   }
  },
  "queue": [
