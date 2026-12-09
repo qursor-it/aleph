@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T05:16:54+00:00",
+ "at": "2026-12-09T05:21:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 64,
+  "done": 69,
   "total": 156,
-  "first_pass": 63,
-  "final_pass": 63,
+  "first_pass": 68,
+  "final_pass": 68,
   "last": {
-   "problem": "HumanEval_67_fruit_distribution",
+   "problem": "HumanEval_72_will_it_fly",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1141,
-   "reasoning_tail": " expression after lets. Good.\n\nNeed consider T005: params/lets/binders may not reuse a param/local/fn/ctor/builtin name. `n` param, `s` param; apples, oranges, parts distinct. Is \"s\" too? okay.\n\nCould use `int` builtin requiring res type expected? `else int ... 0` gives expected res i64 str from else. Fine.\n\nNeed maybe `nth` returns T but if T str. Fine.\n\nNeed answer only one ```aleph block and nothing else. Let's produce.\n\nBut wait: Is `nth words 0` parsed as nth words 0 because nth arity 2. Fine. Could fields include empty? Inputs valid.\n\nNeed maybe use helper to avoid magic index 3? Not required.\n\nCheck doc line: The doc string in prompt contains actual newline? It's shown with `\\n` escape. We'll reproduce. The exact header includes doc and ex lines. We can preserve.\n\nOne concern: `doc` must be <=1, and ex lines count. Fine.\n\nLet's ensure no parentheses. Good.\n\nFinal answer code only.",
-   "code": "fn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let parts fields s\n let apples else int nth parts 0 0\n let oranges else int nth parts 3 0\n - n + apples oranges\n"
+   "reasoning_tokens": 2502,
+   "reasoning_tail": "havior? Fine.\n\nAnswer only code. Ensure no markdown besides block. The instruction \"Answer with the complete code in one ```aleph block and nothing else.\" We'll do.\n\nLet's perhaps consider one subtle issue: In Aleph, function application is prefix; `and same q rev q <= sum q w` according to arity should parse as `and (same q (rev q)) (<= (sum q) w)`. Because `and` arity 2. Its first arg: `same` arity 2, consumes q and `rev q`. Then second arg: `<=` arity 2, first `sum q`, second w. Yes.\n\nNow maybe `<=` is a keyword? Ops okay. No problem.\n\nPotential issue: `ex same [1 2] [1 2] = true` expected expression list equality? It's just literal args. The ex evaluator will call same. Fine.\n\nOne more: The `doc` must appear <=1 at body start and `ex` lines after. We have helper before willitfly; each helper with doc optional. Fine.\n\nCanonical order items maybe type/fn order free. fine.\n\nNeed output.",
+   "code": "fn same a:list i64 b:list i64 -> bool\n ex same [1 2] [1 2] = true\n ex same [1] [2] = false\n if != len a len b false fold lam acc i and acc == nth a i nth b i true range 0 len a\nfn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and same q rev q <= sum q w\n"
   }
  },
  "queue": [
