@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T09:45:02+00:00",
+ "at": "2026-12-09T09:50:09+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 69,
+  "done": 74,
   "total": 156,
-  "first_pass": 62,
-  "final_pass": 68,
+  "first_pass": 66,
+  "final_pass": 73,
   "last": {
-   "problem": "HumanEval_72_will_it_fly",
+   "problem": "HumanEval_77_iscube",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 842,
-   "reasoning_tail": "inside double quotes okay. Need doc line:\n\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n\nThen ex lines.\n\nPotential issue sums: sum may overflow? irrelevant.\n\nCould also implement helper palindrome for clarity and ex. But using show is concise and correct. Is `show` showable for list i64 yes. Good.\n\nNeed maybe `== show q show rev q` if show q returns string and show rev q string. Good.\n\nLet's produce final only.",
-   "code": "fn willitfly q:list i64 w:i64 -> bool\n doc \"Write a function that returns True if the object q will fly, and False otherwise.\\nThe object q will fly if it's balanced (it is a palindromic list) and the sum of its elements is less than or equal the maximum possible weight w.\\n\\nExample:\\n# 1+2 is less than the maximum possible weight, but it's unbalanced.\\n\\n# it's balanced, but 3+2+3 is more than the maximum possible weight.\\n\\n# 3+2+3 is less than the maximum possible weight, and it's balanced.\\n\\n# 3 is less than the maximum possible weight, and it's balanced.\"\n ex willitfly [1 2] 5 = false\n ex willitfly [3 2 3] 1 = false\n ex willitfly [3 2 3] 9 = true\n ex willitfly [3] 5 = true\n and == show q show rev q <= sum q w\n"
+   "reasoning_tokens": 5610,
+   "reasoning_tail": "9223372036854775808. Good.\n\nWhat about m=2097151: m*m = 4,398,045,? compute 2097151^2 = 4,398,045,? Actually 2,097,151^2 = 4,398,041,? Let's compute: (2,097,152 -1)^2 = 4,398,046,511,104 - 4,194,304 + 1 = 4,398,042,316,801. times 2,097,151 ~ 9,223,371,487,098,961,921 < max. Good.\n\nNo higher positive mid.\n\nOne concern: Because search includes negative side and positive side, c monotonic. For a positive, mid initial 0, c=0 < a so lo=1, then positive range. For a negative, mid 0, c=0 > a so hi=-1, then negative range. Fine. For a=0, mid 0 true immediately. Good.\n\nMaybe use high 2097152? No because c overflow for m=2097152 positive. We set high=2097151. Good.\n\nPotential issue for negative a below min? Not possible.\n\nNow the instruction says \"add the body and any helper functions (each with at least one ex line)\". Our helper has 2 ex. Good.\n\nNeed answer exactly one aleph block. Use code only.",
+   "code": "fn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n cubeq a -2097152 2097151\n\nfn cubeq a:i64 lo:i64 hi:i64 -> bool\n ex cubeq 64 -2097152 2097151 = true\n ex cubeq 180 -2097152 2097151 = false\n ex cubeq -27 -2097152 2097151 = true\n if > lo hi false\n let m / + lo hi 2\n let c * * m m m\n if == c a true\n if < c a cubeq a + m 1 hi cubeq a lo - m 1\n"
   }
  },
  "queue": [
