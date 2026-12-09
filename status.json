@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T06:04:34+00:00",
+ "at": "2026-12-09T06:09:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 91,
+  "done": 97,
   "total": 156,
-  "first_pass": 85,
-  "final_pass": 89,
+  "first_pass": 90,
+  "final_pass": 94,
   "last": {
-   "problem": "HumanEval_94_skjkasdkd",
+   "problem": "HumanEval_100_make_a_pile",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 6756,
-   "reasoning_tail": "l, but safe version better. Need update ex still works.\n\nPotential overflow in `+ d 2` if n huge and d eventually near max? For n up to i64 max, sqrt ~3e9, +2 fine. Fine.\n\nNow digitsum: `% n 10` and `/ n 10` safe positive. `+` might be fine digits sum small.\n\nCould `digitsum` be called with n=0. good.\n\nNeed maybe use `if < n 2 false` etc. The early-return style means the final `primecheck n 3` is the result. Good.\n\nLet's verify body format: Each line starts with one space indent after fn header. In final markdown, ensure one space, not tabs. Need exactly one space. I'll produce.\n\nNeed no comments.\n\nOne more consideration: `doc` line says `doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"`. The original user displays actual line with `\\n` escape? yes. We'll reproduce.\n\nNeed maybe final block only. Let's answer.",
-   "code": "fn skjkasdkd lst:list i64 -> i64\n doc \"You are given a list of integers.\\nYou need to find the largest prime value and return the sum of its digits.\\n\\nExamples:\"\n ex skjkasdkd [0 3 2 1 3 5 7 4 5 5 5 2 181 32 4 32 3 2 32 324 4 3] = 10\n ex skjkasdkd [1 0 1 8 2 4597 2 1 3 40 1 2 1 2 4 2 5 1] = 25\n ex skjkasdkd [1 3 1 32 5107 34 83278 109 163 23 2323 32 30 1 9 3] = 13\n ex skjkasdkd [0 724 32 71 99 32 6 0 5 91 83 0 5 6] = 11\n ex skjkasdkd [0 81 12 3 1 21] = 3\n ex skjkasdkd [0 8 1 2 1 7] = 7\n digitsum fold lam a x if and isprime x > x a x a 0 lst\n\nfn isprime n:i64 -> bool\n ex isprime 1 = false\n ex isprime 2 = true\n ex isprime 13 = true\n ex isprime 15 = false\n if < n 2 false\n if == n 2 true\n if == % n 2 0 false\n primecheck n 3\n\nfn primecheck n:i64 d:i64 -> bool\n ex primecheck 9 3 = false\n ex primecheck 11 3 = true\n if > d / n d true\n if == % n d 0 false\n primecheck n + d 2\n\nfn digitsum n:i64 -> i64\n ex digitsum 0 = 0\n ex digitsum 123 = 6\n if < n 10 n + % n 10 digitsum / n 10\n"
+   "reasoning_tokens": 3144,
+   "reasoning_tail": "uld be at column 0 etc. The doc line starts with one space ` doc \"`. The continuation lines in prompt start at column 0 (\"The first...\"). That would violate item layout? Inside string maybe okay, but parser must know. If I output actual newlines, it might be interpreted as item lines outside string if parser not multiline. To be safe, use `\\n`.\n\nBut \"Keep its header, doc and ex lines\" maybe exact doc line breaks not needed. We can preserve content. Use escaped newlines.\n\nOne concern: The spec says `doc` is an item line at indentation one? \"Col 0 = item; one space = fn body line.\" Top-level item `fn` at col 0, body lines one space. In prompt `fn makeapile` at col 0, ` doc` one space. Good. Our output same.\n\nLet's final.\n\nWait maybe include helper function because \"add the body and any helper functions (each with at least one ex line)\" — no helper needed. Fine.\n\nLet's produce exactly code.",
+   "code": "fn makeapile n:i64 -> list i64\n doc \"Given a positive integer n, you have to make a pile of n levels of stones.\\nThe first level has n stones.\\nThe number of stones in the next level is:\\n    - the next odd number if n is odd.\\n    - the next even number if n is even.\\nReturn the number of stones in each level in a list, where element at index\\ni represents the number of stones in the level (i+1).\\n\\nExamples:\"\n ex makeapile 3 = [3 5 7]\n ex makeapile 4 = [4 6 8 10]\n map lam i + n * 2 i range 0 n\n"
   }
  },
  "queue": [
@@ -94,8 +94,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T05:38:26+00:00",
-   "thinking": "75 records at 05:38; started 04:11 → 87 min for 75 ≈ 1.16 min/session. Rate fluctuates. Projection: remaining 81 sessions ~1.6-2.5 h → completion between 07:15 and 08:10. The timeout at 07:48 might cut just before the end if slow. Continue.",
+   "updated": "2026-12-09T06:08:31+00:00",
+   "thinking": "97 records at 06:08; 117 min for 97 ≈ 1.21 min/session. Remaining 59 ≈ 71 min → completion ~07:20, before timeout 07:48 if the rate holds. Continue.",
    "last_tool": "bash: cd <percorso> && sleep 1800; date -u; timeout 10 tail -2 .agent-tmp/t118-bare-aleph-r2.log; echo \"records: $(wc -l < experiments/results/EXP-005-bare-aleph-r2.jsonl)\"; (flock -n ex",
    "files_changed": 1
   }
