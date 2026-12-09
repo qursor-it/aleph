@@ -1,11 +1,11 @@
 {
- "at": "2026-12-09T03:29:01+00:00",
+ "at": "2026-12-09T03:34:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-09T00:29:42+01:00",
-   "commit": "start mode=build model=opencode-go/deepseek-v4.1-flash-max"
+   "at": "2026-12-09T04:30:13+01:00",
+   "commit": "stashed leftovers of an aborted iteration"
   },
   "current_task": "T-118"
  },
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-bare-aleph-r1.jsonl",
-  "done": 141,
+  "done": 145,
   "total": 156,
-  "first_pass": 110,
-  "final_pass": 134,
+  "first_pass": 114,
+  "final_pass": 138,
   "last": {
-   "problem": "HumanEval_147_get_max_triples",
+   "problem": "HumanEval_152_compare",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2959,
-   "reasoning_tail": "ce c never negative. That reduces tokens. But `if` is okay. Need ensure `if < n 3 0 ...` doesn't risk division? No. Maybe simpler body ` / * * n - n 1 - n 2 6`. It yields 0 for 0,1,2. Let's use no if to be compact. But if c negative never. Let's use simple.\n\n```\nfn comb3 n:i64 -> i64\n ex comb3 5 = 10\n ex comb3 2 = 0\n / * * n - n 1 - n 2 6\n```\nAt least one ex; multiple okay. Is `ex comb3 2 = 0` hermetic. Fine. But task says helper each with at least one ex. One enough. Use two maybe. Keep simple.\n\nNeed target ex exactly \" ex getmaxtriples 5 = 1\". Yes.\n\nCould maybe avoid helper and use inline let:\n```\n let z / + n 1 3\n let o - n z\n + / * * z - z 1 - z 2 6 / * * o - o 1 - o 2 6\n```\nNo helper. But user explicitly says \"and any helper functions (each with at least one ex line)\" not mandatory. But helper clean. Need ensure no T005 name reuse with builtins: `comb3` okay.\n\nNow output only block.",
-   "code": "fn comb3 n:i64 -> i64\n ex comb3 5 = 10\n ex comb3 2 = 0\n / * * n - n 1 - n 2 6\nfn getmaxtriples n:i64 -> i64\n doc \"You are given a positive integer n. You have to create an integer array a of length n.\\n    For each i (1 ≤ i ≤ n), the value of a[i] = i * i - i + 1.\\n    Return the number of triples (a[i], a[j], a[k]) of a where i < j < k,\\nand a[i] + a[j] + a[k] is a multiple of 3.\\n\\nExample :\\n    Explanation:\\n    a = [1, 3, 7, 13, 21]\\n    The only valid triple is (1, 7, 13).\"\n ex getmaxtriples 5 = 1\n let z / + n 1 3\n let o - n z\n + comb3 z comb3 o\n"
+   "reasoning_tokens": 1576,
+   "reasoning_tail": "ary consumes one *atom* not full expression? Hmm grammar maybe expressions have fixed arity from operator and parse full subexpressions recursively. Example `show + n 1`? `do print show n` etc. In examples: `do print show map @inc [1 2 3]` means show applied to map expression. `abs - a b` nested correctly, likely.\n\nBut there is ambiguity: Operators prefix arity. `abs - a b` could parse abs applied to `-`? Since `-` is operator needing 2, it consumes a and b. So yes.\n\nNeed include helper with at least one ex line. One ex line enough. Maybe ex diff -2 4 = 6. They say each with at least one ex line, we can include two? Simpler one.\n\nPotential naming: `diff` not builtin. Params a,b allowed? T005: params may not reuse param/local/fn/ctor/builtin name. `a` `b` no reuse in diff, okay. In compare params game guess, no issue.\n\nCould choose `absdiff` maybe name. Use `delta`? No.\n\nOutput only code.",
+   "code": "fn diff a:i64 b:i64 -> i64\n ex diff 4 -2 = 6\n abs - a b\n\nfn compare game:list i64 guess:list i64 -> list i64\n doc \"I think we all remember that feeling when the result of some long-awaited\\nevent is finally known. The feelings and thoughts you have at that moment are\\ndefinitely worth noting down and comparing.\\nYour task is to determine if a person correctly guessed the results of a number of matches.\\nYou are given two arrays of scores and guesses of equal length, where each index shows a match.\\nReturn an array of the same length denoting how far off each guess was. If they have guessed correctly,\\nthe value is 0, and if not, the value is the absolute difference between the guess and the score.\\n\\nexample:\"\n ex compare [1 2 3 4 5 1] [1 2 3 4 2 -2] = [0 0 0 0 3 3]\n ex compare [0 5 0 0 0 4] [4 1 1 0 0 -2] = [4 4 1 0 0 6]\n map2 @diff game guess\n"
   }
  },
  "queue": [
@@ -92,11 +92,11 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous compiler task loop for Aleph",
+   "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T03:15:04+00:00",
-   "thinking": "ked with progress note. The inbox report: T-118 says \"Inbox report: the T-107 table next to EXP-002-full-base-r*.jsonl.\" For rep 1, produce the comparison table for rep 1 (base r1 vs bare r1), plus note reps 2-3 pending.\n\nAlso blog? \"when you find something worth telling\" — this is a result with numbers; maybe. The previous similar arm reports (T-111) made no blog except when a new story. Bare feedback vs full diagnostics: comparing rep 1: base r1 pass@1 83.3%, final 97.4%, tokens/solved 22,746. Bare r1 so far first 105/135 = 77.8% on a partial set; final 128/135 = 94.8%. The R006-like effect... Might be worth a blog if the result is interesting. Let me first finish the rep and compute the table.\n\nAlso the inbox report is required (produces numbers).\n\nLet me resume now. Command with --overhead 8623 and timeout 3600. 21 remaining x ~96s ≈ 34 min. Set timeout 3600 and bash timeout 3700000.",
-   "last_tool": "bash: set -o pipefail; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model opencode:opencode-go/deepseek-v4.1-flash --lang aleph --rep 1 --feedback bare --overhead 8623 --out experiments/results/EXP-005-",
+   "updated": "2026-12-09T03:31:36+00:00",
+   "thinking": "Fmt and clippy pass (nothing rebuilt: precompiled). Now cargo test --all with timeout 1800. Run while runner finishes. Check runner progress after. One cargo test at a time.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -25",
    "files_changed": 1
   }
  ]
