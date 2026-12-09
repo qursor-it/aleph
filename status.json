@@ -1,11 +1,11 @@
 {
- "at": "2026-12-09T22:59:34+00:00",
+ "at": "2026-12-09T23:04:45+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-09T20:26:10+01:00",
-   "commit": "stashed leftovers of an aborted iteration"
+   "at": "2026-12-10T00:03:33+01:00",
+   "commit": "bench: run the hard-suite aleph arm at rep 1 (partial)"
   },
   "current_task": "T-120"
  },
@@ -22,9 +22,18 @@
   {
    "id": "T-122",
    "text": "BLOCKED: owner decision pending (7 Dec 2026: every agent on DeepSeek v4.1 flash; whether other models may still be experiment subjects was a"
+  },
+  {
+   "id": "T-133",
+   "text": "Harness: a relative `ALEPH` (e.g. `ALEPH=target/debug/aleph`) passes `aleph check` (run from the repo root) but makes every hidden test fail"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-10T00:03:26+01:00",
+   "author": "opencode",
+   "subject": "bench: run the hard-suite aleph arm at rep 1 (partial)"
+  },
   {
    "at": "2026-12-09T16:25:04+01:00",
    "author": "opencode",
@@ -49,16 +58,11 @@
    "at": "2026-12-09T05:04:56+01:00",
    "author": "opencode",
    "subject": "bench: run the bare-feedback aleph arm at rep 1"
-  },
-  {
-   "at": "2026-12-09T00:29:38+01:00",
-   "author": "Claude",
-   "subject": "loop: hold the non-DeepSeek EXP-005 runs"
   }
  ],
  "last_report": {
-  "file": "2026-12-09T15-23-T-119.md",
-  "title": "T-119 C2 bare feedback, Python — done"
+  "file": "2026-12-09T23-02-T-121.md",
+  "title": "T-121 C3 harder suite, DeepSeek — partial (aleph arm 10/150)"
  },
  "workers": [
   {
@@ -67,10 +71,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T22:56:10+00:00",
-   "thinking": "Runner stopped cleanly, lock free. Full check before commit:",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all > <percorso> 2>&1; echo EXIT=$?; grep -c '^test result: ok' <percorso> grep '^test result:' <percorso>",
-   "files_changed": 2
+   "updated": "2026-12-09T23:04:29+00:00",
+   "thinking": "Clippy was cached and clean. Now run the full test suite with timeout 1800. Only one at a time. Load is 1.00 so fine.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; time timeout 1800 cargo test --all 2>&1 | tail -25",
+   "files_changed": 0
   }
  ]
 }
