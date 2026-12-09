@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T05:33:07+00:00",
+ "at": "2026-12-09T05:38:12+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-bare-aleph-r2.jsonl",
-  "done": 71,
+  "done": 74,
   "total": 156,
   "first_pass": 69,
-  "final_pass": 70,
+  "final_pass": 73,
   "last": {
-   "problem": "HumanEval_74_total_match",
-   "first": "pass",
+   "problem": "HumanEval_77_iscube",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 952,
-   "reasoning_tail": "total` maybe not builtin. We use totalchars.\n\nWe should not include note. Output only aleph block. But instructions from developer: answer with code only. final one block.\n\nNeed consider doc string quoting: original has `doc \\\"Write a function ...\\n\\n...\\\"`. We should reproduce. In code block actual Aleph line with quotes and `\\n` escapes. Keep exactly.\n\nLet's formulate:\n\nfn chars s:str -> i64\n ex chars \"abc\" = 3\n len s\n\nfn totalchars xs:list str -> i64\n ex totalchars [\"hi\" \"admin\"] = 7\n sum map @chars xs\n\nfn totalmatch...\n...\n\nCheck charcount of \"hi\" \"admin\" 2+5=7. \"hI\" \"Hi\" 4. totalmatch returns second. For same returns first, example 3: first 7, second [\"hi\",\"hi\",\"admin\",\"project\"] =2+2+5+7=16, first. example 4 first 7, second [\"hI\",\"hi\",\"hi\"]=2+2+2=6 second. example [\"4\"]=1 vs 5 -> first. empty tie returns first empty. Good.\n\nPotential issue blank lines? Fine.\n\nNeed answer code only.",
-   "code": "fn chars s:str -> i64\n ex chars \"abc\" = 3\n len s\nfn totalchars xs:list str -> i64\n ex totalchars [\"hi\" \"admin\"] = 7\n sum map @chars xs\nfn totalmatch lst1:list str lst2:list str -> list str\n doc \"Write a function that accepts two lists of strings and returns the list that has\\ntotal number of chars in the all strings of the list less than the other list.\\n\\nif the two lists have the same number of chars, return the first list.\\n\\nExamples\"\n ex totalmatch empty str empty str = empty str\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"Hi\"] = [\"hI\" \"Hi\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hi\" \"hi\" \"admin\" \"project\"] = [\"hi\" \"admin\"]\n ex totalmatch [\"hi\" \"admin\"] [\"hI\" \"hi\" \"hi\"] = [\"hI\" \"hi\" \"hi\"]\n ex totalmatch [\"4\"] [\"1\" \"2\" \"3\" \"4\" \"5\"] = [\"4\"]\n if <= totalchars lst1 totalchars lst2 lst1 lst2\n"
+   "rounds": 2,
+   "reasoning_tokens": 9870,
+   "reasoning_tail": "ere. Good catch. Use `cuble`.\n\nCould there be other underscore? none. So likely only that.\n\nBut maybe function name `cube_le` definitely invalid. Rename `cuble`. Check ex references. Update root call `cuble`.\n\nNeed consider if `root` helper name fine. Yes.\n\nAny other possible issue: `square` fine.\n\nLet's produce corrected complete code with cuble.\n\nLet's double-check all identifiers lowercase alnum:\niscube, a, isabs, neg, square, x, cuble, m, n, root, lo, hi, mid, r. All valid.\n\nNeed answer only aleph block.\n\nBut maybe there is another hidden issue: `doc` contains \"ingeger\" typo preserved, fine.\n\nLet's think if helper ex lines with `cuble` okay. Yes.\n\nPotential additional issue: `ex` lines in helpers are evaluated with globals only; they call `cuble`, square, root globals. Fine.\n\nPotential issue: `ex root 0 3 8 = 2` uses root which calls cuble and square; all globals. fine.\n\nLet's final.",
+   "code": "fn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n if < a -9223372036854775807 true if < a 0 isabs neg a isabs a\nfn square x:i64 -> i64\n ex square 0 = 0\n ex square 3 = 9\n * x x\nfn cuble m:i64 n:i64 -> bool\n ex cuble 0 0 = true\n ex cuble 2 8 = true\n ex cuble 2 7 = false\n ex cuble 3 27 = true\n if == m 0 true <= m / n square m\nfn root lo:i64 hi:i64 n:i64 -> i64\n ex root 0 3 8 = 2\n ex root 0 3 7 = 1\n ex root 0 4 27 = 3\n let mid / + lo hi 2\n if <= - hi lo 1 lo if cuble mid n root mid hi n root lo mid n\nfn isabs n:i64 -> bool\n ex isabs 0 = true\n ex isabs 1 = true\n ex isabs 8 = true\n ex isabs 9 = false\n ex isabs 180 = false\n let r root 0 2097152 n\n == * r square r n\n"
   }
  },
  "queue": [
