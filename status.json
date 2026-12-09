@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:46:19+00:00",
+ "at": "2026-12-09T10:51:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 119,
+  "done": 121,
   "total": 156,
-  "first_pass": 103,
-  "final_pass": 116,
+  "first_pass": 105,
+  "final_pass": 118,
   "last": {
-   "problem": "HumanEval_123_get_odd_collatz",
+   "problem": "HumanEval_126_is_sorted",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 5226,
-   "reasoning_tail": " x 2`. But how does parser know where lambda body ends? It likely parses a full expression. The expression `!= 0 % x 2` consumes exactly `!=`, `0`, `% x 2`. Then next token `collatz` is not part because `!=` complete. So lambda body done. Then filter second arg `collatz n`. Good.\n- sort arg done.\n\nYes.\n\nAlternative safer: use `filter lam x == 1 % x 2 collatz n`. Same.\n\nPotential issue: `!=` has two args same primitive -> bool. 0 is i64. `% x 2` i64. Fine.\n\nNow final. But let's consider if the desired answer could be simpler without helper: \n```\nfn getoddcollatz n:i64 -> list i64\n doc ...\n ex ...\n sort filter lam x != 0 % x 2 collatz n\n```\nNeed helper due no loop. We have.\n\nNow do we need \"add the body and any helper functions (each with at least one ex line)\"—could helper be considered a \"helper function\" and need a doc? no. Good.\n\nLet's final with code only. Ensure no extra explanation.",
-   "code": "fn getoddcollatz n:i64 -> list i64\n doc \"Given a positive integer n, return a sorted list that has the odd numbers in collatz sequence.\\n\\nThe Collatz conjecture is a conjecture in mathematics that concerns a sequence defined\\nas follows: start with any positive integer n. Then each term is obtained from the\\nprevious term as follows: if the previous term is even, the next term is one half of\\nthe previous term. If the previous term is odd, the next term is 3 times the previous\\nterm plus 1. The conjecture is that no matter what value of n, the sequence will always reach 1.\\n\\nNote:\\n    1. Collatz(1) is [1].\\n    2. returned list sorted in increasing order.\\n\\nFor example:\\ngetoddcollatz(5) returns [1, 5] # The collatz sequence for 5 is [5, 16, 8, 4, 2, 1], so the odd numbers are only 1, and 5.\"\n ex getoddcollatz 5 = [1 5]\n sort filter lam x != 0 % x 2 collatz n\n\nfn collatz n:i64 -> list i64\n ex collatz 1 = [1]\n ex collatz 5 = [5 16 8 4 2 1]\n if < n 2 [n] cat [n] collatz if == % n 2 0 / n 2 + * 3 n 1\n"
+   "reasoning_tokens": 17260,
+   "reasoning_tail": "` with default 0 allowed? Yes, `else e d` 2 opt/res default T. `at` returns opt i64. Good.\n\nNow, the helper line `if and == cur nxt and > len lst + i 2 == cur else at lst + i 2 0 false`\nMaybe parse `> len lst + i 2` as `> (len lst) (+ i 2)` correct because > arity 2. But note `+` arity 2 and precedence: `len lst` consumes `lst` as arg; then `+ i 2`. Good.\n\nCould there be ambiguous because `> len lst + i 2` maybe parse as `> (len lst) (+ i 2)` yes.\n\nNow, the helper line `if >= + i 1 len lst true`: `>=` arg1 `+ i 1`, arg2 `len lst`. Good.\n\nNow, final `issortedat lst + i 1`: `issortedat` arity2: arg1 lst, arg2 `+ i 1`. Good.\n\nNow, the original `issortedat lst 0` call. Good.\n\nLet's consider canonical order: Items: `fn issorted` then `fn issortedat`. The spec says item order free. Good.\n\nOne possible issue: Top-level items canonical order maybe type, fn, etc. Not relevant.\n\nNow, final answer.",
+   "code": "fn issorted lst:list i64 -> bool\n doc \"Given a list of numbers, return whether or not they are sorted\\nin ascending order. If list has more than 1 duplicate of the same\\nnumber, return False. Assume no negative numbers and only integers.\\n\\nExamples\"\n ex issorted [5] = true\n ex issorted [1 2 3 4 5] = true\n ex issorted [1 3 2 4 5] = false\n ex issorted [1 2 3 4 5 6] = true\n ex issorted [1 2 3 4 5 6 7] = true\n ex issorted [1 3 2 4 5 6 7] = false\n ex issorted [1 2 2 3 3 4] = true\n ex issorted [1 2 2 2 3 4] = false\n issortedat lst 0\n\nfn issortedat lst:list i64 i:i64 -> bool\n ex issortedat [1 2 3] 0 = true\n ex issortedat [1 1 1] 0 = false\n let cur else at lst i 0\n let nxt else at lst + i 1 0\n if >= i len lst true\n if >= + i 1 len lst true\n if > cur nxt false\n if and == cur nxt and > len lst + i 2 == cur else at lst + i 2 0 false\n issortedat lst + i 1\n"
   }
  },
  "queue": [
