@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T08:29:10+00:00",
+ "at": "2026-12-09T08:32:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 12,
+  "done": 15,
   "total": 156,
-  "first_pass": 12,
-  "final_pass": 12,
+  "first_pass": 14,
+  "final_pass": 15,
   "last": {
-   "problem": "HumanEval_11_string_xor",
+   "problem": "HumanEval_14_all_prefixes",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 4064,
-   "reasoning_tail": " because all fn signatures available. But if forward reference not allowed, fail. Which risk higher? In Aleph, top-level items order free (\"Layout/order free\"). So forward refs likely okay, but \"order free\" refers layout not necessarily declaration resolution. Yet \"Items: use... type... fn...\" and example functions call builtins only. Self-recursion `fib` proves a function can refer to itself during its own definition; implementation may predeclare all function signatures. So forward refs almost certainly okay. Still helper before is safer for resolution. I'll put helper before. The instruction \"Keep its header, doc and ex lines\" is satisfied.\n\nCould avoid helper but use lambda; fewer top-level. But helper adds ex line requirement satisfied and reduces parser risk. Yes.\n\nWait: helper `bitxor` name might be considered \"not builtin\" okay. But function names unique, no issue.\n\nLet's output.",
-   "code": "fn bitxor x:str y:str -> str\n ex bitxor \"0\" \"0\" = \"0\"\n ex bitxor \"0\" \"1\" = \"1\"\n ex bitxor \"1\" \"1\" = \"0\"\n if == x y \"0\" \"1\"\n\nfn stringxor a:str b:str -> str\n doc \"Input are two strings a and b consisting only of 1s and 0s.\\nPerform binary XOR on these inputs and return result also as a string.\"\n ex stringxor \"010\" \"110\" = \"100\"\n join map2 @bitxor split a \"\" split b \"\" \"\"\n"
+   "reasoning_tokens": 2156,
+   "reasoning_tail": "1 \"\" range 0 len chars\n```\n\nIs `let chars split string \"\"` allowed as a body statement? It is an expression `split` consumed. Then final expression. Yes.\n\nBut maybe `map` argument evaluation order? Not issue.\n\nPotential issue: `slice chars 0 + i 1` has `+` as nested end. Since `slice` arity is 3, the third argument parser will parse `+ i 1`; but could it instead parse `+ i 1 \"\"`? `+` arity 2 exactly, so second arg `1`, no more. Then `join` second arg `\"\"`. Good.\n\nPotential issue: Aleph canonical form requires one space between tokens, which we have. Good.\n\nLet's think if `split string \"\"` for input \"abc\" returns [\"a\" \"b\" \"c\"] per \"split s \\\"\\\" -> Unicode chars\". Yes.\n\nMaybe `join` on empty list? join [ ] \"\" => \"\"; for range 0 0 no map. Fine.\n\nCould there be a builtin `slice` for str? Spec says list T. We use list.\n\nNeed no extra text, one code block. Ensure the code block language aleph.",
+   "code": "fn allprefixes string:str -> list str\n doc \"Return list of all prefixes from shortest to longest of the input string\"\n ex allprefixes \"abc\" = [\"a\" \"ab\" \"abc\"]\n let chars split string \"\"\n map lam i join slice chars 0 + i 1 \"\" range 0 len chars\n"
   }
  },
  "queue": [
