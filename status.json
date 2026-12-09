@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T22:54:22+00:00",
+ "at": "2026-12-09T22:59:34+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -67,9 +67,9 @@
    "exploration": null,
    "title": "Aleph autonomous compiler iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-09T22:40:06+00:00",
-   "thinking": " a session just completed and kill right after a log line appears. I can poll every minute or two near the end, watching for a new summary, then kill.\n\nAlternative: let the runner reach its own timeout at 23:20; then wrap up 23:20-23:40 (~4h14 session). The prior iterations looked ~4h. Risk of session death before commit is real but data would still be in the log (uncommitted; next iteration would commit it — but then the T-121 note/PROGRESS wouldn't be updated...). I prefer to control the end.\n\nPlan: at ~22:55, start polling every ~60s until a summary line count changes, then immediately TERM the runner. That minimizes loss.\n\nActually, a cleaner method: watch the log for \"passed\" line output. The runner prints a line after each session. At 22:40 it printed vending. Next session (files-dedupe-contacts) started. Let me poll at 22:55; if the session is done, kill. If not, poll every 2 min.",
-   "last_tool": "bash: sleep 900; date -u; tail -3 .agent-tmp/t121-hard-aleph-resume.log; python3 - <<'EOF'\nimport json\nrows=[json.loads(l) for l in open(\"experiments/results/EXP-005-hard-deepseek-aleph.jsonl\")]\ns=[r for r in rows if r[\"event\"",
+   "updated": "2026-12-09T22:56:10+00:00",
+   "thinking": "Runner stopped cleanly, lock free. Full check before commit:",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all > <percorso> 2>&1; echo EXIT=$?; grep -c '^test result: ok' <percorso> grep '^test result:' <percorso>",
    "files_changed": 2
   }
  ]
