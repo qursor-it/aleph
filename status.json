@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:17:43+00:00",
+ "at": "2026-12-09T10:22:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-bare-aleph-r3.jsonl",
-  "done": 101,
+  "done": 102,
   "total": 156,
   "first_pass": 89,
-  "final_pass": 98,
+  "final_pass": 99,
   "last": {
-   "problem": "HumanEval_105_by_length",
-   "first": "pass",
+   "problem": "HumanEval_106_f",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 969,
-   "reasoning_tail": "n` escape and `\\\"`. Use as is. Need preserve.\n\nNeed maybe helper ex line at least one. We can add two.\n\nCould there be issue helper not used except @name. Fine.\n\nLet's make final.\n\nBut let's thoroughly verify Aleph semantics: Filter on i64 list with lambda returns bool. sort i64 okay. rev list i64. map @name. Result list str.\n\nCould alternatively avoid helper recursion with manually filter. Helper if chain acceptable.\n\nNeed ensure expression `and <= 1 x <= x 9`: In language no parens, `and` has 2 args. First arg `<= 1 x`, second `<= x 9`. Since operators prefix with fixed arity, yes.\n\nPotential issue T005: lambda binder x may not reuse local/fn/ctor/builtin. x okay. In helper param n. fine.\n\nPotential issue function name `name` maybe field? no.\n\nPotential issue `ex bylength [1 -1 55]` parse list with negative numbers. fine.\n\nNeed maybe `ex name 5 = \"Five\"`.\n\nLet's answer only code block.",
-   "code": "fn name n:i64 -> str\n ex name 1 = \"One\"\n ex name 5 = \"Five\"\n ex name 9 = \"Nine\"\n if == n 1 \"One\" if == n 2 \"Two\" if == n 3 \"Three\" if == n 4 \"Four\" if == n 5 \"Five\" if == n 6 \"Six\" if == n 7 \"Seven\" if == n 8 \"Eight\" \"Nine\"\n\nfn bylength arr:list i64 -> list str\n doc \"Given an array of integers, sort the integers that are between 1 and 9 inclusive,\\nreverse the resulting array, and then replace each digit by its corresponding name from\\n\\\"One\\\", \\\"Two\\\", \\\"Three\\\", \\\"Four\\\", \\\"Five\\\", \\\"Six\\\", \\\"Seven\\\", \\\"Eight\\\", \\\"Nine\\\".\\n\\nFor example:\\n\\n  If the array is empty, return an empty array:\\n\\n  If the array has any strange number ignore it:\"\n ex bylength [2 1 1 4 5 8 2 3] = [\"Eight\" \"Five\" \"Four\" \"Three\" \"Two\" \"Two\" \"One\" \"One\"]\n ex bylength empty i64 = empty str\n ex bylength [1 -1 55] = [\"One\"]\n map @name rev sort filter lam x and <= 1 x <= x 9 arr\n"
+   "rounds": 2,
+   "reasoning_tokens": 20158,
+   "reasoning_tail": "irst, calling elem which is defined later. If forward refs were broken, failure would be there. But maybe the checker is multi-pass. Given spec order free, fine.\n\nI'll produce clean contiguous code, f first, then fact, tri, elem. Use `i` param.\n\nWait, but should I worry the checker's canonical requires no blank lines? Including none harmless semantically. Let me output:\n\nfn f n:i64 -> list i64\n doc \"...\"\n ex f 5 = [1 2 6 24 15]\n map @elem range 1 + n 1\nfn fact i:i64 -> i64\n ex fact 0 = 1\n ex fact 4 = 24\n if < i 2 1 * i fact - i 1\nfn tri i:i64 -> i64\n ex tri 1 = 1\n ex tri 5 = 15\n / * i + i 1 2\nfn elem i:i64 -> i64\n ex elem 1 = 1\n ex elem 2 = 2\n ex elem 4 = 24\n ex elem 5 = 15\n if == 0 % i 2 fact i tri i\n\nVerify elem 5: odd -> tri 5 = (5*6)/2=15 ✓. elem 1: odd tri 1=(1*2)/2=1 ✓. elem 2: even fact 2=2 ✓. elem 4: fact 4=24 ✓.\n\nf 5 -> [1,2,6,24,15] ✓.\n\nI think that's it. Answer with code only.",
+   "code": "fn f n:i64 -> list i64\n doc \"Implement the function f that takes n as a parameter,\\nand returns a list of size n, such that the value of the element at index i is the factorial of i if i is even\\nor the sum of numbers from 1 to i otherwise.\\ni starts from 1.\\nthe factorial of i is the multiplication of the numbers from 1 to i (1 * 2 * ... * i).\\nExample:\"\n ex f 5 = [1 2 6 24 15]\n map @elem range 1 + n 1\n\nfn fact i:i64 -> i64\n ex fact 0 = 1\n ex fact 4 = 24\n if < i 2 1 * i fact - i 1\n\nfn tri i:i64 -> i64\n ex tri 1 = 1\n ex tri 5 = 15\n / * i + i 1 2\n\nfn elem i:i64 -> i64\n ex elem 1 = 1\n ex elem 2 = 2\n ex elem 4 = 24\n ex elem 5 = 15\n if == 0 % i 2 fact i tri i\n"
   }
  },
  "queue": [
