@@ -1,11 +1,11 @@
 {
- "at": "2026-12-10T13:52:02+00:00",
+ "at": "2026-12-10T13:57:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-10T11:29:38+01:00",
-   "commit": "bench: advance the hard-suite aleph arm to 44/150 (partial)"
+   "at": "2026-12-10T14:54:13+01:00",
+   "commit": "bench: advance the hard-suite aleph arm to 49/150 (partial)"
   },
   "current_task": "T-120"
  },
@@ -34,6 +34,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-10T14:54:09+01:00",
+   "author": "opencode",
+   "subject": "bench: advance the hard-suite aleph arm to 49/150 (partial)"
+  },
+  {
    "at": "2026-12-10T11:29:33+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 44/150 (partial)"
@@ -57,15 +62,10 @@
    "at": "2026-12-09T16:25:04+01:00",
    "author": "opencode",
    "subject": "bench: run the bare-feedback python arm at reps 1-3"
-  },
-  {
-   "at": "2026-12-09T14:16:15+01:00",
-   "author": "opencode",
-   "subject": "bench: finish the bare-feedback aleph arm at rep 3"
   }
  ],
  "last_report": {
-  "file": "2026-12-10T10-30-T-121.md",
+  "file": "2026-12-10T13-55-T-121.md",
   "title": "T-121 C3 harder suite, DeepSeek, aleph arm — partial"
  },
  "workers": [
@@ -73,12 +73,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph autonomous compiler task run",
+   "title": "Aleph compiler autonomous iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-10T13:51:59+00:00",
-   "thinking": "Suite valid. Resuming the T-121 aleph arm with the identical absolute-path command (`timeout 11500` to leave time for wrap-up).",
-   "last_tool": "bash: ALEPH=$PWD/target/debug/aleph timeout 11500 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur ",
-   "files_changed": 1
+   "updated": "2026-12-10T13:55:34+00:00",
+   "thinking": "Cargo is at <percorso> but not in PATH. Use explicit path or export PATH. Let me run the check with `<percorso>`. Also note the previous sessions ran cargo fine, presumably with PATH set differently. I'll export PATH=\"$HOME/.cargo/bin:$PATH\" in commands.\n\nRun fmt check, clippy, then test (timeout 1800).",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -6; echo \"test exit ${PIPESTATUS[0]}\"",
+   "files_changed": 0
   }
  ]
 }
