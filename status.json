@@ -1,11 +1,11 @@
 {
- "at": "2026-12-10T10:27:58+00:00",
+ "at": "2026-12-10T10:33:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-10T07:44:40+01:00",
-   "commit": "bench: advance the hard-suite aleph arm to 32/150 (partial)"
+   "at": "2026-12-10T11:29:38+01:00",
+   "commit": "bench: advance the hard-suite aleph arm to 44/150 (partial)"
   },
   "current_task": "T-120"
  },
@@ -34,6 +34,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-10T11:29:33+01:00",
+   "author": "opencode",
+   "subject": "bench: advance the hard-suite aleph arm to 44/150 (partial)"
+  },
+  {
    "at": "2026-12-10T07:44:35+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 32/150 (partial)"
@@ -57,28 +62,23 @@
    "at": "2026-12-09T14:16:15+01:00",
    "author": "opencode",
    "subject": "bench: finish the bare-feedback aleph arm at rep 3"
-  },
-  {
-   "at": "2026-12-09T12:54:30+01:00",
-   "author": "opencode",
-   "subject": "bench: run the bare-feedback aleph arm at rep 3 (138/156)"
   }
  ],
  "last_report": {
-  "file": "2026-12-10T06-40-T-121.md",
-  "title": "T-121 C3 harder suite, DeepSeek — partial (aleph arm 32/150)"
+  "file": "2026-12-10T10-30-T-121.md",
+  "title": "T-121 C3 harder suite, DeepSeek, aleph arm — partial"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous Aleph compiler task iteration",
+   "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-10T10:27:57+00:00",
-   "thinking": "ssion start (green). Fine.\n\nAlso need to check whether run was stopped between sessions cleanly (lock released): test flock availability now.\n\nLet me gather detailed numbers for this window and the prefix, from the log. I need:\n- total sessions (44), unique tasks 44, all rep 1\n- final passes 24, pass@1 5\n- rounds 157, check_ok count\n- tokens totals: new input, cached, output, reasoning; cost 0\n- this window: 12 new sessions (tasks b-json-*), rounds, passes, wall time\n\nAlso previous PROGRESS said 32 sessions, 15 final, 3 pass@1, 118 rounds, tokens 4,526,724 + 48,185,472 + 99,520 + 1,848,395 = 54,660,111.\n\nCompute now for 44. Let me also compute window deltas by taking the last 12 summaries and associated rounds. Since records are appended in order, I can track by the 33rd summary onward. Let me write a quick script.\n\nAlso: check the log's tail for lock; verify no 'error'/'stopped' events.",
-   "last_tool": "bash: cd <percorso> && python3 - <<'EOF'\nimport fcntl\nf=open('experiments/results/EXP-005-hard-deepseek-aleph.jsonl.lock','a')\ntry:\n    fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)\n    pri",
-   "files_changed": 1
+   "updated": "2026-12-10T10:31:08+00:00",
+   "thinking": "cargo is not in PATH in this shell. Previous sessions ran it. Maybe cargo is at <percorso> Let me check PATH and locate cargo.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -25",
+   "files_changed": 0
   }
  ]
 }
