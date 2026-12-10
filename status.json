@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T02:47:32+00:00",
+ "at": "2026-12-10T02:52:36+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -22,6 +22,10 @@
   {
    "id": "T-122",
    "text": "BLOCKED: owner decision pending (7 Dec 2026: every agent on DeepSeek v4.1 flash; whether other models may still be experiment subjects was a"
+  },
+  {
+   "id": "T-134",
+   "text": "Harness: `run-suite` records neither the compiler `commit` nor the card hash, but EXP-005 Setup requires each record to carry the run window"
   },
   {
    "id": "T-133",
@@ -61,8 +65,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-09T23-02-T-121.md",
-  "title": "T-121 C3 harder suite, DeepSeek — partial (aleph arm 10/150)"
+  "file": "2026-12-10T02-50-T-121.md",
+  "title": "T-121 C3 harder suite, DeepSeek — partial (aleph arm 24/150)"
  },
  "workers": [
   {
@@ -71,10 +75,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-10T02:47:29+00:00",
-   "thinking": "The summary fields for first_pass/final_pass are not named that. Let me inspect a summary record structure.",
-   "last_tool": "bash: python3 - <<'EOF'\nimport json\np='experiments/results/EXP-005-hard-deepseek-aleph.jsonl'\nfor l in open(p):\n    r=json.loads(l)\n    if r.get('event')=='summary':\n        print(json.dumps(r,indent=1)[:900]); break\nEOF",
-   "files_changed": 1
+   "updated": "2026-12-10T02:48:48+00:00",
+   "thinking": "Now re-run the full check before commit (fmt, clippy, test). It took 4.5 min. We're ~3h50m in. Do it.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 120 cargo fmt --all --check && timeout 600 cargo clippy --all-targets -- -D warnings 2>&1 | tail -2 && timeout 1800 cargo test --all 2>&1 | grep -E \"^(test result|error|warni",
+   "files_changed": 4
   }
  ]
 }
