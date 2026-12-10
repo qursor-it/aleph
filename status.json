@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T17:40:52+00:00",
+ "at": "2026-12-10T18:01:58+00:00",
  "loop": {
   "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -68,17 +68,5 @@
   "file": "2026-12-10T13-55-T-121.md",
   "title": "T-121 C3 harder suite, DeepSeek, aleph arm — partial"
  },
- "workers": [
-  {
-   "id": "loop",
-   "worktree": "aleph-loop",
-   "exploration": null,
-   "title": "Aleph compiler autonomous iteration run",
-   "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-10T14:01:00+00:00",
-   "thinking": "s, say 11700000 ms.\n\nCommand:\n```\nALEPH=$PWD/target/debug/aleph timeout 11000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur 1 --prices experiments/tools/harness/prices-flat.json --reps 3 --out experiments/results/EXP-005-hard-deepseek-aleph.jsonl > .agent-tmp/t121-hard-aleph-resume6.log 2>&1; echo \"runner exit $?\"; tail -5 .agent-tmp/t121-hard-aleph-resume6.log\n```\n\nTimeout 11000 s = 3h03m. Starting ~14:01 UTC, ends ~17:04. Wrap-up ~30-45 min. Good.\n\nNote: the task says timeout 13000; but AGENTS says 4h max per run and iteration. 11000 is within both. I'll record this choice. Actually, to maximize progress and match prior iterations (which used 11500), maybe 11500 → ends ~17:13. Wrap-up until ~17:55 (4h). That's 40 min. Reasonable. I'll use 11500.\n\nLet me run.",
-   "last_tool": "bash: ALEPH=$PWD/target/debug/aleph timeout 11500 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur ",
-   "files_changed": 0
-  }
- ]
+ "workers": []
 }
