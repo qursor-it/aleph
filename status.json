@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11T12:14:40+00:00",
+ "at": "2026-12-11T12:19:45+00:00",
  "loop": {
   "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -30,9 +30,18 @@
   {
    "id": "T-133",
    "text": "Harness: a relative `ALEPH` (e.g. `ALEPH=target/debug/aleph`) passes `aleph check` (run from the repo root) but makes every hidden test fail"
+  },
+  {
+   "id": "T-135",
+   "text": "Harness: in the OpenAI-compatible client (`experiments/tools/harness/harness.py`, the `usage` block that reads `completion_tokens`), `output"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-11T13:16:17+01:00",
+   "author": "Claude",
+   "subject": "loop: add T-135, harness OpenAI path double-counts reasoning"
+  },
   {
    "at": "2026-12-10T17:35:45+01:00",
    "author": "Claude",
@@ -57,11 +66,6 @@
    "at": "2026-12-10T03:53:11+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 24/150 (partial)"
-  },
-  {
-   "at": "2026-12-10T00:03:26+01:00",
-   "author": "opencode",
-   "subject": "bench: run the hard-suite aleph arm at rep 1 (partial)"
   }
  ],
  "last_report": {
