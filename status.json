@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T10:52:24+00:00",
+ "at": "2026-12-14T10:57:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -80,8 +80,8 @@
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
    "updated": "2026-12-14T10:52:21+00:00",
-   "thinking": "Now, while waiting, let me check how long the run might take. It started 10:51. Previous sessions: 8-11 sessions in ~3.3h. Let me poll every ~10 minutes. Actually I should minimize polling; but the run may stall on a single session for ~20 min max. The harness has no per-session timeout? Let me check run_task... Actually earlier one session took ~20 min. Fine.\n\nLet me also read the EXP-005 protocol section on C3 (in case the report needs structure), and look at an earlier T-121 inbox report for the format.",
-   "last_tool": "bash: grep -n \"C3\" -A 40 experiments/EXP-005-paper.md | sed -n '1,80p'",
+   "thinking": "Run launched. Monitoring progress.",
+   "last_tool": "bash: PID=$(cat .agent-tmp/t121-hard-aleph-resume8.pid); for i in $(seq 1 10); do sleep 60; kill -0 $PID 2>/dev/null || { echo \"runner exited\"; break; }; done; date -u; tail -4 .agent-tmp/t121-hard-aleph-resume8.log; wc -l exp",
    "files_changed": 0
   }
  ]
