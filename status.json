@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T17:34:48+00:00",
+ "at": "2026-12-14T17:37:52+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -79,9 +79,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-14T17:32:41+00:00",
-   "thinking": "Cargo is at <percorso> The file mtime 18:21 local = 17:21 UTC? Wait date is 18:32 CET = 17:32 UTC. Previous session ended at 17:30 UTC = 18:30 CET. File mtime 18:21 CET = 17:21 UTC. So it ended ~17:21, then last session wrote at 17:30. Fine. No active harness running. Lock file exists but empty (lock is held via flock, released).\n\nLet me run full check with PATH including <percorso> Run cargo test with timeout 1800, saving log. One at a time. Let's run fmt, clippy, test sequentially in one command? That's fine. Let me do it.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; mkdir -p .agent-tmp; timeout 120 cargo fmt --all -- --check > .agent-tmp/t121-r11-fmt.log 2>&1; echo \"fmt=$?\"; timeout 600 cargo clippy --all-targets -- -D warnings > .agent-tmp/t121",
+   "updated": "2026-12-14T17:37:47+00:00",
+   "thinking": "Need to handle summary events. Let me compute properly: sessions from summary records, rounds from round records. Let me redo stats.",
+   "last_tool": "bash: python3 - <<'EOF'\nimport json, collections\np='experiments/results/EXP-005-hard-deepseek-aleph.jsonl'\nrecs=[json.loads(l) for l in open(p) if l.strip()]\nrounds=[r for r in recs if r['event']=='round']\nsummaries=[r for r i",
    "files_changed": 0
   }
  ]
