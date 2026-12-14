@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T11:46:00+00:00",
+ "at": "2026-12-14T11:51:03+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -79,8 +79,8 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-14T11:28:05+00:00",
-   "thinking": "inished, the file would have been updated. File mtime was 11:38 local = 10:38 UTC, unchanged. So the fixture is: the first session (b-data-pivot-table, rep 2) has been running 36 min, and this opencode process is a later round.\n\nHmm, but the elapsed of the opencode proc is 31s, meaning it just started a round. It might be doing all 5 rounds taking ~5-8 min each. OK.\n\nInteresting: the model's first answer had a syntax error: \"unexpected token\" line 1. Fine.\n\nWait, actually there's a subtlety: perhaps the session started earlier than 10:51 with a round that took 25+ min. 36 min total for maybe 4 rounds? Whatever.\n\nLet me just monitor. I'll do long sleeps with periodic checks that do not exceed the tool timeout. I'll use 20-minute checks. Also note the harness's opencode backend may have retries on service errors: check make_backend for timeouts. Not needed.\n\nLet me wait ~20 min then check.",
+   "updated": "2026-12-14T11:48:15+00:00",
+   "thinking": "One session done: b-data-pivot-table, 5 rounds, fail. Took ~50 min (10:51-11:47). That's much slower than the ~25 min average. Hmm, the model wall sum includes model time; 5 rounds of hard tasks. This window may yield fewer sessions.\n\nLet me continue monitoring. Check every ~20 min.",
    "last_tool": "bash: sleep 1200; date -u; PID=$(cat .agent-tmp/t121-hard-aleph-resume8.pid); kill -0 $PID 2>/dev/null && echo RUNNER_ALIVE || echo RUNNER_GONE; wc -l experiments/results/EXP-005-hard-deepseek-aleph.jsonl; cat .agent-tmp/t121-",
    "files_changed": 1
   }
