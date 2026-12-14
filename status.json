@@ -1,11 +1,11 @@
 {
- "at": "2026-12-14T07:16:11+00:00",
+ "at": "2026-12-14T07:21:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-14T04:44:32+01:00",
-   "commit": "bench: advance the hard-suite aleph arm to 64/150 (partial)"
+   "at": "2026-12-14T08:16:43+01:00",
+   "commit": "bench: advance the hard-suite aleph arm to 73/150"
   },
   "current_task": "T-120"
  },
@@ -38,6 +38,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-14T08:16:35+01:00",
+   "author": "opencode",
+   "subject": "bench: advance the hard-suite aleph arm to 73/150"
+  },
+  {
    "at": "2026-12-14T04:44:28+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 64/150 (partial)"
@@ -61,28 +66,23 @@
    "at": "2026-12-10T11:29:33+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 44/150 (partial)"
-  },
-  {
-   "at": "2026-12-10T07:44:35+01:00",
-   "author": "opencode",
-   "subject": "bench: advance the hard-suite aleph arm to 32/150 (partial)"
   }
  ],
  "last_report": {
-  "file": "2026-12-14T03-40-T-121.md",
-  "title": "T-121 C3 harder suite — partial"
+  "file": "2026-12-14T07-18-T-121.md",
+  "title": "T-121 C3 harder suite, DeepSeek — partial"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous Aleph compiler task iteration",
+   "title": "Aleph autonomous compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-14T07:16:00+00:00",
-   "thinking": "Now write the TASKS.md NOTE, PROGRESS entry, inbox file. Use edit tool.\n\nTASKS.md note insertion after line 201 (the last NOTE) and before line 202 \"- [ ] T-122 BLOCKED...\".",
-   "last_tool": "bash: {}",
-   "files_changed": 3
+   "updated": "2026-12-14T07:17:48+00:00",
+   "thinking": "cargo at <percorso> but not in PATH. Use export PATH=\"$HOME/.cargo/bin:$PATH\". Run fmt and clippy.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all > <percorso> 2>&1; echo EXIT=$?; tail -20 <percorso>",
+   "files_changed": 0
   }
  ]
 }
