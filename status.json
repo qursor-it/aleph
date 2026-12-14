@@ -1,11 +1,11 @@
 {
- "at": "2026-12-14T00:03:52+00:00",
+ "at": "2026-12-14T00:08:55+00:00",
  "loop": {
-  "alive": false,
+  "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-10T14:54:13+01:00",
-   "commit": "bench: advance the hard-suite aleph arm to 49/150 (partial)"
+   "at": "2026-12-14T01:07:22+01:00",
+   "commit": "start mode=build model=opencode-go/deepseek-v4.1-flash-max"
   },
   "current_task": "T-120"
  },
@@ -72,5 +72,17 @@
   "file": "2026-12-10T13-55-T-121.md",
   "title": "T-121 C3 harder suite, DeepSeek, aleph arm — partial"
  },
- "workers": []
+ "workers": [
+  {
+   "id": "loop",
+   "worktree": "aleph-loop",
+   "exploration": null,
+   "title": "Aleph compiler autonomous task run",
+   "model": "deepseek-v4.1-flash-max",
+   "updated": "2026-12-14T00:08:14+00:00",
+   "thinking": "cargo is in <percorso> but not in PATH. Previous sessions must have used export PATH. I'll use `export PATH=\"$HOME/.cargo/bin:$PATH\"` in commands.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -25; echo \"test exit: ${PIPESTATUS[0]}\"",
+   "files_changed": 0
+  }
+ ]
 }
