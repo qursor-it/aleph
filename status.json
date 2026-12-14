@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T17:37:52+00:00",
+ "at": "2026-12-14T17:42:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -79,9 +79,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-14T17:37:47+00:00",
-   "thinking": "Need to handle summary events. Let me compute properly: sessions from summary records, rounds from round records. Let me redo stats.",
-   "last_tool": "bash: python3 - <<'EOF'\nimport json, collections\np='experiments/results/EXP-005-hard-deepseek-aleph.jsonl'\nrecs=[json.loads(l) for l in open(p) if l.strip()]\nrounds=[r for r in recs if r['event']=='round']\nsummaries=[r for r i",
+   "updated": "2026-12-14T17:37:53+00:00",
+   "thinking": "Matches previous totals. Now launch the run. Note logs are under .agent-tmp; gitignored. Launch with timeout 11400s and tool timeout 12000000ms (12000 s). The command itself wraps `timeout 11400` so it exits <= 11400s; tool timeout slightly higher.",
+   "last_tool": "bash: ALEPH=$PWD/target/debug/aleph timeout 11400 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur ",
    "files_changed": 0
   }
  ]
