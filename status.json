@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T10:58:30+00:00",
+ "at": "2026-12-14T11:03:34+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -79,9 +79,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-14T10:52:21+00:00",
-   "thinking": "Run launched. Monitoring progress.",
-   "last_tool": "bash: PID=$(cat .agent-tmp/t121-hard-aleph-resume8.pid); for i in $(seq 1 10); do sleep 60; kill -0 $PID 2>/dev/null || { echo \"runner exited\"; break; }; done; date -u; tail -4 .agent-tmp/t121-hard-aleph-resume8.log; wc -l exp",
+   "updated": "2026-12-14T11:02:35+00:00",
+   "thinking": "Runner alive, log empty stdout (normal: prints only after each session). Lock file mtime old (flock doesn't update mtime). Wait more. Use a loop of ~15 min sleeps.",
+   "last_tool": "bash: PID=$(cat .agent-tmp/t121-hard-aleph-resume8.pid); while kill -0 $PID 2>/dev/null; do sleep 30; N=$(wc -l < experiments/results/EXP-005-hard-deepseek-aleph.jsonl); [ \"$N\" -gt 381 ] && break; done; date -u; tail -3 .agent",
    "files_changed": 0
   }
  ]
