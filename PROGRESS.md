@@ -1487,3 +1487,12 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: full check at session start as above; no Rust change, none after.
 - decisions: no ADR, no spec/compiler change. Inbox `inbox/2026-12-10T13-55-T-121.md`; no blog (routine continuation, no new finding).
 - next: resume the identical T-121 aleph command (1 session of rep 1 left, then reps 2-3), then the `--condition python` arm.
+
+## 2026-12-14T03:38 T-121 partial (autonoma)
+- Full check at session start and before the commit: `cargo fmt --all -- --check` clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test --all` 420 passed, 0 failed (13 targets, exit 0). `ALEPH=$PWD/target/debug/aleph python3 experiments/tools/suite/suite.py validate experiments/tasks/EXP-005-hard --refs` printed nothing; output lock free before launch.
+- EXP-005 C3 harder suite, DeepSeek, aleph arm, partial: resumed the identical command (`ALEPH=$PWD/target/debug/aleph`, `timeout 12000`), 00:20-03:36 UTC, cut by the timeout wrapper between sessions (exit 124, lock released; no partial round written). The 10 Dec 16:06 UTC quota stop (spare weekly quota reset ~13 Dec 23:00) had left the log at 53 sessions (rep 1 complete, rep 2 at 3). Log `experiments/results/EXP-005-hard-deepseek-aleph.jsonl` now has 64 unique sessions (rep 1 50/50, rep 2 14/50), no duplicates, no `error`/`stopped`; this window wrote 11 new rep-2 sessions, 6 final, 2 pass@1, 42 rounds, 7/42 `check_ok`, 15,223,280 tokens, 11,928.6 s of model wall (~18 min/session; 5 of the 11 used all 5 rounds).
+- Numbers on the 64-session prefix (no arm metrics on a sorted prefix, T-118 rule): seed 1: 50 sessions, 25 final, 5 pass@1, 184 rounds; seed 2: 14 sessions, 8 final, 3 pass@1, 50 rounds; totals new 7,841,967 + cached 78,593,664 + output 208,477 + reasoning 3,650,460 = 90,294,568, cost 0 (flat prices). Pace 1,160.5 s/session; 86 sessions left (~28 h aleph arm, ~56 h both languages). Source: the log.
+- Anomaly/gap: none new; the harness still records neither the compiler `commit` nor the card sha256 (T-134). Binary unchanged (`target/debug/aleph` sha256 `14aaa1ebcd20a31...`), card `llms.txt` sha256 `7b2ae6d7381731af...`.
+- tests: full check green as above; no Rust change.
+- decisions: no ADR, no spec/compiler change. Inbox `inbox/2026-12-14T03-40-T-121.md`; no blog (routine continuation, no new finding).
+- next: resume the identical T-121 aleph command (36 sessions left in rep 2, then rep 3), then the `--condition python` arm.
