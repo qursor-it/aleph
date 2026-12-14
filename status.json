@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T07:04:05+00:00",
+ "at": "2026-12-14T07:15:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -79,9 +79,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-14T03:54:31+00:00",
-   "thinking": "2,100,000 ms. Max allowed is huge (9007199254740991). But tool may have internal cap? I'll set 1230000 (20.5 min)... no, that's too short. Set 1210000 ms? Wait 12000s = 12,000,000 ms. Set 12,300,000 ms.\n\nCareful: the session iterations: previous run took 3h16 and got cut by timeout wrapper. I'll set timeout 12000 and outer tool timeout 12,300,000ms.\n\nCommand:\n\nexport PATH... not needed for python. \ncd workdir; ALEPH=$PWD/target/debug/aleph timeout 12000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur 1 --prices experiments/tools/harness/prices-flat.json --reps 3 --out experiments/results/EXP-005-hard-deepseek-aleph.jsonl > .agent-tmp/t121-hard-aleph-resume6.log 2>&1; echo EXIT=$?\n\nLet me double check the harness CLI accepts these flags (run-suite). Quick --help.",
-   "last_tool": "bash: ALEPH=$PWD/target/debug/aleph timeout 12000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur ",
+   "updated": "2026-12-14T07:15:06+00:00",
+   "thinking": "Exit 124 = timeout wrapper killed it after 12000s (~3h20). Check the log for progress and the output log state. Check lock released, count sessions.",
+   "last_tool": "bash: date -u; tail -5 .agent-tmp/t121-hard-aleph-resume6.log; python3 - <<'EOF'\nimport json, collections\np='experiments/results/EXP-005-hard-deepseek-aleph.jsonl'\nrows=[json.loads(l) for l in open(p)]\nsumm=[r for r in rows if",
    "files_changed": 1
   }
  ]
