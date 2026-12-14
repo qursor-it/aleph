@@ -1,11 +1,11 @@
 {
- "at": "2026-12-14T17:29:41+00:00",
+ "at": "2026-12-14T17:34:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-14T15:08:17+01:00",
-   "commit": "bench: advance the hard-suite aleph arm to 87/150"
+   "at": "2026-12-14T18:31:40+01:00",
+   "commit": "bench: advance the hard-suite aleph arm to 97/150"
   },
   "current_task": "T-120"
  },
@@ -38,6 +38,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-14T18:31:35+01:00",
+   "author": "opencode",
+   "subject": "bench: advance the hard-suite aleph arm to 97/150"
+  },
+  {
    "at": "2026-12-14T15:08:12+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 87/150"
@@ -61,15 +66,10 @@
    "at": "2026-12-11T13:16:17+01:00",
    "author": "Claude",
    "subject": "loop: add T-135, harness OpenAI path double-counts reasoning"
-  },
-  {
-   "at": "2026-12-10T17:35:45+01:00",
-   "author": "Claude",
-   "subject": "bench: keep the hard-suite aleph arm at 53/150 (quota stop)"
   }
  ],
  "last_report": {
-  "file": "2026-12-14T14-05-T-121.md",
+  "file": "2026-12-14T17-31-T-121.md",
   "title": "T-121 C3 harder suite, DeepSeek, aleph arm — partial"
  },
  "workers": [
@@ -77,12 +77,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous iteration",
+   "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-14T17:29:37+00:00",
-   "thinking": "Full check green (fmt, clippy, 420 tests). Lock free, suite validates. Resuming the T-121 aleph arm with the identical command.",
-   "last_tool": "bash: ALEPH=$PWD/target/debug/aleph timeout 11700 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur ",
-   "files_changed": 1
+   "updated": "2026-12-14T17:32:41+00:00",
+   "thinking": "Cargo is at <percorso> The file mtime 18:21 local = 17:21 UTC? Wait date is 18:32 CET = 17:32 UTC. Previous session ended at 17:30 UTC = 18:30 CET. File mtime 18:21 CET = 17:21 UTC. So it ended ~17:21, then last session wrote at 17:30. Fine. No active harness running. Lock file exists but empty (lock is held via flock, released).\n\nLet me run full check with PATH including <percorso> Run cargo test with timeout 1800, saving log. One at a time. Let's run fmt, clippy, test sequentially in one command? That's fine. Let me do it.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; mkdir -p .agent-tmp; timeout 120 cargo fmt --all -- --check > .agent-tmp/t121-r11-fmt.log 2>&1; echo \"fmt=$?\"; timeout 600 cargo clippy --all-targets -- -D warnings > .agent-tmp/t121",
+   "files_changed": 0
   }
  ]
 }
