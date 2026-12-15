@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T15:27:18+00:00",
+ "at": "2026-12-15T15:30:21+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -75,9 +75,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task loop",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T14:17:36+00:00",
-   "thinking": "(commit etc) as expected. Resume identical command from task:\n\n`ALEPH=$PWD/target/debug/aleph timeout ... python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition python --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur 1 --prices experiments/tools/harness/prices-flat.json --reps 3 --out experiments/results/EXP-005-hard-deepseek-python.jsonl`\n\nWrap in timeout 13000 per task; 56 sessions * ~62.5 s ≈ 58 min, should finish within ~1h. Bash tool timeout must exceed 13000s: set 14000000 ms? max allowed 9007199254740991. Use timeout command 13000 and bash timeout 13200000 (3h40m). Wait, the bash tool default timeout 120000; I'll pass timeout: 13200000.\n\nLet me launch. Note environment PATH maybe needed? python and opencode are on PATH; ALEPH explicit absolute. Use `timeout 13000` with env ALEPH. Output to .agent-tmp/t121-r16-python.log.",
-   "last_tool": "bash: ALEPH=$PWD/target/debug/aleph timeout 13000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition python --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur 1 --",
+   "updated": "2026-12-15T15:30:12+00:00",
+   "thinking": " tasks / solved tasks. Previous phrasing in protocol metrics: let me check EXP-005 metrics section. Also H5.6 table with pass@1/final for Aleph vs Python, all reps and reps 2-3, and paired bootstrap over tasks (10,000 resamples)? The task T-121 says only inbox report pass@1, final, rounds, tokens per solved task per language, and 5 tasks with largest Aleph-Python gap. T-122 says \"Last task of C3: H5.6 table for both models with a paired bootstrap over tasks (10,000 resamples).\" That's T-122, but T-121's final report per amendment should include H5.6 table on all reps and reps 2-3. Paired bootstrap maybe belongs to T-122 (both models). Previous report for T-121 says: \"then the inbox report with the H5.6 table (all reps and reps 2-3) and the 5 tasks with the largest Aleph-Python gap.\" Good.\n\nLet me read EXP-005 metrics for definitions of pass@1, final pass, tokens per solved task, and gap.",
+   "last_tool": "bash: python3 - <<'EOF'\nimport json\nfor arm in ['aleph','python']:\n    p=f'experiments/results/EXP-005-hard-deepseek-{arm}.jsonl'\n    recs=[json.loads(l) for l in open(p)]\n    print(arm, len(recs))\n    # check dates? no timest",
    "files_changed": 1
   }
  ]
