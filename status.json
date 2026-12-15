@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T00:19:58+00:00",
+ "at": "2026-12-15T00:23:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-14T21:53:52+01:00",
-   "commit": "bench: advance the hard-suite aleph arm to 107/150"
+   "at": "2026-12-15T01:21:58+01:00",
+   "commit": "bench: advance the hard-suite aleph arm to 118/150"
   },
   "current_task": "T-120"
  },
@@ -38,6 +38,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-15T01:21:56+01:00",
+   "author": "opencode",
+   "subject": "bench: advance the hard-suite aleph arm to 118/150"
+  },
+  {
    "at": "2026-12-14T21:53:48+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 107/150"
@@ -61,15 +66,10 @@
    "at": "2026-12-14T08:16:35+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 73/150"
-  },
-  {
-   "at": "2026-12-14T04:44:28+01:00",
-   "author": "opencode",
-   "subject": "bench: advance the hard-suite aleph arm to 64/150 (partial)"
   }
  ],
  "last_report": {
-  "file": "2026-12-14T20-48-T-121.md",
+  "file": "2026-12-15T00-21-T-121.md",
   "title": "T-121 C3 harder suite, DeepSeek, aleph arm — partial"
  },
  "workers": [
@@ -77,12 +77,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous iteration run",
+   "title": "Autonomous Aleph compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T00:19:39+00:00",
-   "thinking": "Full check is green (420 tests, 13 targets; fmt and clippy clean). T-121 is the first unchecked non-BLOCKED task: the aleph arm of the EXP-005 harder suite is at 107/150 sessions, so I resume the identical run with the output lock free and validation clean.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; ALEPH=$PWD/target/debug/aleph timeout 12000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model opencode:open",
-   "files_changed": 1
+   "updated": "2026-12-15T00:22:51+00:00",
+   "thinking": "PATH doesn't include <percorso> Use export PATH=\"$HOME/.cargo/bin:$PATH\". Run fmt, clippy, test. Note the earlier PROGRESS says check was done at 00:21 within previous session. Still do full check at start.\n\nAlso check the current T-121 log state, lock, validate. Let's run fmt/clippy/test. Only one cargo test at a time.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all > .agent-tmp/t121-r13-test.log 2>&1; echo \"test exit=$?\"; grep -E '^test result:' .agent-tmp/t121-r13-test.log | head -20",
+   "files_changed": 0
   }
  ]
 }
