@@ -39,7 +39,9 @@ Options:
 - `--max-tokens N`: `max_tokens` for the model call and for the cap estimate
   (default 4096).
 - `ALEPH`: Aleph binary for `aleph check --json` and hidden tests. Default
-  `<repo>/target/debug/aleph`.
+  `<repo>/target/debug/aleph`. A relative value is resolved against the
+  caller's cwd; for aleph conditions it must be an executable file, else the
+  run stops before its first model call (T-133).
 
 ### Backends
 

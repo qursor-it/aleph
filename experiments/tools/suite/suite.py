@@ -36,8 +36,30 @@ def load_json(path):
         return json.load(handle)
 
 
+def _absolute_aleph(value):
+    """Absolute path for a configured compiler; a bare name is searched on PATH.
+
+    `_run_one` runs every program from a temp working directory, so a relative
+    ALEPH that works from the repo root made every hidden test fail with
+    "cannot run" (T-133)."""
+    if os.sep not in value and (os.altsep is None or os.altsep not in value):
+        found = shutil.which(value)
+        return str(pathlib.Path(found).resolve()) if found else value
+    return str(pathlib.Path(value).expanduser().resolve())
+
+
 def default_aleph():
-    return os.environ.get("ALEPH", "aleph")
+    return _absolute_aleph(os.environ.get("ALEPH", "aleph"))
+
+
+def require_aleph(aleph=None):
+    """The compiler as an absolute executable path, or ValueError (T-133)."""
+    path = _absolute_aleph(str(aleph or default_aleph()))
+    if not (os.path.isfile(path) and os.access(path, os.X_OK)):
+        raise ValueError(
+            f"ALEPH={path} is not an executable file; build the compiler "
+            f"(cargo build) or point ALEPH at the binary's absolute path")
+    return path
 
 
 def _safe_rel(path):
@@ -309,6 +331,8 @@ def run_tests(task_dir, lang, program_path, aleph=None, log_access=False):
     tests = load_json(task_dir / "tests.json")
     limit = task.get("time_limit_s", DEFAULT_TIME_LIMIT)
     program = pathlib.Path(program_path).resolve()
+    if lang == "aleph":
+        aleph = require_aleph(aleph)
     return [_run_one(task_dir, lang, program, aleph, test, limit, log_access=log_access)
             for test in tests]
 

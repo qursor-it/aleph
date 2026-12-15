@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import suite  # noqa: E402
@@ -136,6 +137,50 @@ class RunnerTest(unittest.TestCase):
             results = suite.run_tests(folder, "aleph", solution, aleph=ALEPH)
             self.assertTrue(all(result["passed"] for result in results),
                             (folder.name, results))
+
+    def test_default_aleph_is_absolute_for_a_relative_ALEPH(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            binary = root / "bin" / "aleph"
+            binary.parent.mkdir()
+            binary.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+            binary.chmod(0o755)
+            previous = os.getcwd()
+            os.chdir(root)
+            try:
+                with mock.patch.dict(os.environ, {"ALEPH": "bin/aleph"}):
+                    resolved = suite.default_aleph()
+            finally:
+                os.chdir(previous)
+        self.assertEqual(resolved, str(binary.resolve()))
+
+    def test_relative_aleph_runs_hidden_tests_from_a_temp_cwd(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            binary = root / "bin" / "aleph"
+            binary.parent.mkdir()
+            binary.write_text("#!/bin/sh\necho hello\n", encoding="utf-8")
+            binary.chmod(0o755)
+            folder = make_task(directory, "hello")
+            program = root / "program.aph"
+            program.write_text("fn main() {}\n", encoding="utf-8")
+            previous = os.getcwd()
+            os.chdir(root)
+            try:
+                results = suite.run_tests(folder, "aleph", program, aleph="bin/aleph")
+            finally:
+                os.chdir(previous)
+        self.assertTrue(all(result["passed"] for result in results), results)
+
+    def test_missing_aleph_stops_with_a_clear_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = make_task(directory, "hello")
+            program = pathlib.Path(directory) / "program.aph"
+            program.write_text("fn main() {}\n", encoding="utf-8")
+            with self.assertRaises(ValueError) as caught:
+                suite.run_tests(folder, "aleph", program, aleph="nope/aleph")
+        self.assertIn("not an executable file", str(caught.exception))
+        self.assertIn("ALEPH=", str(caught.exception))
 
 
 if __name__ == "__main__":

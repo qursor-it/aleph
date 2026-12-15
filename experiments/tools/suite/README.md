@@ -80,6 +80,8 @@ A non-empty list with at least two entries:
 `validate --refs`; the harness never sees them. Write a bash reference only
 when `bash_natural` is true. Aleph solutions are run with `ALEPH run`; the
 binary comes from the `ALEPH` environment variable, else `aleph` on `PATH`.
+A relative value is resolved against the caller's cwd and must be an
+executable file, because hidden tests run from a temp directory (T-133).
 
 ## Commands
 

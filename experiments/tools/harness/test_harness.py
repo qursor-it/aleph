@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import harness
 
@@ -33,6 +34,17 @@ def write_json(path, value):
 
 def events(path, kind):
     return [record for record in harness.read_records(path) if record.get("event") == kind]
+
+
+def hello_task(root):
+    folder = pathlib.Path(root) / "hello"
+    folder.mkdir()
+    task = {"id": "hello", "category": "text", "statement": "Print hello.",
+            "bash_natural": False, "files": {"read": [], "write": []}, "time_limit_s": 10}
+    (folder / "task.json").write_text(json.dumps(task), encoding="utf-8")
+    tests = [{"name": "one", "args": [], "stdout": "hello\n", "exit_code": 0}]
+    (folder / "tests.json").write_text(json.dumps(tests), encoding="utf-8")
+    return folder
 
 
 class HarnessTest(unittest.TestCase):
@@ -340,6 +352,54 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(len(rounds), 1)
         self.assertTrue(rounds[0]["check_ok"], rounds[0])
         self.assertTrue(rounds[0]["passed"], rounds[0])
+
+    def test_relative_aleph_is_resolved_to_an_absolute_path(self):
+        binary = self.dir / "bin" / "aleph"
+        binary.parent.mkdir()
+        binary.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        binary.chmod(0o755)
+        previous = os.getcwd()
+        os.chdir(self.dir)
+        try:
+            with mock.patch.dict(os.environ, {"ALEPH": "bin/aleph"}):
+                resolved = harness.resolve_aleph()
+        finally:
+            os.chdir(previous)
+        self.assertEqual(resolved, str(binary.resolve()))
+
+    def test_aleph_run_passes_hidden_tests_with_a_relative_ALEPH(self):
+        task = hello_task(self.dir)
+        binary = self.dir / "bin" / "aleph"
+        binary.parent.mkdir()
+        binary.write_text("#!/bin/sh\necho hello\n", encoding="utf-8")
+        binary.chmod(0o755)
+        answers = self.answers("relative.json", [{"text": block("fn main() {}"),
+                                                 "usage": USAGE}])
+        previous = os.getcwd()
+        os.chdir(self.dir)
+        try:
+            with mock.patch.dict(os.environ, {"ALEPH": "bin/aleph"}):
+                records = harness.run_task(
+                    task, "aleph-llms", harness.FakeBackend(str(answers)),
+                    f"fake:{answers}", 1.0, PRICES, self.log, rounds=1)
+        finally:
+            os.chdir(previous)
+        rounds = [record for record in records if record["event"] == "round"]
+        self.assertEqual(len(rounds), 1)
+        self.assertTrue(rounds[0]["check_ok"], rounds[0])
+        self.assertTrue(rounds[0]["passed"], rounds[0])
+
+    def test_aleph_run_stops_before_the_first_call_without_an_executable(self):
+        task = hello_task(self.dir)
+        answers = self.answers("missing.json", [{"text": block("fn main() {}"),
+                                                "usage": USAGE}])
+        with self.assertRaises(SystemExit) as caught:
+            harness.run_task(
+                task, "aleph-llms", harness.FakeBackend(str(answers)),
+                f"fake:{answers}", 1.0, PRICES, self.log, rounds=1,
+                aleph=str(self.dir / "missing-aleph"))
+        self.assertIn("not an executable file", str(caught.exception))
+        self.assertFalse(self.log.exists())
 
 
 if __name__ == "__main__":

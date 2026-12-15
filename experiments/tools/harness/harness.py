@@ -23,6 +23,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -95,8 +96,31 @@ def extract_code_block(text):
     return blocks[-1].strip("\n") if blocks else (text or "").strip()
 
 
+def absolute_path(value):
+    """Absolute path for value; a bare name is searched on PATH (T-133).
+
+    suite.run_tests runs programs from a temp working directory, so a relative
+    ALEPH that works for `aleph check` from the repo root made every hidden
+    test fail with "cannot run" (T-121)."""
+    if os.sep not in value and (os.altsep is None or os.altsep not in value):
+        found = shutil.which(value)
+        return str(pathlib.Path(found).resolve()) if found else value
+    return str(pathlib.Path(value).expanduser().resolve())
+
+
 def resolve_aleph():
-    return os.environ.get("ALEPH") or str(DEFAULT_ALEPH)
+    """Absolute path to the compiler; ALEPH may be relative to the caller's cwd."""
+    return absolute_path(os.environ.get("ALEPH") or str(DEFAULT_ALEPH))
+
+
+def require_executable(aleph):
+    """aleph as an absolute executable path, or SystemExit before any model call."""
+    aleph = absolute_path(str(aleph))
+    if not (os.path.isfile(aleph) and os.access(aleph, os.X_OK)):
+        raise SystemExit(
+            f"ALEPH={aleph} is not an executable file; build the compiler with "
+            f"`cargo build` or point ALEPH at the binary's absolute path")
+    return aleph
 
 
 def file_sha256(path):
@@ -423,7 +447,9 @@ def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
     task_id = task.get("id") or task_dir.name
     lang = CONDITIONS[condition]["lang"]
     ext = CONDITIONS[condition]["ext"]
-    aleph = aleph or resolve_aleph()
+    aleph = absolute_path(aleph or resolve_aleph())
+    if lang == "aleph":
+        aleph = require_executable(aleph)
     price = price_for(prices, model)
     spend = previous_spend(out_path)
     run_id = uuid.uuid4().hex[:12]
