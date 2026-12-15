@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T19:51:20+00:00",
+ "at": "2026-12-15T19:55:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-15T20:39:31+01:00",
-   "commit": "bench: refuse debug Aleph binary in scored runs"
+   "at": "2026-12-15T20:54:11+01:00",
+   "commit": "adr: propose raw stdout builtin out (ADR-0056)"
   },
   "current_task": "T-120"
  },
@@ -25,6 +25,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-15T20:54:05+01:00",
+   "author": "opencode",
+   "subject": "adr: propose raw stdout builtin out (ADR-0056)"
+  },
   {
    "at": "2026-12-15T20:39:28+01:00",
    "author": "opencode",
@@ -49,11 +54,6 @@
    "at": "2026-12-15T19:00:06+01:00",
    "author": "opencode",
    "subject": "bench: add diagnostic census tool for harness logs"
-  },
-  {
-   "at": "2026-12-15T17:56:38+01:00",
-   "author": "opencode",
-   "subject": "bench: drop unclosed fence line when extracting code"
   }
  ],
  "last_report": {
@@ -65,12 +65,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous Aleph compiler task iteration",
+   "title": "Aleph compiler loop: one task per run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T19:49:20+00:00",
-   "thinking": "Now run full check again (fmt, clippy, test) per rules. Since only markdown changed, tests should pass. Note cargo test might rewrite nothing. Run sequential in one command with timeout.",
-   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 120 cargo fmt --all -- --check && echo FMT_OK && timeout 600 cargo clippy --all-targets -- -D warnings 2>&1 | tail -3 && timeout 1800 cargo test --all > .agent-tmp/t140-test.lo",
-   "files_changed": 4
+   "updated": "2026-12-15T19:54:59+00:00",
+   "thinking": "Now run clippy and tests. One cargo test at a time. clippy first then test.",
+   "last_tool": "bash: cd <percorso> && export PATH=$HOME/.cargo/bin:$PATH && timeout 1800 cargo test --all > .agent-tmp/test.log 2>&1; echo \"test=$?\"; grep -E \"^test result|running [0-9]+ tests\" .agent-",
+   "files_changed": 0
   }
  ]
 }
