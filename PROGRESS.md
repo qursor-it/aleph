@@ -1632,3 +1632,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - No known published run used a relative `ALEPH` (default absolute), so no measurement changed and no inbox report or blog.
 - decisions: no ADR, no spec/compiler change.
 - next: no unchecked non-blocked tasks left (T-120 and T-122 stay BLOCKED on the owner's model decision).
+
+## 2026-12-15T16:20 none blocked (idle iteration)
+- Full check at session start: `cargo fmt --all -- --check` clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test --all` exit 0 (420 passed, 0 failed, log `/tmp/opencode/test.log`), all with `timeout` and `PATH=$HOME/.cargo/bin:$PATH`. Python offline tests: harness 47 pass, suite 15 pass (1 skipped). `target/debug/aleph` present (sha256 `14aaa1ebcd20a313f`); no source change since.
+- TASKS.md has no unchecked non-blocked task: only T-120 and T-122 remain, both BLOCKED on the owner's model decision (7 Dec 2026). No model calls, no runs, no files changed.
+- decisions: no ADR, no spec/compiler change.
+- next: wait for the owner's model decision on T-120/T-122 or new tasks from the orchestrator; the tree is green.
