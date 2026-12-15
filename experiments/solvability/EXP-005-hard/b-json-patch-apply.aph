@@ -1,0 +1,427 @@
+use fs.read "."
+use fs.write "."
+type fres good:bool jd:json fail:i64
+type ostep good:bool jd:json
+fn addok jd:json toks:list str val:json -> ostep
+ ex addok json 1 empty str json 2 = ostep true json 2
+ let r jadd jd toks val
+ match r some nd okstep nd none failstep
+fn addval jd:json od:dict str json toks:list str -> ostep
+ ex addval json 1 dj "{\"value\":2}" empty str = ostep true json 2
+ let vo get od "value"
+ match vo some val addok jd toks val none failstep
+fn applyop jd:json raw:json -> ostep
+ ex applyop json 1 jv "{\"op\":\"add\",\"path\":\"\",\"value\":2}" = ostep true json 2
+ let d jdict raw
+ match d some od getpath jd od none failstep
+fn checkop jd:json od:dict str json pathstr:str -> ostep
+ ex checkop json 1 dj "{\"op\":\"add\",\"value\":2}" "" = ostep true json 2
+ let oo reqstr od "op"
+ match oo some o dispop jd od o pathstr none failstep
+fn copyadd jd:json val:json toksto:list str -> ostep
+ ex copyadd json 1 json 2 ["0"] = ostep false json nil
+ let r jadd jd toksto val
+ match r some nd okstep nd none failstep
+fn copyfrom jd:json fromstr:str pathstr:str -> ostep
+ ex copyfrom jv "{\"a\":1}" "/a" "/b" = ostep true jv "{\"a\":1,\"b\":1}"
+ let fpo parsepath fromstr
+ match fpo some tf copyget jd tf pathstr none failstep
+fn copyget jd:json tf:list str pathstr:str -> ostep
+ ex copyget jv "{\"a\":1}" ["a"] "/b" = ostep true jv "{\"a\":1,\"b\":1}"
+ let g jget jd tf
+ match g some val copytarget jd val pathstr none failstep
+fn copytarget jd:json val:json pathstr:str -> ostep
+ ex copytarget jv "{\"a\":1}" jv "1" "/b" = ostep true jv "{\"a\":1,\"b\":1}"
+ let tpo parsepath pathstr
+ match tpo some tt copyadd jd val tt none failstep
+fn digitsok s:str -> bool
+ ex digitsok "12" = true
+ ex digitsok "1a" = false
+ if == count s 0 false
+ fold lam acc c and acc isdigitc c true split s ""
+fn dispop jd:json od:dict str json o:str pathstr:str -> ostep
+ ex dispop json 1 dj "{\"value\":2}" "add" "" = ostep true json 2
+ if == o "add" withadd jd od pathstr
+ if == o "remove" withremove jd pathstr
+ if == o "replace" withreplace jd od pathstr
+ if == o "test" withtest jd od pathstr
+ if == o "move" withmove jd od pathstr
+ if == o "copy" withcopy jd od pathstr
+ failstep
+fn dj s:str -> dict str json
+ ex dj "{\"a\":1}" = put dict str json "a" json 1
+ let o jdict jv s
+ else o dict str json
+fn failstep -> ostep
+ ex failstep = ostep false json nil
+ ostep false jnull
+fn finishfail res:fres -> res unit str
+ do print cat "failed at " show .fail res
+ ok nil
+fn finishok jd:json ops:list json -> res unit str
+ let out cat show jd "\n"
+ let saved try write "result.json" out
+ do print cat "applied=" show len ops
+ ok nil
+fn getpath jd:json od:dict str json -> ostep
+ ex getpath json 1 dj "{\"op\":\"add\",\"path\":\"\",\"value\":2}" = ostep true json 2
+ let po reqstr od "path"
+ match po some path checkop jd od path none failstep
+fn isdigitc c:str -> bool
+ ex isdigitc "5" = true
+ ex isdigitc "a" = false
+ let n else ord c 0
+ and >= n 48 <= n 57
+fn jadd v:json toks:list str val:json -> opt json
+ ex jadd json 1 [] json 2 = some json 2
+ if == len toks 0 somej val
+ let dd jdict v
+ match dd some d jadddict d toks val none jaddarr v toks val
+fn jaddarr v:json toks:list str val:json -> opt json
+ ex jaddarr jv "[]" ["0"] jv "1" = somej jv "[1]"
+ let xs jlist v
+ match xs some ys jaddlist ys toks val none noj
+fn jadddict d:dict str json toks:list str val:json -> opt json
+ ex jadddict dj "{}" ["a"] jv "1" = somej jv "{\"a\":1}"
+ let tok nth toks 0
+ if == len toks 1 somej jv show json put d tok val
+ jadddictdeep d tok slice toks 1 len toks val
+fn jadddictdeep d:dict str json tok:str rest:list str val:json -> opt json
+ ex jadddictdeep dj "{}" "a" empty str jv "1" = none json
+ let cur get d tok
+ match cur some v jaddrecur d tok rest val none noj
+fn jaddlist xs:list json toks:list str val:json -> opt json
+ ex jaddlist empty json ["0"] json 1 = some json [json 1]
+ let tok nth toks 0
+ if == len toks 1 jaddlistlast xs tok val
+ jaddlistdeep xs tok slice toks 1 len toks val
+fn jaddlistat xs:list json ix:i64 val:json -> opt json
+ ex jaddlistat [json 1] 0 json 2 = some json [json 2 json 1]
+ if < ix 0 noj
+ if > ix len xs noj
+ somej json cat cat slice xs 0 ix [val] slice xs ix len xs
+fn jaddlistdeep xs:list json tok:str rest:list str val:json -> opt json
+ ex jaddlistdeep [jv "{\"a\":1}"] "0" ["a"] jv "2" = somej jv "[{\"a\":2}]"
+ if == tok "-" noj
+ let io parseidx tok
+ match io some ix jaddlistdeep2 xs ix rest val none noj
+fn jaddlistdeep2 xs:list json ix:i64 rest:list str val:json -> opt json
+ ex jaddlistdeep2 empty json 0 empty str json 1 = none json
+ if < ix 0 noj
+ if >= ix len xs noj
+ let sub jadd nth xs ix rest val
+ match sub some nv somej json cat cat slice xs 0 ix [nv] slice xs + ix 1 len xs none noj
+fn jaddlistlast xs:list json tok:str val:json -> opt json
+ ex jaddlistlast [json 1] "-" json 2 = some json [json 1 json 2]
+ if == tok "-" somej json push xs val
+ let io parseidx tok
+ match io some ix jaddlistat xs ix val none noj
+fn jaddrecur d:dict str json tok:str rest:list str val:json -> opt json
+ ex jaddrecur dj "{\"a\":1}" "a" empty str jv "2" = somej jv "{\"a\":2}"
+ let sub jadd else get d tok jnull rest val
+ match sub some nv somej jv show json put d tok nv none noj
+fn jeq a:json b:json -> bool
+ ex jeq json 1 json 1 = true
+ ex jeq json true json 1 = false
+ if and has jbool a has jbool b == else jbool a false else jbool b false
+ if or has jbool a has jbool b false
+ if and has jint a has jint b == else jint a 0 else jint b 0
+ if or has jint a has jint b false
+ if or has jnum a has jnum b jnumeq a b
+ if and has jstr a has jstr b == else jstr a "" else jstr b ""
+ if or has jstr a has jstr b false
+ if and has jlist a has jlist b jeqlists else jlist a empty json else jlist b empty json 0
+ if or has jlist a has jlist b false
+ if and has jdict a has jdict b jeqdict else jdict a dict str json else jdict b dict str json
+ if or has jdict a has jdict b false
+ true
+fn jeqdict da:dict str json db:dict str json -> bool
+ ex jeqdict dj "{\"a\":1}" dj "{\"a\":1}" = true
+ let ka keys da
+ let kb keys db
+ if not streqxs ka kb 0 false
+ jeqvals da db ka 0
+fn jeqlists xs:list json ys:list json i:i64 -> bool
+ ex jeqlists [json 1] [json 1] 0 = true
+ if >= i len xs true
+ if != len xs len ys false
+ if not jeq nth xs i nth ys i false
+ jeqlists xs ys + i 1
+fn jeqvals da:dict str json db:dict str json ks:list str i:i64 -> bool
+ ex jeqvals dj "{\"a\":1}" dj "{\"a\":1}" ["a"] 0 = true
+ if >= i len ks true
+ let k nth ks i
+ if not jeq else get da k jnull else get db k jnull false
+ jeqvals da db ks + i 1
+fn jget v:json toks:list str -> opt json
+ ex jget jv "{\"a\":5}" ["a"] = some json 5
+ if == len toks 0 somej v
+ let dd jdict v
+ match dd some d jgetdict d toks none jgetarr v toks
+fn jgetarr v:json toks:list str -> opt json
+ ex jgetarr jv "[8]" ["0"] = some json 8
+ let xs jlist v
+ match xs some ys jgetlist ys toks none noj
+fn jgetdict d:dict str json toks:list str -> opt json
+ ex jgetdict dj "{\"a\":5}" ["a"] = some json 5
+ let vo get d nth toks 0
+ match vo some v jgetdval v toks none noj
+fn jgetdval v:json toks:list str -> opt json
+ ex jgetdval json 5 ["a"] = some json 5
+ jgettail v toks
+fn jgetlist xs:list json toks:list str -> opt json
+ ex jgetlist [json 5] ["0"] = some json 5
+ let tok nth toks 0
+ if == tok "-" noj
+ let io parseidx tok
+ match io some ix jgetlistat xs ix toks none noj
+fn jgetlistat xs:list json ix:i64 toks:list str -> opt json
+ ex jgetlistat [json 5] 0 ["a"] = some json 5
+ if < ix 0 noj
+ if >= ix len xs noj
+ jgettail nth xs ix toks
+fn jgettail v:json toks:list str -> opt json
+ ex jgettail json 1 ["a"] = some json 1
+ if == len toks 1 somej v
+ jget v slice toks 1 len toks
+fn jnull -> json
+ ex jnull = json nil
+ else jparse "null" json 0
+fn jnumeq a:json b:json -> bool
+ ex jnumeq json 1.0 json 1.0 = true
+ if not and has jnum a has jnum b false
+ == else jnum a 0.0 else jnum b 0.0
+fn jremove v:json toks:list str -> opt json
+ ex jremove jv "{\"a\":1}" ["a"] = somej jv "{}"
+ if == len toks 0 noj
+ let dd jdict v
+ match dd some d jremovedict d toks none jremovearr v toks
+fn jremovearr v:json toks:list str -> opt json
+ ex jremovearr jv "[1]" ["0"] = somej jv "[]"
+ let xs jlist v
+ match xs some ys jremovelist ys toks none noj
+fn jremovedict d:dict str json toks:list str -> opt json
+ ex jremovedict dj "{\"a\":1}" ["a"] = somej jv "{}"
+ let tok nth toks 0
+ if == len toks 1 jremovedict1 d tok
+ jremovedictdeep d tok slice toks 1 len toks
+fn jremovedict1 d:dict str json tok:str -> opt json
+ ex jremovedict1 dj "{\"a\":1}" "a" = somej jv "{}"
+ let vo get d tok
+ match vo some v somej jv show json del d tok none noj
+fn jremovedictdeep d:dict str json tok:str rest:list str -> opt json
+ ex jremovedictdeep dj "{}" "a" empty str = none json
+ let cur get d tok
+ match cur some v jremoveput d tok v rest none noj
+fn jremovelist xs:list json toks:list str -> opt json
+ ex jremovelist [json 1] ["0"] = some json empty json
+ let tok nth toks 0
+ if and == len toks 1 == tok "-" noj
+ let io parseidx tok
+ match io some ix jremovelistgo xs toks ix none noj
+fn jremovelist1 xs:list json ix:i64 -> opt json
+ ex jremovelist1 [json 1 json 2] 0 = some json [json 2]
+ if < ix 0 noj
+ if >= ix len xs noj
+ somej json cat slice xs 0 ix slice xs + ix 1 len xs
+fn jremovelistdeep xs:list json tok:str rest:list str -> opt json
+ ex jremovelistdeep [jv "{\"a\":1}"] "0" ["a"] = somej jv "[{}]"
+ if == tok "-" noj
+ let io parseidx tok
+ match io some ix jremovelistdeep2 xs ix rest none noj
+fn jremovelistdeep2 xs:list json ix:i64 rest:list str -> opt json
+ ex jremovelistdeep2 empty json 0 empty str = none json
+ if < ix 0 noj
+ if >= ix len xs noj
+ let sub jremove nth xs ix rest
+ match sub some nv somej json cat cat slice xs 0 ix [nv] slice xs + ix 1 len xs none noj
+fn jremovelistgo xs:list json toks:list str ix:i64 -> opt json
+ ex jremovelistgo [json 1] ["0"] 0 = some json empty json
+ if == len toks 1 jremovelist1 xs ix
+ jremovelistdeep2 xs ix slice toks 1 len toks
+fn jremoveput d:dict str json tok:str v:json rest:list str -> opt json
+ ex jremoveput dj "{\"a\":{\"b\":1}}" "a" jv "{\"b\":1}" ["b"] = somej jv "{\"a\":{}}"
+ let sub jremove v rest
+ match sub some nv somej jv show json put d tok nv none noj
+fn jreplace v:json toks:list str val:json -> opt json
+ ex jreplace json 1 [] json 2 = some json 2
+ if == len toks 0 somej val
+ let dd jdict v
+ match dd some d jreplacedict d toks val none jreplacearr v toks val
+fn jreplacearr v:json toks:list str val:json -> opt json
+ ex jreplacearr jv "[1]" ["0"] jv "2" = somej jv "[2]"
+ let xs jlist v
+ match xs some ys jreplacelist ys toks val none noj
+fn jreplacedict d:dict str json toks:list str val:json -> opt json
+ ex jreplacedict dj "{\"a\":1}" ["a"] jv "2" = somej jv "{\"a\":2}"
+ let tok nth toks 0
+ if == len toks 1 match get d tok some v somej jv show json put d tok val none noj
+ jreplacedictdeep d tok slice toks 1 len toks val
+fn jreplacedictdeep d:dict str json tok:str rest:list str val:json -> opt json
+ ex jreplacedictdeep dj "{}" "a" empty str jv "1" = none json
+ let cur get d tok
+ match cur some v jreplaceput d tok v rest val none noj
+fn jreplacelist xs:list json toks:list str val:json -> opt json
+ ex jreplacelist [json 1] ["0"] json 2 = some json [json 2]
+ let tok nth toks 0
+ if and == len toks 1 == tok "-" noj
+ let io parseidx tok
+ match io some ix jreplacelistgo xs toks ix val none noj
+fn jreplacelist1 xs:list json ix:i64 val:json -> opt json
+ ex jreplacelist1 [json 1] 0 json 2 = some json [json 2]
+ if < ix 0 noj
+ if >= ix len xs noj
+ somej json cat cat slice xs 0 ix [val] slice xs + ix 1 len xs
+fn jreplacelistdeep xs:list json tok:str rest:list str val:json -> opt json
+ ex jreplacelistdeep [jv "{\"a\":1}"] "0" ["a"] jv "2" = somej jv "[{\"a\":2}]"
+ if == tok "-" noj
+ let io parseidx tok
+ match io some ix jreplacelistdeep2 xs ix rest val none noj
+fn jreplacelistdeep2 xs:list json ix:i64 rest:list str val:json -> opt json
+ ex jreplacelistdeep2 empty json 0 empty str json 1 = none json
+ if < ix 0 noj
+ if >= ix len xs noj
+ let sub jreplace nth xs ix rest val
+ match sub some nv somej json cat cat slice xs 0 ix [nv] slice xs + ix 1 len xs none noj
+fn jreplacelistgo xs:list json toks:list str ix:i64 val:json -> opt json
+ ex jreplacelistgo [json 1] ["0"] 0 json 2 = some json [json 2]
+ if == len toks 1 jreplacelist1 xs ix val
+ jreplacelistdeep2 xs ix slice toks 1 len toks val
+fn jreplaceput d:dict str json tok:str v:json rest:list str val:json -> opt json
+ ex jreplaceput dj "{}" "a" jv "1" empty str jv "2" = somej jv "{\"a\":2}"
+ let sub jreplace v rest val
+ match sub some nv somej jv show json put d tok nv none noj
+fn jv s:str -> json
+ ex jv "1" = json 1
+ else jparse s json 0
+fn moveadd d2:json toksto:list str val:json -> ostep
+ ex moveadd json 1 ["0"] json 2 = ostep false json nil
+ let r jadd d2 toksto val
+ match r some d3 okstep d3 none failstep
+fn moveok jd:json toksfrom:list str toksto:list str -> ostep
+ ex moveok jv "{\"a\":1}" ["a"] ["b"] = ostep true jv "{\"b\":1}"
+ let g jget jd toksfrom
+ match g some val moveremove jd toksfrom toksto val none failstep
+fn movepath jd:json tf:list str pathstr:str -> ostep
+ ex movepath jv "{\"a\":1}" ["a"] "/b" = ostep true jv "{\"b\":1}"
+ let tpo parsepath pathstr
+ match tpo some tt moveok jd tf tt none failstep
+fn moveremove jd:json toksfrom:list str toksto:list str val:json -> ostep
+ ex moveremove jv "{\"a\":1}" ["a"] ["b"] jv "1" = ostep true jv "{\"b\":1}"
+ let r jremove jd toksfrom
+ match r some d2 moveadd d2 toksto val none failstep
+fn movestrings jd:json fromstr:str pathstr:str -> ostep
+ ex movestrings jv "{\"a\":1}" "/a" "/b" = ostep true jv "{\"b\":1}"
+ if == count fromstr 0 failstep
+ if == fromstr pathstr failstep
+ if starts pathstr cat fromstr "/" failstep
+ let fpo parsepath fromstr
+ match fpo some tf movepath jd tf pathstr none failstep
+fn noj -> opt json
+ ex noj = none json
+ none json
+fn noneidx -> opt i64
+ ex noneidx = none i64
+ none i64
+fn nopath -> opt list str
+ ex nopath = none list str
+ none list str
+fn nostr -> opt str
+ ex nostr = none str
+ none str
+fn okstep jd:json -> ostep
+ ex okstep json 1 = ostep true json 1
+ ostep true jd
+fn parseidx t:str -> opt i64
+ ex parseidx "0" = some 0
+ ex parseidx "01" = none i64
+ let cs split t ""
+ if == len cs 0 noneidx
+ if not digitsok t noneidx
+ if and == nth cs 0 "0" > len cs 1 noneidx
+ let n else int t -1
+ if < n 0 noneidx
+ some n
+fn parsepath p:str -> opt list str
+ ex parsepath "" = some empty str
+ ex parsepath "/a/b" = some ["a" "b"]
+ if == count p 0 some empty str
+ let cs split p ""
+ if != nth cs 0 "/" nopath
+ let parts split p "/"
+ some slice parts 1 len parts
+fn removeok jd:json toks:list str -> ostep
+ ex removeok jv "{\"a\":1}" ["a"] = ostep true jv "{}"
+ if == len toks 0 failstep
+ let r jremove jd toks
+ match r some nd okstep nd none failstep
+fn replaceok jd:json toks:list str val:json -> ostep
+ ex replaceok jv "{\"a\":1}" ["a"] jv "2" = ostep true jv "{\"a\":2}"
+ let r jreplace jd toks val
+ match r some nd okstep nd none failstep
+fn replaceval jd:json od:dict str json toks:list str -> ostep
+ ex replaceval jv "{\"a\":1}" dj "{\"value\":2}" ["a"] = ostep true jv "{\"a\":2}"
+ let vo get od "value"
+ match vo some val replaceok jd toks val none failstep
+fn reqstr d:dict str json k:str -> opt str
+ ex reqstr dj "{\"a\":\"x\"}" "a" = some "x"
+ let vo get d k
+ match vo some v jstr v none nostr
+fn runops jd:json ops:list json i:i64 -> fres
+ ex runops json 1 empty json 0 = fres true json 1 -1
+ if == len ops 0 fres true jd -1
+ let r applyop jd nth ops 0
+ if .good r runops .jd r slice ops 1 len ops + i 1
+ fres false jd i
+fn somej v:json -> opt json
+ ex somej json 1 = some json 1
+ some v
+fn streqxs xs:list str ys:list str i:i64 -> bool
+ ex streqxs ["a" "b"] ["a" "b"] 0 = true
+ if >= i len xs true
+ if != len xs len ys false
+ if != nth xs i nth ys i false
+ streqxs xs ys + i 1
+fn testeq jd:json cur:json val:json -> ostep
+ ex testeq json 1 json 1 json 1 = ostep true json 1
+ if jeq cur val okstep jd failstep
+fn testok jd:json toks:list str val:json -> ostep
+ ex testok json 1 empty str json 1 = ostep true json 1
+ let g jget jd toks
+ match g some cur testeq jd cur val none failstep
+fn testval jd:json od:dict str json toks:list str -> ostep
+ ex testval json 1 dj "{\"value\":1}" empty str = ostep true json 1
+ let vo get od "value"
+ match vo some val testok jd toks val none failstep
+fn withadd jd:json od:dict str json path:str -> ostep
+ ex withadd json 1 dj "{\"value\":2}" "" = ostep true json 2
+ let po parsepath path
+ match po some toks addval jd od toks none failstep
+fn withcopy jd:json od:dict str json pathstr:str -> ostep
+ ex withcopy jv "{\"a\":1}" dj "{\"from\":\"/a\"}" "/b" = ostep true jv "{\"a\":1,\"b\":1}"
+ let fo reqstr od "from"
+ match fo some fromstr copyfrom jd fromstr pathstr none failstep
+fn withmove jd:json od:dict str json pathstr:str -> ostep
+ ex withmove jv "{\"a\":1}" dj "{\"from\":\"/a\"}" "/b" = ostep true jv "{\"b\":1}"
+ let fo reqstr od "from"
+ match fo some fromstr movestrings jd fromstr pathstr none failstep
+fn withremove jd:json path:str -> ostep
+ ex withremove jv "{\"a\":1}" "/a" = ostep true jv "{}"
+ let po parsepath path
+ match po some toks removeok jd toks none failstep
+fn withreplace jd:json od:dict str json path:str -> ostep
+ ex withreplace json 1 dj "{\"value\":2}" "" = ostep true json 2
+ let po parsepath path
+ match po some toks replaceval jd od toks none failstep
+fn withtest jd:json od:dict str json path:str -> ostep
+ ex withtest json 1 dj "{\"value\":1}" "" = ostep true json 1
+ let po parsepath path
+ match po some toks testval jd od toks none failstep
+fn main -> res unit str
+ let txtd try read "doc.json"
+ let txtp try read "patch.json"
+ let jd try jparse txtd
+ let patch try jparse txtp
+ let ops else jlist patch empty json
+ let res runops jd ops 0
+ if .good res finishok .jd res ops finishfail res

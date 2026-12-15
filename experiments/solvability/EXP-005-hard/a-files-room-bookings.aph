@@ -1,0 +1,130 @@
+use fs.read "."
+use fs.write "."
+type bacc bks:dict str list bk invalid:i64
+type bk room:str start:i64 end:i64 name:str
+type blk s:i64 e:i64
+fn addbk acc:bacc room:str st:i64 en:i64 nm:str -> bacc
+ ex addbk bacc dict str list bk 0 "r" 0 10 "a" = bacc put dict str list bk "r" [bk "r" 0 10 "a"] 0
+ let old else get .bks acc room empty bk
+ bacc put .bks acc room push old bk room st en nm .invalid acc
+fn allconflicts acc:bacc -> list str
+ ex allconflicts bacc dict str list bk 0 = []
+ fold lam a room cat a pairsroom room else get .bks acc room empty bk 0 empty str empty str keys .bks acc
+fn blkstr b:blk -> str
+ ex blkstr blk 570 600 = "09:30-10:00"
+ cat fmttime .s b cat "-" fmttime .e b
+fn confline room:str a:bk b:bk -> str
+ ex confline "r" bk "r" 0 10 "a" bk "r" 5 15 "b" = "conflict r a b"
+ cat "conflict " cat room cat " " cat .name a cat " " .name b
+fn digitsonly s:str -> bool
+ ex digitsonly "05" = true
+ ex digitsonly "5a" = false
+ if != len split s "" 2 false
+ fold lam acc c and acc isdigitc c true split s ""
+fn fmttime m:i64 -> str
+ ex fmttime 570 = "09:30"
+ ex fmttime 1440 = "24:00"
+ let hh / m 60
+ let mm % m 60
+ cat two hh cat ":" two mm
+fn isdigitc c:str -> bool
+ ex isdigitc "5" = true
+ ex isdigitc "a" = false
+ let n else ord c 0
+ and >= n 48 <= n 57
+fn mergeblocks bks:list bk -> list blk
+ ex mergeblocks [bk "r" 0 10 "a" bk "r" 10 20 "b"] = [blk 0 20]
+ if == len bks 0 empty blk
+ let b0 nth bks 0
+ mergego slice bks 1 len bks blk .start b0 .end b0 empty blk
+fn mergego bks:list bk cur:blk done:list blk -> list blk
+ ex mergego empty bk blk 0 10 empty blk = [blk 0 10]
+ if == len bks 0 push done cur
+ let b nth bks 0
+ if <= .start b .e cur mergego slice bks 1 len bks blk .s cur max .e cur .end b done
+ mergego slice bks 1 len bks blk .start b .end b push done cur
+fn overlaps a:bk b:bk -> bool
+ ex overlaps bk "r" 0 10 "a" bk "r" 5 15 "b" = true
+ ex overlaps bk "r" 0 10 "a" bk "r" 10 20 "b" = false
+ and < .start a .end b < .start b .end a
+fn pairsone room:str bks:list bk i:i64 j:i64 acc:list str -> list str
+ ex pairsone "r" [bk "r" 0 10 "a"] 0 1 empty str = []
+ if >= j len bks acc
+ let a nth bks i
+ let b nth bks j
+ let acc2 if overlaps a b push acc confline room a b acc
+ pairsone room bks i + j 1 acc2
+fn pairsroom room:str bks:list bk i:i64 acc:list str -> list str
+ ex pairsroom "r" [bk "r" 0 10 "a" bk "r" 5 15 "b"] 0 empty str = ["conflict r a b"]
+ if >= i len bks acc
+ pairsroom room bks + i 1 pairsone room bks i + i 1 acc
+fn parsetime s:str endok:bool -> opt i64
+ ex parsetime "09:30" false = some 570
+ ex parsetime "24:00" true = some 1440
+ ex parsetime "24:00" false = none i64
+ let ps split s ":"
+ if != len ps 2 none i64
+ let hs nth ps 0
+ let ms nth ps 1
+ if not digitsonly hs none i64
+ if not digitsonly ms none i64
+ let h else int hs -1
+ if < h 0 none i64
+ let m else int ms -1
+ if < m 0 none i64
+ if > h 24 none i64
+ if == h 24 parsetime24 endok m
+ if > m 59 none i64
+ some + * h 60 m
+fn parsetime24 endok:bool m:i64 -> opt i64
+ ex parsetime24 true 0 = some 1440
+ ex parsetime24 false 0 = none i64
+ if not endok none i64
+ if != m 0 none i64
+ some 1440
+fn processbad acc:bacc -> bacc
+ ex processbad bacc dict str list bk 0 = bacc dict str list bk 1
+ bacc .bks acc + .invalid acc 1
+fn processend acc:bacc room:str st:i64 nm:str eo:opt i64 -> bacc
+ ex processend bacc dict str list bk 0 "r" 0 "a" none i64 = bacc dict str list bk 1
+ match eo some en processvalid acc room st en nm none processbad acc
+fn processline acc:bacc line:str -> bacc
+ ex processline bacc dict str list bk 0 "bad" = bacc dict str list bk 1
+ let fs fields line
+ if != len fs 4 bacc .bks acc + .invalid acc 1
+ let room nth fs 0
+ let so parsetime nth fs 1 false
+ let eo parsetime nth fs 2 true
+ let nm nth fs 3
+ match so some st processend acc room st nm eo none processbad acc
+fn processvalid acc:bacc room:str st:i64 en:i64 nm:str -> bacc
+ ex processvalid bacc dict str list bk 0 "r" 0 10 "a" = bacc put dict str list bk "r" [bk "r" 0 10 "a"] 0
+ if >= st en processbad acc
+ addbk acc room st en nm
+fn roomline room:str bks:list bk -> str
+ ex roomline "r" [bk "r" 570 600 "a" bk "r" 600 630 "b"] = "r 09:30-10:30"
+ let sorted sortby lam b .start b bks
+ let blocks mergeblocks sorted
+ fold lam acc b cat acc cat " " blkstr b room blocks
+fn scheduletxt acc:bacc -> str
+ ex scheduletxt bacc dict str list bk 0 = ""
+ let lines map lam room roomline room else get .bks acc room empty bk keys .bks acc
+ if == len lines 0 "" cat join lines "\n" "\n"
+fn splitlines txt:str -> list str
+ ex splitlines "a\nb\n" = ["a" "b"]
+ ex splitlines "" = []
+ if == count txt 0 empty str
+ let raw split txt "\n"
+ if ends txt "\n" slice raw 0 - len raw 1 raw
+fn two n:i64 -> str
+ ex two 5 = "05"
+ ex two 12 = "12"
+ if < n 10 cat "0" show n show n
+fn main -> res unit str
+ let txt try read "bookings.txt"
+ let lines splitlines txt
+ let acc fold lam a line processline a line bacc dict str list bk 0 lines
+ let saved try write "schedule.txt" scheduletxt acc
+ let out cat allconflicts acc [cat "invalid " show .invalid acc]
+ do print join out "\n"
+ ok nil

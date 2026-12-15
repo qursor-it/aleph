@@ -1678,3 +1678,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - 7 remain for the next iteration: a-files-inventory-backorders, b-data-payroll-fixed, b-json-patch-apply, b-json-typed-csv, b-json-sessionize, a-algo-vending, a-files-room-bookings. T-139 stays open.
 - decisions: no ADR, no spec/compiler change. Inbox `inbox/2026-12-15T18-35-T-139.md`; blog `blog/2026-12-15-1835-senza-newline-finale.md`.
 - next: resume T-139 on the 7 remaining tasks; T-120/T-122 stay BLOCKED on the owner's model decision.
+
+## 2026-12-15T19:24 T-139 done
+- Full check at session start and after the change: `cargo fmt --all -- --check` clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test --all` exit 0 (420 passed, 0 failed, 13 targets; log `.agent-tmp/t139-final-test.log`), all with `timeout` and `PATH=$HOME/.cargo/bin:$PATH`. No Rust/spec/compiler changes.
+- Completed the 7 remaining EXP-005-hard solvability tasks offline (no model calls), each canonical (`aleph fmt -w`), `aleph check` and `aleph test` clean, and passing all hidden tests via `ALEPH=$PWD/target/debug/aleph python3 experiments/tools/suite/suite.py run ... aleph`: a-files-inventory-backorders 8/8, b-data-payroll-fixed 8/8, b-json-patch-apply 10/10, b-json-typed-csv 9/9, b-json-sessionize 8/8, a-algo-vending 7/7, a-files-room-bookings 7/7 (all inside suite's 10 s per-test timeout under debug).
+- Census complete: 14/15 solvable programs in `experiments/solvability/EXP-005-hard/` (114/114 hidden tests), 1/15 not solvable (a-text-template-render: no raw stdout without trailing LF; T-140). T-141 (added concurrently by the orchestrator) records the debug-vs-release 10 s timing issue for the earlier a-algo-islands program; untouched here.
+- decisions: no ADR, no spec/compiler change. Inbox `inbox/2026-12-15T19-24-T-139.md`; no blog (census completion, no new design finding).
+- next: T-141 (harness/suite debug binary); T-140 waits on the owner decision; T-120/T-122 stay BLOCKED.

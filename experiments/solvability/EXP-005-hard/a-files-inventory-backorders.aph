@@ -1,0 +1,145 @@
+use fs.read "."
+use fs.write "."
+type istate stock:dict str i64 queues:dict str list order pending:dict str order used:dict str bool out:list str
+type order id:str item:str qty:i64
+fn addout st:istate s:str -> istate
+ ex addout estate "x" = istate dict str i64 dict str list order dict str order dict str bool ["x"]
+ istate .stock st .queues st .pending st .used st push .out st s
+fn addstockline stock:dict str i64 line:str -> dict str i64
+ ex addstockline dict str i64 "a 5" = put dict str i64 "a" 5
+ if == count line 0 stock
+ let fs fields line
+ if != len fs 2 stock
+ let nm nth fs 0
+ let q else int nth fs 1 0
+ put stock nm q
+fn cancelpending st:istate id:str od:order -> istate
+ ex cancelpending estate "o1" order "o1" "a" 1 = istate dict str i64 put dict str list order "a" empty order dict str order dict str bool ["cancelled o1"]
+ let q else get .queues st .item od empty order
+ let q2 filter lam x != .id x id q
+ let st1 withqueues st put .queues st .item od q2
+ let st2 withpending st1 del .pending st1 id
+ let st3 addout st2 cat "cancelled " id
+ drain st3 .item od
+fn digitsonly s:str -> bool
+ ex digitsonly "012" = true
+ ex digitsonly "" = false
+ ex digitsonly "1a" = false
+ if == count s 0 false
+ fold lam acc c and acc isdigitc c true split s ""
+fn docancel st:istate id:str -> istate
+ ex docancel estate "o1" = addout estate "cancel-failed o1"
+ let po get .pending st id
+ match po some od cancelpending st id od none addout st cat "cancel-failed " id
+fn doorder st:istate n:i64 id:str it:str q:i64 -> istate
+ ex doorder estate 1 "o1" "a" 2 = istate put dict str i64 "a" 0 put dict str list order "a" [order "o1" "a" 2] put dict str order "o1" order "o1" "a" 2 put dict str bool "o1" true ["backordered o1"]
+ if has get .used st id addout st cat "line " cat show n cat ": duplicate " id
+ let st1 withused st put .used st id true
+ let have else get .stock st1 it 0
+ let st2 withstock st1 put .stock st1 it have
+ let qs else get .queues st2 it empty order
+ if and == len qs 0 >= have q addout withstock st2 put .stock st2 it - have q cat "fulfilled " id
+ let od order id it q
+ let st3 withqueues st2 put .queues st2 it push qs od
+ let st4 withpending st3 put .pending st3 id od
+ addout st4 cat "backordered " id
+fn dorestock st:istate it:str q:i64 -> istate
+ ex dorestock estate "a" 5 = istate put dict str i64 "a" 5 dict str list order dict str order dict str bool ["restocked a 5"]
+ let have else get .stock st it 0
+ let total + have q
+ let st1 withstock st put .stock st it total
+ let st2 addout st1 cat "restocked " cat it cat " " show total
+ drain st2 it
+fn drain st:istate it:str -> istate
+ ex drain estate "a" = estate
+ let q else get .queues st it empty order
+ if == len q 0 st
+ let od nth q 0
+ let have else get .stock st it 0
+ if < have .qty od st
+ let st1 withqueues st put .queues st it slice q 1 len q
+ let st2 withstock st1 put .stock st1 it - have .qty od
+ let st3 withpending st2 del .pending st2 .id od
+ let st4 addout st3 cat "fulfilled " .id od
+ drain st4 it
+fn estate -> istate
+ ex estate = istate dict str i64 dict str list order dict str order dict str bool empty str
+ istate dict str i64 dict str list order dict str order dict str bool empty str
+fn handleorder st:istate n:i64 fs:list str -> istate
+ ex handleorder estate 1 ["order" "o1" "a" "0"] = addout estate "line 1: malformed"
+ let qo posqty nth fs 3
+ match qo some q doorder st n nth fs 1 nth fs 2 q none malformedline st n
+fn handlerestock st:istate n:i64 fs:list str -> istate
+ ex handlerestock estate 1 ["restock" "a" "0"] = addout estate "line 1: malformed"
+ let qo posqty nth fs 2
+ match qo some q dorestock st nth fs 1 q none malformedline st n
+fn isdigitc c:str -> bool
+ ex isdigitc "5" = true
+ ex isdigitc "a" = false
+ let n else ord c 0
+ and >= n 48 <= n 57
+fn malformedline st:istate n:i64 -> istate
+ ex malformedline estate 1 = addout estate "line 1: malformed"
+ addout st cat "line " cat show n ": malformed"
+fn pendingline od:order -> str
+ ex pendingline order "o1" "a" 2 = "o1 a 2"
+ cat .id od cat " " cat .item od cat " " show .qty od
+fn pendinglines st:istate -> list str
+ ex pendinglines estate = []
+ let parts map lam it map lam od pendingline od else get .queues st it empty order keys .queues st
+ fold lam acc lst cat acc lst empty str parts
+fn posqty s:str -> opt i64
+ ex posqty "007" = some 7
+ ex posqty "0" = none i64
+ ex posqty "-1" = none i64
+ if not digitsonly s none i64
+ let n else int s -1
+ if <= n 0 none i64
+ some n
+fn processevent st:istate n:i64 line:str -> istate
+ ex processevent estate 1 "" = addout estate "line 1: malformed"
+ let fs fields line
+ if and == len fs 4 == nth fs 0 "order" handleorder st n fs
+ if and == len fs 3 == nth fs 0 "restock" handlerestock st n fs
+ if and == len fs 2 == nth fs 0 "cancel" docancel st nth fs 1
+ malformedline st n
+fn runlines lines:list str n:i64 st:istate -> istate
+ ex runlines [] 1 estate = estate
+ if == len lines 0 st
+ runlines slice lines 1 len lines + n 1 processevent st n nth lines 0
+fn splitlines txt:str -> list str
+ ex splitlines "a\nb\n" = ["a" "b"]
+ ex splitlines "" = []
+ if == count txt 0 empty str
+ let raw split txt "\n"
+ if ends txt "\n" slice raw 0 - len raw 1 raw
+fn stocklines st:istate -> list str
+ ex stocklines estate = []
+ let ks keys .stock st
+ map lam k cat k cat " " show else get .stock st k 0 ks
+fn textfile lines:list str -> str
+ ex textfile [] = ""
+ ex textfile ["a" "b"] = "a\nb\n"
+ if == len lines 0 "" cat join lines "\n" "\n"
+fn withpending st:istate p2:dict str order -> istate
+ ex withpending estate dict str order = istate dict str i64 dict str list order dict str order dict str bool empty str
+ istate .stock st .queues st p2 .used st .out st
+fn withqueues st:istate q2:dict str list order -> istate
+ ex withqueues estate dict str list order = istate dict str i64 dict str list order dict str order dict str bool empty str
+ istate .stock st q2 .pending st .used st .out st
+fn withstock st:istate s2:dict str i64 -> istate
+ ex withstock estate put dict str i64 "a" 1 = istate put dict str i64 "a" 1 dict str list order dict str order dict str bool empty str
+ istate s2 .queues st .pending st .used st .out st
+fn withused st:istate u2:dict str bool -> istate
+ ex withused estate put dict str bool "a" true = istate dict str i64 dict str list order dict str order put dict str bool "a" true empty str
+ istate .stock st .queues st .pending st u2 .out st
+fn main -> res unit str
+ let txts try read "stock.txt"
+ let txte try read "events.txt"
+ let stock fold lam a line addstockline a line dict str i64 splitlines txts
+ let st0 istate stock dict str list order dict str order dict str bool empty str
+ let st runlines splitlines txte 1 st0
+ let saved1 try write "stock_out.txt" textfile stocklines st
+ let saved2 try write "pending.txt" textfile pendinglines st
+ do if > len .out st 0 print join .out st "\n" nil
+ ok nil

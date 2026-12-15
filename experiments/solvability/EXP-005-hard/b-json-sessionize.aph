@@ -1,0 +1,110 @@
+use fs.read "."
+use fs.write "."
+type ev user:str t:i64 page:str
+type gstate udict:dict str list ev skip:i64
+type lstate found:bool user:str start:i64 dur:i64
+type sess start:i64 end:i64 cnt:i64 pages:list str
+fn addraw gs:gstate j:json -> gstate
+ ex addraw gstate dict str list ev 0 json 5 = gstate dict str list ev 1
+ let pe parseevent j
+ match pe some e gstate put .udict gs .user e push else get .udict gs .user e empty ev e .skip gs none gstate .udict gs + .skip gs 1
+fn addsess evs:list ev gap:i64 cur:sess acc:list sess -> list sess
+ ex addsess empty ev 10 sess 1 1 1 ["a"] empty sess = [sess 1 1 1 ["a"]]
+ if == len evs 0 push acc cur
+ let e nth evs 0
+ if > - .t e .end cur gap addsess slice evs 1 len evs gap newsess e push acc cur
+ let pages2 if inlist .pages cur .page e .pages cur push .pages cur .page e
+ let cur2 sess .start cur .t e + .cnt cur 1 pages2
+ addsess slice evs 1 len evs gap cur2 acc
+fn alljson sd:dict str list sess -> str
+ ex alljson dict str list sess = "{}"
+ let parts map lam u cat cat strj u ":" userjson else get sd u empty sess keys sd
+ cat "{" cat join parts "," "}"
+fn buildsessions udict:dict str list ev gap:i64 -> dict str list sess
+ ex buildsessions put dict str list ev "u" [ev "u" 1 "p"] 10 = put dict str list sess "u" [sess 1 1 1 ["p"]]
+ fold lam acc u put acc u sessionsfor sorteduser else get udict u empty ev gap dict str list sess keys udict
+fn checkevent d:dict str json -> opt ev
+ ex checkevent put put put dict str json "user" json "a" "t" json 1 "page" json "p" = some ev "a" 1 "p"
+ let u else jstr else get d "user" json nil ""
+ if == count u 0 noev
+ let p else jstr else get d "page" json nil ""
+ if == count p 0 noev
+ let to jint else get d "t" json nil
+ match to some t someev u t p none noev
+fn evj u:str t:i64 p:str -> json
+ ex evj "a" 1 "p" = else jparse "{\"user\":\"a\",\"t\":1,\"page\":\"p\"}" json 0
+ let d0 dict str json
+ let d1 put d0 "user" json u
+ let d2 put d1 "t" json t
+ let d3 put d2 "page" json p
+ json d3
+fn inlist xs:list str s:str -> bool
+ ex inlist ["a" "b"] "b" = true
+ ex inlist ["a"] "z" = false
+ fold lam acc x or acc == x s false xs
+fn longestall sd:dict str list sess -> lstate
+ ex longestall dict str list sess = lstate false "" 0 0
+ fold lam acc u longestfor acc u else get sd u empty sess lstate false "" 0 0 keys sd
+fn longestfor l:lstate u:str ss:list sess -> lstate
+ ex longestfor lstate false "" 0 0 "u" [sess 10 20 2 ["x"]] = lstate true "u" 10 10
+ fold lam acc s picklong2 acc u s l ss
+fn newsess e:ev -> sess
+ ex newsess ev "a" 5 "p" = sess 5 5 1 ["p"]
+ sess .t e .t e 1 [.page e]
+fn noev -> opt ev
+ ex noev = none ev
+ none ev
+fn parseevent j:json -> opt ev
+ ex parseevent evj "a" 1 "p" = some ev "a" 1 "p"
+ ex parseevent json 5 = none ev
+ let d jdict j
+ match d some obj checkevent obj none noev
+fn pgs s:sess -> str
+ ex pgs sess 1 2 3 ["a" "b"] = "\"a\",\"b\""
+ join map @strj .pages s ","
+fn picklong2 l:lstate u:str s:sess -> lstate
+ ex picklong2 lstate false "" 0 0 "u" sess 10 20 2 ["x"] = lstate true "u" 10 10
+ let d - .end s .start s
+ if not .found l lstate true u .start s d
+ if > d .dur l lstate true u .start s d
+ l
+fn sesscount sd:dict str list sess -> i64
+ ex sesscount dict str list sess = 0
+ fold lam acc u + acc len else get sd u empty sess 0 keys sd
+fn sessionsfor evs:list ev gap:i64 -> list sess
+ ex sessionsfor empty ev 10 = []
+ if == len evs 0 empty sess
+ let e0 nth evs 0
+ addsess slice evs 1 len evs gap newsess e0 empty sess
+fn sessstr s:sess -> str
+ ex sessstr sess 50 60 3 ["home" "about"] = "{\"start\":50,\"end\":60,\"count\":3,\"pages\":[\"home\",\"about\"]}"
+ cat "{\"start\":" cat show .start s cat ",\"end\":" cat show .end s cat ",\"count\":" cat show .cnt s cat ",\"pages\":" cat "[" cat pgs s cat "]" "}"
+fn someev u:str t:i64 p:str -> opt ev
+ ex someev "a" 1 "p" = some ev "a" 1 "p"
+ some ev u t p
+fn sorteduser evs:list ev -> list ev
+ ex sorteduser [ev "u" 2 "b" ev "u" 1 "a"] = [ev "u" 1 "a" ev "u" 2 "b"]
+ sortby lam e .t e evs
+fn strj s:str -> str
+ ex strj "a" = "\"a\""
+ show json s
+fn userjson ss:list sess -> str
+ ex userjson [sess 1 1 1 ["p"]] = "[{\"start\":1,\"end\":1,\"count\":1,\"pages\":[\"p\"]}]"
+ cat "[" cat join map @sessstr ss "," "]"
+fn main -> res unit str
+ let ga else at args 0 "0"
+ let gap match int ga ok n n err e 0
+ let txt try read "events.json"
+ let jroot try jparse txt
+ let elems else jlist jroot empty json
+ let gs fold lam acc j addraw acc j gstate dict str list ev 0 elems
+ let sd buildsessions .udict gs gap
+ let sj alljson sd
+ let saved try write "sessions.json" cat sj "\n"
+ let ntotal sesscount sd
+ let lo longestall sd
+ let line if .found lo cat "longest=" cat .user lo cat " " cat show .start lo cat " " show .dur lo "longest=none"
+ do print cat "sessions=" show ntotal
+ do print line
+ do print cat "skipped=" show .skip gs
+ ok nil

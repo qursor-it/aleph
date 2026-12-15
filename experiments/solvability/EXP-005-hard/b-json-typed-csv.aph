@@ -1,0 +1,173 @@
+use fs.read "."
+use fs.write "."
+type rowres vals:list json errs:list str
+type tacc errs:list json recs:list json
+type tcol name:str kind:str
+fn convbool t:str -> rowres
+ ex convbool "Yes" = rowres [json true] empty str
+ let lo lower t
+ if == lo "" rowres [json nil] empty str
+ if == lo "true" rowres [json true] empty str
+ if == lo "yes" rowres [json true] empty str
+ if == lo "1" rowres [json true] empty str
+ if == lo "false" rowres [json false] empty str
+ if == lo "no" rowres [json false] empty str
+ if == lo "0" rowres [json false] empty str
+ rowres [] ["1"]
+fn convfield kind:str t:str -> rowres
+ ex convfield "str" "a" = rowres [json "a"] empty str
+ if == kind "str" rowres [json t] empty str
+ if == kind "int" if == count t 0 rowres [json nil] empty str convint t
+ if == kind "bool" convbool t
+ convlist t
+fn convint t:str -> rowres
+ ex convint "" = rowres [] ["1"]
+ let t0 if == count t 0 false validint t
+ if not t0 rowres [] ["1"]
+ match int t ok n rowres [json n] empty str err e rowres [] ["1"]
+fn convlist t:str -> rowres
+ ex convlist "a|b" = rowres [jarr ["a" "b"]] empty str
+ ex convlist "" = rowres [jarr empty str] empty str
+ if == count t 0 rowres [jarr empty str] empty str
+ rowres [jarr split t "|"] empty str
+fn digitsok s:str -> bool
+ ex digitsok "123" = true
+ ex digitsok "1a" = false
+ if == count s 0 false
+ fold lam acc c and acc isdigitch c true split s ""
+fn errlines names:list str line:i64 acc:list json -> list json
+ ex errlines ["a" "b"] 2 empty json = [errorj "a" 2 errorj "b" 2]
+ if == len names 0 acc
+ errlines slice names 1 len names line push acc errorj nth names 0 line
+fn errorj col:str line:i64 -> json
+ ex errorj "a" 2 = json put put dict str json "column" json "a" "line" json 2
+ let d0 dict str json
+ let d1 put d0 "column" json col
+ let d2 put d1 "line" json line
+ json d2
+fn hasname cols:list tcol nm:str -> bool
+ ex hasname [tcol "a" "int"] "a" = true
+ ex hasname [tcol "a" "int"] "b" = false
+ fold lam acc c or acc == .name c nm false cols
+fn isalphach c:str -> bool
+ ex isalphach "a" = true
+ ex isalphach "5" = false
+ let n else ord c 0
+ if and >= n 97 <= n 122 true if and >= n 65 <= n 90 true false
+fn isdigitch c:str -> bool
+ ex isdigitch "5" = true
+ ex isdigitch "a" = false
+ let n else ord c 0
+ and >= n 48 <= n 57
+fn isnamechar c:str -> bool
+ ex isnamechar "A" = true
+ ex isnamechar "5" = true
+ ex isnamechar "-" = false
+ if isalphach c true
+ if isdigitch c true
+ == c "_"
+fn jarr ss:list str -> json
+ ex jarr ["a"] = json [json "a"]
+ let xs map lam s json s ss
+ json xs
+fn nocols -> opt list tcol
+ ex nocols = none list tcol
+ none list tcol
+fn parsecol s:str -> opt tcol
+ ex parsecol "a:int" = some tcol "a" "int"
+ ex parsecol "a:float" = none tcol
+ let ps split s ":"
+ if != len ps 2 none tcol
+ let nm nth ps 0
+ let kd nth ps 1
+ if not validname nm none tcol
+ if not validkind kd none tcol
+ some tcol nm kd
+fn parsecols hdr:str -> opt list tcol
+ ex parsecols "a:int" = some [tcol "a" "int"]
+ parseparts split hdr "," empty tcol
+fn parseparts parts:list str acc:list tcol -> opt list tcol
+ ex parseparts ["a:int"] empty tcol = some [tcol "a" "int"]
+ if == len parts 0 some acc
+ let p nth parts 0
+ let c parsecol p
+ match c some col parsepartspush parts acc col none nocols
+fn parsepartspush parts:list str acc:list tcol col:tcol -> opt list tcol
+ ex parsepartspush ["b:str"] [tcol "a" "int"] tcol "b" "str" = some [tcol "a" "int" tcol "b" "str"]
+ if hasname acc .name col nocols
+ parseparts slice parts 1 len parts push acc col
+fn processrow cols:list tcol line:str n:i64 acc:tacc -> tacc
+ ex processrow [tcol "a" "str"] "x" 2 tacc empty json empty json = tacc empty json [json put dict str json "a" json "x"]
+ let fs split line ","
+ if != len fs len cols tacc push .errs acc errorj "*" n .recs acc
+ let r rowloop cols fs 0 empty json empty str
+ if not == len .errs r 0 tacc errlines .errs r n .errs acc .recs acc
+ tacc .errs acc push .recs acc rowjoin cols .vals r
+fn processrows cols:list tcol rows:list str i:i64 acc:tacc -> tacc
+ ex processrows [tcol "a" "str"] ["x"] 2 tacc empty json empty json = tacc empty json [json put dict str json "a" json "x"]
+ if == len rows 0 acc
+ processrows cols slice rows 1 len rows + i 1 processrow cols nth rows 0 i acc
+fn rowjoin cols:list tcol vs:list json -> json
+ ex rowjoin [tcol "a" "str"] [json "x"] = json put dict str json "a" json "x"
+ json ziptodict cols vs dict str json 0
+fn rowloop cols:list tcol flds:list str i:i64 vs:list json errs:list str -> rowres
+ ex rowloop [tcol "a" "str"] ["x"] 0 empty json empty str = rowres [json "x"] empty str
+ if >= i len cols rowres vs errs
+ let c nth cols i
+ let f nth flds i
+ let r convfield .kind c f
+ let good == len .errs r 0
+ let errs2 if good errs push errs .name c
+ let vs2 if good cat vs .vals r vs
+ rowloop cols flds + i 1 vs2 errs2
+fn splitlines txt:str -> list str
+ ex splitlines "a\nb\n" = ["a" "b"]
+ ex splitlines "" = []
+ if == count txt 0 empty str
+ let raw split txt "\n"
+ if ends txt "\n" slice raw 0 - len raw 1 raw
+fn validint s:str -> bool
+ ex validint "007" = true
+ ex validint "-7" = true
+ ex validint "-" = false
+ ex validint "+5" = false
+ let cs split s ""
+ let n len cs
+ if == n 0 true
+ let f nth cs 0
+ if == f "-" digitsok join slice cs 1 n ""
+ digitsok s
+fn validkind k:str -> bool
+ ex validkind "int" = true
+ ex validkind "float" = false
+ if == k "str" true
+ if == k "int" true
+ if == k "bool" true
+ == k "list"
+fn validname s:str -> bool
+ ex validname "a_1" = true
+ ex validname "" = false
+ ex validname "a-b" = false
+ if == count s 0 false
+ fold lam acc c and acc isnamechar c true split s ""
+fn ziptodict cols:list tcol vs:list json acc:dict str json i:i64 -> dict str json
+ ex ziptodict [tcol "a" "str"] [json "x"] dict str json 0 = put dict str json "a" json "x"
+ if >= i len cols acc
+ let c nth cols i
+ ziptodict cols vs put acc .name c nth vs i + i 1
+fn main -> res unit str
+ let txt try read "table.csv"
+ if == count txt 0 err "empty"
+ let lines splitlines txt
+ if == len lines 0 err "empty"
+ let colsopt parsecols nth lines 0
+ let cols try okor colsopt "bad header"
+ let rows slice lines 1 len lines
+ let acc processrows cols rows 2 tacc empty json empty json
+ let d0 dict str json
+ let d1 put d0 "errors" json .errs acc
+ let d2 put d1 "records" json .recs acc
+ let out cat show json d2 "\n"
+ let saved try write "out.json" out
+ do print cat cat "records=" show len .recs acc cat " errors=" show len .errs acc
+ ok nil

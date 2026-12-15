@@ -1,0 +1,126 @@
+use fs.read "."
+type emp id:str name:str dept:str cents:i64
+type pacc emps:list emp seen:dict str bool skipped:i64
+fn acceptemp acc:pacc e:emp -> pacc
+ ex acceptemp pacc empty emp dict str bool 0 emp "a" "A" "X" 1 = pacc [emp "a" "A" "X" 1] put dict str bool "a" true 0
+ if has get .seen acc .id e skipacc acc
+ pacc push .emps acc e put .seen acc .id e true .skipped acc
+fn deptlines d:str es:list emp -> list str
+ ex deptlines "X" [emp "a" "A" "X" 100] = ["DEPT X" "  a      A                            1.00" "  subtotal                            1.00"]
+ let sorted sortemps es
+ let total fold lam acc e + acc .cents e 0 sorted
+ let head cat "DEPT " d
+ let body map @lineemp sorted
+ let sub cat "  " cat padright "subtotal" 27 cat " " padleft money total 12
+ cat [head] cat body [sub]
+fn digitsonly s:str -> bool
+ ex digitsonly "0012" = true
+ ex digitsonly "1x" = false
+ fold lam acc c and acc isdigitc c true split s ""
+fn droptrail cs:list str -> list str
+ ex droptrail ["a" " " " "] = ["a"]
+ if == len cs 0 cs
+ let last nth cs - len cs 1
+ if != last " " cs
+ droptrail slice cs 0 - len cs 1
+fn groupemps es:list emp acc:dict str list emp -> dict str list emp
+ ex groupemps [emp "a" "A" "X" 1] dict str list emp = put dict str list emp "X" [emp "a" "A" "X" 1]
+ if == len es 0 acc
+ let e nth es 0
+ let old else get acc .dept e empty emp
+ groupemps slice es 1 len es put acc .dept e push old e
+fn isdigitc c:str -> bool
+ ex isdigitc "5" = true
+ ex isdigitc "a" = false
+ let n else ord c 0
+ and >= n 48 <= n 57
+fn isupperc c:str -> bool
+ ex isupperc "A" = true
+ ex isupperc "a" = false
+ let n else ord c 0
+ and >= n 65 <= n 90
+fn lineemp e:emp -> str
+ ex lineemp emp "E1" "Ann" "ENG" 200000 = "  E1     Ann                       2000.00"
+ cat "  " cat padright .id e 6 cat " " cat padright .name e 20 cat " " padleft money .cents e 12
+fn money cents:i64 -> str
+ ex money 123405 = "1234.05"
+ ex money 0 = "0.00"
+ let q / cents 100
+ let r % cents 100
+ let rs if < r 10 cat "0" show r show r
+ cat show q cat "." rs
+fn noneemp -> opt emp
+ ex noneemp = none emp
+ none emp
+fn padleft s:str w:i64 -> str
+ ex padleft "ab" 4 = "  ab"
+ cat repeat " " - w len split s "" s
+fn padright s:str w:i64 -> str
+ ex padright "ab" 4 = "ab  "
+ cat s repeat " " - w len split s ""
+fn parseline line:str -> opt emp
+ ex parseline "E1    Ann Lee             ENG00500002400" = some emp "E1" "Ann Lee" "ENG" 200000
+ let cs split line ""
+ if != len cs 40 noneemp
+ let id rtrim join slice cs 0 6 ""
+ if == count id 0 noneemp
+ if contains id " " noneemp
+ let name rtrim join slice cs 6 26 ""
+ if == count name 0 noneemp
+ let dept join slice cs 26 29 ""
+ if not uppersonly dept noneemp
+ let ratef join slice cs 29 35 ""
+ if not digitsonly ratef noneemp
+ let minf join slice cs 35 40 ""
+ if not digitsonly minf noneemp
+ let rate else int ratef 0
+ let mins else int minf 0
+ let reg min mins 2400
+ let ot max - mins 2400 0
+ let part1 * * reg rate 2
+ let part2 * * ot rate 3
+ let num + + part1 part2 60
+ let cents / num 120
+ some emp id name dept cents
+fn processline acc:pacc line:str -> pacc
+ ex processline pacc empty emp dict str bool 0 "bad" = pacc empty emp dict str bool 1
+ let oe parseline line
+ match oe some e acceptemp acc e none skipacc acc
+fn report acc:pacc -> str
+ ex report pacc empty emp dict str bool 0 = "TOTAL                                 0.00\nskipped=0"
+ let grouped groupemps .emps acc dict str list emp
+ let dlines fold lam a d cat a deptlines d else get grouped d empty emp empty str keys grouped
+ let total sumcents .emps acc
+ let tline cat padright "TOTAL" 29 cat " " padleft money total 12
+ let skline cat "skipped=" show .skipped acc
+ join cat dlines [tline skline] "\n"
+fn rtrim s:str -> str
+ ex rtrim "a  " = "a"
+ ex rtrim " a b " = " a b"
+ join droptrail split s "" ""
+fn skipacc acc:pacc -> pacc
+ ex skipacc pacc empty emp dict str bool 0 = pacc empty emp dict str bool 1
+ pacc .emps acc .seen acc + .skipped acc 1
+fn sortemps es:list emp -> list emp
+ ex sortemps [emp "b" "B" "X" 1 emp "a" "A" "X" 1] = [emp "a" "A" "X" 1 emp "b" "B" "X" 1]
+ let byid sortby lam e .id e es
+ sortby lam e neg .cents e byid
+fn splitlines txt:str -> list str
+ ex splitlines "a\nb\n" = ["a" "b"]
+ ex splitlines "" = []
+ if == count txt 0 empty str
+ let raw split txt "\n"
+ if ends txt "\n" slice raw 0 - len raw 1 raw
+fn sumcents es:list emp -> i64
+ ex sumcents [emp "a" "A" "X" 100 emp "b" "B" "X" 50] = 150
+ fold lam acc e + acc .cents e 0 es
+fn uppersonly s:str -> bool
+ ex uppersonly "ENG" = true
+ ex uppersonly "eng" = false
+ fold lam acc c and acc isupperc c true split s ""
+fn main -> res unit str
+ let txt try read "timesheet.txt"
+ let lines splitlines txt
+ let acc fold lam a line processline a line pacc empty emp dict str bool 0 lines
+ do print report acc
+ ok nil

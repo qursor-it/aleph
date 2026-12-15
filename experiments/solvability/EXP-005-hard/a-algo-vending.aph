@@ -1,0 +1,119 @@
+use fs.read "."
+type chg good:bool coins:dict i64 i64 paid:list i64
+type prod slot:str name:str price:i64 qty:i64
+type vstate prods:dict str prod coins:dict i64 i64 credit:i64 out:list str
+fn addcoin acc:dict i64 i64 line:str -> dict i64 i64
+ ex addcoin dict i64 i64 "" = dict i64 i64
+ let fs fields line
+ if == len fs 0 acc
+ if != len fs 2 acc
+ let d else int nth fs 0 0
+ let c else int nth fs 1 0
+ put acc d c
+fn addout st:vstate s:str -> vstate
+ ex addout vstate dict str prod dict i64 i64 0 empty str "x" = vstate dict str prod dict i64 i64 0 ["x"]
+ vstate .prods st .coins st .credit st push .out st s
+fn addprod acc:dict str prod line:str -> dict str prod
+ ex addprod dict str prod "" = dict str prod
+ let fs fields line
+ if == len fs 0 acc
+ if != len fs 4 acc
+ let s nth fs 0
+ let nm nth fs 1
+ let pr else int nth fs 2 0
+ let qt else int nth fs 3 0
+ put acc s prod s nm pr qt
+fn coinstr xs:list i64 -> str
+ ex coinstr [25 10] = "25 10"
+ join map lam x show x xs " "
+fn digitsonly s:str -> bool
+ ex digitsonly "012" = true
+ ex digitsonly "" = false
+ ex digitsonly "1a" = false
+ if == count s 0 false
+ fold lam acc c and acc isdigitc c true split s ""
+fn docancel st:vstate -> vstate
+ ex docancel vstate dict str prod dict i64 i64 0 empty str = addout vstate dict str prod dict i64 i64 0 empty str "nothing"
+ if == .credit st 0 addout st "nothing"
+ let ds rev sort keys .coins st
+ let c greedy ds .coins st .credit st empty i64
+ if not .good c addout st "no change"
+ let st2 vstate .prods st .coins c 0 .out st
+ addout st2 cat "return " coinstr .paid c
+fn dochange st:vstate slot:str p:prod amount:i64 -> vstate
+ ex dochange vstate dict str prod dict i64 i64 10 empty str "s" prod "s" "n" 10 1 0 = vstate put dict str prod "s" prod "s" "n" 10 0 dict i64 i64 0 ["vend n change none"]
+ let ds rev sort keys .coins st
+ let c greedy ds .coins st amount empty i64
+ if not .good c addout st "no change"
+ let st2 vstate put .prods st slot prod slot .name p .price p - .qty p 1 .coins c 0 .out st
+ let ch if == len .paid c 0 "none" coinstr .paid c
+ addout st2 cat "vend " cat .name p cat " change " ch
+fn doinsert st:vstate d:str -> vstate
+ ex doinsert vstate dict str prod dict i64 i64 0 empty str "5" = vstate dict str prod dict i64 i64 0 ["rejected 5"]
+ let n else int d -1
+ let co get .coins st n
+ match co some cnt insertok st n cnt none addout st cat "rejected " d
+fn doselect st:vstate slot:str -> vstate
+ ex doselect vstate dict str prod dict i64 i64 0 empty str "Z" = addout vstate dict str prod dict i64 i64 0 empty str "unknown Z"
+ let po get .prods st slot
+ match po some p doselectp st slot p none addout st cat "unknown " slot
+fn doselectp st:vstate slot:str p:prod -> vstate
+ ex doselectp vstate dict str prod dict i64 i64 0 empty str "s" prod "s" "n" 10 0 = addout vstate dict str prod dict i64 i64 0 empty str "sold out s"
+ if == .qty p 0 addout st cat "sold out " slot
+ if < .credit st .price p addout st cat "need " show - .price p .credit st
+ dochange st slot p - .credit st .price p
+fn greedy ds:list i64 coins:dict i64 i64 rem:i64 paid:list i64 -> chg
+ ex greedy [25] put dict i64 i64 25 1 25 empty i64 = chg true put dict i64 i64 25 0 [25]
+ if == len ds 0 chg == rem 0 coins paid
+ let d nth ds 0
+ let avail else get coins d 0
+ let take min avail / rem d
+ let paid2 rep d take paid
+ let coins2 put coins d - avail take
+ greedy slice ds 1 len ds coins2 - rem * take d paid2
+fn insertok st:vstate n:i64 cnt:i64 -> vstate
+ ex insertok vstate dict str prod put dict i64 i64 5 2 0 empty str 5 2 = vstate dict str prod put dict i64 i64 5 3 5 ["credit 5"]
+ let st2 vstate .prods st put .coins st n + cnt 1 + .credit st n .out st
+ addout st2 cat "credit " show + .credit st n
+fn isdigitc c:str -> bool
+ ex isdigitc "5" = true
+ ex isdigitc "a" = false
+ let n else ord c 0
+ and >= n 48 <= n 57
+fn processevent st:vstate line:str n:i64 -> vstate
+ ex processevent vstate dict str prod dict i64 i64 0 empty str "" 1 = addout vstate dict str prod dict i64 i64 0 empty str "error line 1"
+ let ps split line " "
+ if and == len ps 2 and == nth ps 0 "insert" digitsonly nth ps 1 doinsert st nth ps 1
+ if and == len ps 2 and == nth ps 0 "select" > count nth ps 1 0 doselect st nth ps 1
+ if and == len ps 1 == nth ps 0 "cancel" docancel st
+ addout st cat "error line " show n
+fn rep d:i64 k:i64 acc:list i64 -> list i64
+ ex rep 5 2 [1] = [1 5 5]
+ if <= k 0 acc
+ rep d - k 1 push acc d
+fn runlines lines:list str n:i64 st:vstate -> vstate
+ ex runlines empty str 1 vstate dict str prod dict i64 i64 0 empty str = vstate dict str prod dict i64 i64 0 empty str
+ if == len lines 0 st
+ runlines slice lines 1 len lines + n 1 processevent st nth lines 0 n
+fn splitlines txt:str -> list str
+ ex splitlines "a\nb\n" = ["a" "b"]
+ ex splitlines "" = []
+ if == count txt 0 empty str
+ let raw split txt "\n"
+ if ends txt "\n" slice raw 0 - len raw 1 raw
+fn stockline coins:dict i64 i64 -> str
+ ex stockline dict i64 i64 = "stock"
+ let parts map lam d cat show d cat ":" show else get coins d 0 keys coins
+ if == len parts 0 "stock" cat "stock " join parts " "
+fn main -> res unit str
+ let ptext try read "products.txt"
+ let ctext try read "coins.txt"
+ let etext try read "events.txt"
+ let prods fold lam a line addprod a line dict str prod splitlines ptext
+ let coins fold lam a line addcoin a line dict i64 i64 splitlines ctext
+ let st0 vstate prods coins 0 empty str
+ let st runlines splitlines etext 1 st0
+ let sl stockline .coins st
+ let cl cat "credit " show .credit st
+ do print join cat .out st [sl cl] "\n"
+ ok nil
