@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T15:51:53+00:00",
+ "at": "2026-12-15T15:56:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -71,10 +71,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T15:48:24+00:00",
-   "thinking": "Full check: fmt ok, clippy ok; need cargo test --all. Let's run it (with timeout 1800) and also inspect the openai client in harness.py for T-135.",
-   "last_tool": "bash: cd <percorso> && ls experiments/tools/harness/ experiments/tools/harness/tests 2>/dev/null; grep -n \"def test\" experiments/tools/harness/test_harness.py | head -60",
-   "files_changed": 0
+   "updated": "2026-12-15T15:53:46+00:00",
+   "thinking": "Update README: \"The only network backend is `openai:`, which is implemented but not executed by the test suite\" → now tested offline with a fixture response (mocked urlopen, no network). Also mention that completion_tokens includes reasoning and usage output excludes it. Let me edit.",
+   "last_tool": "bash: cd <percorso> && export PATH=$HOME/.cargo/bin:$PATH && timeout 120 cargo fmt --all -- --check && echo FMT_OK && timeout 900 cargo clippy --all-targets -- -D warnings 2>&1 | tail -3",
+   "files_changed": 3
   }
  ]
 }
