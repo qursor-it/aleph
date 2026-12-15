@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T15:56:59+00:00",
+ "at": "2026-12-15T16:02:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-15T16:47:29+01:00",
-   "commit": "bench: resolve ALEPH to an absolute executable"
+   "at": "2026-12-15T16:59:25+01:00",
+   "commit": "bench: stop double-counting reasoning in openai usage"
   },
   "current_task": "T-120"
  },
@@ -20,15 +20,16 @@
    "text": "BLOCKED: owner decision pending (7 Dec 2026: every agent on DeepSeek v4.1 flash; whether other models may still be experiment subjects was a"
   },
   {
-   "id": "T-135",
-   "text": "Harness: in the OpenAI-compatible client (`experiments/tools/harness/harness.py`, the `usage` block that reads `completion_tokens`), `output"
-  },
-  {
    "id": "T-136",
    "text": "Harness: the same relative-`ALEPH` bug as T-133 in `experiments/tools/harness/humaneval_ab.py`: `ALEPH_BIN = os.environ.get(\"ALEPH\") or ...`"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-15T16:59:21+01:00",
+   "author": "opencode",
+   "subject": "bench: stop double-counting reasoning in openai usage"
+  },
   {
    "at": "2026-12-15T16:47:27+01:00",
    "author": "opencode",
@@ -53,11 +54,6 @@
    "at": "2026-12-15T13:50:05+01:00",
    "author": "opencode",
    "subject": "Merge branch 'agent/t134-run-ids' into agent/loop-parens"
-  },
-  {
-   "at": "2026-12-15T13:50:04+01:00",
-   "author": "Claude",
-   "subject": "adr: EXP-005 amendment on the DeepSeek 1214 version confound"
   }
  ],
  "last_report": {
@@ -69,12 +65,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous task iteration",
+   "title": "Aleph compiler autonomous task loop iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T15:53:46+00:00",
-   "thinking": "Update README: \"The only network backend is `openai:`, which is implemented but not executed by the test suite\" → now tested offline with a fixture response (mocked urlopen, no network). Also mention that completion_tokens includes reasoning and usage output excludes it. Let me edit.",
-   "last_tool": "bash: cd <percorso> && export PATH=$HOME/.cargo/bin:$PATH && timeout 120 cargo fmt --all -- --check && echo FMT_OK && timeout 900 cargo clippy --all-targets -- -D warnings 2>&1 | tail -3",
-   "files_changed": 3
+   "updated": "2026-12-15T16:00:22+00:00",
+   "thinking": "First unchecked non-blocked task: T-136. Read relevant files. Also run full check first (step 4) and check target/debug/aleph exists.",
+   "last_tool": "read: <percorso>",
+   "files_changed": 0
   }
  ]
 }
