@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T16:55:23+00:00",
+ "at": "2026-12-15T17:00:28+00:00",
  "loop": {
-  "alive": true,
+  "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-15T17:43:40+01:00",
-   "commit": "loop: log idle iteration, tree green, no unblocked tasks"
+   "at": "2026-12-15T17:56:43+01:00",
+   "commit": "reached MAX_ITER=20"
   },
   "current_task": "T-120"
  },
@@ -20,10 +20,6 @@
    "text": "BLOCKED: owner decision pending (7 Dec 2026: every agent on DeepSeek v4.1 flash; whether other models may still be experiment subjects was a"
   },
   {
-   "id": "T-137",
-   "text": "Harness: `extract_code_block` takes the whole answer when the fence is not closed (e.g. a truncated answer), so the program starts with a ``"
-  },
-  {
    "id": "T-138",
    "text": "Tool `experiments/tools/diagcensus/diagcensus.py LOG...` (stdlib only): for every `round` record with `check_ok` false, rerun `aleph check` "
   },
@@ -33,6 +29,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-15T17:56:38+01:00",
+   "author": "opencode",
+   "subject": "bench: drop unclosed fence line when extracting code"
+  },
   {
    "at": "2026-12-15T17:43:36+01:00",
    "author": "opencode",
@@ -57,11 +58,6 @@
    "at": "2026-12-15T17:20:28+01:00",
    "author": "opencode",
    "subject": "loop: log idle iteration, tree green, no unblocked tasks"
-  },
-  {
-   "at": "2026-12-15T17:13:04+01:00",
-   "author": "opencode",
-   "subject": "bench: resolve ALEPH to an executable in humaneval_ab"
   }
  ],
  "last_report": {
@@ -75,10 +71,10 @@
    "exploration": null,
    "title": "Aleph compiler iteration task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T16:51:28+00:00",
-   "thinking": "Let's inspect a previous harness fix commit (4606c9d) for exact format/area and Agent line.",
-   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 120 cargo fmt --all -- --check && echo FMT_OK; timeout 600 cargo clippy --all-targets -- -D warnings && echo CLIPPY_OK; timeout 1800 cargo test --all > <percorso>",
-   "files_changed": 5
+   "updated": "2026-12-15T16:56:43+00:00",
+   "thinking": "T-137 done\nFixed unclosed code-fence extraction in harness.py and humaneval_ab.py with 9 offline tests; full check green, commit `91e8fbf`.\nNext: T-138 (`diagcensus.py`), then T-139.",
+   "last_tool": "bash: git add PROGRESS.md TASKS.md experiments/tools/harness/README.md experiments/tools/harness/harness.py experiments/tools/harness/humaneval_ab.py experiments/tools/harness/test_harness.py experiments/tools/harness/test_hum",
+   "files_changed": 0
   }
  ]
 }
