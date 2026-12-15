@@ -1776,3 +1776,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - TASKS.md has no unchecked non-blocked task: only T-120, T-122 and T-140 remain, all BLOCKED on the owner's model decision (7 Dec 2026) or ADR-0056 acceptance (15 Dec 2026). No model calls, no runs, no files changed besides this log entry.
 - decisions: no ADR, no spec/compiler change.
 - next: wait for the owner's decisions on T-120/T-122/T-140 or new tasks from the orchestrator; the tree is green.
+
+## 2026-12-15T21:28 none blocked (idle iteration)
+- Full check at session start: `cargo fmt --all -- --check` clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test --all` exit 0 (420 passed, 0 failed, 10 reported targets; log `.agent-tmp/test-idle.log`), all with `timeout` and `PATH=$HOME/.cargo/bin:$PATH`. `target/debug/aleph` present (sha256 `14aaa1ebcd20a313f`), no STOP file; no source change since.
+- TASKS.md has no unchecked non-blocked task: only T-120, T-122 and T-140 remain, all BLOCKED on the owner's model decision (7 Dec 2026) or ADR-0056 acceptance (15 Dec 2026). No model calls, no runs, no files changed besides this log entry.
+- decisions: no ADR, no spec/compiler change.
+- next: wait for the owner's decisions on T-120/T-122/T-140 or new tasks from the orchestrator; the tree is green.
