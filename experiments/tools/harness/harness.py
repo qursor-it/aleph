@@ -18,6 +18,7 @@ runner on the same log stops before its first model call (T-127).
 """
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import pathlib
@@ -96,6 +97,49 @@ def extract_code_block(text):
 
 def resolve_aleph():
     return os.environ.get("ALEPH") or str(DEFAULT_ALEPH)
+
+
+def file_sha256(path):
+    try:
+        with open(path, "rb") as handle:
+            return hashlib.sha256(handle.read()).hexdigest()
+    except OSError:
+        return None
+
+
+def git_state():
+    """(commit, dirty) for REPO_ROOT, or (None, None) if git fails.
+
+    Run logs under experiments/results are written during the run, so they do
+    not count as dirty."""
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT,
+                              capture_output=True, text=True, timeout=10)
+        status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no",
+                                 "--", ".", ":(exclude)experiments/results"],
+                                cwd=REPO_ROOT, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None, None
+    if head.returncode != 0 or status.returncode != 0:
+        return None, None
+    return head.stdout.strip() or None, bool(status.stdout.strip())
+
+
+def provenance(condition, llms_path, aleph):
+    """Compiler and card identity for every record of one run."""
+    commit, dirty = git_state()
+    llms_sha256 = None
+    if condition.startswith("aleph"):
+        llms_sha256 = file_sha256(llms_path or DEFAULT_LLMS)
+    aleph_sha256 = None
+    if CONDITIONS[condition]["lang"] == "aleph":
+        aleph_sha256 = file_sha256(aleph)
+    return {
+        "commit": commit,
+        "dirty": dirty,
+        "llms_sha256": llms_sha256,
+        "aleph_sha256": aleph_sha256,
+    }
 
 
 def load_examples(examples_dir, exclude_task_dir, limit=5):
@@ -383,6 +427,7 @@ def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
     price = price_for(prices, model)
     spend = previous_spend(out_path)
     run_id = uuid.uuid4().hex[:12]
+    prov = provenance(condition, llms_path, aleph)
     system, user = build_prompt(condition, task_dir, llms_path=llms_path,
                                 examples_dir=examples_dir)
     messages = [{"role": "system", "content": system},
@@ -406,6 +451,7 @@ def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
                 "condition": condition,
                 "model": model,
                 "seed": seed,
+                **prov,
                 "round": number,
                 "spend_eur": round(spend, 9),
                 "worst_case_eur": round(worst, 9),
@@ -447,6 +493,7 @@ def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
             "condition": condition,
             "model": model,
             "seed": seed,
+            **prov,
             "round": number,
             "prompt_chars": prompt_chars,
             "usage": usage,
@@ -474,6 +521,7 @@ def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
         "condition": condition,
         "model": model,
         "seed": seed,
+        **prov,
         "passed": passed,
         "rounds_to_pass": rounds_to_pass,
         "rounds": sum(1 for record in records if record.get("event") == "round"),
