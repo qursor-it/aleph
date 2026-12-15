@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T17:39:55+00:00",
+ "at": "2026-12-15T17:45:03+00:00",
  "loop": {
-  "alive": false,
+  "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-15T17:56:43+01:00",
-   "commit": "reached MAX_ITER=20"
+   "at": "2026-12-15T18:42:21+01:00",
+   "commit": "start mode=build model=opencode-go/deepseek-v4.1-flash-max"
   },
   "current_task": "T-120"
  },
@@ -69,11 +69,11 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler iteration task run",
+   "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T16:56:43+00:00",
-   "thinking": "T-137 done\nFixed unclosed code-fence extraction in harness.py and humaneval_ab.py with 9 offline tests; full check green, commit `91e8fbf`.\nNext: T-138 (`diagcensus.py`), then T-139.",
-   "last_tool": "bash: git add PROGRESS.md TASKS.md experiments/tools/harness/README.md experiments/tools/harness/harness.py experiments/tools/harness/humaneval_ab.py experiments/tools/harness/test_harness.py experiments/tools/harness/test_hum",
+   "updated": "2026-12-15T17:43:42+00:00",
+   "thinking": "Now, full check at session start required before task? Step 4 says run full check if crate exists. Let's do that in parallel-ish (one at a time due to machine shared; cargo test one at a time). First fmt and clippy, then test. Also check target/debug/aleph exists (yes). Let me run full check with timeouts, PATH.",
+   "last_tool": "bash: sed -n 1,80p experiments/tools/replay/test_replay.py",
    "files_changed": 0
   }
  ]
