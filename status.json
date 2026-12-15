@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T15:44:43+00:00",
+ "at": "2026-12-15T15:49:49+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-15T16:32:29+01:00",
-   "commit": "bench: finish EXP-005 C3 DeepSeek python arm"
+   "at": "2026-12-15T16:47:29+01:00",
+   "commit": "bench: resolve ALEPH to an absolute executable"
   },
   "current_task": "T-120"
  },
@@ -30,6 +30,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-15T16:47:27+01:00",
+   "author": "opencode",
+   "subject": "bench: resolve ALEPH to an absolute executable"
+  },
+  {
    "at": "2026-12-15T16:32:25+01:00",
    "author": "opencode",
    "subject": "bench: finish EXP-005 C3 DeepSeek python arm"
@@ -53,11 +58,6 @@
    "at": "2026-12-15T13:50:04+01:00",
    "author": "Claude",
    "subject": "adr: EXP-005 amendment on the DeepSeek 1214 version confound"
-  },
-  {
-   "at": "2026-12-15T13:50:04+01:00",
-   "author": "Claude",
-   "subject": "bench: record commit, dirty, card and binary sha256 per record"
   }
  ],
  "last_report": {
@@ -69,12 +69,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous Aleph compiler task run",
+   "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T15:41:39+00:00",
-   "thinking": "Now run the full checks again (fmt/clippy/test) — no Rust changes but required before commit; also re-run both Python test files with ALEPH set for suite. Then PROGRESS entry, commit.\n\nActually, should I run the complete `scripts/check.sh`? It does the same. Use cargo commands individually with timeout. cargo test ~ a few minutes. Run.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 300 cargo fmt --all -- --check > .agent-tmp/t133-fmt2.log 2>&1; echo \"fmt $?\"; timeout 900 cargo clippy --all-targets -- -D warnings > .agent-tmp/t133-clippy2.log 2>&1; echo ",
-   "files_changed": 7
+   "updated": "2026-12-15T15:48:24+00:00",
+   "thinking": "Full check: fmt ok, clippy ok; need cargo test --all. Let's run it (with timeout 1800) and also inspect the openai client in harness.py for T-135.",
+   "last_tool": "bash: cd <percorso> && ls experiments/tools/harness/ experiments/tools/harness/tests 2>/dev/null; grep -n \"def test\" experiments/tools/harness/test_harness.py | head -60",
+   "files_changed": 0
   }
  ]
 }
