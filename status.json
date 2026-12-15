@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T19:35:53+00:00",
+ "at": "2026-12-15T19:40:59+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-15T20:25:18+01:00",
-   "commit": "bench: complete hard-suite solvability census"
+   "at": "2026-12-15T20:39:31+01:00",
+   "commit": "bench: refuse debug Aleph binary in scored runs"
   },
   "current_task": "T-120"
  },
@@ -22,13 +22,14 @@
   {
    "id": "T-140",
    "text": "Missing output feature found by T-139: Aleph programs cannot write stdout without a trailing LF (`print`/`eprint` always append LF, and `wri"
-  },
-  {
-   "id": "T-141",
-   "text": "Harness/suite: hidden tests run Aleph programs with `target/debug/aleph` under a 10 s per-test timeout, while Python runs natively. The debu"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-15T20:39:28+01:00",
+   "author": "opencode",
+   "subject": "bench: refuse debug Aleph binary in scored runs"
+  },
   {
    "at": "2026-12-15T20:25:14+01:00",
    "author": "opencode",
@@ -53,11 +54,6 @@
    "at": "2026-12-15T17:56:38+01:00",
    "author": "opencode",
    "subject": "bench: drop unclosed fence line when extracting code"
-  },
-  {
-   "at": "2026-12-15T17:43:36+01:00",
-   "author": "opencode",
-   "subject": "loop: log idle iteration, tree green, no unblocked tasks"
   }
  ],
  "last_report": {
@@ -69,12 +65,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous task iteration",
+   "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T19:34:28+00:00",
-   "thinking": "All pass. Now final full check per AGENTS: cargo fmt --all -- --check, clippy, cargo test --all. Rust unchanged, but run to be safe.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 60 cargo fmt --all -- --check && echo FMT-OK && timeout 300 cargo clippy --all-targets -- -D warnings 2>&1 | tail -2 && timeout 1800 cargo test --all > .agent-tmp/t141-test.l",
-   "files_changed": 6
+   "updated": "2026-12-15T19:40:28+00:00",
+   "thinking": "Interesting, adr goes up to 0055 (no 0054? maybe 0054 is on another branch, per TASKS \"ADR-0054 is taken on agent/helper-lite\"). Next free number: 0056.\n\nLet me run cargo test with timeout 1800. While that runs... can't run parallel cargo commands. Let me run it.",
+   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 1800 cargo test --all > .agent-tmp/test.log 2>&1; echo EXIT=$?; tail -25 .agent-tmp/test.log",
+   "files_changed": 0
   }
  ]
 }
