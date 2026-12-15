@@ -183,5 +183,15 @@ class RunnerTest(unittest.TestCase):
         self.assertIn("ALEPH=", str(caught.exception))
 
 
+class BinaryProfileTest(unittest.TestCase):
+    def test_debug_and_release_profiles(self):
+        self.assertEqual(suite.binary_profile("/repo/target/debug/aleph"), "debug")
+        self.assertEqual(suite.binary_profile("/repo/target/release/aleph"), "release")
+
+    def test_other_paths_are_unknown(self):
+        self.assertEqual(suite.binary_profile("/tmp/bin/aleph"), "unknown")
+        self.assertEqual(suite.binary_profile("/repo/bin/aleph"), "unknown")
+
+
 if __name__ == "__main__":
     unittest.main()

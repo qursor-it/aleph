@@ -39,9 +39,12 @@ Options:
 - `--max-tokens N`: `max_tokens` for the model call and for the cap estimate
   (default 4096).
 - `ALEPH`: Aleph binary for `aleph check --json` and hidden tests. Default
-  `<repo>/target/debug/aleph`. A relative value is resolved against the
+  `<repo>/target/release/aleph`. A relative value is resolved against the
   caller's cwd; for aleph conditions it must be an executable file, else the
-  run stops before its first model call (T-133).
+  run stops before its first model call (T-133). The debug interpreter is ~4x
+  slower and cannot meet the suite timeouts, so a binary under
+  `target/debug/` is refused before the first model call: score with the
+  release compiler (`cargo build --release`) (T-141).
 
 ### Backends
 
@@ -169,7 +172,7 @@ Then a final line per run:
 
 Cap-stopped runs add the `stopped` record before their summary.
 
-Every `round`, `summary` and `stopped` record also carries provenance computed once per run: `commit` (full `git rev-parse HEAD` of the repo, or `null` if git fails), `dirty` (`true`/`false` from `git status --porcelain --untracked-files=no` excluding `experiments/results`, whose logs a run writes, or `null` if git fails), `llms_sha256` (SHA-256 of the language card used by the Aleph conditions, `null` for other conditions or a missing file) and `aleph_sha256` (SHA-256 of the Aleph binary used by the Aleph conditions, `null` otherwise or if missing). Existing record keys and their order are unchanged; the four fields sit after `seed`.
+Every `round`, `summary` and `stopped` record also carries provenance computed once per run: `commit` (full `git rev-parse HEAD` of the repo, or `null` if git fails), `dirty` (`true`/`false` from `git status --porcelain --untracked-files=no` excluding `experiments/results`, whose logs a run writes, or `null` if git fails), `llms_sha256` (SHA-256 of the language card used by the Aleph conditions, `null` for other conditions or a missing file) and `aleph_sha256` (SHA-256 of the Aleph binary used by the Aleph conditions, `null` otherwise or if missing), plus `aleph_profile` (`debug` or `release` for Cargo's `target/{debug,release}/` layout, `unknown` for another path, `null` for non-Aleph conditions) (T-141). Existing record keys and their order are unchanged; the five fields sit after `seed`.
 
 `summary LOG.jsonl` prints JSON grouped by condition with `runs`, `solved`,
 `pass_at_1`, `pass_at_k` (any round), `k`, `mean_rounds_to_pass`,
@@ -183,7 +186,7 @@ when no binary is present.
 
 ```sh
 cd experiments/tools/harness && \
-  ALEPH=/home/claude_mobile/projects/aleph/target/debug/aleph \
+  ALEPH=/home/claude_mobile/projects/aleph/target/release/aleph \
   python3 -m unittest -v test_harness
 ```
 

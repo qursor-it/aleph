@@ -36,7 +36,7 @@ REPO_ROOT = HERE.parents[2]
 PROMPTS_DIR = HERE / "prompts"
 SUITE_DIR = HERE.parent / "suite"
 DEFAULT_LLMS = REPO_ROOT / "llms.txt"
-DEFAULT_ALEPH = REPO_ROOT / "target" / "debug" / "aleph"
+DEFAULT_ALEPH = REPO_ROOT / "target" / "release" / "aleph"
 DEFAULT_MAX_TOKENS = 4096
 
 sys.path.insert(0, str(SUITE_DIR))
@@ -136,6 +136,17 @@ def require_executable(aleph):
     return aleph
 
 
+def require_scored_aleph(aleph):
+    """Release compiler for scored runs; a debug build is ~4x slower (T-141)."""
+    aleph = require_executable(aleph)
+    if suite.binary_profile(aleph) == "debug":
+        raise SystemExit(
+            f"ALEPH={aleph} is a debug build; scored runs need the release "
+            f"compiler: cargo build --release and point ALEPH at "
+            f"{REPO_ROOT}/target/release/aleph")
+    return aleph
+
+
 def file_sha256(path):
     try:
         with open(path, "rb") as handle:
@@ -169,13 +180,16 @@ def provenance(condition, llms_path, aleph):
     if condition.startswith("aleph"):
         llms_sha256 = file_sha256(llms_path or DEFAULT_LLMS)
     aleph_sha256 = None
+    aleph_profile = None
     if CONDITIONS[condition]["lang"] == "aleph":
         aleph_sha256 = file_sha256(aleph)
+        aleph_profile = suite.binary_profile(aleph) if aleph else None
     return {
         "commit": commit,
         "dirty": dirty,
         "llms_sha256": llms_sha256,
         "aleph_sha256": aleph_sha256,
+        "aleph_profile": aleph_profile,
     }
 
 
@@ -464,7 +478,7 @@ def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
     ext = CONDITIONS[condition]["ext"]
     aleph = absolute_path(aleph or resolve_aleph())
     if lang == "aleph":
-        aleph = require_executable(aleph)
+        aleph = require_scored_aleph(aleph)
     price = price_for(prices, model)
     spend = previous_spend(out_path)
     run_id = uuid.uuid4().hex[:12]

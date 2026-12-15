@@ -256,6 +256,7 @@ class HarnessTest(unittest.TestCase):
             self.assertIsInstance(record["dirty"], bool)
             self.assertIsNone(record["llms_sha256"])
             self.assertIsNone(record["aleph_sha256"])
+            self.assertIsNone(record["aleph_profile"])
 
         aph_answers = self.answers("aph.json", [{"text": block("fn main() {}"), "usage": USAGE}])
         aph_records = harness.run_task(
@@ -267,6 +268,7 @@ class HarnessTest(unittest.TestCase):
             self.assertIsInstance(record["dirty"], bool)
             self.assertEqual(record["llms_sha256"], card_sha)
             self.assertEqual(record["aleph_sha256"], aleph_sha)
+            self.assertEqual(record["aleph_profile"], "unknown")
 
         spent = harness.previous_spend(self.log)
         stopped_records = harness.run_task(
@@ -278,6 +280,7 @@ class HarnessTest(unittest.TestCase):
         self.assertIsInstance(stopped["dirty"], bool)
         self.assertEqual(stopped["llms_sha256"], card_sha)
         self.assertEqual(stopped["aleph_sha256"], aleph_sha)
+        self.assertEqual(stopped["aleph_profile"], "unknown")
 
     def test_aleph_prompt_has_llms_and_examples_exclude_current_task(self):
         task = SAMPLES / "algorithm-primes"
@@ -400,6 +403,39 @@ class HarnessTest(unittest.TestCase):
                 aleph=str(self.dir / "missing-aleph"))
         self.assertIn("not an executable file", str(caught.exception))
         self.assertFalse(self.log.exists())
+
+    def test_debug_aleph_is_refused_before_the_first_call(self):
+        task = hello_task(self.dir)
+        binary = self.dir / "target" / "debug" / "aleph"
+        binary.parent.mkdir(parents=True)
+        binary.write_text("#!/bin/sh\necho hello\n", encoding="utf-8")
+        binary.chmod(0o755)
+        answers = self.answers("debug.json", [{"text": block("fn main() {}"),
+                                               "usage": USAGE}])
+        backend = harness.FakeBackend(str(answers))
+        with self.assertRaises(SystemExit) as caught:
+            harness.run_task(
+                task, "aleph-llms", backend, f"fake:{answers}",
+                1.0, PRICES, self.log, rounds=1, aleph=str(binary))
+        self.assertIn("debug build", str(caught.exception))
+        self.assertIn("release", str(caught.exception))
+        self.assertEqual(backend.calls, [])
+        self.assertFalse(self.log.exists())
+
+    def test_release_aleph_profile_is_recorded_in_provenance(self):
+        task = hello_task(self.dir)
+        binary = self.dir / "target" / "release" / "aleph"
+        binary.parent.mkdir(parents=True)
+        binary.write_text("#!/bin/sh\necho hello\n", encoding="utf-8")
+        binary.chmod(0o755)
+        answers = self.answers("release.json", [{"text": block("fn main() {}"),
+                                                 "usage": USAGE}])
+        records = harness.run_task(
+            task, "aleph-llms", harness.FakeBackend(str(answers)), f"fake:{answers}",
+            1.0, PRICES, self.log, rounds=1, aleph=str(binary))
+        for kind in ("round", "summary"):
+            record = [r for r in records if r["event"] == kind][0]
+            self.assertEqual(record["aleph_profile"], "release")
 
     def test_extract_code_block_unclosed_drops_opening_fence_line(self):
         text = "```aleph\nfn main -> i64\n 1"

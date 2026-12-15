@@ -36,6 +36,14 @@ def load_json(path):
         return json.load(handle)
 
 
+def binary_profile(path):
+    """'debug' or 'release' for Cargo's target/{debug,release}/ layout (T-141)."""
+    parts = pathlib.Path(path).resolve().parts
+    if len(parts) >= 3 and parts[-3] == "target" and parts[-2] in ("debug", "release"):
+        return parts[-2]
+    return "unknown"
+
+
 def _absolute_aleph(value):
     """Absolute path for a configured compiler; a bare name is searched on PATH.
 

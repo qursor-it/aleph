@@ -82,6 +82,9 @@ when `bash_natural` is true. Aleph solutions are run with `ALEPH run`; the
 binary comes from the `ALEPH` environment variable, else `aleph` on `PATH`.
 A relative value is resolved against the caller's cwd and must be an
 executable file, because hidden tests run from a temp directory (T-133).
+`suite.binary_profile(path)` labels Cargo's `target/debug/` and
+`target/release/` binaries; the A/B harness refuses a debug binary for scored
+runs and records the profile in provenance (T-141).
 
 ## Commands
 
