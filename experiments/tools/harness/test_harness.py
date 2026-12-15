@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests for the EXP-002 harness. A fake model only; no network."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -221,6 +222,50 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(stopped[0]["message"], "stopped: cap")
         self.assertAlmostEqual(stopped[0]["spend_eur"], spent, places=9)
         self.assertFalse(events(self.log, "summary")[-1]["passed"])
+
+    def test_provenance_in_round_and_summary(self):
+        task = SAMPLES / "algorithm-primes"
+        card = self.dir / "card.txt"
+        card.write_text("Aleph is a programming language\n", encoding="utf-8")
+        card_sha = hashlib.sha256(card.read_bytes()).hexdigest()
+        fake_aleph = self.dir / "aleph"
+        fake_aleph.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        fake_aleph.chmod(0o755)
+        aleph_sha = hashlib.sha256(fake_aleph.read_bytes()).hexdigest()
+
+        py_answers = self.answers("py.json", [{"text": block("print('x')", "python"),
+                                              "usage": USAGE}])
+        py_records = harness.run_task(
+            task, "python", harness.FakeBackend(str(py_answers)), f"fake:{py_answers}",
+            1.0, PRICES, self.log, rounds=1)
+        for kind in ("round", "summary"):
+            record = [r for r in py_records if r["event"] == kind][0]
+            self.assertRegex(record["commit"], r"^[0-9a-f]{40}$")
+            self.assertIsInstance(record["dirty"], bool)
+            self.assertIsNone(record["llms_sha256"])
+            self.assertIsNone(record["aleph_sha256"])
+
+        aph_answers = self.answers("aph.json", [{"text": block("fn main() {}"), "usage": USAGE}])
+        aph_records = harness.run_task(
+            task, "aleph-llms", harness.FakeBackend(str(aph_answers)), f"fake:{aph_answers}",
+            1.0, PRICES, self.log, rounds=1, llms_path=str(card), aleph=str(fake_aleph))
+        for kind in ("round", "summary"):
+            record = [r for r in aph_records if r["event"] == kind][0]
+            self.assertRegex(record["commit"], r"^[0-9a-f]{40}$")
+            self.assertIsInstance(record["dirty"], bool)
+            self.assertEqual(record["llms_sha256"], card_sha)
+            self.assertEqual(record["aleph_sha256"], aleph_sha)
+
+        spent = harness.previous_spend(self.log)
+        stopped_records = harness.run_task(
+            task, "aleph-llms", harness.FakeBackend(str(aph_answers)), f"fake:{aph_answers}",
+            spent + 1e-9, PRICES, self.log, rounds=1, llms_path=str(card),
+            aleph=str(fake_aleph))
+        stopped = [r for r in stopped_records if r["event"] == "stopped"][0]
+        self.assertRegex(stopped["commit"], r"^[0-9a-f]{40}$")
+        self.assertIsInstance(stopped["dirty"], bool)
+        self.assertEqual(stopped["llms_sha256"], card_sha)
+        self.assertEqual(stopped["aleph_sha256"], aleph_sha)
 
     def test_aleph_prompt_has_llms_and_examples_exclude_current_task(self):
         task = SAMPLES / "algorithm-primes"

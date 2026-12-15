@@ -164,6 +164,8 @@ Then a final line per run:
 
 Cap-stopped runs add the `stopped` record before their summary.
 
+Every `round`, `summary` and `stopped` record also carries provenance computed once per run: `commit` (full `git rev-parse HEAD` of the repo, or `null` if git fails), `dirty` (`true`/`false` from `git status --porcelain --untracked-files=no` excluding `experiments/results`, whose logs a run writes, or `null` if git fails), `llms_sha256` (SHA-256 of the language card used by the Aleph conditions, `null` for other conditions or a missing file) and `aleph_sha256` (SHA-256 of the Aleph binary used by the Aleph conditions, `null` otherwise or if missing). Existing record keys and their order are unchanged; the four fields sit after `seed`.
+
 `summary LOG.jsonl` prints JSON grouped by condition with `runs`, `solved`,
 `pass_at_1`, `pass_at_k` (any round), `k`, `mean_rounds_to_pass`,
 `tokens_per_solved` (by kind), `cost_eur_per_solved`, `total_tokens` and
