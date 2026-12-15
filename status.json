@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T12:49:40+00:00",
+ "at": "2026-12-15T12:52:47+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -24,10 +24,6 @@
    "text": "BLOCKED: owner decision pending (7 Dec 2026: every agent on DeepSeek v4.1 flash; whether other models may still be experiment subjects was a"
   },
   {
-   "id": "T-134",
-   "text": "Harness: `run-suite` records neither the compiler `commit` nor the card hash, but EXP-005 Setup requires each record to carry the run window"
-  },
-  {
    "id": "T-133",
    "text": "Harness: a relative `ALEPH` (e.g. `ALEPH=target/debug/aleph`) passes `aleph check` (run from the repo root) but makes every hidden test fail"
   },
@@ -38,6 +34,26 @@
  ],
  "commits": [
   {
+   "at": "2026-12-15T13:50:15+01:00",
+   "author": "Claude",
+   "subject": "loop: mark T-134 done"
+  },
+  {
+   "at": "2026-12-15T13:50:05+01:00",
+   "author": "opencode",
+   "subject": "Merge branch 'agent/t134-run-ids' into agent/loop-parens"
+  },
+  {
+   "at": "2026-12-15T13:50:04+01:00",
+   "author": "Claude",
+   "subject": "adr: EXP-005 amendment on the DeepSeek 1214 version confound"
+  },
+  {
+   "at": "2026-12-15T13:50:04+01:00",
+   "author": "Claude",
+   "subject": "bench: record commit, dirty, card and binary sha256 per record"
+  },
+  {
    "at": "2026-12-15T13:48:27+01:00",
    "author": "Claude",
    "subject": "loop: condense T-121 progress notes in TASKS.md"
@@ -46,26 +62,6 @@
    "at": "2026-12-15T11:20:36+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 146/150"
-  },
-  {
-   "at": "2026-12-15T07:58:02+01:00",
-   "author": "opencode",
-   "subject": "bench: advance the hard-suite aleph arm to 138/150"
-  },
-  {
-   "at": "2026-12-15T04:39:37+01:00",
-   "author": "opencode",
-   "subject": "bench: advance the hard-suite aleph arm to 129/150"
-  },
-  {
-   "at": "2026-12-15T01:21:56+01:00",
-   "author": "opencode",
-   "subject": "bench: advance the hard-suite aleph arm to 118/150"
-  },
-  {
-   "at": "2026-12-14T21:53:48+01:00",
-   "author": "opencode",
-   "subject": "bench: advance the hard-suite aleph arm to 107/150"
   }
  ],
  "last_report": {
