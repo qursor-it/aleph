@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T18:41:29+00:00",
+ "at": "2026-12-15T18:47:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -26,9 +26,18 @@
   {
    "id": "T-140",
    "text": "Missing output feature found by T-139: Aleph programs cannot write stdout without a trailing LF (`print`/`eprint` always append LF, and `wri"
+  },
+  {
+   "id": "T-141",
+   "text": "Harness/suite: hidden tests run Aleph programs with `target/debug/aleph` under a 10 s per-test timeout, while Python runs natively. The debu"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-15T19:47:16+01:00",
+   "author": "Claude",
+   "subject": "loop: add T-141, debug binary under the 10 s test timeout"
+  },
   {
    "at": "2026-12-15T19:39:39+01:00",
    "author": "opencode",
@@ -53,11 +62,6 @@
    "at": "2026-12-15T17:42:09+01:00",
    "author": "Claude",
    "subject": "loop: add T-137..T-139, follow-ups of the T-121 result"
-  },
-  {
-   "at": "2026-12-15T17:36:20+01:00",
-   "author": "opencode",
-   "subject": "loop: log idle iteration, tree green, no unblocked tasks"
   }
  ],
  "last_report": {
