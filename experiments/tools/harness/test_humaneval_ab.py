@@ -6,11 +6,13 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import pathlib
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import humaneval_ab as h
 
@@ -19,6 +21,60 @@ BODY = " let s sort numbers\n > len filter lam i < - nth s + i 1 nth s i thresho
 
 def block(code, lang):
     return f"```{lang}\n{code}```"
+
+
+class AlephPathTest(unittest.TestCase):
+    def test_relative_aleph_is_resolved_to_an_absolute_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            binary = root / "bin" / "aleph"
+            binary.parent.mkdir()
+            binary.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+            binary.chmod(0o755)
+            expected = str(binary.resolve())
+            previous = os.getcwd()
+            os.chdir(root)
+            try:
+                with mock.patch.dict(os.environ, {"ALEPH": "bin/aleph"}):
+                    resolved = h.resolve_aleph()
+            finally:
+                os.chdir(previous)
+        self.assertEqual(resolved, expected)
+
+    def test_relative_aleph_passes_visible_check_from_a_temp_cwd(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            binary = root / "bin" / "aleph"
+            binary.parent.mkdir()
+            binary.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            binary.chmod(0o755)
+            previous = os.getcwd()
+            saved = (h.ALEPH_BIN, h.evaluate.ALEPH)
+            os.chdir(root)
+            try:
+                h.ALEPH_BIN = "bin/aleph"
+                ok, out = h.visible_check("aleph", "fn main() {}\n", None)
+            finally:
+                os.chdir(previous)
+                h.ALEPH_BIN, h.evaluate.ALEPH = saved
+        self.assertTrue(ok, out)
+
+    def test_run_stops_before_the_first_call_without_an_executable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp, "log.jsonl")
+            calls = []
+            saved = (h.make_backend, h.ALEPH_BIN)
+            h.ALEPH_BIN = str(pathlib.Path(tmp) / "missing-aleph")
+            h.make_backend = lambda spec, wd: calls.append(("backend", spec))
+            try:
+                with self.assertRaises(SystemExit) as caught:
+                    h.cmd_run(argparse.Namespace(out=str(out), llms=None, model="fake:x", lang="aleph",
+                                                 rep=1, rounds=1, only=None, limit=None, overhead=0))
+            finally:
+                h.make_backend, h.ALEPH_BIN = saved
+            self.assertIn("not an executable file", str(caught.exception))
+            self.assertFalse(out.exists())
+            self.assertEqual(calls, [])
 
 
 class SurfaceABTest(unittest.TestCase):

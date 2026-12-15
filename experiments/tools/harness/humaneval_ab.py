@@ -44,11 +44,27 @@ SURFACE_DIR = REPO / "experiments" / "tools" / "surface"
 sys.path.insert(0, str(HE))
 sys.path.insert(0, str(SURFACE_DIR))
 import evaluate  # noqa: E402
+import harness  # noqa: E402
 import surface as surface_tool  # noqa: E402
 
 LLMS = REPO / "llms.txt"
 SURFACE_LLMS = REPO / "experiments" / "devprobe" / "llms-surface.txt"
-ALEPH_BIN = os.environ.get("ALEPH") or str(REPO / "target" / "debug" / "aleph")
+DEFAULT_ALEPH = REPO / "target" / "debug" / "aleph"
+
+
+def resolve_aleph():
+    """Absolute compiler path; ALEPH may be relative to the caller's cwd (T-136)."""
+    return harness.absolute_path(os.environ.get("ALEPH") or str(DEFAULT_ALEPH))
+
+
+def require_aleph(aleph=None):
+    """Absolute executable compiler path, or SystemExit (T-136)."""
+    path = harness.require_executable(aleph or ALEPH_BIN)
+    evaluate.ALEPH = path
+    return path
+
+
+ALEPH_BIN = resolve_aleph()
 evaluate.ALEPH = ALEPH_BIN
 
 CALIBRATE_MESSAGE = "Reply with only the number 4."
@@ -187,7 +203,7 @@ def to_surface_code(code):
     with tempfile.TemporaryDirectory() as tmp:
         path = pathlib.Path(tmp, "code.aph")
         path.write_text(code, encoding="utf-8")
-        tree = surface_tool.load_ast(str(path), ALEPH_BIN)
+        tree = surface_tool.load_ast(str(path), require_aleph())
     return surface_tool.to_surface(code, tree)
 
 
@@ -218,7 +234,7 @@ def visible_check(lang, code, prob):
     with tempfile.TemporaryDirectory() as tmp:
         if lang == "aleph":
             pathlib.Path(tmp, "solution.aph").write_text(code, encoding="utf-8")
-            rc, out = run_cmd([ALEPH_BIN, "check", "solution.aph", "--json"], tmp)
+            rc, out = run_cmd([require_aleph(), "check", "solution.aph", "--json"], tmp)
         else:
             pathlib.Path(tmp, "solution.py").write_text(code, encoding="utf-8")
             pathlib.Path(tmp, "prompt.txt").write_text(prob["python"]["prompt"], encoding="utf-8")
@@ -246,6 +262,7 @@ def hidden_score(lang, code, prob):
     """pass, wrong or no-compile on the hidden tests."""
     if lang == "aleph":
         source = with_hidden_aleph(code, prob["aleph"])
+        evaluate.ALEPH = require_aleph()
         return "no-compile" if source is None else evaluate.run(source)[0]
     py = prob["python"]
     with tempfile.TemporaryDirectory() as tmp:
@@ -470,6 +487,8 @@ def cmd_run(a):
 
 
 def _run_arm(a, out):
+    if a.lang in ("aleph", "surface"):
+        require_aleph()
     if a.llms:
         llms_path = pathlib.Path(a.llms)
     else:

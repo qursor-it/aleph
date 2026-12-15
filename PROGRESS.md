@@ -1623,3 +1623,12 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - No published run used the openai path (all went through opencode, whose logs already exclude reasoning from output), so no measurement changed and no inbox report or blog.
 - decisions: no ADR, no spec/compiler change.
 - next: T-136 (same relative-`ALEPH` bug in `humaneval_ab.py`); T-122 stays BLOCKED on the owner's model decision.
+
+## 2026-12-15T16:12 T-136 done
+- Full check at session start: `cargo fmt --all -- --check` clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test --all` exit 0 (420 passed, 0 failed, 13 targets; log `.agent-tmp/t136-test-start.log`), all with `timeout` and `PATH=$HOME/.cargo/bin:$PATH`.
+- `experiments/tools/harness/humaneval_ab.py`: imports `harness` and resolves `ALEPH` to an absolute path at import (`resolve_aleph`, same default as before); new `require_aleph()` normalises and checks the executable via `harness.require_executable`, raising the clear `ALEPH=... is not an executable file` SystemExit; `_run_arm` calls it for `aleph`/`surface` before any model call, and `visible_check`, `hidden_score` (updates `evaluate.ALEPH`) and `to_surface_code` use it so relative `ALEPH` works from temp working directories. README humaneval section updated.
+- Tests first: 3 new offline tests in `test_humaneval_ab.py` (`AlephPathTest`: relative `ALEPH` resolves absolute; relative `ALEPH` passes `visible_check` from a temp cwd; missing binary stops before the first model call with no log). All 3 failed before the fix, pass after.
+- Python tests: humaneval 30 (was 27), harness 17 pass. Rust unchanged since the green start check; fmt/clippy re-run clean.
+- No known published run used a relative `ALEPH` (default absolute), so no measurement changed and no inbox report or blog.
+- decisions: no ADR, no spec/compiler change.
+- next: no unchecked non-blocked tasks left (T-120 and T-122 stay BLOCKED on the owner's model decision).
