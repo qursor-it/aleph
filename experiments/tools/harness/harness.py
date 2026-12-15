@@ -381,14 +381,16 @@ class OpenAIBackend:
         usage = data.get("usage") or {}
         prompt_details = usage.get("prompt_tokens_details") or {}
         completion_details = usage.get("completion_tokens_details") or {}
+        completion_tokens = int(usage.get("completion_tokens") or 0)
+        reasoning_tokens = int(completion_details.get("reasoning_tokens") or 0)
         return {
             "text": message.get("content") or "",
             "usage": {
                 "input": usage.get("prompt_tokens") or 0,
                 "cached_input": prompt_details.get("cached_tokens")
                 or usage.get("prompt_cache_hit_tokens") or 0,
-                "output": usage.get("completion_tokens") or 0,
-                "reasoning": completion_details.get("reasoning_tokens") or 0,
+                "output": max(0, completion_tokens - reasoning_tokens),
+                "reasoning": reasoning_tokens,
             },
         }
 

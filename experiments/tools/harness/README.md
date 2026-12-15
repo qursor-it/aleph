@@ -5,7 +5,7 @@ generate a program, check it, run the task's hidden tests, feed back the result,
 retry up to `--rounds`. Python 3 standard library only and offline by default.
 
 The harness never calls a real model in its tests. The only network backend is
-`openai:`, which is implemented but not executed by the test suite.
+`openai:`; its response parsing is tested offline with a fixture response.
 
 ## Usage
 
@@ -50,7 +50,9 @@ Options:
   "reasoning": N}}`. Used by the offline tests.
 - `openai:<model>`: OpenAI-compatible `POST /chat/completions` via `urllib`.
   Base URL from `OPENAI_BASE_URL`, key from `OPENAI_API_KEY`; the key is never
-  logged or written to the log.
+  logged or written to the log. `completion_tokens` includes reasoning, so
+  `output` is `completion_tokens - completion_tokens_details.reasoning_tokens`
+  (never below 0) and `reasoning` is the detail count.
 
 ### Prices
 

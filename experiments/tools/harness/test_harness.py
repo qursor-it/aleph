@@ -401,6 +401,67 @@ class HarnessTest(unittest.TestCase):
         self.assertIn("not an executable file", str(caught.exception))
         self.assertFalse(self.log.exists())
 
+    def test_openai_usage_does_not_count_reasoning_as_output(self):
+        payload = {
+            "choices": [{"message": {"content": "ok"}}],
+            "usage": {
+                "prompt_tokens": 20,
+                "completion_tokens": 100,
+                "completion_tokens_details": {"reasoning_tokens": 60},
+            },
+        }
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps(payload).encode("utf-8")
+
+        backend = harness.OpenAIBackend("test-model")
+        env = {"OPENAI_BASE_URL": "http://example.invalid/v1",
+               "OPENAI_API_KEY": "test-key"}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(harness.urllib.request, "urlopen",
+                                  return_value=Response()):
+            answer = backend.complete([{"role": "user", "content": "hi"}])
+        self.assertEqual(answer["usage"]["output"], 40)
+        self.assertEqual(answer["usage"]["reasoning"], 60)
+        self.assertEqual(answer["usage"]["input"], 20)
+
+    def test_openai_usage_floors_output_when_reasoning_exceeds_completion(self):
+        payload = {
+            "choices": [{"message": {"content": "ok"}}],
+            "usage": {
+                "prompt_tokens": 20,
+                "completion_tokens": 30,
+                "completion_tokens_details": {"reasoning_tokens": 40},
+            },
+        }
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps(payload).encode("utf-8")
+
+        backend = harness.OpenAIBackend("test-model")
+        env = {"OPENAI_BASE_URL": "http://example.invalid/v1",
+               "OPENAI_API_KEY": "test-key"}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(harness.urllib.request, "urlopen",
+                                  return_value=Response()):
+            answer = backend.complete([{"role": "user", "content": "hi"}])
+        self.assertEqual(answer["usage"]["output"], 0)
+        self.assertEqual(answer["usage"]["reasoning"], 40)
+
 
 if __name__ == "__main__":
     unittest.main()

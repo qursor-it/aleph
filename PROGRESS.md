@@ -1614,3 +1614,12 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - New task T-136: the same relative-`ALEPH` bug in `humaneval_ab.py` (used from a temp cwd at the visible check and `surface.load_ast`); not hit by published runs (default absolute path).
 - decisions: no ADR, no spec/compiler change. No inbox report (no new measurement, no decision) and no blog (routine robustness fix), as for T-126/T-127/T-132.
 - next: T-135 (OpenAI-compatible usage double-count) or T-136; T-122 stays BLOCKED on the owner's model decision.
+
+## 2026-12-15T15:59 T-135 done
+- Full check at session start: `cargo fmt --all -- --check` clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test --all` exit 0 (420 passed, 0 failed, 13 targets; log `.agent-tmp/t135-test-start.log`), all with `timeout` and `PATH=$HOME/.cargo/bin:$PATH`.
+- `experiments/tools/harness/harness.py` `OpenAIBackend.complete`: `completion_tokens` already includes `completion_tokens_details.reasoning_tokens`, so `output` is now `max(0, completion_tokens - reasoning_tokens)` and `reasoning` is the detail count; output + reasoning no longer counts reasoning twice in tokens and cost. README backend notes updated.
+- Tests first: 2 new offline tests in `test_harness.py` with a fixture chat-completions response behind a mocked `urllib.request.urlopen` (completion 100, reasoning 60 → output 40, reasoning 60; completion 30, reasoning 40 → output floored at 0); both failed before the fix, pass after.
+- Python tests: harness 17, suite 15 (1 skipped), humaneval 27 pass. Rust: fmt/clippy clean, `cargo test --all` 420 passed (log `.agent-tmp/t135-test.log`).
+- No published run used the openai path (all went through opencode, whose logs already exclude reasoning from output), so no measurement changed and no inbox report or blog.
+- decisions: no ADR, no spec/compiler change.
+- next: T-136 (same relative-`ALEPH` bug in `humaneval_ab.py`); T-122 stays BLOCKED on the owner's model decision.
