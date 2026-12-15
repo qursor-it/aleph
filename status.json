@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T16:10:17+00:00",
+ "at": "2026-12-15T16:15:20+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-15T16:59:25+01:00",
-   "commit": "bench: stop double-counting reasoning in openai usage"
+   "at": "2026-12-15T17:13:45+01:00",
+   "commit": "bench: resolve ALEPH to an executable in humaneval_ab"
   },
   "current_task": "T-120"
  },
@@ -18,13 +18,14 @@
   {
    "id": "T-122",
    "text": "BLOCKED: owner decision pending (7 Dec 2026: every agent on DeepSeek v4.1 flash; whether other models may still be experiment subjects was a"
-  },
-  {
-   "id": "T-136",
-   "text": "Harness: the same relative-`ALEPH` bug as T-133 in `experiments/tools/harness/humaneval_ab.py`: `ALEPH_BIN = os.environ.get(\"ALEPH\") or ...`"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-15T17:13:04+01:00",
+   "author": "opencode",
+   "subject": "bench: resolve ALEPH to an executable in humaneval_ab"
+  },
   {
    "at": "2026-12-15T16:59:21+01:00",
    "author": "opencode",
@@ -49,11 +50,6 @@
    "at": "2026-12-15T13:50:15+01:00",
    "author": "Claude",
    "subject": "loop: mark T-134 done"
-  },
-  {
-   "at": "2026-12-15T13:50:05+01:00",
-   "author": "opencode",
-   "subject": "Merge branch 'agent/t134-run-ids' into agent/loop-parens"
   }
  ],
  "last_report": {
@@ -65,11 +61,11 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous task loop iteration",
+   "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T16:10:09+00:00",
-   "thinking": "Let me see README for humaneval_ab.py around line 185-250 (we got wrong range? sed printed suite README). Find the section in harness README.",
-   "last_tool": "bash: grep -n \"humaneval_ab\\|ALEPH\\|ALEPH_BIN\" experiments/tools/harness/README.md; sed -n '187,250p' experiments/tools/harness/README.md; echo ====; sed -n '38,90p' experiments/benchmarks/humaneval/evaluate.py; echo ====; sed",
+   "updated": "2026-12-15T16:14:50+00:00",
+   "thinking": "Tree is clean. No unchecked non-blocked tasks. Let me run cargo test --all to complete the full check. Also, maybe the inbox has a fresh message from the orchestrator? The prompt says read TASKS/PROGRESS. Let me check recent inbox files just in case there's a new decision unblocking something. Also the newest files in repo by mtime.",
+   "last_tool": "bash: cd <percorso> && ls -lt inbox | head -10; echo ---; git log --all --oneline -5 --since=\"2026-12-15 16:00\"",
    "files_changed": 0
   }
  ]
