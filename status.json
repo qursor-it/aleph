@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T03:38:58+00:00",
+ "at": "2026-12-15T03:44:04+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-15T01:21:58+01:00",
-   "commit": "bench: advance the hard-suite aleph arm to 118/150"
+   "at": "2026-12-15T04:39:40+01:00",
+   "commit": "bench: advance the hard-suite aleph arm to 129/150"
   },
   "current_task": "T-120"
  },
@@ -38,6 +38,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-15T04:39:37+01:00",
+   "author": "opencode",
+   "subject": "bench: advance the hard-suite aleph arm to 129/150"
+  },
+  {
    "at": "2026-12-15T01:21:56+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 118/150"
@@ -61,15 +66,10 @@
    "at": "2026-12-14T11:44:29+01:00",
    "author": "opencode",
    "subject": "bench: advance the hard-suite aleph arm to 81/150"
-  },
-  {
-   "at": "2026-12-14T08:16:35+01:00",
-   "author": "opencode",
-   "subject": "bench: advance the hard-suite aleph arm to 73/150"
   }
  ],
  "last_report": {
-  "file": "2026-12-15T00-21-T-121.md",
+  "file": "2026-12-15T03-38-T-121.md",
   "title": "T-121 C3 harder suite, DeepSeek, aleph arm — partial"
  },
  "workers": [
@@ -77,12 +77,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous Aleph compiler task run",
+   "title": "Aleph compiler task iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T03:38:53+00:00",
-   "thinking": "No anomalies. Now edit files. TASKS.md add NOTE under T-121 (probably like previous notes, append to the existing list under line 195). Let me inspect lines around 195 and 200-210 to place note.",
-   "last_tool": "bash: sed -n '195,208p' TASKS.md",
-   "files_changed": 1
+   "updated": "2026-12-15T03:40:37+00:00",
+   "thinking": "mtime says Dec 15 04:09? But date is 03:40. Maybe timezone? ls uses local timezone which might be different (e.g., UTC+1?). Anyway.\n\nAdd <percorso> to PATH. Run full check.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all > <percorso> 2>&1; rc=$?; echo \"rc=$rc\"; grep -E \"test result:\" <percorso> | tail -20",
+   "files_changed": 0
   }
  ]
 }
