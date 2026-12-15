@@ -1,10 +1,10 @@
 {
- "at": "2026-12-15T16:38:57+00:00",
+ "at": "2026-12-15T16:44:04+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-15T17:36:23+01:00",
+   "at": "2026-12-15T17:43:40+01:00",
    "commit": "loop: log idle iteration, tree green, no unblocked tasks"
   },
   "current_task": "T-120"
@@ -18,9 +18,31 @@
   {
    "id": "T-122",
    "text": "BLOCKED: owner decision pending (7 Dec 2026: every agent on DeepSeek v4.1 flash; whether other models may still be experiment subjects was a"
+  },
+  {
+   "id": "T-137",
+   "text": "Harness: `extract_code_block` takes the whole answer when the fence is not closed (e.g. a truncated answer), so the program starts with a ``"
+  },
+  {
+   "id": "T-138",
+   "text": "Tool `experiments/tools/diagcensus/diagcensus.py LOG...` (stdlib only): for every `round` record with `check_ok` false, rerun `aleph check` "
+  },
+  {
+   "id": "T-139",
+   "text": "Solvability census for the 15 EXP-005-hard tasks never solved in Aleph (0/3 final, all 3/3 in Python; list in `inbox/2026-12-15T15-30-T-121."
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-15T17:43:36+01:00",
+   "author": "opencode",
+   "subject": "loop: log idle iteration, tree green, no unblocked tasks"
+  },
+  {
+   "at": "2026-12-15T17:42:09+01:00",
+   "author": "Claude",
+   "subject": "loop: add T-137..T-139, follow-ups of the T-121 result"
+  },
   {
    "at": "2026-12-15T17:36:20+01:00",
    "author": "opencode",
@@ -40,16 +62,6 @@
    "at": "2026-12-15T17:13:04+01:00",
    "author": "opencode",
    "subject": "bench: resolve ALEPH to an executable in humaneval_ab"
-  },
-  {
-   "at": "2026-12-15T16:59:21+01:00",
-   "author": "opencode",
-   "subject": "bench: stop double-counting reasoning in openai usage"
-  },
-  {
-   "at": "2026-12-15T16:47:27+01:00",
-   "author": "opencode",
-   "subject": "bench: resolve ALEPH to an absolute executable"
   }
  ],
  "last_report": {
@@ -63,9 +75,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T16:37:19+00:00",
-   "thinking": "Wait, clippy exit code may not be captured through pipe with tail. But \"Finished\" and no warnings means okay. Now cargo test with timeout 1800.",
-   "last_tool": "bash: ls target/debug/aleph && sha256sum target/debug/aleph; ls experiments/tools/harness/",
+   "updated": "2026-12-15T16:43:40+00:00",
+   "thinking": "Task: none (only T-120 and T-122 remain, both BLOCKED on the owner's model decision)\nResult: idle iteration — full check green (fmt, clippy, cargo test exit 0; Python harness 47, suite 15 pass), logged and committed\nNext: wait for the owner's model decision on T-120/T-122 or new orchestrator tasks.",
+   "last_tool": "bash: git add PROGRESS.md && git commit -m \"loop: log idle iteration, tree green, no unblocked tasks\n\nIntent: record that the session start check is green and no task is available\nTask: none (T-120, T-122 blocked on owner mode",
    "files_changed": 0
   }
  ]
