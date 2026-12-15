@@ -101,7 +101,8 @@ condition also embeds up to five solved task folders from `--examples`
 run.
 
 The model must answer with one fenced code block; the harness extracts the
-**last** fenced block (falling back to the whole answer if there is none).
+**last** fenced block (falling back to the whole answer with an opening fence
+line and a trailing unmatched fence removed if there is none, T-137).
 
 ## Round loop and feedback
 

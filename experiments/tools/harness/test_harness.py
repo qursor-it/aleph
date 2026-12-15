@@ -401,6 +401,26 @@ class HarnessTest(unittest.TestCase):
         self.assertIn("not an executable file", str(caught.exception))
         self.assertFalse(self.log.exists())
 
+    def test_extract_code_block_unclosed_drops_opening_fence_line(self):
+        text = "```aleph\nfn main -> i64\n 1"
+        self.assertEqual(harness.extract_code_block(text), "fn main -> i64\n 1")
+
+    def test_extract_code_block_unclosed_bare_fence(self):
+        text = "```\nfn main -> i64\n 1\n"
+        self.assertEqual(harness.extract_code_block(text), "fn main -> i64\n 1")
+
+    def test_extract_code_block_closed_still_returns_last_block(self):
+        text = "```aleph\nold\n```\nprose\n```aleph\nnew\n```\n"
+        self.assertEqual(harness.extract_code_block(text), "new")
+
+    def test_extract_code_block_without_fence_returns_whole_answer(self):
+        text = "  fn main -> i64\n 1\n"
+        self.assertEqual(harness.extract_code_block(text), "fn main -> i64\n 1")
+
+    def test_strip_unclosed_fence_drops_trailing_unmatched_fence(self):
+        text = "```aleph\nfn main -> i64\n 1\n```"
+        self.assertEqual(harness.strip_unclosed_fence(text), "fn main -> i64\n 1")
+
     def test_openai_usage_does_not_count_reasoning_as_output(self):
         payload = {
             "choices": [{"message": {"content": "ok"}}],

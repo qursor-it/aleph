@@ -90,10 +90,23 @@ def truncate(text, limit):
     return text if len(text) <= limit else text[:limit]
 
 
+def strip_unclosed_fence(text):
+    """Drop an opening fence line and a trailing unmatched fence (T-137)."""
+    text = (text or "").strip()
+    lines = text.split("\n")
+    if lines and lines[0].startswith("```"):
+        lines = lines[1:]
+    while lines and re.fullmatch(r"```+", lines[-1].strip()):
+        lines.pop()
+    return "\n".join(lines).strip("\n")
+
+
 def extract_code_block(text):
     """The last fenced block in the answer, or the whole answer if none."""
     blocks = re.findall(r"```[^\n]*\n(.*?)```", text or "", re.S)
-    return blocks[-1].strip("\n") if blocks else (text or "").strip()
+    if blocks:
+        return blocks[-1].strip("\n")
+    return strip_unclosed_fence(text)
 
 
 def absolute_path(value):

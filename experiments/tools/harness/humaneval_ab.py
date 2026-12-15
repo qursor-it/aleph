@@ -191,7 +191,9 @@ def code_block(text, lang):
     for tag, body in blocks:
         if tag.lower() == lang:
             return body
-    return blocks[0][1] if blocks else text
+    if blocks:
+        return blocks[0][1]
+    return harness.strip_unclosed_fence(text)
 
 
 def answer_tag(lang):

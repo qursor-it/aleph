@@ -77,6 +77,24 @@ class AlephPathTest(unittest.TestCase):
             self.assertEqual(calls, [])
 
 
+class CodeBlockTest(unittest.TestCase):
+    def test_unclosed_aleph_fence_drops_opening_line(self):
+        text = "```aleph\nfn main() {}\n"
+        self.assertEqual(h.code_block(text, "aleph"), "fn main() {}")
+
+    def test_closed_bare_fence_returns_body(self):
+        text = "```\nfn main() {}\n```"
+        self.assertEqual(h.code_block(text, "aleph"), "fn main() {}\n")
+
+    def test_closed_block_prefers_matching_language(self):
+        text = "```python\npass\n```\n```aleph\nfn main() {}\n```"
+        self.assertEqual(h.code_block(text, "aleph"), "fn main() {}\n")
+
+    def test_no_fence_returns_whole_answer(self):
+        text = "fn main() {}\n"
+        self.assertEqual(h.code_block(text, "aleph"), "fn main() {}")
+
+
 class SurfaceABTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
