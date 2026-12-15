@@ -1,0 +1,80 @@
+use fs.read "."
+type hdrec level:i64 text:str slug:str
+type scanstate fence:bool used:dict str bool hs:list hdrec
+type slugres slug:str used:dict str bool
+fn freshslug base:str d:dict str bool -> slugres
+ ex freshslug "a" dict str bool = slugres "a" put dict str bool "a" true
+ if has get d base nextfree base 1 d
+ slugres base put d base true
+fn hashcount cs:list str i:i64 -> i64
+ ex hashcount split "###x" "" 0 = 3
+ ex hashcount split "x" "" 0 = 0
+ if >= i len cs i if == nth cs i "#" hashcount cs + i 1 i
+fn headingtext line:str -> opt str
+ ex headingtext "# a" = some "a"
+ ex headingtext "#" = none str
+ let cs split line ""
+ let h hashcount cs 0
+ if < h 1 none str
+ if > h 6 none str
+ if >= h len cs none str
+ if != nth cs h " " none str
+ let rest trim join slice cs + h 1 len cs ""
+ if == count rest 0 none str
+ some rest
+fn isfence s:str -> bool
+ ex isfence "```" = true
+ ex isfence "x" = false
+ starts s "```"
+fn keepchar c:str -> bool
+ ex keepchar "a" = true
+ ex keepchar "!" = false
+ let n else ord c 0
+ if and >= n 97 <= n 122 true
+ if and >= n 48 <= n 57 true
+ if == c "-" true
+ if == c "_" true
+ == c " "
+fn mapchar c:str -> str
+ ex mapchar " " = "-"
+ ex mapchar "a" = "a"
+ if == c " " "-" c
+fn minlevel hs:list hdrec -> i64
+ ex minlevel [hdrec 3 "a" "a" hdrec 1 "b" "b"] = 1
+ fold lam m h min m .level h 7 hs
+fn nextfree base:str k:i64 d:dict str bool -> slugres
+ ex nextfree "a" 1 put dict str bool "a-1" true = slugres "a-2" put put dict str bool "a-1" true "a-2" true
+ let cand cat base cat "-" show k
+ if has get d cand nextfree base + k 1 d
+ slugres cand put d cand true
+fn processline st:scanstate line:str -> scanstate
+ ex processline scanstate false dict str bool empty hdrec "```" = scanstate true dict str bool empty hdrec
+ if isfence line scanstate not .fence st .used st .hs st
+ let hd headingtext line
+ if or .fence st not has hd st
+ let txt else hd ""
+ let lev hashcount split line "" 0
+ let sr freshslug slugbase txt .used st
+ scanstate .fence st .used sr push .hs st hdrec lev txt .slug sr
+fn renderall hs:list hdrec -> str
+ ex renderall [hdrec 1 "A" "a"] = "- [A](#a)"
+ let low minlevel hs
+ join map lam hd renderline hd low hs "\n"
+fn renderline hd:hdrec low:i64 -> str
+ ex renderline hdrec 2 "Hi" "hi" 1 = "  - [Hi](#hi)"
+ cat repeat " " * 2 - .level hd low cat "- [" cat .text hd cat "](#" cat .slug hd ")"
+fn runlines txt:str -> str
+ ex runlines "# A\n## B\n" = "- [A](#a)\n  - [B](#b)"
+ let st fold lam st line processline st line scanstate false dict str bool empty hdrec split txt "\n"
+ if == len .hs st 0 "" renderall .hs st
+fn slugbase txt:str -> str
+ ex slugbase "A b!" = "a-b"
+ ex slugbase "!!!" = "section"
+ let cs map @mapchar filter @keepchar split lower txt ""
+ if == len cs 0 "section" join cs ""
+fn main -> res unit str
+ let txt try read "doc.md"
+ let out runlines txt
+ if == count out 0 ok nil
+ do print out
+ ok nil

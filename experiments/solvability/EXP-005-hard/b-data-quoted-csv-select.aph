@@ -1,0 +1,76 @@
+use fs.read "."
+use fs.write "."
+type cst rows:list list str row:list str fld:str inq:bool
+type outstate lines:list str kept:i64 skipped:i64
+fn addrec st:outstate rec:list str ncols:i64 idxs:list i64 -> outstate
+ ex addrec outstate empty str 0 0 ["a" "b"] 2 [1] = outstate ["b"] 1 0
+ ex addrec outstate empty str 0 0 ["a"] 2 [1] = outstate empty str 0 1
+ if != len rec ncols outstate .lines st .kept st + .skipped st 1
+ let parts map lam ix escape nth rec ix idxs
+ outstate push .lines st join parts "\t" + .kept st 1 .skipped st
+fn charat cs:list str i:i64 -> str
+ ex charat split "ab" "" 0 = "a"
+ ex charat split "ab" "" 5 = ""
+ else at cs i ""
+fn colindex names:list str nm:str -> i64
+ ex colindex ["a" "b"] "b" = 1
+ ex colindex ["a"] "z" = -1
+ let o index names nm
+ match o some i i none -1
+fn csvend st:cst -> list list str
+ ex csvend cst empty list str empty str "" false = []
+ if and == len .row st 0 == count .fld st 0 .rows st
+ push .rows st push .row st .fld st
+fn csvloop cs:list str i:i64 st:cst -> cst
+ ex csvloop split "a,b" "" 0 cst empty list str empty str "" false = cst empty list str ["a"] "b" false
+ if >= i len cs st
+ let c charat cs i
+ if .inq st csvquote cs i st c
+ if == c "\"" csvloop cs + i 1 cst .rows st .row st .fld st true
+ if == c "," csvloop cs + i 1 cst .rows st push .row st .fld st "" false
+ if == c "\n" csvloop cs + i 1 cst push .rows st push .row st .fld st empty str "" false
+ csvloop cs + i 1 cst .rows st .row st cat .fld st c false
+fn csvparse txt:str -> list list str
+ ex csvparse "" = []
+ ex csvparse "a,b\n1,2\n" = [["a" "b"] ["1" "2"]]
+ ex csvparse "a,\"x\ny\"\n" = [["a" "x\ny"]]
+ let cs split txt ""
+ csvend csvloop cs 0 cst empty list str empty str "" false
+fn csvquote cs:list str i:i64 st:cst c:str -> cst
+ ex csvquote split "\"" "" 0 cst empty list str empty str "\"" true "\"" = cst empty list str empty str "\"" false
+ if == c "\"" if == charat cs + i 1 "\"" csvloop cs + i 2 cst .rows st .row st cat .fld st "\"" true csvloop cs + i 1 cst .rows st .row st .fld st false
+ csvloop cs + i 1 cst .rows st .row st cat .fld st c true
+fn escape s:str -> str
+ ex escape "a\tb" = "a\\tb"
+ ex escape "a\\b" = "a\\\\b"
+ join map @escchar split s "" ""
+fn escchar c:str -> str
+ ex escchar "\\" = "\\\\"
+ ex escchar "\t" = "\\t"
+ ex escchar "\n" = "\\n"
+ ex escchar "a" = "a"
+ if == c "\\" "\\\\"
+ if == c "\t" "\\t"
+ if == c "\n" "\\n"
+ c
+fn hasneg xs:list i64 -> bool
+ ex hasneg [1 2] = false
+ ex hasneg [1 -1] = true
+ fold lam acc i or acc < i 0 false xs
+fn processdata data:list list str ncols:i64 idxs:list i64 -> outstate
+ ex processdata [["1" "2"]] 2 [0] = outstate ["1"] 1 0
+ fold lam acc rec addrec acc rec ncols idxs outstate empty str 0 0 data
+fn main -> res unit str
+ let q else at args 0 ""
+ let wanted split q ","
+ let txt try read "input.csv"
+ let records csvparse txt
+ if == len records 0 err "no header"
+ let header nth records 0
+ let idxs map lam nm colindex header nm wanted
+ if hasneg idxs err "unknown column"
+ let st processdata slice records 1 len records len header idxs
+ let outtext if == len .lines st 0 "" cat join .lines st "\n" "\n"
+ let saved try write "out.tsv" outtext
+ do print cat "kept=" cat show .kept st cat " skipped=" show .skipped st
+ ok nil

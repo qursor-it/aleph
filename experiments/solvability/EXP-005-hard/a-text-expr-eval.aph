@@ -1,0 +1,149 @@
+use fs.read "."
+type ast | anum n:i64 | aneg e:ast | abin op:str col:i64 l:ast r:ast
+type errinfo col:i64 msg:str
+type pnode e:ast pos:i64
+type tk kind:str val:i64 col:i64
+fn allowed c:str -> bool
+ ex allowed "1" = true
+ ex allowed "x" = false
+ let n else ord c 0
+ if and >= n 48 <= n 57 true
+ if == c " " true
+ if == c "+" true
+ if == c "-" true
+ if == c "*" true
+ if == c "/" true
+ if == c "%" true
+ if == c "(" true
+ == c ")"
+fn badcol cs:list str i:i64 -> i64
+ ex badcol split "1$x" "" 0 = 2
+ if >= i len cs 0
+ if not allowed nth cs i + i 1
+ badcol cs + i 1
+fn compute line:str -> str
+ ex compute "1+2" = "3"
+ ex compute "1 +" = "error at 4: unexpected end"
+ ex compute "3 $ 4" = "error at 3: unexpected character"
+ let cs split line ""
+ let bad badcol cs 0
+ if > bad 0 cat "error at " cat show bad ": unexpected character"
+ let ts tokenize cs 0 empty tk
+ resulttext parseall ts
+fn digitend cs:list str i:i64 -> i64
+ ex digitend split "12a" "" 0 = 2
+ if >= i len cs i
+ if isdigit nth cs i digitend cs + i 1 i
+fn errmessage e:errinfo -> str
+ ex errmessage errinfo 3 "unexpected token" = "error at 3: unexpected token"
+ cat "error at " cat show .col e cat ": " .msg e
+fn evalbin op:str c:i64 l:ast r:ast -> res i64 errinfo
+ ex evalbin "+" 2 anum 1 anum 2 = ok 3
+ ex evalbin "/" 2 anum 1 anum 0 = err errinfo 2 "division by zero"
+ let a try evalnode l
+ let b try evalnode r
+ if and or == op "/" == op "%" == b 0 err errinfo c "division by zero"
+ if == op "+" ok + a b
+ if == op "-" ok - a b
+ if == op "*" ok * a b
+ if == op "/" ok / a b
+ ok % a b
+fn evalline line:str -> opt str
+ ex evalline "  " = none str
+ ex evalline "1+1" = some "2"
+ if isblank line none str
+ some compute line
+fn evalneg e:ast -> res i64 errinfo
+ ex evalneg anum 3 = ok -3
+ let v try evalnode e
+ ok neg v
+fn evalnode nd:ast -> res i64 errinfo
+ ex evalnode anum 5 = ok 5
+ match nd anum n ok n aneg e evalneg e abin op c l r evalbin op c l r
+fn evaltext x:ast -> str
+ ex evaltext anum 4 = "4"
+ match evalnode x ok v show v err e errmessage e
+fn exprloop ts:list tk pos:i64 node:ast -> res pnode errinfo
+ ex exprloop [tk "end" 0 1] 0 anum 1 = ok pnode anum 1 0
+ let t nth ts pos
+ if or == .kind t "+" == .kind t "-" exprstep ts pos node t
+ ok pnode node pos
+fn exprstep ts:list tk pos:i64 node:ast t:tk -> res pnode errinfo
+ ex exprstep [tk "+" 0 1 tk "num" 3 2 tk "end" 0 3] 0 anum 2 tk "+" 0 1 = ok pnode abin "+" 1 anum 2 anum 3 2
+ let rhs try parseterm ts + pos 1
+ exprloop ts .pos rhs abin .kind t .col t node .e rhs
+fn isblank line:str -> bool
+ ex isblank "   " = true
+ ex isblank "x" = false
+ == line repeat " " count line
+fn isdigit c:str -> bool
+ ex isdigit "5" = true
+ ex isdigit "a" = false
+ let n else ord c 0
+ and >= n 48 <= n 57
+fn parenparse ts:list tk pos:i64 -> res pnode errinfo
+ ex parenparse [tk "(" 0 1 tk "num" 1 2 tk ")" 0 3 tk "end" 0 4] 0 = ok pnode anum 1 3
+ let inner try parseexpr ts + pos 1
+ let t2 nth ts .pos inner
+ if != .kind t2 ")" err tokerr t2
+ ok pnode .e inner + .pos inner 1
+fn parseall ts:list tk -> res ast errinfo
+ ex parseall [tk "num" 1 1 tk "end" 0 2] = ok anum 1
+ let pn try parseexpr ts 0
+ let t nth ts .pos pn
+ if != .kind t "end" err tokerr t
+ ok .e pn
+fn parseexpr ts:list tk pos:i64 -> res pnode errinfo
+ ex parseexpr [tk "num" 1 1 tk "+" 0 2 tk "num" 2 3 tk "end" 0 4] 0 = ok pnode abin "+" 2 anum 1 anum 2 3
+ let first try parseterm ts pos
+ exprloop ts .pos first .e first
+fn parseprimary ts:list tk pos:i64 -> res pnode errinfo
+ ex parseprimary [tk "num" 5 1 tk "end" 0 2] 0 = ok pnode anum 5 1
+ let t nth ts pos
+ if == .kind t "num" ok pnode anum .val t + pos 1
+ if == .kind t "(" parenparse ts pos
+ err tokerr t
+fn parseterm ts:list tk pos:i64 -> res pnode errinfo
+ ex parseterm [tk "num" 2 1 tk "*" 0 2 tk "num" 3 3 tk "end" 0 4] 0 = ok pnode abin "*" 2 anum 2 anum 3 3
+ let first try parseunary ts pos
+ termloop ts .pos first .e first
+fn parseunary ts:list tk pos:i64 -> res pnode errinfo
+ ex parseunary [tk "-" 0 1 tk "num" 2 2 tk "end" 0 3] 0 = ok pnode aneg anum 2 2
+ let t nth ts pos
+ if != .kind t "-" parseprimary ts pos
+ let inner try parseunary ts + pos 1
+ ok pnode aneg .e inner .pos inner
+fn resulttext r:res ast errinfo -> str
+ ex resulttext ok anum 5 = "5"
+ ex resulttext err errinfo 2 "unexpected token" = "error at 2: unexpected token"
+ match r ok x evaltext x err e errmessage e
+fn termloop ts:list tk pos:i64 node:ast -> res pnode errinfo
+ ex termloop [tk "end" 0 1] 0 anum 1 = ok pnode anum 1 0
+ let t nth ts pos
+ if or == .kind t "*" or == .kind t "/" == .kind t "%" termstep ts pos node t
+ ok pnode node pos
+fn termstep ts:list tk pos:i64 node:ast t:tk -> res pnode errinfo
+ ex termstep [tk "*" 0 1 tk "num" 3 2 tk "end" 0 3] 0 anum 2 tk "*" 0 1 = ok pnode abin "*" 1 anum 2 anum 3 2
+ let rhs try parseunary ts + pos 1
+ termloop ts .pos rhs abin .kind t .col t node .e rhs
+fn tokenize cs:list str i:i64 acc:list tk -> list tk
+ ex tokenize split "1+2" "" 0 empty tk = [tk "num" 1 1 tk "+" 0 2 tk "num" 2 3 tk "end" 0 4]
+ if >= i len cs push acc tk "end" 0 + len cs 1
+ let c nth cs i
+ if == c " " tokenize cs + i 1 acc
+ let j digitend cs i
+ let kind if isdigit c "num" c
+ let txt join slice cs i j ""
+ let v else int txt 0
+ let nxt if isdigit c j + i 1
+ tokenize cs nxt push acc tk kind v + i 1
+fn tokerr t:tk -> errinfo
+ ex tokerr tk "end" 0 4 = errinfo 4 "unexpected end"
+ errinfo .col t if == .kind t "end" "unexpected end" "unexpected token"
+fn main -> res unit str
+ let txt try read "exprs.txt"
+ let outs filter lam q has q map @evalline split txt "\n"
+ let lines map lam w else w "" outs
+ if == len lines 0 ok nil
+ do print join lines "\n"
+ ok nil

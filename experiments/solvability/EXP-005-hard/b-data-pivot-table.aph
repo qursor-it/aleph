@@ -1,0 +1,110 @@
+use fs.read "."
+use fs.write "."
+type built text:str skipped:i64
+type pdata cells:dict str dict str i64 skipped:i64
+fn addkeys acc:dict str bool rk:str cells:dict str dict str i64 -> dict str bool
+ ex addkeys dict str bool "r" dict str dict str i64 = dict str bool
+ fold lam a ck put a ck true acc keys else get cells rk dict str i64
+fn allint ks:list str -> bool
+ ex allint ["1" "-2"] = true
+ ex allint ["1" "a"] = false
+ fold lam acc k and acc has parseint k true ks
+fn cellhas cells:dict str dict str i64 rk:str ck:str -> bool
+ ex cellhas dict str dict str i64 "r" "c" = false
+ let inner else get cells rk dict str i64
+ has get inner ck
+fn cellint cells:dict str dict str i64 rk:str ck:str -> i64
+ ex cellint dict str dict str i64 "r" "c" = 0
+ let inner else get cells rk dict str i64
+ else get inner ck 0
+fn colindex names:list str nm:str -> i64
+ ex colindex ["a" "b"] "b" = 1
+ ex colindex ["a"] "z" = -1
+ let o index names nm
+ match o some i i none -1
+fn colkeys cells:dict str dict str i64 -> list str
+ ex colkeys dict str dict str i64 = empty str
+ let d fold lam acc rk addkeys acc rk cells dict str bool keys cells
+ keys d
+fn coltotal cells:dict str dict str i64 ck:str rks:list str -> i64
+ ex coltotal dict str dict str i64 "c" ["r"] = 0
+ fold lam acc rk + acc cellint cells rk ck 0 rks
+fn grandtotal cells:dict str dict str i64 cks:list str rks:list str -> i64
+ ex grandtotal dict str dict str i64 ["c"] ["r"] = 0
+ fold lam acc rk + acc rowtotal cells rk cks 0 rks
+fn headerline rowf:str cks:list str -> str
+ ex headerline "region" [] = "region,TOTAL"
+ join cat [rowf] cat cks ["TOTAL"] ","
+fn parseint s:str -> opt i64
+ ex parseint "04" = some 4
+ ex parseint "+4" = none i64
+ match int s ok n some n err e none i64
+fn pivotbuild txt:str rowf:str colf:str valf:str -> res built str
+ ex pivotbuild "r,c,v\na,b,1\n" "r" "c" "v" = ok built "r,b,TOTAL\na,1,1\nTOTAL,1,1\n" 0
+ let lines splitlines txt
+ let names split nth lines 0 ","
+ let ri colindex names rowf
+ if < ri 0 err "unknown field"
+ let ci colindex names colf
+ if < ci 0 err "unknown field"
+ let vi colindex names valf
+ if < vi 0 err "unknown field"
+ let pd processdata slice lines 1 len lines len names ri ci vi
+ let rks sortkeys keys .cells pd
+ let cks sortkeys colkeys .cells pd
+ let out pivottext .cells pd rks cks rowf
+ ok built out .skipped pd
+fn pivottext cells:dict str dict str i64 rks:list str cks:list str rowf:str -> str
+ ex pivottext dict str dict str i64 [] [] "region" = "region,TOTAL\nTOTAL,0\n"
+ let hdr headerline rowf cks
+ let rlines map lam rk rowline cells rk cks rks
+ let tline totalline cells cks rks
+ let lines cat [hdr] cat rlines [tline]
+ cat join lines "\n" "\n"
+fn processdata data:list str ncols:i64 ri:i64 ci:i64 vi:i64 -> pdata
+ ex processdata ["a,b,3"] 3 0 1 2 = pdata put dict str dict str i64 "a" put dict str i64 "b" 3 0
+ fold lam acc line updatecell acc line ncols ri ci vi pdata dict str dict str i64 0 data
+fn rowline cells:dict str dict str i64 rk:str cks:list str -> str
+ ex rowline dict str dict str i64 "r" ["c"] = "r,,0"
+ let parts map lam ck if cellhas cells rk ck show cellint cells rk ck "" cks
+ let all cat [rk] cat parts [show rowtotal cells rk cks]
+ join all ","
+fn rowtotal cells:dict str dict str i64 rk:str cks:list str -> i64
+ ex rowtotal dict str dict str i64 "r" ["c"] = 0
+ fold lam acc ck + acc cellint cells rk ck 0 cks
+fn sortkeys ks:list str -> list str
+ ex sortkeys ["10" "2"] = ["2" "10"]
+ ex sortkeys ["b" "a"] = ["a" "b"]
+ ex sortkeys ["4" "04"] = ["04" "4"]
+ if not allint ks sort ks
+ let base sort ks
+ sortby lam k else parseint k 0 base
+fn splitlines txt:str -> list str
+ ex splitlines "a\nb\n" = ["a" "b"]
+ ex splitlines "" = [""]
+ let raw split txt "\n"
+ if ends txt "\n" slice raw 0 - len raw 1 raw
+fn totalline cells:dict str dict str i64 cks:list str rks:list str -> str
+ ex totalline dict str dict str i64 [] [] = "TOTAL,0"
+ let parts map lam ck show coltotal cells ck rks cks
+ join cat ["TOTAL"] cat parts [show grandtotal cells cks rks] ","
+fn updatecell pd:pdata line:str ncols:i64 ri:i64 ci:i64 vi:i64 -> pdata
+ ex updatecell pdata dict str dict str i64 0 "a,b" 3 0 1 2 = pdata dict str dict str i64 1
+ let fs split line ","
+ if != len fs ncols pdata .cells pd + .skipped pd 1
+ let vv parseint nth fs vi
+ if not has vv pdata .cells pd + .skipped pd 1
+ let rk nth fs ri
+ let ck nth fs ci
+ let inner else get .cells pd rk dict str i64
+ let newinner put inner ck + else get inner ck 0 else vv 0
+ pdata put .cells pd rk newinner .skipped pd
+fn main -> res unit str
+ let rowf else at args 0 ""
+ let colf else at args 1 ""
+ let valf else at args 2 ""
+ let txt try read "sales.csv"
+ let b try pivotbuild txt rowf colf valf
+ let saved try write "pivot.csv" .text b
+ do print cat "skipped=" show .skipped b
+ ok nil

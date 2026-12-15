@@ -1,0 +1,137 @@
+use fs.read "."
+type pidx n:i64 pos:i64
+type psel sels:list sel pos:i64
+type pstep s:step pos:i64
+type sel | sall | sidx n:i64
+type step sname:opt str sels:list sel
+fn applyname items:list json nm:opt str -> list json
+ ex applyname [json 1] none str = [json 1]
+ fold lam acc v cat acc applynameone v nm empty json items
+fn applynameone v:json nm:opt str -> list json
+ ex applynameone json 1 none str = [json 1]
+ ex applynameone json 1 some "a" = empty json
+ match nm some k if == k "*" wildcard v keyname v k none [v]
+fn applysel items:list json s:sel -> list json
+ ex applysel [json [json 1]] sall = [json 1]
+ fold lam acc v cat acc applyselone v s empty json items
+fn applyselone v:json s:sel -> list json
+ ex applyselone json [json 1 json 2] sidx 0 = [json 1]
+ ex applyselone json [json 1 json 2] sall = [json 1 json 2]
+ match s sall arritems v sidx n idxitems v n
+fn arritems v:json -> list json
+ ex arritems json [json 1] = [json 1]
+ match jlist v some xs xs none empty json
+fn atstr cs:list str i:i64 -> str
+ ex atstr split "ab" "" 0 = "a"
+ ex atstr split "ab" "" 5 = ""
+ else at cs i ""
+fn digend cs:list str i:i64 -> i64
+ ex digend split "12a" "" 0 = 2
+ if >= i len cs i
+ if isdigitch atstr cs i digend cs + i 1 i
+fn evalquery document:json steps:list step -> list json
+ ex evalquery json 1 empty step = [json 1]
+ let init [document]
+ fold lam acc st evalstep acc st init steps
+fn evalstep items:list json s:step -> list json
+ ex evalstep [json put dict str json "a" json 1] step some "a" empty sel = [json 1]
+ let after applyname items .sname s
+ fold lam acc sl applysel acc sl after .sels s
+fn idxitems v:json n:i64 -> list json
+ ex idxitems json [json 1 json 2] 0 = [json 1]
+ match jlist v some xs idxitems2 xs n none empty json
+fn idxitems2 xs:list json n:i64 -> list json
+ ex idxitems2 [json 1 json 2] -1 = [json 2]
+ let i if < n 0 + len xs n n
+ match at xs i some x [x] none empty json
+fn isdigitch c:str -> bool
+ ex isdigitch "5" = true
+ ex isdigitch "a" = false
+ let n else ord c 0
+ and >= n 48 <= n 57
+fn isnamechar c:str -> bool
+ ex isnamechar "a" = true
+ ex isnamechar "-" = false
+ let n else ord c 0
+ if and >= n 97 <= n 122 true
+ if and >= n 65 <= n 90 true
+ if and >= n 48 <= n 57 true
+ == c "_"
+fn keyname v:json k:str -> list json
+ ex keyname json put dict str json "a" json 1 "a" = [json 1]
+ match jdict v some d lookup d k none empty json
+fn lookup d:dict str json k:str -> list json
+ ex lookup put dict str json "a" json 1 "a" = [json 1]
+ ex lookup dict str json "a" = empty json
+ match get d k some x [x] none empty json
+fn nameend cs:list str i:i64 -> i64
+ ex nameend split "ab-c" "" 0 = 2
+ if >= i len cs i
+ if isnamechar atstr cs i nameend cs + i 1 i
+fn parseidx cs:list str pos:i64 -> res pidx str
+ ex parseidx split "-12]" "" 0 = ok pidx -12 4
+ let c atstr cs pos
+ if == c "-" parseidxneg cs pos
+ if not isdigitch c err "bad"
+ let e digend cs pos
+ parseidxend cs pos e
+fn parseidxend cs:list str start:i64 e:i64 -> res pidx str
+ ex parseidxend split "12]" "" 0 2 = ok pidx 12 3
+ if != atstr cs e "]" err "bad"
+ let txt join slice cs start e ""
+ let v else int txt 0
+ ok pidx v + e 1
+fn parseidxneg cs:list str pos:i64 -> res pidx str
+ ex parseidxneg split "-12]" "" 0 = ok pidx -12 4
+ let e digend cs + pos 1
+ if == e + pos 1 err "bad"
+ parseidxend cs pos e
+fn parsequery cs:list str pos:i64 acc:list step -> res list step str
+ ex parsequery split "a.b" "" 0 empty step = ok [step some "a" empty sel step some "b" empty sel]
+ let st try parsesingle cs pos
+ let next .pos st
+ let acc2 push acc .s st
+ if >= next len cs ok acc2
+ let c atstr cs next
+ if != c "." err "bad"
+ parsequery cs + next 1 acc2
+fn parsesels cs:list str pos:i64 sels:list sel -> res psel str
+ ex parsesels split "[*]" "" 0 empty sel = ok psel [sall] 3
+ let c atstr cs pos
+ if != c "[" ok psel sels pos
+ let t atstr cs + pos 1
+ if == t "*" parseselsstar cs pos sels
+ let ix try parseidx cs + pos 1
+ parsesels cs .pos ix push sels sidx .n ix
+fn parseselsstar cs:list str pos:i64 sels:list sel -> res psel str
+ ex parseselsstar split "[*]" "" 0 empty sel = ok psel [sall] 3
+ if != atstr cs + pos 2 "]" err "bad"
+ parsesels cs + pos 3 push sels sall
+fn parsesingle cs:list str pos:i64 -> res pstep str
+ ex parsesingle split "a[0]" "" 0 = ok pstep step some "a" [sidx 0] 4
+ let c atstr cs pos
+ let star == c "*"
+ let hname isnamechar c
+ let nm if star some "*" if hname some join slice cs pos nameend cs pos "" none str
+ let np if star + pos 1 if hname nameend cs pos pos
+ let ps try parsesels cs np empty sel
+ if and not or star hname == len .sels ps 0 err "empty"
+ ok pstep step nm .sels ps .pos ps
+fn wildcard v:json -> list json
+ ex wildcard json [json 1 json 2] = [json 1 json 2]
+ match jdict v some d vals d none arritems v
+fn main -> res unit str
+ let q else at args 0 ""
+ let steps try parsequery split q "" 0 empty step
+ let txt try read "data.json"
+ let jdoc try jparse txt
+ let items evalquery jdoc steps
+ let n len items
+ let allint fold lam acc v and acc has jint v true items
+ let total fold lam acc v + acc else jint v 0 0 items
+ let vlines map lam v show v items
+ let mline cat "matches=" show n
+ let base cat vlines [mline]
+ let out if and > n 0 allint cat base [cat "sum=" show total] base
+ do print join out "\n"
+ ok nil

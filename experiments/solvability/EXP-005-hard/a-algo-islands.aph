@@ -1,0 +1,125 @@
+use fs.read "."
+type cell r:i64 c:i64
+type isl rw:i64 cl:i64 sz:i64 per:i64
+type islstate seen:dict i64 bool isls:list isl
+type lakestate seen:dict i64 bool num:i64
+type landres seen:dict i64 bool sz:i64 per:i64
+type lexp nxt:list cell seen:dict i64 bool sz:i64 per:i64
+type wexp nxt:list cell seen:dict i64 bool touch:bool
+type wres seen:dict i64 bool touch:bool
+fn buildout g:list list str -> str
+ ex buildout [["#"]] = "islands 1\n1 1 1 4\nlakes 0"
+ ex buildout [["."]] = "islands 0\nlakes 0"
+ let rows len g
+ let cols if == len g 0 0 len nth g 0
+ let isls sortby lam x neg .sz x scanislands g rows cols
+ let nk scanlakes g rows cols
+ let hd cat "islands " show len isls
+ let mid map @islline isls
+ let tl cat "lakes " show nk
+ let lines cat cat [hd] mid [tl]
+ join lines "\n"
+fn islline x:isl -> str
+ ex islline isl 1 2 3 4 = "1 2 3 4"
+ cat show .rw x cat " " cat show .cl x cat " " cat show .sz x cat " " show .per x
+fn islrow g:list list str rows:i64 cols:i64 st:islstate r:i64 -> islstate
+ ex islrow [["#"]] 1 1 islstate dict i64 bool empty isl 0 = islstate put dict i64 bool 0 true [isl 1 1 1 4]
+ fold lam a c islstep g rows cols a r c st range 0 cols
+fn islstep g:list list str rows:i64 cols:i64 st:islstate r:i64 c:i64 -> islstate
+ ex islstep [["#"]] 1 1 islstate dict i64 bool empty isl 0 0 = islstate put dict i64 bool 0 true [isl 1 1 1 4]
+ let key + * r cols c
+ if not land g rows cols r c st
+ if has get .seen st key st
+ let seen1 put .seen st key true
+ let res landflood g rows cols [cell r c] seen1 1 0
+ islstate .seen res push .isls st isl + r 1 + c 1 .sz res .per res
+fn iswater g:list list str rows:i64 cols:i64 r:i64 c:i64 -> bool
+ ex iswater [["."]] 1 1 0 0 = true
+ ex iswater [["#"]] 1 1 0 0 = false
+ if or < r 0 or >= r rows or < c 0 >= c cols false
+ == nth nth g r c "."
+fn lakerow g:list list str rows:i64 cols:i64 st:lakestate r:i64 -> lakestate
+ ex lakerow [["."]] 1 1 lakestate dict i64 bool 0 0 = lakestate put dict i64 bool 0 true 0
+ fold lam a c lakestep g rows cols a r c st range 0 cols
+fn lakestep g:list list str rows:i64 cols:i64 st:lakestate r:i64 c:i64 -> lakestate
+ ex lakestep [["."]] 1 1 lakestate dict i64 bool 0 0 0 = lakestate put dict i64 bool 0 true 0
+ let key + * r cols c
+ if not iswater g rows cols r c st
+ if has get .seen st key st
+ let seen1 put .seen st key true
+ let border or == r 0 or == r - rows 1 or == c 0 == c - cols 1
+ let res waterflood g rows cols [cell r c] seen1 border
+ if .touch res lakestate .seen res .num st
+ lakestate .seen res + .num st 1
+fn land g:list list str rows:i64 cols:i64 r:i64 c:i64 -> bool
+ ex land [["#"]] 1 1 0 0 = true
+ ex land [["#"]] 1 1 1 0 = false
+ if or < r 0 or >= r rows or < c 0 >= c cols false
+ == nth nth g r c "#"
+fn landflood g:list list str rows:i64 cols:i64 fr:list cell seen:dict i64 bool sz:i64 per:i64 -> landres
+ ex landflood [["#"]] 1 1 [cell 0 0] put dict i64 bool 0 true 1 0 = landres put dict i64 bool 0 true 1 4
+ if == len fr 0 landres seen sz per
+ let e lexpandlevel g rows cols fr seen sz per
+ landflood g rows cols .nxt e .seen e .sz e .per e
+fn lcell g:list list str rows:i64 cols:i64 st:lexp cur:cell -> lexp
+ ex lcell [["#"]] 1 1 lexp empty cell put dict i64 bool 0 true 1 0 cell 0 0 = lexp empty cell put dict i64 bool 0 true 1 4
+ let dirs [cell -1 0 cell 1 0 cell 0 -1 cell 0 1]
+ fold lam s2 d lneighbour g rows cols .seen s2 .nxt s2 .sz s2 .per s2 + .r cur .r d + .c cur .c d st dirs
+fn lexpandlevel g:list list str rows:i64 cols:i64 fr:list cell seen:dict i64 bool sz:i64 per:i64 -> lexp
+ ex lexpandlevel [["#"]] 1 1 [cell 0 0] put dict i64 bool 0 true 1 0 = lexp empty cell put dict i64 bool 0 true 1 4
+ let init lexp empty cell seen sz per
+ fold lam st cur lcell g rows cols st cur init fr
+fn lneighbour g:list list str rows:i64 cols:i64 seen:dict i64 bool nxt:list cell sz:i64 per:i64 nr:i64 nc:i64 -> lexp
+ ex lneighbour [["#" "#"]] 1 2 dict i64 bool empty cell 0 0 0 1 = lexp [cell 0 1] put dict i64 bool 1 true 1 0
+ if not land g rows cols nr nc lexp nxt seen sz + per 1
+ if has get seen + * nr cols nc lexp nxt seen sz per
+ lexp push nxt cell nr nc put seen + * nr cols nc true + sz 1 per
+fn maxlen ls:list str -> i64
+ ex maxlen ["a" "abc"] = 3
+ fold lam m s max m count s 0 ls
+fn mkrows txt:str -> list str
+ ex mkrows "a\n" = ["a"]
+ ex mkrows "a\nb" = ["a" "b"]
+ let raw split txt "\n"
+ if ends txt "\n" slice raw 0 - len raw 1 raw
+fn padrow s:str w:i64 -> list str
+ ex padrow "ab" 4 = ["a" "b" "." "."]
+ split cat s repeat "." - w count s ""
+fn readgrid txt:str -> list list str
+ ex readgrid "##" = [["#" "#"]]
+ let rows mkrows txt
+ let w maxlen rows
+ map lam s padrow s w rows
+fn scanislands g:list list str rows:i64 cols:i64 -> list isl
+ ex scanislands [["#"]] 1 1 = [isl 1 1 1 4]
+ let init islstate dict i64 bool empty isl
+ let st fold lam a r islrow g rows cols a r init range 0 rows
+ .isls st
+fn scanlakes g:list list str rows:i64 cols:i64 -> i64
+ ex scanlakes [["."]] 1 1 = 0
+ let init lakestate dict i64 bool 0
+ let st fold lam a r lakerow g rows cols a r init range 0 rows
+ .num st
+fn waterflood g:list list str rows:i64 cols:i64 fr:list cell seen:dict i64 bool touch:bool -> wres
+ ex waterflood [["."]] 1 1 [cell 0 0] put dict i64 bool 0 true true = wres put dict i64 bool 0 true true
+ if == len fr 0 wres seen touch
+ let e wexpandlevel g rows cols fr seen touch
+ waterflood g rows cols .nxt e .seen e .touch e
+fn wcell g:list list str rows:i64 cols:i64 st:wexp cur:cell -> wexp
+ ex wcell [["."]] 1 1 wexp empty cell put dict i64 bool 0 true true cell 0 0 = wexp empty cell put dict i64 bool 0 true true
+ let dirs [cell -1 0 cell 1 0 cell 0 -1 cell 0 1]
+ fold lam s2 d wneighbour g rows cols .seen s2 .nxt s2 .touch s2 + .r cur .r d + .c cur .c d st dirs
+fn wexpandlevel g:list list str rows:i64 cols:i64 fr:list cell seen:dict i64 bool touch:bool -> wexp
+ ex wexpandlevel [["."]] 1 1 [cell 0 0] put dict i64 bool 0 true true = wexp empty cell put dict i64 bool 0 true true
+ let init wexp empty cell seen touch
+ fold lam st cur wcell g rows cols st cur init fr
+fn wneighbour g:list list str rows:i64 cols:i64 seen:dict i64 bool nxt:list cell touch:bool nr:i64 nc:i64 -> wexp
+ ex wneighbour [["."]] 1 1 dict i64 bool empty cell false 0 0 = wexp [cell 0 0] put dict i64 bool 0 true true
+ if not iswater g rows cols nr nc wexp nxt seen touch
+ if has get seen + * nr cols nc wexp nxt seen touch
+ wexp push nxt cell nr nc put seen + * nr cols nc true or touch or == nr 0 or == nr - rows 1 or == nc 0 == nc - cols 1
+fn main -> res unit str
+ let txt try read "map.txt"
+ let g readgrid txt
+ do print buildout g
+ ok nil
