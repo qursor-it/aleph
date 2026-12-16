@@ -1861,3 +1861,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: tree untouched, full check green: fmt/clippy clean, cargo test 420 passed.
 - decisions: no ADR, no spec/compiler change; one model-language-rep per session, so the Sonnet arms stay open.
 - next: Sonnet aleph r2 (`claude:claude-sonnet-5-5`, `--rep 2`, log `EXP-005-sonnet55-aleph-r2.jsonl`), then Sonnet python r2 and Sonnet reps 3; inbox `inbox/2026-12-16T13-34-T-120.md`.
+
+## 2026-12-16T14:02 T-120 partial (C1 Sonnet aleph r2 arm)
+- EXP-005 C1 for Claude Sonnet 5.5, aleph rep 2 (T-140 card): 156/156 sessions in `experiments/results/EXP-005-sonnet55-aleph-r2.jsonl` (plain `llms.txt`, full feedback, 5 rounds, `--overhead 1966`), 0 errors/retries, no rate limit; pass@1 149/156 (95.5%), final 152/156 (97.4%), rounds 1.03 (160: 152x1, 4x2), median reasoning 410.0 (mean 501.0), tokens/solved 5,458, CLI list-price cost $5.3681 total ($0.0353/solved). Sonnet aleph r1-r2 pooled: pass@1 296/312 (94.9%), final 304/312 (97.4%), tokens/solved 5,602, $0.0368/solved.
+- tests: tree untouched, full check green: fmt/clippy clean, cargo test 420 passed.
+- decisions: no ADR, no spec/compiler change; one model-language-rep per session, so the Sonnet arms stay open; r2 runs on the T-140 card (`llms_sha256=9632b5154fe9be7c`), r1 on `7b2ae6d7381731af`, so report apart then pooled.
+- next: Sonnet python r2 (`claude:claude-sonnet-5-5`, `--lang python`, `--rep 2`, log `EXP-005-sonnet55-python-r2.jsonl`), then Sonnet reps 3; inbox `inbox/2026-12-16T14-02-T-120.md`.
