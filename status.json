@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T09:56:53+00:00",
+ "at": "2026-12-16T10:02:00+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-sonnet55-r1.jsonl",
-  "done": 105,
+  "done": 150,
   "total": 156,
   "first_pass": 3,
   "final_pass": 3,
   "last": {
-   "problem": "HumanEval_109_move_one_ball",
+   "problem": "HumanEval_157_right_angle_triangle",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 422,
+   "reasoning_tokens": 263,
    "reasoning_tail": "",
-   "code": "fn descents arr:list i64 i:i64 -> i64\n doc \"Count the positions i where arr[i] is greater than the next element, cyclically.\"\n ex descents [3 4 5 1 2] 0 = 1\n ex descents [3 5 4 1 2] 0 = 3\n if i >= len arr then 0 else (if (at arr i) > (at arr ((i + 1) % (len arr))) then 1 else 0) + descents arr (i + 1)\n\nfn moveoneball arr:list i64 -> bool\n doc \"We have an array 'arr' of N integers arr[1], arr[2], ..., arr[N].The\\nnumbers in the array will be randomly ordered. Your task is to determine if\\nit is possible to get an array sorted in non-decreasing order by performing\\nthe following operation on the given array:\\n    You are allowed to perform right shift operation any number of times.\\n\\nOne right shift operation means shifting all elements of the array by one\\nposition in the right direction. The last element of the array will be moved to\\nthe starting position in the array i.e. 0th index.\\n\\nIf it is possible to obtain the sorted array by performing the above operation\\nthen return True else return False.\\nIf the given array is empty then return True.\\n\\nNote: The given list is guaranteed to have unique elements.\\n\\nFor Example:\\n\\nExplanation: By performin 2 right shift operations, n"
+   "code": "fn rightangletriangle a:i64 b:i64 c:i64 -> bool\n doc \"Given the lengths of the three sides of a triangle. Return True if the three\\nsides form a right-angled triangle, False otherwise.\\nA right-angled triangle is a triangle in which one angle is right angle or\\n90 degree.\\nExample:\"\n ex rightangletriangle 3 4 5 = true\n ex rightangletriangle 1 2 3 = false\n (a * a + b * b == c * c) || (a * a + c * c == b * b) || (b * b + c * c == a * a)\n"
   }
  },
  "queue": [
