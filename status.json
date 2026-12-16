@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T12:51:08+00:00",
+ "at": "2026-12-16T12:55:12+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-haiku55-aleph-r3.jsonl",
-  "done": 79,
+  "done": 95,
   "total": 156,
-  "first_pass": 75,
-  "final_pass": 78,
+  "first_pass": 88,
+  "final_pass": 91,
   "last": {
-   "problem": "HumanEval_82_prime_length",
+   "problem": "HumanEval_98_count_upper",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1183,
+   "reasoning_tokens": 2717,
    "reasoning_tail": "",
-   "code": "fn primelength string:str -> bool\n doc \"Write a function that takes a string and returns True if the string\\nlength is a prime number or False otherwise\\nExamples\"\n ex primelength \"Hello\" = true\n ex primelength \"abcdcba\" = true\n ex primelength \"kittens\" = true\n ex primelength \"orange\" = false\n isprime len string\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 1 = false\n ex isprime 9 = false\n ex isprime 11 = true\n and > n 1 == len filter lam d == % n d 0 range 2 n 0\n"
+   "code": "fn isvowel c:str -> bool\n ex isvowel \"A\" = true\n ex isvowel \"b\" = false\n contains \"AEIOU\" c\n\nfn pick c:str i:i64 -> i64\n ex pick \"E\" 0 = 1\n ex pick \"E\" 1 = 0\n ex pick \"C\" 0 = 0\n if and == % i 2 0 isvowel c 1 0\n\nfn countupper s:str -> i64\n doc \"Given a string s, count the number of uppercase vowels in even indices.\\n\\nFor example:\"\n ex countupper \"aBCdEf\" = 1\n ex countupper \"abcdefg\" = 0\n ex countupper \"dBBE\" = 0\n let cs split s \"\"\n let flags map2 @pick cs range 0 len cs\n sum flags\n"
   }
  },
  "queue": [
