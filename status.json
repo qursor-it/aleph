@@ -1,34 +1,15 @@
 {
- "at": "2026-12-16T13:16:30+00:00",
+ "at": "2026-12-16T13:19:33+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T13:28:30+01:00",
-   "commit": "bench: EXP-005 C1 Haiku python r2 arm, 97.4% final"
+   "at": "2026-12-16T14:18:23+01:00",
+   "commit": "bench: EXP-005 C1 Haiku aleph r3 arm, 96.2% final"
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-haiku-5-5",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-005-haiku55-aleph-r3.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 144,
-  "final_pass": 148,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "no-compile",
-   "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 3014,
-   "reasoning_tail": "",
-   "code": "fn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n if hasletter s join map @swapc split s \"\" \"\"\n join rev split s \"\" \"\"\nfn hasletter s:str -> bool\n ex hasletter \"1a\" = true\n ex hasletter \"123\" = false\n ex hasletter \"\" = false\n fold lam a x or a != upper x lower x false split s \"\"\nfn swapc c:str -> str\n ex swapc \"a\" = \"A\"\n ex swapc \"Z\" = \"z\"\n ex swapc \"#\" = \"#\"\n let u upper c\n if == u c lower c u\nfn main -> unit\n print solve \"#a@C\"\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -40,6 +21,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T14:18:21+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C1 Haiku aleph r3 arm, 96.2% final"
+  },
   {
    "at": "2026-12-16T13:28:26+01:00",
    "author": "opencode",
@@ -64,28 +50,23 @@
    "at": "2026-12-16T12:13:38+01:00",
    "author": "opencode",
    "subject": "interp: add out builtin for raw stdout (ADR-0056)"
-  },
-  {
-   "at": "2026-12-16T11:58:20+01:00",
-   "author": "opencode",
-   "subject": "bench: EXP-005 C1 Sonnet python r1 arm, 98.1% final"
   }
  ],
  "last_report": {
-  "file": "2026-12-16T12-27-T-120.md",
-  "title": "T-120 C1 second and third model — partial (Haiku python r2 arm)"
+  "file": "2026-12-16T13-17-T-120.md",
+  "title": "T-120 C1 second and third model — partial (Haiku aleph r3 arm)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous task iteration",
+   "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T12:34:44+00:00",
-   "thinking": "Wait, target/debug/aleph sha changed from 14aaa1 to c1bdf...? Probably rebuilt after T-140. Fine.\n\nNow launch the run. Expected ~40 min. Use timeout 13000 and bash tool timeout maybe 14000000 ms. Redirect log. Let's do it.",
-   "last_tool": "bash: timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang aleph --rep 3 --llms llms.txt --out experiments/results/EXP-005-haiku55-aleph-r3.jsonl > .agent-tmp/haiku55-aleph",
-   "files_changed": 1
+   "updated": "2026-12-16T13:19:20+00:00",
+   "thinking": "Wait, the git status shows nothing? The first bash output was \"0fa703a bench: EXP-005 C1 Haiku aleph r3 arm, 96.2% final\" but no status lines. Actually it seems `git status --short` printed nothing, then log. Good, clean tree.\n\nNow step 4: full check. The crate exists. Run cargo fmt --all, clippy, tests. Note task says build compiler if target/debug/aleph missing; it exists. Also release exists.\n\nOne nuance: this worktree's AGENTS mentions default ALEPH for humaneval_ab.py is target/debug/aleph. Previous Haiku runs used the default. Good.\n\nLet me run check commands with timeout. fmt/clippy/test. PATH=$HOME/.cargo/bin:$PATH per previous progress. Only one cargo test at a time. Do fmt and clippy sequential, then cargo test with timeout 1800. Actually can run fmt first then clippy, test. Let me do.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 120 cargo fmt --all && echo FMT_OK; timeout 600 cargo clippy --all-targets -- -D warnings && echo CLIPPY_OK",
+   "files_changed": 0
   }
  ]
 }
