@@ -1,34 +1,15 @@
 {
- "at": "2026-12-16T09:19:10+00:00",
+ "at": "2026-12-16T09:24:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T09:31:04+01:00",
-   "commit": "bench: EXP-005 C0 Haiku arm, 0/156 pass"
+   "at": "2026-12-16T10:21:47+01:00",
+   "commit": "bench: EXP-005 C1 Haiku aleph r1 arm, 91.0% pass@1"
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-haiku-5-5",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-haiku55-aleph-r1.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 141,
-  "final_pass": 148,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 2186,
-   "reasoning_tail": "",
-   "code": "fn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n let hasl > len filter @islet cs 0\n if hasl join map @swap cs \"\" join rev cs \"\"\nfn islet c:str -> bool\n ex islet \"a\" = true\n ex islet \"Z\" = true\n ex islet \"1\" = false\n != upper c lower c\nfn swap c:str -> str\n ex swap \"a\" = \"A\"\n ex swap \"B\" = \"b\"\n ex swap \"#\" = \"#\"\n if == lower c c upper c lower c\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -44,6 +25,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T10:21:45+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C1 Haiku aleph r1 arm, 91.0% pass@1"
+  },
   {
    "at": "2026-12-16T09:31:00+01:00",
    "author": "opencode",
@@ -68,28 +54,23 @@
    "at": "2026-12-15T22:28:27+01:00",
    "author": "opencode",
    "subject": "loop: log idle iteration, tree green, no unblocked tasks"
-  },
-  {
-   "at": "2026-12-15T22:22:32+01:00",
-   "author": "opencode",
-   "subject": "loop: log idle iteration, tree green, no unblocked tasks"
   }
  ],
  "last_report": {
-  "file": "2026-12-16T08-26-T-120.md",
-  "title": "T-120 C1 second and third model — partial (C0 Haiku arm)"
+  "file": "2026-12-16T09-21-T-120.md",
+  "title": "T-120 C1 second and third model — partial (Haiku aleph r1 arm)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous Aleph compiler task iteration",
+   "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T09:18:40+00:00",
-   "thinking": "162 running probably empty answer retry or long. Wait more.",
-   "last_tool": "bash: sleep 120; wc -l experiments/results/EXP-005-haiku55-aleph-r1.jsonl; tail -4 .agent-tmp/haiku55-aleph-r1.log; ps -p 3276512 -o pid,etime,stat 2>/dev/null || echo DONE",
-   "files_changed": 1
+   "updated": "2026-12-16T09:22:44+00:00",
+   "thinking": "T-120: Next arm is Haiku python r1. Let me run cargo test first (step 4). Then run the task. Let me check target/debug/aleph exists and run cargo test.",
+   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; cd <percorso> && ls -la target/debug/aleph && timeout 1800 cargo test --all > <percorso> 2>&1; echo EXIT=$?; grep -E \"test res",
+   "files_changed": 0
   }
  ]
 }
