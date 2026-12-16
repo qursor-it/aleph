@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T12:05:13+00:00",
+ "at": "2026-12-16T12:10:17+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-haiku-5-5",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "2",
-  "out": "experiments/results/EXP-005-haiku55-aleph-r2.jsonl",
-  "done": 146,
-  "total": 156,
-  "first_pass": 135,
-  "final_pass": 143,
-  "last": {
-   "problem": "HumanEval_153_Strongest_Extension",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 4067,
-   "reasoning_tail": "",
-   "code": "fn cls c:str -> i64\n ex cls \"A\" = 1\n ex cls \"a\" = neg 1\n ex cls \"1\" = 0\n if and == upper c c != lower c c 1 if and == lower c c != upper c c neg 1 0\nfn strength s:str -> i64\n ex strength \"AB\" = 2\n ex strength \"aB\" = 0\n sum map lam c cls c split s \"\"\nfn strongestextension classname:str extensions:list str -> str\n doc \"You will be given the name of a class (a string) and a list of extensions.\\nThe extensions are to be used to load additional classes to the class. The\\nstrength of the extension is as follows: Let CAP be the number of the uppercase\\nletters in the extension's name, and let SM be the number of lowercase letters\\nin the extension's name, the strength is given by the fraction CAP - SM.\\nYou should find the strongest extension and return a string in this\\nformat: ClassName.StrongestExtensionName.\\nIf there are two or more extensions with the same strength, you should\\nchoose the one that comes first in the list.\\nFor example, if you are given \\\"Slices\\\" as the class and a list of the\\nextensions: ['SErviNGSliCes', 'Cheese', 'StuFfed'] then you should\\nreturn 'Slices.SErviNGSliCes' since 'SErviNGSliCes' is the strongest extension\\n(its strength is -1).\\nExample:\"\n ex strong"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -82,7 +63,7 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T11:30:25+00:00",
+   "updated": "2026-12-16T12:10:15+00:00",
    "thinking": "ly if tool call timeout is 13100000ms, that's fine.\n\nShould I run it in background and poll? A single bash call with timeout 13000 is allowed; previous sessions likely did that. Let me run it with output tee'd to a log in .agent-tmp. Note the harness prints progress. Use `set -o pipefail` maybe. Run from repo root.\n\nCommand:\n`timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang aleph --rep 2 --llms llms.txt --out experiments/results/EXP-005-haiku55-aleph-r2.jsonl 2>&1 | tee .agent-tmp/haiku55-aleph-r2.log`\n\nWait pipefail with timeout: exit status matters; append `; echo \"exit=${PIPESTATUS[0]}\"`. Let me do that. I shouldn't use `cd`; workdir set.\n\nBefore the run, one consideration: the orchestrator's note says \"same stop rule on a usage-limit message.\" If CLI reports limit, runner presumably stops. We'll inspect output.\n\nLet me launch.",
    "last_tool": "bash: timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang aleph --rep 2 --llms llms.txt --out experiments/results/EXP-005-haiku55-aleph-r2.jsonl > .agent-tmp/haiku55-aleph",
    "files_changed": 1
