@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T14:33:01+00:00",
+ "at": "2026-12-16T14:38:05+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-sonnet55-aleph-r3.jsonl",
-  "done": 8,
+  "done": 64,
   "total": 156,
-  "first_pass": 8,
-  "final_pass": 8,
+  "first_pass": 63,
+  "final_pass": 63,
   "last": {
-   "problem": "HumanEval_7_filter_by_substring",
+   "problem": "HumanEval_67_fruit_distribution",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 0,
+   "reasoning_tokens": 303,
    "reasoning_tail": "",
-   "code": "fn filterbysubstring strings:list str substring:str -> list str\n doc \"Filter an input list of strings only for ones that contain given substring\"\n ex filterbysubstring empty str \"a\" = empty str\n ex filterbysubstring [\"abc\" \"bacd\" \"cde\" \"array\"] \"a\" = [\"abc\" \"bacd\" \"array\"]\n filter lam s contains s substring strings\n"
+   "code": "fn fruitdistribution s:str n:i64 -> i64\n doc \"In this task, you will be given a string that represents a number of apples and oranges\\nthat are distributed in a basket of fruit this basket contains\\napples, oranges, and mango fruits. Given the string that represents the total number of\\nthe oranges and apples and an integer that represent the total number of the fruits\\nin the basket return the number of the mango fruits in the basket.\\nfor examble:\"\n ex fruitdistribution \"5 apples and 6 oranges\" 19 = 8\n ex fruitdistribution \"0 apples and 1 oranges\" 3 = 2\n ex fruitdistribution \"2 apples and 3 oranges\" 100 = 95\n ex fruitdistribution \"100 apples and 1 oranges\" 120 = 19\n let f fields s\n let a else int else at f 0 \"0\" 0\n let b else int else at f 3 \"0\" 0\n - - n a b\n"
   }
  },
  "queue": [
