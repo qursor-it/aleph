@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T10:20:19+00:00",
+ "at": "2026-12-16T10:22:21+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-sonnet55-aleph-r1.jsonl",
-  "done": 58,
+  "done": 73,
   "total": 156,
-  "first_pass": 57,
-  "final_pass": 57,
+  "first_pass": 71,
+  "final_pass": 72,
   "last": {
-   "problem": "HumanEval_61_correct_bracketing",
+   "problem": "HumanEval_76_is_simple_power",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 335,
+   "reasoning_tokens": 641,
    "reasoning_tail": "",
-   "code": "fn correctbracketing brackets:str -> bool\n doc \"brackets is a string of \\\"(\\\" and \\\")\\\".\\nreturn True if every opening bracket has a corresponding closing bracket.\"\n ex correctbracketing \"(\" = false\n ex correctbracketing \"()\" = true\n ex correctbracketing \"(()())\" = true\n ex correctbracketing \")(()\" = false\n let r fold lam a c if < a 0 a if == c \"(\" + a 1 - a 1 0 split brackets \"\"\n == r 0\n"
+   "code": "fn pw x:i64 n:i64 -> bool\n ex pw 8 2 = true\n ex pw 3 1 = false\n ex pw 5 3 = false\n if == x 1 true\n if == n 0 == x 0\n if == x 0 false\n if == n 1 false\n if == n -1 == x -1\n if != % x n 0 false\n pw / x n n\nfn issimplepower x:i64 n:i64 -> bool\n doc \"Your task is to write a function that returns true if a number x is a simple\\npower of n and false in other cases.\\nx is a simple power of n if n**int=x\\nFor example:\"\n ex issimplepower 1 4 = true\n ex issimplepower 2 2 = true\n ex issimplepower 8 2 = true\n ex issimplepower 3 2 = false\n ex issimplepower 3 1 = false\n ex issimplepower 5 3 = false\n pw x n\n"
   }
  },
  "queue": [
