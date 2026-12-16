@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T14:48:15+00:00",
+ "at": "2026-12-16T14:53:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-sonnet-5-5",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-005-sonnet55-aleph-r3.jsonl",
-  "done": 140,
-  "total": 156,
-  "first_pass": 134,
-  "final_pass": 136,
-  "last": {
-   "problem": "HumanEval_146_specialFilter",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 359,
-   "reasoning_tail": "",
-   "code": "fn good n:i64 -> bool\n ex good 15 = true\n ex good 14 = false\n ex good 5 = false\n ex good 109 = true\n if <= n 10 false\n let s show n\n let a nth split s \"\" 0\n let b nth split s \"\" - len s 1\n and contains \"13579\" a contains \"13579\" b\nfn specialfilter nums:list i64 -> i64\n doc \"Write a function that takes an array of numbers as input and returns\\nthe number of elements in the array that are greater than 10 and both\\nfirst and last digits of a number are odd (1, 3, 5, 7, 9).\\nFor example:\"\n ex specialfilter [15 -73 14 -15] = 1\n ex specialfilter [33 -2 -3 45 21 109] = 2\n len filter @good nums\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -40,6 +21,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T15:53:17+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C1 Sonnet aleph r3 arm, 97.4% final"
+  },
   {
    "at": "2026-12-16T15:22:04+01:00",
    "author": "opencode",
@@ -64,16 +50,11 @@
    "at": "2026-12-16T13:28:26+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 C1 Haiku python r2 arm, 97.4% final"
-  },
-  {
-   "at": "2026-12-16T13:11:45+01:00",
-   "author": "opencode",
-   "subject": "bench: EXP-005 C1 Haiku aleph r2 arm, 97.4% final"
   }
  ],
  "last_report": {
-  "file": "2026-12-16T14-17-T-120.md",
-  "title": "T-120 C1 second and third model — partial (Sonnet python r2 arm)"
+  "file": "2026-12-16T14-52-T-120.md",
+  "title": "T-120 C1 second and third model — partial (Sonnet aleph r3 arm)"
  },
  "workers": [
   {
@@ -82,10 +63,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T14:31:51+00:00",
-   "thinking": "gnore.\n\nNow run the Sonnet aleph r3 arm. This will take ~30 min based on r2 (13:41-14:00 = 19 min). One model-language-rep per session per T-120. Wrap in timeout 13000 per task patterns. However, my bash tool default timeout 120s; need to set timeout parameter high (max 9007199254740991). Let me run with console log to .agent-tmp/sonnet55-aleph-r3.log.\n\nCheck how the previous invocation looks exactly and whether `--out` requires lock etc. Run it.\n\nNote that the instructions from AGENTS: experiments run: \"Wrap every run in `timeout`. If the model service fails 3 times in a row, stop the run\". Also the subscription limit stop rule. Let's launch.\n\nI should redirect the console output to `.agent-tmp/sonnet55-aleph-r3.log` and run in foreground with generous tool timeout, maybe timeout 13000 command. The run takes ~20-30 min. Tool timeout set to e.g. 14000000 ms (safe under max). Let's do it.",
-   "last_tool": "bash: timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-sonnet-5-5 --lang aleph --rep 3 --llms llms.txt --out experiments/results/EXP-005-sonnet55-aleph-r3.jsonl > .agent-tmp/sonnet55-al",
-   "files_changed": 1
+   "updated": "2026-12-16T14:53:17+00:00",
+   "thinking": "Now commit exactly one commit with agent-ready format. Stage only the 4 files. Check git status first. No full check needed after doc-only changes? Already ran full check at start green. Commit.",
+   "last_tool": "bash: git add experiments/results/EXP-005-sonnet55-aleph-r3.jsonl inbox/2026-12-16T14-52-T-120.md TASKS.md PROGRESS.md && git status --short && git commit -m \"bench: EXP-005 C1 Sonnet aleph r3 arm, 97.4% final\n\nIntent: measure",
+   "files_changed": 0
   }
  ]
 }
