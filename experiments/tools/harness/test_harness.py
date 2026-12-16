@@ -124,7 +124,8 @@ class HarnessTest(unittest.TestCase):
                           {"role": "assistant", "content": "ok"}, {"role": "user", "content": "FB"}])
         self.assertEqual(sent, ["START", "SYS\n\nU1", "FB"])
         self.assertEqual(harness.normalize_usage(answer["usage"]),
-                         {"new_input": 11, "cached_input": 5, "output": 3, "reasoning": 2})
+                         {"new_input": 11, "cached_input": 5, "output": 3, "reasoning": 2,
+                          "cache_write": 1})
 
     def test_fails_then_passes_with_feedback(self):
         task = SAMPLES / "algorithm-primes"
@@ -517,6 +518,22 @@ class HarnessTest(unittest.TestCase):
             answer = backend.complete([{"role": "user", "content": "hi"}])
         self.assertEqual(answer["usage"]["output"], 0)
         self.assertEqual(answer["usage"]["reasoning"], 40)
+
+
+class ClaudeSuiteBackendTest(unittest.TestCase):
+    def test_make_backend_claude_uses_claude_cli_backend(self):
+        backend = harness.make_backend("claude:claude-haiku-5-5")
+        self.assertEqual(type(backend.chat).__name__, "ClaudeBackend")
+        self.assertEqual(backend.chat.model, "claude-haiku-5-5")
+
+    def test_normalize_usage_keeps_cache_write_and_list_cost_only_when_reported(self):
+        plain = harness.normalize_usage({"input": 10, "cached_input": 4, "output": 3, "reasoning": 2})
+        self.assertEqual(set(plain), {"new_input", "cached_input", "output", "reasoning"})
+        full = harness.normalize_usage({"input": 10, "cached_input": 4, "output": 3, "reasoning": 2,
+                                        "cache_write": 5, "list_cost_usd": 0.25})
+        self.assertEqual(full["new_input"], 6)
+        self.assertEqual(full["cache_write"], 5)
+        self.assertEqual(full["list_cost_usd"], 0.25)
 
 
 if __name__ == "__main__":
