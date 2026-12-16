@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:59:53+00:00",
+ "at": "2026-12-16T09:04:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-aleph-r1.jsonl",
-  "done": 100,
+  "done": 118,
   "total": 156,
-  "first_pass": 91,
-  "final_pass": 96,
+  "first_pass": 107,
+  "final_pass": 113,
   "last": {
-   "problem": "HumanEval_104_unique_digits",
+   "problem": "HumanEval_122_add_elements",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1638,
+   "reasoning_tokens": 999,
    "reasoning_tail": "",
-   "code": "fn uniquedigits x:list i64 -> list i64\n doc \"Given a list of positive integers x. return a sorted list of all\\nelements that hasn't any even digit.\\n\\nNote: Returned list should be sorted in increasing order.\\n\\nFor example:\"\n ex uniquedigits [15 33 1422 1] = [1 15 33]\n ex uniquedigits [152 323 1422 10] = empty i64\n sort filter @allodd x\nfn allodd n:i64 -> bool\n ex allodd 1 = true\n ex allodd 135 = true\n ex allodd 1422 = false\n ex allodd 0 = false\n if < n 10 == % n 2 1\n and == % n 2 1 allodd / n 10\n"
+   "code": "fn small x:i64 -> bool\n ex small 99 = true\n ex small -99 = true\n ex small 100 = false\n < abs x 100\nfn addelements arr:list i64 k:i64 -> i64\n doc \"Given a non-empty array of integers arr and an integer k, return\\nthe sum of the elements with at most two digits from the first k elements of arr.\\n\\nExample:\\n\\nConstraints:\\n    1. 1 <= len(arr) <= 100\\n    2. 1 <= k <= len(arr)\"\n ex addelements [111 21 3 4000 5 6 7 8 9] 4 = 24\n sum filter @small slice arr 0 k\n"
   }
  },
  "queue": [
@@ -86,8 +86,8 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T08:55:58+00:00",
-   "thinking": "83 in ~18.4 min. 73 left ~16 min. Poll.",
+   "updated": "2026-12-16T09:03:01+00:00",
+   "thinking": "111 at 25.6 min. 45 left. poll 420.",
    "last_tool": "bash: sleep 420; wc -l experiments/results/EXP-005-haiku55-aleph-r1.jsonl; tail -3 .agent-tmp/haiku55-aleph-r1.log; grep -i -m3 'limit\\|Traceback' .agent-tmp/haiku55-aleph-r1.log || true; ps -p 3276512 -o pid,etime,stat 2>/dev",
    "files_changed": 1
   }
