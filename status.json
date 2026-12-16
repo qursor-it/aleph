@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T13:00:15+00:00",
+ "at": "2026-12-16T13:04:18+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-haiku55-aleph-r3.jsonl",
-  "done": 111,
+  "done": 123,
   "total": 156,
-  "first_pass": 104,
-  "final_pass": 107,
+  "first_pass": 115,
+  "final_pass": 118,
   "last": {
-   "problem": "HumanEval_115_max_fill",
+   "problem": "HumanEval_128_prod_signs",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2650,
+   "reasoning_tokens": 2554,
    "reasoning_tail": "",
-   "code": "fn maxfill grid:list list i64 capacity:i64 -> i64\n doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n ex maxfill [[0 0 1 0] [0 1 0 0] [1 1 1 1]] 1 = 6\n ex maxfill [[0 0 1 1] [0 0 0 0] [1 1 1 1] [0 1 1 1]] 2 = 5\n ex maxfill [[0 0 0] [0 0 0]] 5 = 0\n wells grid capacity\nfn ceilk w:i64 c:i64 -> i64\n ex ceilk 0 2 = 0\n ex ceilk 3 2 = 2\n / + w - c 1 c\nfn rowcost r:list i64 c:i64 -> i64\n ex rowcost [0 1 1] 2 = 1\n ex rowcost [0 0] 3 = 0\n ceilk sum r c\nfn wells g:list list i64 c:i64 -> i64\n ex wells [[0 0 1 0] [0 1 0 0] [1 1 1 1]] 1 = 6\n if == len g 0 0\n + rowcost nth g 0 c wells slice g 1 len g c\n"
+   "code": "fn sgn n:i64 -> i64\n ex sgn 5 = 1\n ex sgn -3 = -1\n ex sgn 0 = 0\n if < n 0 -1 if > n 0 1 0\nfn prodsigns arr:list i64 -> opt i64\n doc \"You are given an array arr of integers and you need to return\\nsum of magnitudes of integers multiplied by product of all signs\\nof each number in the array, represented by 1, -1 or 0.\\nNote: return None for empty arr.\\n\\nExample:\"\n ex prodsigns [1 2 2 -4] = some -9\n ex prodsigns [0 1] = some 0\n ex prodsigns empty i64 = none i64\n if == len arr 0 none i64\n let sp fold lam p x * p sgn x 1 arr\n let mag sum map lam x abs x arr\n some * sp mag\n"
   }
  },
  "queue": [
