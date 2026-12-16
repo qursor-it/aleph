@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T09:04:57+00:00",
+ "at": "2026-12-16T09:10:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-aleph-r1.jsonl",
-  "done": 118,
+  "done": 133,
   "total": 156,
-  "first_pass": 107,
-  "final_pass": 113,
+  "first_pass": 121,
+  "final_pass": 128,
   "last": {
-   "problem": "HumanEval_122_add_elements",
+   "problem": "HumanEval_139_special_factorial",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 999,
+   "reasoning_tokens": 1150,
    "reasoning_tail": "",
-   "code": "fn small x:i64 -> bool\n ex small 99 = true\n ex small -99 = true\n ex small 100 = false\n < abs x 100\nfn addelements arr:list i64 k:i64 -> i64\n doc \"Given a non-empty array of integers arr and an integer k, return\\nthe sum of the elements with at most two digits from the first k elements of arr.\\n\\nExample:\\n\\nConstraints:\\n    1. 1 <= len(arr) <= 100\\n    2. 1 <= k <= len(arr)\"\n ex addelements [111 21 3 4000 5 6 7 8 9] 4 = 24\n sum filter @small slice arr 0 k\n"
+   "code": "fn fact n:i64 -> i64\n ex fact 0 = 1\n ex fact 5 = 120\n fold lam a x * a x 1 range 1 + n 1\nfn specialfactorial n:i64 -> i64\n doc \"The Brazilian factorial is defined as:\\nbrazilian_factorial(n) = n! * (n-1)! * (n-2)! * ... * 1!\\nwhere n > 0\\n\\nFor example:\\n\\nThe function will receive an integer as input and should return the special\\nfactorial of this integer.\"\n ex specialfactorial 4 = 288\n fold lam a x * a fact x 1 range 1 + n 1\n"
   }
  },
  "queue": [
