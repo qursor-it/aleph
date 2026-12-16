@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T09:53:50+00:00",
+ "at": "2026-12-16T09:56:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-sonnet55-r1.jsonl",
-  "done": 77,
+  "done": 105,
   "total": 156,
   "first_pass": 3,
   "final_pass": 3,
   "last": {
-   "problem": "HumanEval_80_is_happy",
+   "problem": "HumanEval_109_move_one_ball",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 308,
+   "reasoning_tokens": 422,
    "reasoning_tail": "",
-   "code": "fn ishappy s:str -> bool\n doc \"You are given a string s.\\nYour task is to check if the string is happy or not.\\nA string is happy if its length is at least 3 and every 3 consecutive letters are distinct\\nFor example:\"\n ex ishappy \"a\" = false\n ex ishappy \"aa\" = false\n ex ishappy \"abcd\" = true\n ex ishappy \"aabb\" = false\n ex ishappy \"adb\" = true\n ex ishappy \"xyy\" = false\n if len s < 3 then false else distinct3 s 0\n\nfn distinct3 s:str i:int -> bool\n doc \"True if every 3 consecutive chars of s starting at index i are distinct.\"\n ex distinct3 \"abcd\" 0 = true\n ex distinct3 \"aabb\" 0 = false\n if i + 2 >= len s then true else if s[i] == s[i + 1] or s[i] == s[i + 2] or s[i + 1] == s[i + 2] then false else distinct3 s (i + 1)\n"
+   "code": "fn descents arr:list i64 i:i64 -> i64\n doc \"Count the positions i where arr[i] is greater than the next element, cyclically.\"\n ex descents [3 4 5 1 2] 0 = 1\n ex descents [3 5 4 1 2] 0 = 3\n if i >= len arr then 0 else (if (at arr i) > (at arr ((i + 1) % (len arr))) then 1 else 0) + descents arr (i + 1)\n\nfn moveoneball arr:list i64 -> bool\n doc \"We have an array 'arr' of N integers arr[1], arr[2], ..., arr[N].The\\nnumbers in the array will be randomly ordered. Your task is to determine if\\nit is possible to get an array sorted in non-decreasing order by performing\\nthe following operation on the given array:\\n    You are allowed to perform right shift operation any number of times.\\n\\nOne right shift operation means shifting all elements of the array by one\\nposition in the right direction. The last element of the array will be moved to\\nthe starting position in the array i.e. 0th index.\\n\\nIf it is possible to obtain the sorted array by performing the above operation\\nthen return True else return False.\\nIf the given array is empty then return True.\\n\\nNote: The given list is guaranteed to have unique elements.\\n\\nFor Example:\\n\\nExplanation: By performin 2 right shift operations, n"
   }
  },
  "queue": [
