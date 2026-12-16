@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T12:37:57+00:00",
+ "at": "2026-12-16T12:43:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-haiku55-aleph-r3.jsonl",
-  "done": 13,
+  "done": 40,
   "total": 156,
-  "first_pass": 13,
-  "final_pass": 13,
+  "first_pass": 39,
+  "final_pass": 39,
   "last": {
-   "problem": "HumanEval_12_longest",
+   "problem": "HumanEval_42_incr_list",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2028,
+   "reasoning_tokens": 380,
    "reasoning_tail": "",
-   "code": "fn pick best:opt str s:str -> opt str\n ex pick none str \"a\" = some \"a\"\n ex pick some \"bb\" \"ccc\" = some \"ccc\"\n ex pick some \"ccc\" \"bb\" = some \"ccc\"\n ex pick some \"a\" \"bb\" = some \"bb\"\n match best some v if > len s len v some s best none some s\nfn longest strings:list str -> opt str\n doc \"Out of list of strings, return the longest one. Return the first one in case of multiple\\nstrings of the same length. Return None in case the input list is empty.\"\n ex longest empty str = none str\n ex longest [\"a\" \"b\" \"c\"] = some \"a\"\n ex longest [\"a\" \"bb\" \"ccc\"] = some \"ccc\"\n fold @pick none str strings\n"
+   "code": "fn bump n:i64 -> i64\n ex bump 1 = 2\n + n 1\nfn incrlist l:list i64 -> list i64\n doc \"Return list with elements incremented by 1.\"\n ex incrlist [1 2 3] = [2 3 4]\n ex incrlist [5 3 5 2 3 3 9 0 123] = [6 4 6 3 4 4 10 1 124]\n map @bump l\n"
   }
  },
  "queue": [
