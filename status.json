@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T09:48:44+00:00",
+ "at": "2026-12-16T09:53:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-sonnet55-r1.jsonl",
-  "done": 20,
+  "done": 77,
   "total": 156,
-  "first_pass": 0,
-  "final_pass": 0,
+  "first_pass": 3,
+  "final_pass": 3,
   "last": {
-   "problem": "HumanEval_19_sort_numbers",
+   "problem": "HumanEval_80_is_happy",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 261,
+   "reasoning_tokens": 308,
    "reasoning_tail": "",
-   "code": "fn rank w:str -> int\n doc \"Numeric value of a numeral word from 'zero' to 'nine'.\"\n ex rank \"three\" = 3\n ex rank \"zero\" = 0\n index_of (list \"zero\" \"one\" \"two\" \"three\" \"four\" \"five\" \"six\" \"seven\" \"eight\" \"nine\") w\n\nfn sortnumbers numbers:str -> str\n doc \"Input is a space-delimited string of numberals from 'zero' to 'nine'.\\nValid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\\nReturn the string with numbers sorted from smallest to largest\"\n ex sortnumbers \"three one five\" = \"one three five\"\n join \" \" (sort_by rank (split \" \" numbers))\n"
+   "code": "fn ishappy s:str -> bool\n doc \"You are given a string s.\\nYour task is to check if the string is happy or not.\\nA string is happy if its length is at least 3 and every 3 consecutive letters are distinct\\nFor example:\"\n ex ishappy \"a\" = false\n ex ishappy \"aa\" = false\n ex ishappy \"abcd\" = true\n ex ishappy \"aabb\" = false\n ex ishappy \"adb\" = true\n ex ishappy \"xyy\" = false\n if len s < 3 then false else distinct3 s 0\n\nfn distinct3 s:str i:int -> bool\n doc \"True if every 3 consecutive chars of s starting at index i are distinct.\"\n ex distinct3 \"abcd\" 0 = true\n ex distinct3 \"aabb\" 0 = false\n if i + 2 >= len s then true else if s[i] == s[i + 1] or s[i] == s[i + 2] or s[i + 1] == s[i + 2] then false else distinct3 s (i + 1)\n"
   }
  },
  "queue": [
