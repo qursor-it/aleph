@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:21:13+00:00",
+ "at": "2026-12-16T08:24:16+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-haiku55-r1.jsonl",
-  "done": 122,
+  "done": 144,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_127_intersection",
+   "problem": "HumanEval_151_double_the_difference",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 1615,
+   "reasoning_tokens": 809,
    "reasoning_tail": "",
-   "code": "type tup0 a:i64 b:i64\n\nfn min2 x:i64 y:i64 -> i64\n doc \"Returns the smaller of two integers.\"\n ex min2 3 5 = 3\n ex min2 -2 -7 = -7\n if x < y then x else y\n\nfn max2 x:i64 y:i64 -> i64\n doc \"Returns the larger of two integers.\"\n ex max2 3 5 = 5\n ex max2 -2 -7 = -2\n if x > y then x else y\n\nfn has_divisor n:i64 d:i64 -> bool\n doc \"Checks whether n has a divisor d' with d <= d' and d' * d' <= n.\"\n ex has_divisor 9 3 = true\n ex has_divisor 2 2 = false\n if d * d > n then false else if n % d == 0 then true else has_divisor n (d + 1)\n\nfn is_prime n:i64 -> bool\n doc \"Returns true if n is a prime number.\"\n ex is_prime 2 = true\n ex is_prime 9 = false\n ex is_prime 1 = false\n if n < 2 then false else if has_divisor n 2 then false else true\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime n"
+   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n to_i64 (sum (map square (filter is_odd_nonneg_int lst)))\n\nfn square x:f64 -> f64\n doc \"Return x multiplied by itself.\"\n ex square 3.0 = 9.0\n ex square -2.0 = 4.0\n x * x\n\nfn is_odd_nonneg_int x:f64 -> bool\n doc \"True when x is a non-negative whole number with an odd value.\"\n ex is_odd_nonneg_int 3.0 = true\n ex is_odd_nonneg_int 2.0 = false\n ex is_odd_nonneg_int -1.0 = false\n ex is_odd_nonneg_int 2.5 = false\n is_whole x and x >= 0.0 and is_odd_whole x\n\nfn is_whole x:f64 -> bool\n doc \"True when x has no fractional part.\"\n ex is_whole 4.0 = true\n ex is_whole 4.5 = false\n floor x == x\n\nfn is_odd_whole x:f64 -> bool\n doc \"True when the whole number x is odd.\"\n ex is_odd_whole 7.0 = true\n ex is_odd_whole 8.0 = false\n ex is_odd_whole 0.0 = false\n (to_i64 x) % 2 == 1\n"
   }
  },
  "queue": [
