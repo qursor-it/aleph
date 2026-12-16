@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:20:10+00:00",
+ "at": "2026-12-16T08:21:13+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-haiku55-r1.jsonl",
-  "done": 116,
+  "done": 122,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_120_maximum",
+   "problem": "HumanEval_127_intersection",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 795,
+   "reasoning_tokens": 1615,
    "reasoning_tail": "",
-   "code": "fn maximum arr:list i64 k:i64 -> list i64\n doc \"Given an array arr of integers and a positive integer k, return a sorted list\\nof length k with the maximum k numbers in arr.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nNote:\\n    1. The length of the array will be in the range of [1, 1000].\\n    2. The elements in the array will be in the range of [-1000, 1000].\\n    3. 0 <= k <= len(arr)\"\n ex maximum [-3 -4 5] 3 = [-4 -3 5]\n ex maximum [4 -4 4] 2 = [4 4]\n ex maximum [-3 2 1 2 -1 -2 1] 1 = [2]\n let sorted = sort_asc arr\n drop (len sorted - k) sorted\n\nfn sort_asc xs:list i64 -> list i64\n doc \"Return the elements of xs in ascending order using insertion sort.\"\n ex sort_asc [3 1 2] = [1 2 3]\n ex sort_asc [] = []\n ex sort_asc [-1 -1 0] = [-1 -1 0]\n if empty xs then [] else insert_sorted (head xs) (sort_asc (tail xs))\n\nfn insert_sorted x:i64 xs:list i64 -> list i64\n doc \"Insert x into the ascending list xs, keeping it ascending.\"\n ex insert_sorted 2 [1 3] = [1 2 3]\n ex insert_sorted 5 [] = [5]\n ex insert_sorted -1 [0 2] = [-1 0 2]\n if empty xs then [x] else if x <= head xs then prepend x xs else prepend (head xs) (insert_sorted x (tail xs))\n"
+   "code": "type tup0 a:i64 b:i64\n\nfn min2 x:i64 y:i64 -> i64\n doc \"Returns the smaller of two integers.\"\n ex min2 3 5 = 3\n ex min2 -2 -7 = -7\n if x < y then x else y\n\nfn max2 x:i64 y:i64 -> i64\n doc \"Returns the larger of two integers.\"\n ex max2 3 5 = 5\n ex max2 -2 -7 = -2\n if x > y then x else y\n\nfn has_divisor n:i64 d:i64 -> bool\n doc \"Checks whether n has a divisor d' with d <= d' and d' * d' <= n.\"\n ex has_divisor 9 3 = true\n ex has_divisor 2 2 = false\n if d * d > n then false else if n % d == 0 then true else has_divisor n (d + 1)\n\nfn is_prime n:i64 -> bool\n doc \"Returns true if n is a prime number.\"\n ex is_prime 2 = true\n ex is_prime 9 = false\n ex is_prime 1 = false\n if n < 2 then false else if has_divisor n 2 then false else true\n\nfn intersection interval1:tup0 interval2:tup0 -> str\n doc \"You are given two intervals,\\nwhere each interval is a pair of integers. For example, interval = (start, end) = (1, 2).\\nThe given intervals are closed which means that the interval (start, end)\\nincludes both start and end.\\nFor each given interval, it is assumed that its start is less or equal its end.\\nYour task is to determine whether the length of intersection of these two\\nintervals is a prime n"
   }
  },
  "queue": [
