@@ -1,11 +1,11 @@
 {
- "at": "2026-12-16T14:53:19+00:00",
+ "at": "2026-12-16T14:58:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T15:22:08+01:00",
-   "commit": "bench: EXP-005 C1 Sonnet python r2 arm, 98.1% final"
+   "at": "2026-12-16T15:53:20+01:00",
+   "commit": "bench: EXP-005 C1 Sonnet aleph r3 arm, 97.4% final"
   },
   "current_task": "T-120"
  },
@@ -61,11 +61,11 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous task iteration",
+   "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T14:53:17+00:00",
-   "thinking": "Now commit exactly one commit with agent-ready format. Stage only the 4 files. Check git status first. No full check needed after doc-only changes? Already ran full check at start green. Commit.",
-   "last_tool": "bash: git add experiments/results/EXP-005-sonnet55-aleph-r3.jsonl inbox/2026-12-16T14-52-T-120.md TASKS.md PROGRESS.md && git status --short && git commit -m \"bench: EXP-005 C1 Sonnet aleph r3 arm, 97.4% final\n\nIntent: measure",
+   "updated": "2026-12-16T14:56:31+00:00",
+   "thinking": " --rep 3 --llms llms.txt --out experiments/results/EXP-005-sonnet55-python-r3.jsonl`\n\nPrevious inbox says the run takes ~8 minutes for python. Need console log to .agent-tmp/sonnet55-python-r3.log. Check whether .agent-tmp exists.\n\nAlso the progress notes say `--overhead 1966`. Is overhead stored/authomatically taken from log? Let's see if prior logs pass --overhead or default in run. In the report command for Sonnet aleph r3: `--llms llms.txt`, no --overhead listed? Actually inbox says command without --overhead, but `--overhead 1966` appears in provenance. Maybe default? Wait, T-093 added calibration and stored overhead in each record. Let me check humaneval_ab.py for default calibration/overhead. But the exact command from previous inbox is likely fine. Let me check the HEAD commit, logs of previous runs maybe .agent-tmp/sonnet55-python-r2.log.\n\nLet me wait for test to complete first.",
+   "last_tool": "bash: ls -la .agent-tmp/ 2>/dev/null | tail -10; echo ---; cat .agent-tmp/sonnet55-python-r2.log 2>/dev/null | tail -5; echo ---; ls experiments/results/*.lock 2>/dev/null | tail -3; cat .gitignore",
    "files_changed": 0
   }
  ]
