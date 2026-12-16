@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T10:10:10+00:00",
+ "at": "2026-12-16T10:15:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-120"
  },
- "run": null,
+ "run": {
+  "model": "claude:claude-sonnet-5-5",
+  "lang": "aleph",
+  "spec": "llms.txt",
+  "rep": "1",
+  "out": "experiments/results/EXP-005-sonnet55-aleph-r1.jsonl",
+  "done": 5,
+  "total": 156,
+  "first_pass": 5,
+  "final_pass": 5,
+  "last": {
+   "problem": "HumanEval_4_mean_absolute_deviation",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 492,
+   "reasoning_tail": "",
+   "code": "fn meanabsolutedeviation numbers:list f64 -> f64\n doc \"For a given list of input numbers, calculate Mean Absolute Deviation\\naround the mean of this dataset.\\nMean Absolute Deviation is the average absolute difference between each\\nelement and a centerpoint (mean in this case):\\nMAD = average | x - x_mean |\"\n ex meanabsolutedeviation [1.0 2.0 3.0 4.0] = 1.0\n if == len numbers 0 0.0\n let n tof len numbers\n let m / fold lam a x + a x 0.0 numbers n\n / fold lam b z + b z 0.0 map lam y abs - y m numbers n\n"
+  }
+ },
  "queue": [
   {
    "id": "T-120",
@@ -67,10 +86,10 @@
    "exploration": null,
    "title": "Aleph compiler: run next task",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T10:09:55+00:00",
-   "thinking": "Local time is CET. `date -u` is 10:09 UTC. So lock mtimes at 10:46 CET = 09:46 UTC. Fine, no concurrency (currently another opencode process running? `opencode run --pure --agent reader ...` pid 3385847, 2:22 elapsed — maybe some other agent or this process? Not a runner. Ignore.)\n\nNow run cargo test --all with timeout 1800, sequential (only one cargo test). Meanwhile we can inspect code? Running cargo test may take ~? Let's run it now.",
-   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 1800 cargo test --all > .agent-tmp/test-start.log 2>&1; ec=$?; tail -20 .agent-tmp/test-start.log; echo EXIT=$ec",
-   "files_changed": 0
+   "updated": "2026-12-16T10:14:25+00:00",
+   "thinking": "`cargo fmt`, clippy and tests are green. First unchecked task is T-120; next arm is Sonnet 5.5 aleph rep 1. Launching it now.",
+   "last_tool": "bash: timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-sonnet-5-5 --lang aleph --rep 1 --llms llms.txt --out experiments/results/EXP-005-sonnet55-aleph-r1.jsonl > .agent-tmp/sonnet55-al",
+   "files_changed": 1
   }
  ]
 }
