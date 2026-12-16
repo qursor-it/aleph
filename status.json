@@ -1,34 +1,15 @@
 {
- "at": "2026-12-16T13:59:19+00:00",
+ "at": "2026-12-16T14:04:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T14:35:08+01:00",
-   "commit": "bench: EXP-005 C1 Haiku python r3 arm, 98.1% final"
+   "at": "2026-12-16T15:01:52+01:00",
+   "commit": "bench: EXP-005 C1 Sonnet aleph r2 arm, 97.4% final"
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-sonnet-5-5",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "2",
-  "out": "experiments/results/EXP-005-sonnet55-aleph-r2.jsonl",
-  "done": 154,
-  "total": 156,
-  "first_pass": 147,
-  "final_pass": 150,
-  "last": {
-   "problem": "HumanEval_161_solve",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 644,
-   "reasoning_tail": "",
-   "code": "fn flip c:str -> str\n ex flip \"a\" = \"A\"\n ex flip \"B\" = \"b\"\n ex flip \"1\" = \"1\"\n if == lower c upper c c if == c lower c upper c lower c\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n let ls filter lam x != lower x upper x cs\n if > len ls 0 join map @flip cs \"\" join rev cs \"\"\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -40,6 +21,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T15:01:49+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C1 Sonnet aleph r2 arm, 97.4% final"
+  },
   {
    "at": "2026-12-16T14:35:06+01:00",
    "author": "opencode",
@@ -64,28 +50,23 @@
    "at": "2026-12-16T12:23:09+01:00",
    "author": "Claude",
    "subject": "loop: green-light T-120 reps 2-3 (Claude subjects)"
-  },
-  {
-   "at": "2026-12-16T12:19:31+01:00",
-   "author": "opencode",
-   "subject": "loop: log idle iteration, tree green, no unblocked tasks"
   }
  ],
  "last_report": {
-  "file": "2026-12-16T13-34-T-120.md",
-  "title": "T-120 C1 second and third model — partial (Haiku python r3 arm)"
+  "file": "2026-12-16T14-02-T-120.md",
+  "title": "T-120 C1 second and third model — partial (Sonnet aleph r2 arm)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph autonomous compiler task run",
+   "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T13:40:41+00:00",
-   "thinking": "Full check is green (fmt/clippy clean, 420 tests pass). Continuing T-120 with the next arm: Sonnet aleph rep 2.",
-   "last_tool": "bash: mkdir -p .agent-tmp; timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-sonnet-5-5 --lang aleph --rep 2 --llms llms.txt --out experiments/results/EXP-005-sonnet55-aleph-r2.jsonl > .",
-   "files_changed": 1
+   "updated": "2026-12-16T14:02:47+00:00",
+   "thinking": "Task this run: T-120 Sonnet python r2 arm. First run full check (step 4). Also there is `timeout 13000` for experiment run (~18 min or less for Sonnet python; rep 1 took ~8 min). Need to make sure the full check passes before running.\n\nRun checks with PATH including cargo. One cargo test at a time.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 120 cargo fmt --all -- --check && timeout 600 cargo clippy --all-targets -- -D warnings 2>&1 | tail -5 && timeout 1800 cargo test --all 2>&1 | tail -25",
+   "files_changed": 0
   }
  ]
 }
