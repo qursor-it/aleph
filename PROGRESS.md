@@ -1843,3 +1843,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: tree untouched, full check green at session start: fmt/clippy clean, cargo test 420 passed.
 - decisions: no ADR, no spec/compiler change; orchestrator green-lit reps 2-3; r2 runs on the T-140 card (`llms_sha256=9632b5154fe9be7c`), r1 on `7b2ae6d7381731af`, so report apart then pooled.
 - next: Haiku python r2 (`claude:claude-haiku-5-5`, `--lang python`, `--rep 2`, log `EXP-005-haiku55-python-r2.jsonl`), then Haiku aleph/python r3 and the same for Sonnet; one model-language-rep per session; inbox `inbox/2026-12-16T12-12-T-120.md`.
+
+## 2026-12-16T12:27 T-120 partial (C1 Haiku python r2 arm)
+- EXP-005 C1 for Claude Haiku 5.5, python rep 2 (T-140 card): 156/156 sessions in `experiments/results/EXP-005-haiku55-python-r2.jsonl` (plain `llms.txt`, full feedback, 5 rounds, `--overhead 1987`), 0 errors/retries, no rate limit; pass@1 152/156 (97.4%), final 152/156 (97.4%), rounds 1.04 (163: 153x1, 1x2, 1x3, 1x5), median reasoning 0.0 (mean 122.0), tokens/solved 723, CLI list-price cost $0.1099 total ($0.0007/solved).
+- tests: tree untouched, full check green at session start: fmt/clippy clean, cargo test 420 passed.
+- decisions: no ADR, no spec/compiler change; one model-language-rep per session, so the remaining Haiku/Sonnet arms stay open; r2 runs on the T-140 card (`llms_sha256=9632b5154fe9be7c`), r1 on `7b2ae6d7381731af`, so report apart then pooled.
+- next: Haiku aleph r3 (`claude:claude-haiku-5-5`, `--rep 3`, log `EXP-005-haiku55-aleph-r3.jsonl`), then Haiku python r3 and the same for Sonnet; inbox `inbox/2026-12-16T12-27-T-120.md`.
