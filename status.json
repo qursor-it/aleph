@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T10:50:54+00:00",
+ "at": "2026-12-16T10:53:58+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-sonnet-5-5",
-  "lang": "python",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-sonnet55-python-r1.jsonl",
-  "done": 146,
-  "total": 156,
-  "first_pass": 144,
-  "final_pass": 143,
-  "last": {
-   "problem": "HumanEval_153_Strongest_Extension",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 0,
-   "reasoning_tail": "",
-   "code": "from typing import List\n\ndef Strongest_Extension(class_name: str, extensions: List[str]) -> str:\n    \"\"\"You will be given the name of a class (a string) and a list of extensions.\n    The extensions are to be used to load additional classes to the class. The\n    strength of the extension is as follows: Let CAP be the number of the uppercase\n    letters in the extension's name, and let SM be the number of lowercase letters \n    in the extension's name, the strength is given by the fraction CAP - SM. \n    You should find the strongest extension and return a string in this \n    format: ClassName.StrongestExtensionName.\n    If there are two or more extensions with the same strength, you should\n    choose the one that comes first in the list.\n    For example, if you are given \"Slices\" as the class and a list of the\n    extensions: ['SErviNGSliCes', 'Cheese', 'StuFfed'] then you should\n    return 'Slices.SErviNGSliCes' since 'SErviNGSliCes' is the strongest extension \n    (its strength is -1).\n    Example:\n    >>> Strongest_Extension('my_class', ['AA', 'Be', 'CC'])\n    'my_class.AA'\n    \"\"\"\n    def strength(s: str) -> int:\n        return sum(1 for c in s if c.isupper()) - sum(1 for c in s"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -76,8 +57,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-16T10-35-T-120.md",
-  "title": "T-120 C1 second and third model — partial (Sonnet aleph r1 arm)"
+  "file": "2026-12-16T10-53-T-120.md",
+  "title": "T-120 C1 second and third model — partial (Sonnet python r1 arm)"
  },
  "workers": [
   {
@@ -86,10 +67,10 @@
    "exploration": null,
    "title": "Aleph autonomous iteration: task, tests, and commit",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T10:43:13+00:00",
-   "thinking": "Full check is green. Taking T-120's next arm: Sonnet 5.5 python r1.",
-   "last_tool": "bash: mkdir -p .agent-tmp && timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-sonnet-5-5 --lang python --rep 1 --llms llms.txt --out experiments/results/EXP-005-sonnet55-python-r1.jsonl",
-   "files_changed": 1
+   "updated": "2026-12-16T10:53:45+00:00",
+   "thinking": "rue (the model satisfies visible checks) and scores hidden; if hidden fails that's final. In 47_median, round 1 visible_ok False (so retry); round 2 visible_ok True (stop) hidden wrong. In 116: round1 visible_ok False, round2 visible_ok True, hidden wrong. That matches: session stops as soon as visible_ok is True or max rounds. So the model's code passes visible docstring examples but hidden tests still fail. Fine; describe: \"2 first-round failures (`HumanEval_92_any_int`, `HumanEval_116_sort_array`); `92_any_int` passed the visible examples in round 1 but failed hidden tests; `116_sort_array` failed visible at round 1, passed visible at round 2 but still failed hidden.\" And \"`HumanEval_47_median` passed hidden at round 1 but failed the visible example so the runner retried; round 2 passed visible but failed hidden.\" That's accurate.\n\nLet me fix inbox text with edit, then TASKS/PROGRESS.",
+   "last_tool": "edit: {}",
+   "files_changed": 2
   }
  ]
 }
