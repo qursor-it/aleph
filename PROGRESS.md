@@ -1837,3 +1837,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - TASKS.md has no actionable unchecked task: T-120 has all six rep-1 arms done (Haiku/Sonnet C0, aleph, python) and its reps 2-3 wait for the orchestrator's subscription-limit confirmation; T-122 is BLOCKED on retargeting. No model calls, no runs, no files changed besides this log entry.
 - decisions: no ADR, no spec/compiler change.
 - next: wait for the orchestrator's subscription-limit confirmation for T-120 reps 2-3, T-122 retargeting, or new tasks; the tree is green.
+
+## 2026-12-16T12:12 T-120 partial (C1 Haiku aleph r2 arm)
+- EXP-005 C1 for Claude Haiku 5.5, aleph rep 2 (T-140 card): 156/156 sessions in `experiments/results/EXP-005-haiku55-aleph-r2.jsonl` (plain `llms.txt`, full feedback, 5 rounds, `--overhead 1987`), 0 errors/retries, no rate limit; pass@1 143/156 (91.7%), final 152/156 (97.4%), rounds 1.07 (167: 147x1, 8x2, 1x4), median reasoning 2,195 (mean 2,572.7), tokens/solved 8,144, CLI list-price cost $0.4744 total ($0.0031/solved).
+- tests: tree untouched, full check green at session start: fmt/clippy clean, cargo test 420 passed.
+- decisions: no ADR, no spec/compiler change; orchestrator green-lit reps 2-3; r2 runs on the T-140 card (`llms_sha256=9632b5154fe9be7c`), r1 on `7b2ae6d7381731af`, so report apart then pooled.
+- next: Haiku python r2 (`claude:claude-haiku-5-5`, `--lang python`, `--rep 2`, log `EXP-005-haiku55-python-r2.jsonl`), then Haiku aleph/python r3 and the same for Sonnet; one model-language-rep per session; inbox `inbox/2026-12-16T12-12-T-120.md`.
