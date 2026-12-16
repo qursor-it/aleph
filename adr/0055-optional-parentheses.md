@@ -1,6 +1,6 @@
 # ADR-0055: Optional parentheses around an argument expression
 
-Status: Proposed (prototype approved by the owner for measurement only, 4 Dec 2026)
+Status: Proposed (prototype approved by the owner for measurement only, 4 Dec 2026). Owner, 16 Dec 2026: not accepted for now; E2 measured ~9% billed USD/solved, under the 25% bar. Revisit with syntax changes aimed at the errors T-121/T-138 found (`{`, `:`, missing `->`).
 Date: 2026-12-04
 
 ## Context

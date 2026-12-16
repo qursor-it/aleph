@@ -1,6 +1,6 @@
 # ADR-0056: Builtin `out` (raw stdout without newline)
 
-Status: Proposed (written 2026-12-15 for T-140; no spec or compiler change until accepted)
+Status: Accepted (owner, 16 Dec 2026; proposed 2026-12-15 for T-140)
 Date: 2026-12-15
 
 ## Context
