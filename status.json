@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:43:42+00:00",
+ "at": "2026-12-16T08:48:44+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-aleph-r1.jsonl",
-  "done": 30,
+  "done": 56,
   "total": 156,
-  "first_pass": 29,
-  "final_pass": 30,
+  "first_pass": 52,
+  "final_pass": 54,
   "last": {
-   "problem": "HumanEval_30_get_positive",
+   "problem": "HumanEval_59_largest_prime_factor",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 179,
+   "reasoning_tokens": 1698,
    "reasoning_tail": "",
-   "code": "fn getpositive l:list i64 -> list i64\n doc \"Return only positive numbers in the list.\"\n ex getpositive [-1 2 -4 5 6] = [2 5 6]\n ex getpositive [5 3 -5 2 -3 3 9 0 123 1 -10] = [5 3 2 3 9 123 1]\n filter lam x > x 0 l\n"
+   "code": "fn lpf n:i64 d:i64 best:i64 -> i64\n ex lpf 13195 2 1 = 29\n ex lpf 2048 2 1 = 2\n if > * d d n if > n 1 n best\n if == % n d 0 lpf / n d d d\n lpf n + d 1 best\nfn largestprimefactor n:i64 -> i64\n doc \"Return the largest prime factor of n. Assume n > 1 and is not a prime.\"\n ex largestprimefactor 13195 = 29\n ex largestprimefactor 2048 = 2\n lpf n 2 1\n"
   }
  },
  "queue": [
