@@ -1,34 +1,15 @@
 {
- "at": "2026-12-16T10:32:28+00:00",
+ "at": "2026-12-16T10:37:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T11:08:42+01:00",
-   "commit": "bench: EXP-005 C0 Sonnet arm, 3/156 pass"
+   "at": "2026-12-16T11:36:39+01:00",
+   "commit": "bench: EXP-005 C1 Sonnet aleph r1 arm, 94.2% pass@1"
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-sonnet-5-5",
-  "lang": "aleph",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-sonnet55-aleph-r1.jsonl",
-  "done": 150,
-  "total": 156,
-  "first_pass": 142,
-  "final_pass": 146,
-  "last": {
-   "problem": "HumanEval_157_right_angle_triangle",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 349,
-   "reasoning_tail": "",
-   "code": "fn pyth x:i64 y:i64 z:i64 -> bool\n ex pyth 3 4 5 = true\n ex pyth 3 5 4 = false\n and and > x 0 > y 0 == + * x x * y y * z z\nfn rightangletriangle a:i64 b:i64 c:i64 -> bool\n doc \"Given the lengths of the three sides of a triangle. Return True if the three\\nsides form a right-angled triangle, False otherwise.\\nA right-angled triangle is a triangle in which one angle is right angle or\\n90 degree.\\nExample:\"\n ex rightangletriangle 3 4 5 = true\n ex rightangletriangle 1 2 3 = false\n or or pyth a b c pyth a c b pyth b c a\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -44,6 +25,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T11:36:36+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C1 Sonnet aleph r1 arm, 94.2% pass@1"
+  },
   {
    "at": "2026-12-16T11:08:40+01:00",
    "author": "opencode",
@@ -68,28 +54,23 @@
    "at": "2026-12-16T08:59:48+01:00",
    "author": "Claude",
    "subject": "adr: owner decisions of 16 Dec (ADR-0056 accepted, ADR-0055 kept, C1 models)"
-  },
-  {
-   "at": "2026-12-16T08:59:48+01:00",
-   "author": "Claude",
-   "subject": "bench: claude: backend for humaneval_ab.py (Claude Code CLI)"
   }
  ],
  "last_report": {
-  "file": "2026-12-16T10-02-T-120.md",
-  "title": "T-120 C1 second and third model — partial (C0 Sonnet arm)"
+  "file": "2026-12-16T10-35-T-120.md",
+  "title": "T-120 C1 second and third model — partial (Sonnet aleph r1 arm)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler: run next task",
+   "title": "Aleph autonomous iteration: task, tests, and commit",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T10:14:25+00:00",
-   "thinking": "`cargo fmt`, clippy and tests are green. First unchecked task is T-120; next arm is Sonnet 5.5 aleph rep 1. Launching it now.",
-   "last_tool": "bash: timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-sonnet-5-5 --lang aleph --rep 1 --llms llms.txt --out experiments/results/EXP-005-sonnet55-aleph-r1.jsonl > .agent-tmp/sonnet55-al",
-   "files_changed": 1
+   "updated": "2026-12-16T10:37:20+00:00",
+   "thinking": "dout.md (Proposed)... No spec or compiler change made; T-140 blocked on ADR-0056 acceptance.\" But the task header now says \"ADR-0056 accepted by the owner 16 Dec 2026: implement its checklist\". Let me check the ADR status.\n\nT-120 is a run task with model calls. Previous run did Sonnet aleph r1; next arm is Sonnet python r1. That takes ~30-40 min. Hmm. Which to pick? AGENTS says first unchecked non-blocked in TASKS.md. T-120 is first. But let me check git status, the working tree, and whether there are uncommitted changes / what the last commit was. Also check if a runner is active (careful, not pgrep -f; I can check locks or processes with ps). Let me inspect.\n\nAlso full check: cargo fmt, clippy, test. Let me first check git status/log and the spec/ADR 0056 and the TASKS.md ordering. Let me also check whether there is a runner already going from another process (lock files). Let me look.",
+   "last_tool": "bash: {}",
+   "files_changed": 0
   }
  ]
 }
