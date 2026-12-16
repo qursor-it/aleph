@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T10:38:34+00:00",
+ "at": "2026-12-16T10:43:46+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-120"
  },
- "run": null,
+ "run": {
+  "model": "claude:claude-sonnet-5-5",
+  "lang": "python",
+  "spec": "llms.txt",
+  "rep": "1",
+  "out": "experiments/results/EXP-005-sonnet55-python-r1.jsonl",
+  "done": 6,
+  "total": 156,
+  "first_pass": 6,
+  "final_pass": 6,
+  "last": {
+   "problem": "HumanEval_5_intersperse",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 0,
+   "reasoning_tail": "",
+   "code": "from typing import List\n\n\ndef intersperse(numbers: List[int], delimeter: int) -> List[int]:\n    \"\"\" Insert a number 'delimeter' between every two consecutive elements of input list `numbers'\n    >>> intersperse([], 4)\n    []\n    >>> intersperse([1, 2, 3], 4)\n    [1, 4, 2, 4, 3]\n    \"\"\"\n    result = []\n    for i, n in enumerate(numbers):\n        if i > 0:\n            result.append(delimeter)\n        result.append(n)\n    return result\n"
+  }
+ },
  "queue": [
   {
    "id": "T-120",
@@ -67,10 +86,10 @@
    "exploration": null,
    "title": "Aleph autonomous iteration: task, tests, and commit",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T10:38:01+00:00",
-   "thinking": "50c44 which only changed PROGRESS/TASKS/log/inbox. So ADR-0056 acceptance must have been committed before... Actually ADR-0056 file mtime Dec 16 08:58; TASKS.md mtime 11:36 because HEAD commit updated it. Let me check git log for ADR-0056... not important.\n\nNow I need to run the full check first. Commands with PATH=$HOME/.cargo/bin:$PATH and timeout. Run fmt check, clippy, test sequentially (one cargo test at a time; can't run cargo builds in parallel with others? Better sequentially to avoid contention; VPS 2 cores). Let me time them. Use `timeout 300 cargo fmt --all -- --check`, `timeout 900 cargo clippy --all-targets -- -D warnings`, `timeout 1800 cargo test --all`.\n\nNote: does cargo test rebuild anything? Tree unchanged, should be fast. Let's run in compiler dir? Cargo.toml at root; check root Cargo.toml. Earlier iterations ran from repo root presumably. Let me check quickly and run.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -25; echo \"EXIT=${PIPESTATUS[0]}\"",
-   "files_changed": 0
+   "updated": "2026-12-16T10:43:13+00:00",
+   "thinking": "Full check is green. Taking T-120's next arm: Sonnet 5.5 python r1.",
+   "last_tool": "bash: mkdir -p .agent-tmp && timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-sonnet-5-5 --lang python --rep 1 --llms llms.txt --out experiments/results/EXP-005-sonnet55-python-r1.jsonl",
+   "files_changed": 1
   }
  ]
 }
