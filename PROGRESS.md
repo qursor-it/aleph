@@ -1897,3 +1897,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - TASKS.md still has no actionable unchecked task: T-120 is complete (all 12 C1 arms and both C0 arms, model report in `inbox/2026-12-16T15-09-T-120.md`); T-122 is BLOCKED on orchestrator retargeting after Qwen was dropped. No model calls, no runs, no files changed besides this entry.
 - decisions: no ADR, no spec/compiler change.
 - next: wait for the orchestrator to retarget T-122 or add new tasks; the tree is green.
+
+## 2026-12-16T18:47 T-122 partial (C3 Haiku aleph arm, 64/150)
+- EXP-005 C3 for Claude Haiku 5.5, aleph arm: 64/150 sessions in `experiments/results/EXP-005-hard-haiku55-aleph.jsonl` (rep 1 complete 50/50 + rep 2 14/50; release compiler, `claude:claude-haiku-5-5`, `--reps 3`; stopped cleanly 18:46 UTC, lock released; 0 errors/stopped, no rate limit, no duplicates; all 167 records commit 1ab930e, dirty false, card sha256 9632b5154fe9be7c, binary sha256 702993a4c8ce6f37, profile release). Rep 1: pass@1 28/50 (56.0%), final 49/50 (98.0%), rounds 80 (mean 1.60), tokens 3,893,157 (79,452 per solved), list-price cost $1.9998 total ($0.0408/solved); only final failure a-algo-shortest-route (5 rounds, 8/9 tests). Pace ~3 min/session, 86 sessions remain.
+- tests: tree untouched, full check green at session start: fmt/clippy clean, cargo test 420 passed.
+- decisions: no ADR, no spec/compiler change; stopped at 64 sessions to fit the iteration, log resumable.
+- next: resume the identical aleph command (`ALEPH=$PWD/target/release/aleph timeout 13000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition aleph-llms --model claude:claude-haiku-5-5 --cap-eur 1 --prices experiments/tools/harness/prices-flat.json --reps 3 --out experiments/results/EXP-005-hard-haiku55-aleph.jsonl`), then the python arm; inbox `inbox/2026-12-16T18-47-T-122.md`.
