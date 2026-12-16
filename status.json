@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T14:14:34+00:00",
+ "at": "2026-12-16T14:19:41+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-sonnet-5-5",
-  "lang": "python",
-  "spec": "llms.txt",
-  "rep": "2",
-  "out": "experiments/results/EXP-005-sonnet55-python-r2.jsonl",
-  "done": 141,
-  "total": 156,
-  "first_pass": 139,
-  "final_pass": 138,
-  "last": {
-   "problem": "HumanEval_147_get_max_triples",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 0,
-   "reasoning_tail": "",
-   "code": "def get_max_triples(n: int) -> int:\n    \"\"\"\n    You are given a positive integer n. You have to create an integer array a of length n.\n        For each i (1 ≤ i ≤ n), the value of a[i] = i * i - i + 1.\n        Return the number of triples (a[i], a[j], a[k]) of a where i < j < k, \n    and a[i] + a[j] + a[k] is a multiple of 3.\n\n    Example :\n    >>> get_max_triples(5)\n    1\n        Explanation: \n        a = [1, 3, 7, 13, 21]\n        The only valid triple is (1, 7, 13).\n    \"\"\"\n    counts = [0, 0, 0]\n    for i in range(1, n + 1):\n        counts[(i * i - i + 1) % 3] += 1\n    c0, c1, c2 = counts\n\n    def c3(x):\n        return x * (x - 1) * (x - 2) // 6\n\n    # residues sum to 0 mod 3: (0,0,0), (1,1,1), (2,2,2), (0,1,2)\n    return c3(c0) + c3(c1) + c3(c2) + c0 * c1 * c2\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -72,8 +53,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-16T14-02-T-120.md",
-  "title": "T-120 C1 second and third model — partial (Sonnet aleph r2 arm)"
+  "file": "2026-12-16T14-17-T-120.md",
+  "title": "T-120 C1 second and third model — partial (Sonnet python r2 arm)"
  },
  "workers": [
   {
@@ -82,10 +63,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T14:07:19+00:00",
-   "thinking": "The runner calibrates overhead itself. Prior reports omitted `--overhead`; the value recorded (1966) is by calibration. So run the exact command:\n\n`timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-sonnet-5-5 --lang python --rep 2 --llms llms.txt --out experiments/results/EXP-005-sonnet55-python-r2.jsonl`\n\nRep 1 took ~8 min. Use timeout 13000 (per task rules). Note: the task says if usage/rate limit, stop and don't retry loop. The CLI backend probably handles that. Let me run it, capturing console log in .agent-tmp. Timeout of bash tool: 13000s > default 120s? bash tool timeout parameter max is 9007199254740991; set e.g. 14000000 ms (wait, value is milliseconds; 13000 s = 13,000,000 ms). Set timeout 14000000. Actually the run happened in ~10 min = 600,000 ms. Use 14000000 to allow `timeout 13000`.",
-   "last_tool": "bash: timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-sonnet-5-5 --lang python --rep 2 --llms llms.txt --out experiments/results/EXP-005-sonnet55-python-r2.jsonl > .agent-tmp/sonnet55-",
-   "files_changed": 1
+   "updated": "2026-12-16T14:17:43+00:00",
+   "thinking": "Now append PROGRESS.md entry with date/time 2026-12-16T14:17 T-120 partial (Sonnet python r2 arm). Then run full check? Tree changes are only markdown files; still AGENTS says before every commit run fmt/clippy/test. Already ran at session start green, but after doc-only changes it's still green; prior iterations ran checks at session start and noted \"tree untouched, full check green at session start\". I can run quick fmt/clippy/test again? It takes ~ maybe 20s incremental; do it to be safe (one cargo test). Also validate the log integrity: 156 unique, no duplicates, all rep 2, etc. Done.\n\nAppend PROGRESS.md.",
+   "last_tool": "bash: timeout 20 cat >> PROGRESS.md <<'EOF'\n\n## 2026-12-16T14:17 T-120 partial (C1 Sonnet python r2 arm)\n- EXP-005 C1 for Claude Sonnet 5.5, python rep 2 (T-140 card): 156/156 sessions in `experiments/results/EXP-005-sonnet55-",
+   "files_changed": 4
   }
  ]
 }
