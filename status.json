@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T12:32:46+00:00",
+ "at": "2026-12-16T12:37:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-120"
  },
- "run": null,
+ "run": {
+  "model": "claude:claude-haiku-5-5",
+  "lang": "aleph",
+  "spec": "llms.txt",
+  "rep": "3",
+  "out": "experiments/results/EXP-005-haiku55-aleph-r3.jsonl",
+  "done": 13,
+  "total": 156,
+  "first_pass": 13,
+  "final_pass": 13,
+  "last": {
+   "problem": "HumanEval_12_longest",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 2028,
+   "reasoning_tail": "",
+   "code": "fn pick best:opt str s:str -> opt str\n ex pick none str \"a\" = some \"a\"\n ex pick some \"bb\" \"ccc\" = some \"ccc\"\n ex pick some \"ccc\" \"bb\" = some \"ccc\"\n ex pick some \"a\" \"bb\" = some \"bb\"\n match best some v if > len s len v some s best none some s\nfn longest strings:list str -> opt str\n doc \"Out of list of strings, return the longest one. Return the first one in case of multiple\\nstrings of the same length. Return None in case the input list is empty.\"\n ex longest empty str = none str\n ex longest [\"a\" \"b\" \"c\"] = some \"a\"\n ex longest [\"a\" \"bb\" \"ccc\"] = some \"ccc\"\n fold @pick none str strings\n"
+  }
+ },
  "queue": [
   {
    "id": "T-120",
@@ -63,10 +82,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T12:29:55+00:00",
-   "thinking": "Fmt/clippy pass. Now run cargo test --all with timeout 1800. Also inspect PROGRESS for previous failures of T-120? T-120 is a long-running multi-arm task, done in parts; last run did Haiku python r2. So this run: next arm is Haiku aleph r3 per last PROGRESS entry. Check the task and EXP-005 protocol for exact command. Let me check recent history / inbox reports to see exact commands used for Haiku aleph r2, to replicate with rep 3.\n\nAlso check for STOP file already done. Run cargo test --all first.",
-   "last_tool": "bash: git log --oneline -8; git status --short",
-   "files_changed": 0
+   "updated": "2026-12-16T12:34:44+00:00",
+   "thinking": "Wait, target/debug/aleph sha changed from 14aaa1 to c1bdf...? Probably rebuilt after T-140. Fine.\n\nNow launch the run. Expected ~40 min. Use timeout 13000 and bash tool timeout maybe 14000000 ms. Redirect log. Let's do it.",
+   "last_tool": "bash: timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang aleph --rep 3 --llms llms.txt --out experiments/results/EXP-005-haiku55-aleph-r3.jsonl > .agent-tmp/haiku55-aleph",
+   "files_changed": 1
   }
  ]
 }
