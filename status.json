@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T14:09:29+00:00",
+ "at": "2026-12-16T14:14:34+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-sonnet55-python-r2.jsonl",
-  "done": 44,
+  "done": 141,
   "total": 156,
-  "first_pass": 44,
-  "final_pass": 44,
+  "first_pass": 139,
+  "final_pass": 138,
   "last": {
-   "problem": "HumanEval_46_fib4",
+   "problem": "HumanEval_147_get_max_triples",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
    "reasoning_tokens": 0,
    "reasoning_tail": "",
-   "code": "def fib4(n: int) -> int:\n    \"\"\"The Fib4 number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\n    fib4(0) -> 0\n    fib4(1) -> 0\n    fib4(2) -> 2\n    fib4(3) -> 0\n    fib4(n) -> fib4(n-1) + fib4(n-2) + fib4(n-3) + fib4(n-4).\n    Please write a function to efficiently compute the n-th element of the fib4 number sequence.  Do not use recursion.\n    >>> fib4(5)\n    4\n    >>> fib4(6)\n    8\n    >>> fib4(7)\n    14\n    \"\"\"\n    if n < 4:\n        return [0, 0, 2, 0][n]\n    a, b, c, d = 0, 0, 2, 0\n    for _ in range(4, n + 1):\n        a, b, c, d = b, c, d, a + b + c + d\n    return d\n"
+   "code": "def get_max_triples(n: int) -> int:\n    \"\"\"\n    You are given a positive integer n. You have to create an integer array a of length n.\n        For each i (1 ≤ i ≤ n), the value of a[i] = i * i - i + 1.\n        Return the number of triples (a[i], a[j], a[k]) of a where i < j < k, \n    and a[i] + a[j] + a[k] is a multiple of 3.\n\n    Example :\n    >>> get_max_triples(5)\n    1\n        Explanation: \n        a = [1, 3, 7, 13, 21]\n        The only valid triple is (1, 7, 13).\n    \"\"\"\n    counts = [0, 0, 0]\n    for i in range(1, n + 1):\n        counts[(i * i - i + 1) % 3] += 1\n    c0, c1, c2 = counts\n\n    def c3(x):\n        return x * (x - 1) * (x - 2) // 6\n\n    # residues sum to 0 mod 3: (0,0,0), (1,1,1), (2,2,2), (0,1,2)\n    return c3(c0) + c3(c1) + c3(c2) + c0 * c1 * c2\n"
   }
  },
  "queue": [
