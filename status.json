@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T15:08:36+00:00",
+ "at": "2026-12-16T15:12:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -7,14 +7,10 @@
    "at": "2026-12-16T15:53:20+01:00",
    "commit": "bench: EXP-005 C1 Sonnet aleph r3 arm, 97.4% final"
   },
-  "current_task": "T-120"
+  "current_task": "T-122"
  },
  "run": null,
  "queue": [
-  {
-   "id": "T-120",
-   "text": "(autonoma; `claude:` backend merged 16 Dec, smoke-tested on HumanEval_0) C1 second and third model. Owner, 16 Dec 2026: the other models are"
-  },
   {
    "id": "T-122",
    "text": "BLOCKED: Qwen dropped by the owner (16 Dec 2026); to be re-targeted to a Claude model after T-120 rep 1, which needs a `claude:` backend in "
@@ -53,8 +49,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-16T14-52-T-120.md",
-  "title": "T-120 C1 second and third model — partial (Sonnet aleph r3 arm)"
+  "file": "2026-12-16T15-09-T-120.md",
+  "title": "T-120 C1 second and third model — done (Sonnet python r3 arm + model report)"
  },
  "workers": [
   {
@@ -63,10 +59,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T15:08:11+00:00",
-   "thinking": "bers; no need rerun, but verify from logs maybe.\n\nNow bootstrap 10,000 resamples with seed 0, paired over problems. For each bootstrap sample of 156 problems (with replacement), compute:\n- final pass rate difference: aleph solved fraction - python solved fraction across all sessions of sampled problems (pooling reps within problem). Equivalently sum over sampled problems of (aleph solved count - python solved count) / (n_problems * reps) *100. CI.\n- tokens/solved ratio: sum tokens over all sessions of sampled problems and both arms / sum final passes. Ratio.\n- cost/solved ratio similarly using cost from usage.\nShould we recompute with all 3 reps or r2+r3 (2 reps)? Both.\n\nLet me also compute per-rep pair metrics as previous reports did, to include in report maybe. The final report should probably include per model table with all reps pooled and r2+r3; and H5.2/H5.3 verdict. Let's compute.",
-   "last_tool": "bash: python3 - <<'EOF'\nimport json, random, statistics\nR=\"experiments/results/\"\ndef load(f): return [json.loads(l) for l in open(R+f) if l.strip()]\ndef sstats(rec):\n    net=out=reas=0; cost=0.0\n    ov=rec.get(\"overhead\",0)\n  ",
-   "files_changed": 1
+   "updated": "2026-12-16T15:11:35+00:00",
+   "thinking": "Run full check before commit. Use timeout 1800 and tool timeout 600000. Should be fast. Background? Let's run directly with 600000 ms timeout.",
+   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 1800 bash -c 'cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings && cargo test --all' > <percorso> 2>&1; ec=$?; echo \"exit=$ec\"; grep -c ",
+   "files_changed": 4
   }
  ]
 }
