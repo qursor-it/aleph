@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T10:22:21+00:00",
+ "at": "2026-12-16T10:27:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-sonnet55-aleph-r1.jsonl",
-  "done": 73,
+  "done": 111,
   "total": 156,
-  "first_pass": 71,
-  "final_pass": 72,
+  "first_pass": 105,
+  "final_pass": 108,
   "last": {
-   "problem": "HumanEval_76_is_simple_power",
+   "problem": "HumanEval_115_max_fill",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 641,
+   "reasoning_tokens": 356,
    "reasoning_tail": "",
-   "code": "fn pw x:i64 n:i64 -> bool\n ex pw 8 2 = true\n ex pw 3 1 = false\n ex pw 5 3 = false\n if == x 1 true\n if == n 0 == x 0\n if == x 0 false\n if == n 1 false\n if == n -1 == x -1\n if != % x n 0 false\n pw / x n n\nfn issimplepower x:i64 n:i64 -> bool\n doc \"Your task is to write a function that returns true if a number x is a simple\\npower of n and false in other cases.\\nx is a simple power of n if n**int=x\\nFor example:\"\n ex issimplepower 1 4 = true\n ex issimplepower 2 2 = true\n ex issimplepower 8 2 = true\n ex issimplepower 3 2 = false\n ex issimplepower 3 1 = false\n ex issimplepower 5 3 = false\n pw x n\n"
+   "code": "fn cdiv s:i64 c:i64 -> i64\n ex cdiv 3 2 = 2\n ex cdiv 0 5 = 0\n / + s - c 1 c\nfn maxfill grid:list list i64 capacity:i64 -> i64\n doc \"You are given a rectangular grid of wells. Each row represents a single well,\\nand each 1 in a row represents a single unit of water.\\nEach well has a corresponding bucket that can be used to extract water from it,\\nand all buckets have the same capacity.\\nYour task is to use the buckets to empty the wells.\\nOutput the number of times you need to lower the buckets.\\n\\nExample 1:\\n\\nExample 2:\\n\\nExample 3:\\n\\nConstraints:\\n    * all wells have the same length\\n    * 1 <= grid.length <= 10^2\\n    * 1 <= grid[:,1].length <= 10^2\\n    * grid[i][j] -> 0 | 1\\n    * 1 <= capacity <= 10\"\n ex maxfill [[0 0 1 0] [0 1 0 0] [1 1 1 1]] 1 = 6\n ex maxfill [[0 0 1 1] [0 0 0 0] [1 1 1 1] [0 1 1 1]] 2 = 5\n ex maxfill [[0 0 0] [0 0 0]] 5 = 0\n sum map lam r cdiv sum r capacity grid\n"
   }
  },
  "queue": [
