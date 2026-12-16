@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T09:34:21+00:00",
+ "at": "2026-12-16T09:35:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-python-r1.jsonl",
-  "done": 110,
+  "done": 120,
   "total": 156,
-  "first_pass": 107,
-  "final_pass": 107,
+  "first_pass": 117,
+  "final_pass": 116,
   "last": {
-   "problem": "HumanEval_114_minSubArraySum",
+   "problem": "HumanEval_124_valid_date",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 194,
+   "reasoning_tokens": 0,
    "reasoning_tail": "",
-   "code": "from typing import List\n\ndef minSubArraySum(nums: List[int]) -> int:\n    \"\"\"\n    Given an array of integers nums, find the minimum sum of any non-empty sub-array\n    of nums.\n    Example\n    >>> minSubArraySum([2, 3, 4, 1, 2, 4])\n    1\n    >>> minSubArraySum([-1, -2, -3])\n    -6\n    \"\"\"\n    if not nums:\n        return 0\n    cur = best = nums[0]\n    for x in nums[1:]:\n        cur = min(x, cur + x)\n        best = min(best, cur)\n    return best\n"
+   "code": "def valid_date(date: str) -> bool:\n    \"\"\"You have to write a function which validates a given date string and\n    returns True if the date is valid otherwise False.\n    The date is valid if all of the following rules are satisfied:\n    1. The date string is not empty.\n    2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\n    3. The months should not be less than 1 or higher than 12.\n    4. The date should be in the format: mm-dd-yyyy\n\n    >>> valid_date('03-11-2000')\n    True\n\n    >>> valid_date('15-01-2012')\n    False\n\n    >>> valid_date('04-0-2040')\n    False\n\n    >>> valid_date('06-04-2020')\n    True\n\n    >>> valid_date('06/04/2020')\n    False\n    \"\"\"\n    if not date:\n        return False\n\n    parts = date.split('-')\n    if len(parts) != 3:\n        return False\n\n    month_str, day_str, year_str = parts\n    if not (len(month_str) == 2 and len(day_str) == 2 and len(year_str) == 4):\n        return False\n    if not (month_str.isdigit() and day_str.isdigit() and year_str.isdigit()"
   }
  },
  "queue": [
