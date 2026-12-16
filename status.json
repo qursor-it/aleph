@@ -1,11 +1,11 @@
 {
- "at": "2026-12-16T10:05:02+00:00",
+ "at": "2026-12-16T10:10:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T10:40:15+01:00",
-   "commit": "bench: EXP-005 C1 Haiku python r1 arm, 97.4% final"
+   "at": "2026-12-16T11:08:42+01:00",
+   "commit": "bench: EXP-005 C0 Sonnet arm, 3/156 pass"
   },
   "current_task": "T-120"
  },
@@ -25,6 +25,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T11:08:40+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C0 Sonnet arm, 3/156 pass"
+  },
   {
    "at": "2026-12-16T10:40:11+01:00",
    "author": "opencode",
@@ -49,11 +54,6 @@
    "at": "2026-12-16T08:59:48+01:00",
    "author": "Claude",
    "subject": "bench: claude: backend for humaneval_ab.py (Claude Code CLI)"
-  },
-  {
-   "at": "2026-12-15T22:33:43+01:00",
-   "author": "opencode",
-   "subject": "loop: log idle iteration, tree green, no unblocked tasks"
   }
  ],
  "last_report": {
@@ -65,12 +65,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph autonomous compiler task iteration",
+   "title": "Aleph compiler: run next task",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T10:03:35+00:00",
-   "thinking": "el tool call, maybe ~20s since already built). Actually it completed within the same call quickly. Let me just verify count quickly? Not strictly needed; the tests did pass and the total count is deterministic. Let me run `timeout 1800 cargo test --all 2>&1 | grep -E \"test result:\" | awk '{s+=$4} END {print s}'`? Wait output format: \"test result: ok. 420 passed; ...\" The number is field 4. Let me do it to be accurate; only one cargo test at a time, nothing else running now. It's cheap (built). Do it while writing files? Writing files doesn't conflict. Let's run the count and write files in parallel? Tool calls in one block run concurrently; editing files while cargo test reads tests is fine (no source changes to rust files, only TASKS/PROGRESS/inbox). But cargo test doesn't read those. Fine, but let me just do it quickly in the same call sequence after edits.\n\nLet me write the files now.",
-   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 1800 cargo test --all 2>&1 | grep -E \"test result:\" | awk '{s+=$4; f+=$6} END {print \"passed=\"s\" failed=\"f}'",
-   "files_changed": 4
+   "updated": "2026-12-16T10:09:55+00:00",
+   "thinking": "Local time is CET. `date -u` is 10:09 UTC. So lock mtimes at 10:46 CET = 09:46 UTC. Fine, no concurrency (currently another opencode process running? `opencode run --pure --agent reader ...` pid 3385847, 2:22 elapsed — maybe some other agent or this process? Not a runner. Ignore.)\n\nNow run cargo test --all with timeout 1800, sequential (only one cargo test). Meanwhile we can inspect code? Running cargo test may take ~? Let's run it now.",
+   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 1800 cargo test --all > .agent-tmp/test-start.log 2>&1; ec=$?; tail -20 .agent-tmp/test-start.log; echo EXIT=$ec",
+   "files_changed": 0
   }
  ]
 }
