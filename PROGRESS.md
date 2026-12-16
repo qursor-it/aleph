@@ -1788,3 +1788,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - TASKS.md has no unchecked non-blocked task: only T-120, T-122 and T-140 remain, all BLOCKED on the owner's model decision (7 Dec 2026) or ADR-0056 acceptance (15 Dec 2026). No model calls, no runs, no files changed besides this log entry.
 - decisions: no ADR, no spec/compiler change.
 - next: wait for the owner's decisions on T-120/T-122/T-140 or new tasks from the orchestrator; the tree is green.
+
+## 2026-12-16T08:26 T-120 partial (C0 Haiku arm)
+- EXP-005 C0 for Claude Haiku 5.5: 156/156 sessions in `experiments/results/EXP-005-nocard-haiku55-r1.jsonl` (`--llms experiments/devprobe/llms-none.txt`, `--rounds 1`), 0 errors/retries; pass@1 0/156 (0.0%), all no-compile, net input 40,405, output 73,046 + reasoning 132,870, median wall 6.85 s, CLI list-price cost $0.1730 total. H5.1 holds for Haiku.
+- tests: tree untouched, full check green (cargo test 420 passed earlier); no harness code changed.
+- decisions: no ADR, no spec/compiler change; one model-language-rep per session per T-120, so the remaining five Haiku/Sonnet arms stay open.
+- next: Haiku aleph r1 (`claude:claude-haiku-5-5`, plain `llms.txt`, 5 rounds, log `EXP-005-haiku55-aleph-r1.jsonl`), then Haiku python r1 and the Sonnet arms; inbox `inbox/2026-12-16T08-26-T-120.md`.
