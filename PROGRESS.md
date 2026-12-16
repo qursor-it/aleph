@@ -1812,3 +1812,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: tree untouched, full check green: fmt/clippy clean, cargo test 420 passed.
 - decisions: no ADR, no spec/compiler change; one model-language-rep per session per T-120, so the remaining Sonnet arms stay open.
 - next: Sonnet aleph r1 (`claude:claude-sonnet-5-5`, plain `llms.txt`, 5 rounds, log `EXP-005-sonnet55-aleph-r1.jsonl`), then Sonnet python r1; Haiku/Sonnet reps 2-3 only after the orchestrator confirms the subscription limits hold; inbox `inbox/2026-12-16T10-02-T-120.md`.
+
+## 2026-12-16T10:35 T-120 partial (C1 Sonnet aleph r1 arm)
+- EXP-005 C1 for Claude Sonnet 5.5, aleph rep 1: 156/156 sessions in `experiments/results/EXP-005-sonnet55-aleph-r1.jsonl` (plain `llms.txt`, full feedback, 5 rounds, `--overhead 1966`), 0 errors/retries, no rate limit; pass@1 147/156 (94.2%), final 152/156 (97.4%), rounds 1.05 (164: 150x1, 5x2, 1x4), median reasoning 415.5 (mean 512.5), tokens/solved 5,747, CLI list-price cost $5.8214 total ($0.0383/solved).
+- tests: tree untouched, full check green: fmt/clippy clean, cargo test 420 passed.
+- decisions: no ADR, no spec/compiler change; one model-language-rep per session, so the Sonnet python r1 arm remains.
+- next: Sonnet python r1 (`claude:claude-sonnet-5-5`, `--lang python`, log `EXP-005-sonnet55-python-r1.jsonl`), then the H5.2/H5.3 rows for Sonnet; reps 2-3 only after the orchestrator confirms the subscription limits hold; inbox `inbox/2026-12-16T10-35-T-120.md`.
