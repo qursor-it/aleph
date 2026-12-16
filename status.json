@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T09:10:01+00:00",
+ "at": "2026-12-16T09:11:04+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-aleph-r1.jsonl",
-  "done": 133,
+  "done": 135,
   "total": 156,
-  "first_pass": 121,
-  "final_pass": 128,
+  "first_pass": 123,
+  "final_pass": 130,
   "last": {
-   "problem": "HumanEval_139_special_factorial",
+   "problem": "HumanEval_141_file_name_check",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1150,
+   "reasoning_tokens": 5025,
    "reasoning_tail": "",
-   "code": "fn fact n:i64 -> i64\n ex fact 0 = 1\n ex fact 5 = 120\n fold lam a x * a x 1 range 1 + n 1\nfn specialfactorial n:i64 -> i64\n doc \"The Brazilian factorial is defined as:\\nbrazilian_factorial(n) = n! * (n-1)! * (n-2)! * ... * 1!\\nwhere n > 0\\n\\nFor example:\\n\\nThe function will receive an integer as input and should return the special\\nfactorial of this integer.\"\n ex specialfactorial 4 = 288\n fold lam a x * a fact x 1 range 1 + n 1\n"
+   "code": "fn filenamecheck filename:str -> str\n doc \"Create a function which takes a string representing a file's name, and returns\\n'Yes' if the the file's name is valid, and returns 'No' otherwise.\\nA file's name is considered to be valid if and only if all the following conditions\\nare met:\\n- There should not be more than three digits ('0'-'9') in the file's name.\\n- The file's name contains exactly one dot '.'\\n- The substring before the dot should not be empty, and it starts with a letter from\\nthe latin alphapet ('a'-'z' and 'A'-'Z').\\n- The substring after the dot should be one of these: ['txt', 'exe', 'dll']\\nExamples:\"\n ex filenamecheck \"example.txt\" = \"Yes\"\n ex filenamecheck \"1example.dll\" = \"No\"\n let parts split filename \".\"\n if != len parts 2 \"No\"\n let base else at parts 0 \"\"\n let ext else at parts 1 \"\"\n if == len base 0 \"No\"\n let first else at split base \"\" 0 \"\"\n if not isalpha first \"No\"\n if > digits filename 3 \"No\"\n if or or == ext \"txt\" == ext \"exe\" == ext \"dll\" \"Yes\" \"No\"\n\nfn digits s:str -> i64\n ex digits \"a1b22\" = 3\n ex digits \"abc\" = 0\n len filter lam c isdigit c split s \"\"\n\nfn isdigit c:str -> bool\n ex isdigit \"7\" = true\n ex isdigit \"x\" = false\n contains \"0123456789\" c\n"
   }
  },
  "queue": [
@@ -86,9 +86,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T09:03:01+00:00",
-   "thinking": "111 at 25.6 min. 45 left. poll 420.",
-   "last_tool": "bash: sleep 420; wc -l experiments/results/EXP-005-haiku55-aleph-r1.jsonl; tail -3 .agent-tmp/haiku55-aleph-r1.log; grep -i -m3 'limit\\|Traceback' .agent-tmp/haiku55-aleph-r1.log || true; ps -p 3276512 -o pid,etime,stat 2>/dev",
+   "updated": "2026-12-16T09:10:03+00:00",
+   "thinking": "133 at 32.7 min. 23 left ~6 min. poll 420.",
+   "last_tool": "bash: sleep 300; wc -l experiments/results/EXP-005-haiku55-aleph-r1.jsonl; tail -3 .agent-tmp/haiku55-aleph-r1.log; ps -p 3276512 -o pid,etime,stat 2>/dev/null || echo DONE",
    "files_changed": 1
   }
  ]
