@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T13:50:12+00:00",
+ "at": "2026-12-16T13:55:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-sonnet55-aleph-r2.jsonl",
-  "done": 85,
+  "done": 125,
   "total": 156,
-  "first_pass": 82,
-  "final_pass": 84,
+  "first_pass": 118,
+  "final_pass": 121,
   "last": {
-   "problem": "HumanEval_88_sort_array",
+   "problem": "HumanEval_130_tri",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 301,
+   "reasoning_tokens": 601,
    "reasoning_tail": "",
-   "code": "fn sortarray array:list i64 -> list i64\n doc \"Given an array of non-negative integers, return a copy of the given array after sorting,\\nyou will sort the given array in ascending order if the sum( first index value, last index value) is odd,\\nor sort it in descending order if the sum( first index value, last index value) is even.\\n\\nNote:\\n* don't change the given array.\\n\\nExamples:\"\n ex sortarray empty i64 = empty i64\n ex sortarray [5] = [5]\n ex sortarray [2 4 3 0 1 5] = [0 1 2 3 4 5]\n ex sortarray [2 4 3 0 1 5 6] = [6 5 4 3 2 1 0]\n let a else at array 0 0\n let b else at array - len array 1 0\n let s sort array\n if == % + a b 2 0 rev s\n s\n"
+   "code": "fn tv a:list i64 i:i64 -> i64\n ex tv [1 3 2] 3 = 8\n ex tv [] 0 = 1\n if == i 0 1\n if == i 1 3\n if == % i 2 0 + 1 / i 2\n + + nth a - i 1 nth a - i 2 + 1 / + i 1 2\nfn tri n:i64 -> list i64\n doc \"Everyone knows Fibonacci sequence, it was studied deeply by mathematicians in\\nthe last couple centuries. However, what people don't know is Tribonacci sequence.\\nTribonacci sequence is defined by the recurrence:\\ntri(1) = 3\\ntri(n) = 1 + n / 2, if n is even.\\ntri(n) =  tri(n - 1) + tri(n - 2) + tri(n + 1), if n is odd.\\nFor example:\\ntri(2) = 1 + (2 / 2) = 2\\ntri(4) = 3\\ntri(3) = tri(2) + tri(1) + tri(4)\\n       = 2 + 3 + 3 = 8\\nYou are given a non-negative integer number n, you have to a return a list of the\\nfirst n + 1 numbers of the Tribonacci sequence.\\nExamples:\"\n ex tri 3 = [1 3 2 8]\n ex tri 0 = [1]\n fold lam a i push a tv a i empty i64 range 0 + n 1\n"
   }
  },
  "queue": [
