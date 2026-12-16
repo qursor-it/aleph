@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T09:29:18+00:00",
+ "at": "2026-12-16T09:34:21+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-python-r1.jsonl",
-  "done": 32,
+  "done": 110,
   "total": 156,
-  "first_pass": 32,
-  "final_pass": 32,
+  "first_pass": 107,
+  "final_pass": 107,
   "last": {
-   "problem": "HumanEval_33_sort_third",
+   "problem": "HumanEval_114_minSubArraySum",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 30,
+   "reasoning_tokens": 194,
    "reasoning_tail": "",
-   "code": "from typing import List\n\ndef sort_third(l: List[int]) -> List[int]:\n    \"\"\"This function takes a list l and returns a list l' such that\n    l' is identical to l in the indicies that are not divisible by three, while its values at the indicies that are divisible by three are equal\n    to the values of the corresponding indicies of l, but sorted.\n    >>> sort_third([1, 2, 3])\n    [1, 2, 3]\n    >>> sort_third([5, 6, 3, 4, 8, 9, 2])\n    [2, 6, 3, 4, 8, 9, 5]\n    \"\"\"\n    result = list(l)\n    third_values = sorted(l[i] for i in range(0, len(l), 3))\n    for idx, value in zip(range(0, len(l), 3), third_values):\n        result[idx] = value\n    return result\n"
+   "code": "from typing import List\n\ndef minSubArraySum(nums: List[int]) -> int:\n    \"\"\"\n    Given an array of integers nums, find the minimum sum of any non-empty sub-array\n    of nums.\n    Example\n    >>> minSubArraySum([2, 3, 4, 1, 2, 4])\n    1\n    >>> minSubArraySum([-1, -2, -3])\n    -6\n    \"\"\"\n    if not nums:\n        return 0\n    cur = best = nums[0]\n    for x in nums[1:]:\n        cur = min(x, cur + x)\n        best = min(best, cur)\n    return best\n"
   }
  },
  "queue": [
