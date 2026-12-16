@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:53:48+00:00",
+ "at": "2026-12-16T08:55:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-aleph-r1.jsonl",
-  "done": 74,
+  "done": 83,
   "total": 156,
-  "first_pass": 69,
-  "final_pass": 72,
+  "first_pass": 77,
+  "final_pass": 81,
   "last": {
-   "problem": "HumanEval_77_iscube",
-   "first": "pass",
+   "problem": "HumanEval_86_anti_shuffle",
+   "first": "wrong",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 3327,
+   "rounds": 2,
+   "reasoning_tokens": 1450,
    "reasoning_tail": "",
-   "code": "fn cubesearch lo:i64 hi:i64 a:i64 -> bool\n ex cubesearch 0 10 8 = true\n ex cubesearch 0 10 9 = false\n if > lo hi false\n let mid + lo / - hi lo 2\n let c * mid * mid mid\n if == c a true\n if < c a cubesearch + mid 1 hi a\n cubesearch lo - mid 1 a\nfn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n cubesearch -2097151 2097151 a\n"
+   "code": "fn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join map @sortword split s \" \" \" \"\nfn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n ex sortword \"Hello\" = \"Hello\"\n ex sortword \"World!!!\" = \"!!!Wdlor\"\n join sort split w \"\" \"\"\n"
   }
  },
  "queue": [
