@@ -1873,3 +1873,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: tree untouched, full check green at session start: fmt/clippy clean, cargo test 420 passed.
 - decisions: no ADR, no spec/compiler change; one model-language-rep per session, so Sonnet r3 arms remain.
 - next: Sonnet aleph r3 (`claude:claude-sonnet-5-5`, `--lang aleph`, `--rep 3`, log `EXP-005-sonnet55-aleph-r3.jsonl`), then Sonnet python r3; inbox `inbox/2026-12-16T14-17-T-120.md`.
+
+## 2026-12-16T14:52 T-120 partial (C1 Sonnet aleph r3 arm)
+- EXP-005 C1 for Claude Sonnet 5.5, aleph rep 3 (T-140 card): 156/156 sessions in `experiments/results/EXP-005-sonnet55-aleph-r3.jsonl` (plain `llms.txt`, full feedback, 5 rounds, `--overhead 1966`), 0 errors/retries, no rate limit; pass@1 149/156 (95.5%), final 152/156 (97.4%), rounds 160 (152x1, 4x2), median reasoning 412.5 (mean 495.9), tokens/solved 5,462, CLI list-price cost $1.4294 total ($0.0094/solved; cache_read 1,013,236 vs cache_write 6,093). Sonnet aleph r1-r3 pooled: 445/468 (95.1%) pass@1, 456/468 (97.4%) final, 5,555 tokens/solved, $0.0277/solved; r2+r3 (T-140 card): 298/312 (95.5%), 304/312 (97.4%), 5,460.
+- tests: tree untouched, full check green: fmt/clippy clean, cargo test 420 passed.
+- decisions: no ADR, no spec/compiler change; one model-language-rep per session, so Sonnet python r3 remains.
+- next: Sonnet python r3 (`claude:claude-sonnet-5-5`, `--lang python`, `--rep 3`, log `EXP-005-sonnet55-python-r3.jsonl`), then the Sonnet r1-r3 H5.1/H5.2/H5.3 report; inbox `inbox/2026-12-16T14-52-T-120.md`.
