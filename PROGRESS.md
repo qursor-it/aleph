@@ -1879,3 +1879,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: tree untouched, full check green: fmt/clippy clean, cargo test 420 passed.
 - decisions: no ADR, no spec/compiler change; one model-language-rep per session, so Sonnet python r3 remains.
 - next: Sonnet python r3 (`claude:claude-sonnet-5-5`, `--lang python`, `--rep 3`, log `EXP-005-sonnet55-python-r3.jsonl`), then the Sonnet r1-r3 H5.1/H5.2/H5.3 report; inbox `inbox/2026-12-16T14-52-T-120.md`.
+
+## 2026-12-16T15:09 T-120 done
+- EXP-005 C1 completed: Sonnet 5.5 python r3 (14:59-15:07 UTC, 156/156 sessions, log `experiments/results/EXP-005-sonnet55-python-r3.jsonl`, `llms_sha256=9632b5154fe9be7c`, `overhead=1966`, 0 errors/retries, no rate limit): pass@1 154/156 (98.7%), final 153/156 (98.1%), rounds 158 (154x1, 2x2), net input 38,142 + output 41,366 + reasoning 1,026 = 80,534, tokens/solved 526, CLI list-price cost $0.4756 ($0.0031/solved; cache_read 346,703 vs cache_write 1,747). Model-level report for Haiku/Sonnet (C0 + 12 C1 arms): H5.1 Haiku 0/156 (0.0%), Sonnet 3/156 (1.92%), both <10%; H5.2 final gap aleph-python Haiku -1.28 pts CI [-3.63, 0.86], Sonnet -0.64 pts CI [-1.92, 0.0] (r2-3: -0.96 and -0.64), both hold; H5.3 tokens/solved ratio Haiku 11.01x [8.87, 13.51], Sonnet 10.57x [9.77, 11.52], cost/solved ratios 4.29x [3.61, 5.07] and 3.07x [2.81, 3.45] (r2-3 readings agree), both hold.
+- tests: tree untouched, full check green at session start: fmt/clippy clean, cargo test 420 passed.
+- decisions: no ADR, no spec/compiler change; all r1 arms and r2-3 arms ran on different cards (7b2ae6d7381731af vs T-140 9632b5154fe9be7c), reported apart and pooled.
+- next: no unchecked non-blocked task remains (T-122 is BLOCKED awaiting orchestrator retargeting); orchestrator judges the T-120 report in `inbox/2026-12-16T15-09-T-120.md`.
