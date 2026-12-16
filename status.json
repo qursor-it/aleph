@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T13:55:15+00:00",
+ "at": "2026-12-16T13:59:19+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-sonnet55-aleph-r2.jsonl",
-  "done": 125,
+  "done": 154,
   "total": 156,
-  "first_pass": 118,
-  "final_pass": 121,
+  "first_pass": 147,
+  "final_pass": 150,
   "last": {
-   "problem": "HumanEval_130_tri",
+   "problem": "HumanEval_161_solve",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 601,
+   "reasoning_tokens": 644,
    "reasoning_tail": "",
-   "code": "fn tv a:list i64 i:i64 -> i64\n ex tv [1 3 2] 3 = 8\n ex tv [] 0 = 1\n if == i 0 1\n if == i 1 3\n if == % i 2 0 + 1 / i 2\n + + nth a - i 1 nth a - i 2 + 1 / + i 1 2\nfn tri n:i64 -> list i64\n doc \"Everyone knows Fibonacci sequence, it was studied deeply by mathematicians in\\nthe last couple centuries. However, what people don't know is Tribonacci sequence.\\nTribonacci sequence is defined by the recurrence:\\ntri(1) = 3\\ntri(n) = 1 + n / 2, if n is even.\\ntri(n) =  tri(n - 1) + tri(n - 2) + tri(n + 1), if n is odd.\\nFor example:\\ntri(2) = 1 + (2 / 2) = 2\\ntri(4) = 3\\ntri(3) = tri(2) + tri(1) + tri(4)\\n       = 2 + 3 + 3 = 8\\nYou are given a non-negative integer number n, you have to a return a list of the\\nfirst n + 1 numbers of the Tribonacci sequence.\\nExamples:\"\n ex tri 3 = [1 3 2 8]\n ex tri 0 = [1]\n fold lam a i push a tv a i empty i64 range 0 + n 1\n"
+   "code": "fn flip c:str -> str\n ex flip \"a\" = \"A\"\n ex flip \"B\" = \"b\"\n ex flip \"1\" = \"1\"\n if == lower c upper c c if == c lower c upper c lower c\nfn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n let cs split s \"\"\n let ls filter lam x != lower x upper x cs\n if > len ls 0 join map @flip cs \"\" join rev cs \"\"\n"
   }
  },
  "queue": [
