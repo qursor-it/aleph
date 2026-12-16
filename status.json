@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:10:02+00:00",
+ "at": "2026-12-16T08:15:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-haiku55-r1.jsonl",
-  "done": 35,
+  "done": 77,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_36_fizz_buzz",
+   "problem": "HumanEval_80_is_happy",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 806,
+   "reasoning_tokens": 711,
    "reasoning_tail": "",
-   "code": "fn count7 x:i64 -> i64\n doc \"Return the number of digit 7 characters in non-negative integer x.\"\n ex count7 77 = 2\n ex count7 0 = 0\n ex count7 170 = 1\n let c = 0\n let m = x\n while m > 0\n  if m % 10 == 7\n   c = c + 1\n  m = m / 10\n c\n\nfn fizzbuzz n:i64 -> i64\n doc \"Return the number of times the digit 7 appears in integers less than n which are divisible by 11 or 13.\"\n ex fizzbuzz 50 = 0\n ex fizzbuzz 78 = 2\n ex fizzbuzz 79 = 3\n let total = 0\n let i = 0\n while i < n\n  if i % 11 == 0 or i % 13 == 0\n   total = total + count7 i\n  i = i + 1\n total\n"
+   "code": "fn distinct3 a:str b:str c:str -> bool\n doc \"Returns true when three letters are pairwise distinct.\"\n ex distinct3 \"a\" \"b\" \"c\" = true\n ex distinct3 \"a\" \"b\" \"a\" = false\n ex distinct3 \"x\" \"x\" \"y\" = false\n return a != b and b != c and a != c\n\nfn ishappy s:str -> bool\n doc \"You are given a string s.\\nYour task is to check if the string is happy or not.\\nA string is happy if its length is at least 3 and every 3 consecutive letters are distinct\\nFor example:\"\n ex ishappy \"a\" = false\n ex ishappy \"aa\" = false\n ex ishappy \"abcd\" = true\n ex ishappy \"aabb\" = false\n ex ishappy \"adb\" = true\n ex ishappy \"xyy\" = false\n let n = len s\n if n < 3\n  return false\n end\n for i in range 0 (n - 2)\n  if not distinct3 s[i] s[i+1] s[i+2]\n   return false\n  end\n end\n return true\n"
   }
  },
  "queue": [
