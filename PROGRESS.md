@@ -1831,3 +1831,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: cargo fmt --check clean, clippy clean, `cargo test --all` 420 passed.
 - decisions: ADR-0056 implemented as accepted; no new ADR.
 - next: no unchecked non-blocked task (T-120 reps 2-3 wait for the orchestrator's subscription-limit confirmation; T-122 is BLOCKED).
+
+## 2026-12-16T11:19 none blocked (idle iteration)
+- Full check at session start: `cargo fmt --all -- --check` clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test --all` exit 0 (420 passed, 0 failed, 13 targets; log `/tmp/opencode/test.log`), all with `timeout` and `PATH=$HOME/.cargo/bin:$PATH`. `target/debug/aleph` present; no STOP file; no source change since.
+- TASKS.md has no actionable unchecked task: T-120 has all six rep-1 arms done (Haiku/Sonnet C0, aleph, python) and its reps 2-3 wait for the orchestrator's subscription-limit confirmation; T-122 is BLOCKED on retargeting. No model calls, no runs, no files changed besides this log entry.
+- decisions: no ADR, no spec/compiler change.
+- next: wait for the orchestrator's subscription-limit confirmation for T-120 reps 2-3, T-122 retargeting, or new tasks; the tree is green.
