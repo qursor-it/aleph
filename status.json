@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T01:32:48+00:00",
+ "at": "2026-12-16T01:33:52+00:00",
  "loop": {
   "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -60,17 +60,5 @@
   "file": "2026-12-15T19-50-T-140.md",
   "title": "T-140 raw stdout — blocked (owner decision on ADR-0056)"
  },
- "workers": [
-  {
-   "id": "loop",
-   "worktree": "aleph-loop",
-   "exploration": null,
-   "title": "Autonomous Aleph compiler task iteration",
-   "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-15T21:33:45+00:00",
-   "thinking": "Task: none (T-120/T-122/T-140 all BLOCKED)\nResult: blocked/idle — full check green, logged and committed\nNext step: wait for owner decisions on T-120/T-122/T-140 or new tasks",
-   "last_tool": "bash: cat >> PROGRESS.md <<'EOF'\n\n## 2026-12-15T21:33 none blocked (idle iteration)\n- Full check at session start: `cargo fmt --all -- --check` clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test --all` exit ",
-   "files_changed": 0
-  }
- ]
+ "workers": []
 }
