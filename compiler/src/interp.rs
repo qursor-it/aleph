@@ -1125,6 +1125,11 @@ impl<'a> Interp<'a> {
                 };
                 Value::I64(millis)
             }
+            "out" => {
+                let text = as_str(&args[0]);
+                let _ = self.out.write_all(text.as_bytes());
+                Value::Unit
+            }
             "print" => {
                 let text = as_str(&args[0]);
                 let _ = self.out.write_all(text.as_bytes());

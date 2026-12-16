@@ -74,7 +74,7 @@ fn slugbase txt:str -> str
  if == len cs 0 "section" join cs ""
 fn main -> res unit str
  let txt try read "doc.md"
- let out runlines txt
- if == count out 0 ok nil
- do print out
+ let toc runlines txt
+ if == count toc 0 ok nil
+ do print toc
  ok nil

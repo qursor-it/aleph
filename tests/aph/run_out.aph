@@ -1,0 +1,7 @@
+fn main -> unit
+ do out "a"
+ do out ""
+ do eprint "e"
+ do print "p"
+ do out "b"
+ nil

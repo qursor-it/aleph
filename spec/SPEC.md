@@ -214,6 +214,7 @@ Effectful:
 |---|---|---|
 | `print s` | str -> unit | none (stdout always allowed) |
 | `eprint s` | str -> unit | none |
+| `out s` | str -> unit (exact bytes, no newline; ADR-0056) | none (stdout always allowed) |
 | `read path` | str -> res str str | `fs.read` covering path |
 | `write path s` | str, str -> res unit str | `fs.write` covering path |
 | `env name` | str -> opt str (`some` value; `none` if unset, not UTF-8, or the name is empty or has `=`/NUL) | `env` |

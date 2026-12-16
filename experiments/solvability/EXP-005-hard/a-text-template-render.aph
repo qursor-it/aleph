@@ -1,0 +1,93 @@
+use fs.read "."
+type defn name:str value:str
+type ph pname:str pdef:opt str
+fn addvars lines:list str idx:i64 vars:dict str str -> res dict str str str
+ ex addvars ["a=1"] 0 dict str str = ok put dict str str "a" "1"
+ if >= idx len lines ok vars
+ let line nth lines idx
+ if or == line "" starts line "#" addvars lines + idx 1 vars
+ match parseline line some d addvars lines + idx 1 put vars .name d .value d none err "invalid vars line"
+fn atc cs:list str i:i64 -> str
+ ex atc split "ab" "" 1 = "b"
+ ex atc split "ab" "" 5 = ""
+ else at cs i ""
+fn defaultor pd:opt str -> res str str
+ ex defaultor some "x" = ok "x"
+ ex defaultor none str = err "undefined"
+ match pd some d ok d none err "undefined"
+fn findclose tpl:list str j:i64 -> i64
+ ex findclose split "a}}b" "" 0 = 1
+ ex findclose split "a\n}}" "" 0 = -1
+ ex findclose split "a" "" 0 = -1
+ if >= j len tpl -1
+ let c nth tpl j
+ if == c "\n" -1
+ if and == c "}" == atc tpl + j 1 "}" j
+ findclose tpl + j 1
+fn namechar c:str -> bool
+ ex namechar "a" = true
+ ex namechar "_" = true
+ ex namechar "-" = false
+ let n else ord c 0
+ if and >= n 65 <= n 90 true
+ if and >= n 97 <= n 122 true
+ if and >= n 48 <= n 57 true
+ == c "_"
+fn parseline line:str -> opt defn
+ ex parseline "a=b=c" = some defn "a" "b=c"
+ ex parseline "a=" = some defn "a" ""
+ ex parseline "oops" = none defn
+ ex parseline "=x" = none defn
+ let parts split line "="
+ if < len parts 2 none defn
+ let nm nth parts 0
+ if not validname nm none defn
+ let val join slice parts 1 len parts "="
+ some defn nm val
+fn parseph content:str -> opt ph
+ ex parseph "a|x|y" = some ph "a" some "x|y"
+ ex parseph "a" = some ph "a" none str
+ ex parseph " a" = none ph
+ let parts split content "|"
+ let nm nth parts 0
+ if not validname nm none ph
+ let rest join slice parts 1 len parts "|"
+ if >= len parts 2 some ph nm some rest
+ some ph nm none str
+fn scan tpl:list str idx:i64 vars:dict str str acc:list str -> res list str str
+ ex scan split "ab" "" 0 dict str str empty str = ok ["a" "b"]
+ if >= idx len tpl ok acc
+ let c nth tpl idx
+ if and and == c "\\" == atc tpl + idx 1 "{" == atc tpl + idx 2 "{" scan tpl + idx 3 vars push acc "{{"
+ if and == c "{" == atc tpl + idx 1 "{" scanph tpl idx vars acc
+ scan tpl + idx 1 vars push acc c
+fn scanph tpl:list str idx:i64 vars:dict str str acc:list str -> res list str str
+ ex scanph split "{{a}}" "" 0 put dict str str "a" "v" empty str = ok ["v"]
+ ex scanph split "{{a}}" "" 0 dict str str empty str = err "undefined"
+ ex scanph split "{{a" "" 0 dict str str empty str = err "unclosed placeholder"
+ let end findclose tpl + idx 2
+ if < end 0 err "unclosed placeholder"
+ let content join slice tpl + idx 2 end ""
+ match parseph content some p scanres p tpl end vars acc none err "invalid placeholder"
+fn scanres p:ph tpl:list str end:i64 vars:dict str str acc:list str -> res list str str
+ ex scanres ph "a" none str split "{{a}}" "" 3 put dict str str "a" "v" empty str = ok ["v"]
+ let v try substitute p vars
+ scan tpl + end 2 vars push acc v
+fn substitute pv:ph vars:dict str str -> res str str
+ ex substitute ph "a" some "b" put dict str str "a" "x" = ok "x"
+ ex substitute ph "a" some "b" dict str str = ok "b"
+ ex substitute ph "a" none str dict str str = err "undefined"
+ match get vars .pname pv some v ok v none defaultor .pdef pv
+fn validname s:str -> bool
+ ex validname "a_1" = true
+ ex validname "" = false
+ ex validname "a b" = false
+ if == count s 0 false
+ fold lam acc c and acc namechar c true split s ""
+fn main -> res unit str
+ let varsrc try read "vars.txt"
+ let tplsrc try read "template.txt"
+ let vars try addvars split varsrc "\n" 0 dict str str
+ let pieces try scan split tplsrc "" 0 vars empty str
+ do out join pieces ""
+ ok nil

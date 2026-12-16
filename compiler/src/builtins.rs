@@ -486,6 +486,15 @@ pub static BUILTINS: &[BuiltinSpec] = &[
         path_arg: None,
     },
     BuiltinSpec {
+        name: "out",
+        params: &[&STR],
+        ret: &UNIT,
+        bounds: &[],
+        effect: Effect::Effectful,
+        capability: None,
+        path_arg: None,
+    },
+    BuiltinSpec {
         name: "print",
         params: &[&STR],
         ret: &UNIT,
@@ -772,6 +781,7 @@ mod tests {
             ("uniq", 1),
             ("map2", 3),
             ("ord", 1),
+            ("out", 1),
             ("chr", 1),
             // ADR-0043
             ("sqrt", 1),
@@ -809,7 +819,7 @@ mod tests {
     }
 
     #[test]
-    fn effectful_builtins_without_capability_are_only_print_and_eprint() {
+    fn effectful_builtins_without_capability_are_only_print_eprint_and_out() {
         use std::collections::BTreeSet;
 
         let names: BTreeSet<&str> = BUILTINS
@@ -817,7 +827,10 @@ mod tests {
             .filter(|spec| spec.effect == Effect::Effectful && spec.capability.is_none())
             .map(|spec| spec.name)
             .collect();
-        assert_eq!(names.into_iter().collect::<Vec<_>>(), ["eprint", "print"]);
+        assert_eq!(
+            names.into_iter().collect::<Vec<_>>(),
+            ["eprint", "out", "print"]
+        );
     }
 
     #[test]
@@ -847,7 +860,7 @@ mod tests {
         assert_eq!(write.capability, Some(Capability::FsWrite));
         assert_eq!(write.path_arg, Some(0));
 
-        for name in ["print", "eprint"] {
+        for name in ["print", "eprint", "out"] {
             let spec = lookup(name).unwrap();
             assert_eq!(spec.effect, Effect::Effectful, "effect of `{name}`");
             assert_eq!(spec.capability, None, "capability of `{name}`");

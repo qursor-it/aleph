@@ -52,8 +52,8 @@ fn pivotbuild txt:str rowf:str colf:str valf:str -> res built str
  let pd processdata slice lines 1 len lines len names ri ci vi
  let rks sortkeys keys .cells pd
  let cks sortkeys colkeys .cells pd
- let out pivottext .cells pd rks cks rowf
- ok built out .skipped pd
+ let table pivottext .cells pd rks cks rowf
+ ok built table .skipped pd
 fn pivottext cells:dict str dict str i64 rks:list str cks:list str rowf:str -> str
  ex pivottext dict str dict str i64 [] [] "region" = "region,TOTAL\nTOTAL,0\n"
  let hdr headerline rowf cks

@@ -829,6 +829,13 @@ static void print_eprint_case(void) {
     aleph_b_print(strv("out2"));
 }
 
+static void out_case(void) {
+    aleph_b_out(strv("a"));
+    aleph_b_out(strv(""));
+    aleph_b_print(strv("p"));
+    aleph_b_out(strv("b"));
+}
+
 static void test_effects(void) {
     char out[256];
     char err[256];
@@ -839,6 +846,11 @@ static void test_effects(void) {
         check(code == 0, "print/eprint exit");
         check_str(aleph_str(out), "out\nout2\n", "print stdout order");
         check_str(aleph_str(err), "err\n", "eprint stderr");
+    }
+    if (run_capture(out_case, out, sizeof(out), err, sizeof(err), &code)) {
+        check(code == 0, "out exit");
+        check_str(aleph_str(out), "ap\nb", "out/print order, no final LF");
+        check_str(aleph_str(err), "", "out stderr empty");
     }
 }
 

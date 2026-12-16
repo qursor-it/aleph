@@ -167,7 +167,7 @@ fn main -> res unit str
  let d0 dict str json
  let d1 put d0 "errors" json .errs acc
  let d2 put d1 "records" json .recs acc
- let out cat show json d2 "\n"
- let saved try write "out.json" out
+ let document cat show json d2 "\n"
+ let saved try write "out.json" document
  do print cat cat "records=" show len .recs acc cat " errors=" show len .errs acc
  ok nil

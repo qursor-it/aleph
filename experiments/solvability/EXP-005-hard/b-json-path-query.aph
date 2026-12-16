@@ -132,6 +132,6 @@ fn main -> res unit str
  let vlines map lam v show v items
  let mline cat "matches=" show n
  let base cat vlines [mline]
- let out if and > n 0 allint cat base [cat "sum=" show total] base
- do print join out "\n"
+ let report if and > n 0 allint cat base [cat "sum=" show total] base
+ do print join report "\n"
  ok nil

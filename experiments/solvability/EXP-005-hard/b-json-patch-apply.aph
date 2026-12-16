@@ -59,8 +59,8 @@ fn finishfail res:fres -> res unit str
  do print cat "failed at " show .fail res
  ok nil
 fn finishok jd:json ops:list json -> res unit str
- let out cat show jd "\n"
- let saved try write "result.json" out
+ let result cat show jd "\n"
+ let saved try write "result.json" result
  do print cat "applied=" show len ops
  ok nil
 fn getpath jd:json od:dict str json -> ostep

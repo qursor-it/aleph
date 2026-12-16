@@ -1824,3 +1824,10 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: tree untouched, full check green: fmt/clippy clean, cargo test 420 passed.
 - decisions: no ADR, no spec/compiler change; all six rep-1 arms (Haiku/Sonnet C0, aleph, python) are done, reps 2-3 wait for the orchestrator to confirm the subscription limits hold.
 - next: reps 2-3 for Haiku/Sonnet only after orchestrator confirmation; T-140 (ADR-0056 accepted) is the next non-blocked task.
+
+## 2026-12-16T11:12 T-140 done
+- ADR-0056 implemented: `out s : str -> unit`, effectful, capability none, writes the exact str bytes with no newline (builtins/lexicon/interp/tlon, dynamic C dispatch unchanged); golden `tests/aph/run_out.{aph,out,err,merged}`, tlon self-test, parser reserved-name tests; `spec/SPEC.md` §5.1 row, `llms.txt` regenerated (~2,087/2,110 tokens), SPEC digest updated.
+- Solvability follow-up: renamed `let out` locals in 7 programs (ADR named 5; also a-files-room-bookings, b-json-patch-apply, b-json-path-query); wrote `experiments/solvability/EXP-005-hard/a-text-template-render.aph`; all 15/15 census programs pass hidden tests via `suite.py` with `target/release/aleph` (130/130 tests, a-text-template-render 10/10).
+- tests: cargo fmt --check clean, clippy clean, `cargo test --all` 420 passed.
+- decisions: ADR-0056 implemented as accepted; no new ADR.
+- next: no unchecked non-blocked task (T-120 reps 2-3 wait for the orchestrator's subscription-limit confirmation; T-122 is BLOCKED).

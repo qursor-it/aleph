@@ -3228,6 +3228,13 @@ AlValue aleph_b_eprint(AlValue text) {
     return aleph_unit();
 }
 
+AlValue aleph_b_out(AlValue text) {
+    if (text.u.str->len > 0) {
+        fwrite(text.u.str->data, 1, text.u.str->len, stdout);
+    }
+    return aleph_unit();
+}
+
 /* ------------------------------------------------------------------ */
 /* Capability paths (ADR-0020/ADR-0021)                                */
 /* ------------------------------------------------------------------ */

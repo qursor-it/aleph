@@ -125,6 +125,6 @@ fn main -> res unit str
  let lines splitlines txt
  let acc fold lam a line processline a line bacc dict str list bk 0 lines
  let saved try write "schedule.txt" scheduletxt acc
- let out cat allconflicts acc [cat "invalid " show .invalid acc]
- do print join out "\n"
+ let report cat allconflicts acc [cat "invalid " show .invalid acc]
+ do print join report "\n"
  ok nil

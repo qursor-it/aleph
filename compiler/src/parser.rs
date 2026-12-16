@@ -2743,6 +2743,10 @@ fn main -> res unit str
         let diagnostic = one_error("fn f -> i64\n let x 1\n let x 2\n x\n");
         assert_eq!(diagnostic.code, "T005");
         assert_eq!((diagnostic.line, diagnostic.col), (3, 6));
+
+        let diagnostic = one_error("fn f -> unit\n let out 1\n nil\n");
+        assert_eq!(diagnostic.code, "T005");
+        assert_eq!((diagnostic.line, diagnostic.col), (2, 6));
     }
 
     #[test]
@@ -2776,6 +2780,7 @@ fn main -> res unit str
     fn reserved_top_level_names_are_p001() {
         for source in [
             "fn len -> i64\n 0\n",
+            "fn out -> i64\n 0\n",
             "fn read -> i64\n 0\n",
             "fn list -> i64\n 0\n",
             "type list\n",
