@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T10:43:46+00:00",
+ "at": "2026-12-16T10:48:51+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-sonnet55-python-r1.jsonl",
-  "done": 6,
+  "done": 110,
   "total": 156,
-  "first_pass": 6,
-  "final_pass": 6,
+  "first_pass": 109,
+  "final_pass": 108,
   "last": {
-   "problem": "HumanEval_5_intersperse",
+   "problem": "HumanEval_114_minSubArraySum",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
    "reasoning_tokens": 0,
    "reasoning_tail": "",
-   "code": "from typing import List\n\n\ndef intersperse(numbers: List[int], delimeter: int) -> List[int]:\n    \"\"\" Insert a number 'delimeter' between every two consecutive elements of input list `numbers'\n    >>> intersperse([], 4)\n    []\n    >>> intersperse([1, 2, 3], 4)\n    [1, 4, 2, 4, 3]\n    \"\"\"\n    result = []\n    for i, n in enumerate(numbers):\n        if i > 0:\n            result.append(delimeter)\n        result.append(n)\n    return result\n"
+   "code": "from typing import List\n\ndef minSubArraySum(nums: List[int]) -> int:\n    \"\"\"\n    Given an array of integers nums, find the minimum sum of any non-empty sub-array\n    of nums.\n    Example\n    >>> minSubArraySum([2, 3, 4, 1, 2, 4])\n    1\n    >>> minSubArraySum([-1, -2, -3])\n    -6\n    \"\"\"\n    best = nums[0]\n    cur = nums[0]\n    for x in nums[1:]:\n        cur = min(x, cur + x)\n        best = min(best, cur)\n    return best\n"
   }
  },
  "queue": [
