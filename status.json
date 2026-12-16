@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:08:59+00:00",
+ "at": "2026-12-16T08:10:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-haiku55-r1.jsonl",
-  "done": 24,
+  "done": 35,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_24_largest_divisor",
+   "problem": "HumanEval_36_fizz_buzz",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 385,
+   "reasoning_tokens": 806,
    "reasoning_tail": "",
-   "code": "fn largestdivisor n:i64 -> i64\n doc \"For a given number n, find the largest number that divides n evenly, smaller than n\"\n ex largestdivisor 15 = 5\n let d = n - 1\n while d > 0\n  if n % d == 0\n   return d\n  d = d - 1\n return 0\n"
+   "code": "fn count7 x:i64 -> i64\n doc \"Return the number of digit 7 characters in non-negative integer x.\"\n ex count7 77 = 2\n ex count7 0 = 0\n ex count7 170 = 1\n let c = 0\n let m = x\n while m > 0\n  if m % 10 == 7\n   c = c + 1\n  m = m / 10\n c\n\nfn fizzbuzz n:i64 -> i64\n doc \"Return the number of times the digit 7 appears in integers less than n which are divisible by 11 or 13.\"\n ex fizzbuzz 50 = 0\n ex fizzbuzz 78 = 2\n ex fizzbuzz 79 = 3\n let total = 0\n let i = 0\n while i < n\n  if i % 11 == 0 or i % 13 == 0\n   total = total + count7 i\n  i = i + 1\n total\n"
   }
  },
  "queue": [
