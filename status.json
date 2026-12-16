@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T13:09:22+00:00",
+ "at": "2026-12-16T13:14:27+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-haiku55-aleph-r3.jsonl",
-  "done": 138,
+  "done": 154,
   "total": 156,
-  "first_pass": 130,
-  "final_pass": 133,
+  "first_pass": 144,
+  "final_pass": 148,
   "last": {
-   "problem": "HumanEval_144_simplify",
-   "first": "pass",
+   "problem": "HumanEval_161_solve",
+   "first": "no-compile",
    "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 1548,
+   "rounds": 2,
+   "reasoning_tokens": 3014,
    "reasoning_tail": "",
-   "code": "fn numr s:str -> i64\n ex numr \"1/5\" = 1\n ex numr \"7/10\" = 7\n else int nth split s \"/\" 0 0\n\nfn denm s:str -> i64\n ex denm \"1/5\" = 5\n ex denm \"7/10\" = 10\n else int nth split s \"/\" 1 1\n\nfn simplify x:str n:str -> bool\n doc \"Your task is to implement a function that will simplify the expression\\nx * n. The function returns True if x * n evaluates to a whole number and False\\notherwise. Both x and n, are string representation of a fraction, and have the following format,\\n<numerator>/<denominator> where both numerator and denominator are positive whole numbers.\\n\\nYou can assume that x, and n are valid fractions, and do not have zero as denominator.\"\n ex simplify \"1/5\" \"5/1\" = true\n ex simplify \"1/6\" \"2/1\" = false\n ex simplify \"7/10\" \"10/2\" = false\n let a numr x\n let b denm x\n let c numr n\n let d denm n\n == % * a c * b d 0\n"
+   "code": "fn solve s:str -> str\n doc \"You are given a string s.\\nif s[i] is a letter, reverse its case from lower to upper or vise versa,\\notherwise keep it as it is.\\nIf the string contains no letters, reverse the string.\\nThe function should return the resulted string.\\nExamples\"\n ex solve \"1234\" = \"4321\"\n ex solve \"ab\" = \"AB\"\n ex solve \"#a@C\" = \"#A@c\"\n if hasletter s join map @swapc split s \"\" \"\"\n join rev split s \"\" \"\"\nfn hasletter s:str -> bool\n ex hasletter \"1a\" = true\n ex hasletter \"123\" = false\n ex hasletter \"\" = false\n fold lam a x or a != upper x lower x false split s \"\"\nfn swapc c:str -> str\n ex swapc \"a\" = \"A\"\n ex swapc \"Z\" = \"z\"\n ex swapc \"#\" = \"#\"\n let u upper c\n if == u c lower c u\nfn main -> unit\n print solve \"#a@C\"\n"
   }
  },
  "queue": [
