@@ -1,34 +1,15 @@
 {
- "at": "2026-12-16T09:35:25+00:00",
+ "at": "2026-12-16T09:40:30+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T10:21:47+01:00",
-   "commit": "bench: EXP-005 C1 Haiku aleph r1 arm, 91.0% pass@1"
+   "at": "2026-12-16T10:40:15+01:00",
+   "commit": "bench: EXP-005 C1 Haiku python r1 arm, 97.4% final"
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-haiku-5-5",
-  "lang": "python",
-  "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-haiku55-python-r1.jsonl",
-  "done": 120,
-  "total": 156,
-  "first_pass": 117,
-  "final_pass": 116,
-  "last": {
-   "problem": "HumanEval_124_valid_date",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 0,
-   "reasoning_tail": "",
-   "code": "def valid_date(date: str) -> bool:\n    \"\"\"You have to write a function which validates a given date string and\n    returns True if the date is valid otherwise False.\n    The date is valid if all of the following rules are satisfied:\n    1. The date string is not empty.\n    2. The number of days is not less than 1 or higher than 31 days for months 1,3,5,7,8,10,12. And the number of days is not less than 1 or higher than 30 days for months 4,6,9,11. And, the number of days is not less than 1 or higher than 29 for the month 2.\n    3. The months should not be less than 1 or higher than 12.\n    4. The date should be in the format: mm-dd-yyyy\n\n    >>> valid_date('03-11-2000')\n    True\n\n    >>> valid_date('15-01-2012')\n    False\n\n    >>> valid_date('04-0-2040')\n    False\n\n    >>> valid_date('06-04-2020')\n    True\n\n    >>> valid_date('06/04/2020')\n    False\n    \"\"\"\n    if not date:\n        return False\n\n    parts = date.split('-')\n    if len(parts) != 3:\n        return False\n\n    month_str, day_str, year_str = parts\n    if not (len(month_str) == 2 and len(day_str) == 2 and len(year_str) == 4):\n        return False\n    if not (month_str.isdigit() and day_str.isdigit() and year_str.isdigit()"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -44,6 +25,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T10:40:11+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C1 Haiku python r1 arm, 97.4% final"
+  },
   {
    "at": "2026-12-16T10:21:45+01:00",
    "author": "opencode",
@@ -68,16 +54,11 @@
    "at": "2026-12-15T22:33:43+01:00",
    "author": "opencode",
    "subject": "loop: log idle iteration, tree green, no unblocked tasks"
-  },
-  {
-   "at": "2026-12-15T22:28:27+01:00",
-   "author": "opencode",
-   "subject": "loop: log idle iteration, tree green, no unblocked tasks"
   }
  ],
  "last_report": {
-  "file": "2026-12-16T09-21-T-120.md",
-  "title": "T-120 C1 second and third model — partial (Haiku aleph r1 arm)"
+  "file": "2026-12-16T09-39-T-120.md",
+  "title": "T-120 C1 second and third model — partial (Haiku python r1 arm)"
  },
  "workers": [
   {
@@ -86,10 +67,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T09:27:18+00:00",
-   "thinking": "Tree is green and T-120 is the first unblocked task. Next arm: Haiku 5.5 Python rep 1.",
-   "last_tool": "bash: cd <percorso> && timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang python --rep 1 --llms llms.txt --out experiments/results",
-   "files_changed": 1
+   "updated": "2026-12-16T09:40:15+00:00",
+   "thinking": "T-120 — partial: EXP-005 C1 Haiku 5.5 python rep 1 done (156/156 sessions, final 152/156 97.4%, tokens/solved 798, cost $0.0008/solved; Haiku r1 pair: final gap -1.9 pts, tokens 10.46x [7.79, 13.65], committed as d8a7d53).\nNext: Sonnet 5.5 C0 (no card, 1 round, log `EXP-005-nocard-sonnet55-r1.jsonl`), then Sonnet aleph r1 and python r1.\nTwo findings for the inbox: `HumanEval_116_sort_array`'s visible docstring examples contradict its hidden tests; Haiku's median python reasoning is 0 (71/156 sessions had any).",
+   "last_tool": "bash: cd <percorso> && git status --short && git add experiments/results/EXP-005-haiku55-python-r1.jsonl inbox/2026-12-16T09-39-T-120.md TASKS.md PROGRESS.md && git commit -m \"bench: EXP",
+   "files_changed": 0
   }
  ]
 }
