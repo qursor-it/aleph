@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T11:45:58+00:00",
+ "at": "2026-12-16T11:51:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-haiku55-aleph-r2.jsonl",
-  "done": 70,
+  "done": 92,
   "total": 156,
-  "first_pass": 64,
-  "final_pass": 69,
+  "first_pass": 83,
+  "final_pass": 90,
   "last": {
-   "problem": "HumanEval_73_smallest_change",
+   "problem": "HumanEval_95_check_dict_case",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 3205,
+   "reasoning_tokens": 1924,
    "reasoning_tail": "",
-   "code": "fn mism arr:list i64 i:i64 -> i64\n ex mism [1 2 3 2 1] 0 = 0\n ex mism [1 2 4] 0 = 1\n if >= i / len arr 2 0\n + if != nth arr i nth arr - - len arr 1 i 1 0 mism arr + i 1\nfn smallestchange arr:list i64 -> i64\n doc \"Given an array arr of integers, find the minimum number of elements that\\nneed to be changed to make the array palindromic. A palindromic array is an array that\\nis read the same backwards and forwards. In one change, you can change one element to any other element.\\n\\nFor example:\"\n ex smallestchange [1 2 3 5 4 7 9 6] = 4\n ex smallestchange [1 2 3 4 3 2 2] = 1\n ex smallestchange [1 2 3 2 1] = 0\n mism arr 0\n"
+   "code": "fn islowerkey s:str -> bool\n ex islowerkey \"apple\" = true\n ex islowerkey \"Apple\" = false\n ex islowerkey \"123\" = false\n and == lower s s != upper s s\nfn isupperkey s:str -> bool\n ex isupperkey \"APPLE\" = true\n ex isupperkey \"apple\" = false\n ex isupperkey \"123\" = false\n and == upper s s != lower s s\nfn checkdictcase dictx:dict str str -> bool\n doc \"Given a dictionary, return True if all keys are strings in lower\\ncase or all keys are strings in upper case, else return False.\\nThe function should return False is the given dictionary is empty.\\nExamples:\"\n ex checkdictcase put put dict str str \"a\" \"apple\" \"b\" \"banana\" = true\n ex checkdictcase put put put dict str str \"a\" \"apple\" \"A\" \"banana\" \"B\" \"banana\" = false\n ex checkdictcase put put put dict str str \"Name\" \"John\" \"Age\" \"36\" \"City\" \"Houston\" = false\n ex checkdictcase put put dict str str \"STATE\" \"NC\" \"ZIP\" \"12345\" = true\n let ks keys dictx\n if == len ks 0 false\n or == len filter @islowerkey ks len ks == len filter @isupperkey ks len ks\n"
   }
  },
  "queue": [
