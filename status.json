@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:25:20+00:00",
+ "at": "2026-12-16T08:30:25+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-haiku-5-5",
-  "lang": "aleph",
-  "spec": "experiments/devprobe/llms-none.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-nocard-haiku55-r1.jsonl",
-  "done": 151,
-  "total": 156,
-  "first_pass": 0,
-  "final_pass": 0,
-  "last": {
-   "problem": "HumanEval_158_find_max",
-   "first": "no-compile",
-   "final": "no-compile",
-   "rounds": 1,
-   "reasoning_tokens": 805,
-   "reasoning_tail": "",
-   "code": "fn uniqcount s:str -> int\n doc \"Count the number of distinct characters in a string.\"\n ex uniqcount \"aaa\" = 1\n ex uniqcount \"abca\" = 3\n ex uniqcount \"\" = 0\n return len (unique (chars s))\n\nfn better a:str b:str -> str\n doc \"Return the word with more unique characters. On a tie, return the lexicographically smaller word.\"\n ex better \"ab\" \"abc\" = \"abc\"\n ex better \"bca\" \"abc\" = \"abc\"\n ex better \"aa\" \"b\" = \"b\"\n if uniqcount a > uniqcount b\n  return a\n if uniqcount b > uniqcount a\n  return b\n if a < b\n  return a\n return b\n\nfn findmax words:list str -> str\n doc \"Write a function that accepts a list of strings.\\nThe list contains different words. Return the word with maximum number\\nof unique characters. If multiple strings have maximum number of unique\\ncharacters, return the one which comes first in lexicographical order.\"\n ex findmax [\"name\" \"of\" \"string\"] = \"string\"\n ex findmax [\"name\" \"enam\" \"game\"] = \"enam\"\n ex findmax [\"aaaaaaa\" \"bb\" \"cc\"] = \"aaaaaaa\"\n best = words[0]\n for w in words\n  best = better best w\n return best\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -76,8 +57,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-15T19-50-T-140.md",
-  "title": "T-140 raw stdout — blocked (owner decision on ADR-0056)"
+  "file": "2026-12-16T08-26-T-120.md",
+  "title": "T-120 C1 second and third model — partial (C0 Haiku arm)"
  },
  "workers": [
   {
@@ -86,10 +67,10 @@
    "exploration": null,
    "title": "Aleph compiler agent iteration run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T08:06:26+00:00",
-   "thinking": "out; HumanEval hidden tests may be fast enough (all prior EXP-002 runs used debug). Fine.\n\nCommand:\n`timeout 11400 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang aleph --rep 1 --rounds 1 --llms experiments/devprobe/llms-none.txt --out experiments/results/EXP-005-nocard-haiku55-r1.jsonl > .agent-tmp/nocard-haiku55-r1.log 2>&1`\n\nNote: calibration runs again inside run; okay, records overhead. Actually should I pass `--overhead 1987`? The command spec doesn't; run calibrates once and stores. Calibration is one extra call (few seconds). Let it calibrate. Also `--thinking` isn't an option of humaneval_ab (ClaudeBackend doesn't take it). Fine.\n\nOne concern: the claude CLI run may require HOME, config etc. Smoke worked at 08:59 presumably. Calibration just worked.\n\nRun it. I'll set bash timeout to 11500000 ms (3.19h). If it completes earlier, great.",
-   "last_tool": "bash: timeout 11400 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang aleph --rep 1 --rounds 1 --llms experiments/devprobe/llms-none.txt --out experiments/results/EXP-005-nocard-haiku",
-   "files_changed": 1
+   "updated": "2026-12-16T08:26:51+00:00",
+   "thinking": "Now run full check before commit. cargo fmt --all (not --check, per AGENTS \"run cargo fmt --all\"), clippy, test. Then commit. Note rule \"Never commit unless user explicitly asks\" — user prompt explicitly asks step 8 make exactly one git commit. Good. Ensure only intended files staged.",
+   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 120 cargo fmt --all && timeout 600 cargo clippy --all-targets -- -D warnings 2>&1 | tail -3 && timeout 1800 cargo test --all > .agent-tmp/test-final.log 2>&1; rc=$?; grep -E \"^",
+   "files_changed": 4
   }
  ]
 }
