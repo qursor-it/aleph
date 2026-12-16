@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:55:50+00:00",
+ "at": "2026-12-16T08:59:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-aleph-r1.jsonl",
-  "done": 83,
+  "done": 100,
   "total": 156,
-  "first_pass": 77,
-  "final_pass": 81,
+  "first_pass": 91,
+  "final_pass": 96,
   "last": {
-   "problem": "HumanEval_86_anti_shuffle",
-   "first": "wrong",
+   "problem": "HumanEval_104_unique_digits",
+   "first": "pass",
    "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 1450,
+   "rounds": 1,
+   "reasoning_tokens": 1638,
    "reasoning_tail": "",
-   "code": "fn antishuffle s:str -> str\n doc \"Write a function that takes a string and returns an ordered version of it.\\nOrdered version of string, is a string where all words (separated by space)\\nare replaced by a new word where all the characters arranged in\\nascending order based on ascii value.\\nNote: You should keep the order of words and blank spaces in the sentence.\\n\\nFor example:\"\n ex antishuffle \"Hi\" = \"Hi\"\n ex antishuffle \"hello\" = \"ehllo\"\n ex antishuffle \"Hello World!!!\" = \"Hello !!!Wdlor\"\n join map @sortword split s \" \" \" \"\nfn sortword w:str -> str\n ex sortword \"hello\" = \"ehllo\"\n ex sortword \"Hello\" = \"Hello\"\n ex sortword \"World!!!\" = \"!!!Wdlor\"\n join sort split w \"\" \"\"\n"
+   "code": "fn uniquedigits x:list i64 -> list i64\n doc \"Given a list of positive integers x. return a sorted list of all\\nelements that hasn't any even digit.\\n\\nNote: Returned list should be sorted in increasing order.\\n\\nFor example:\"\n ex uniquedigits [15 33 1422 1] = [1 15 33]\n ex uniquedigits [152 323 1422 10] = empty i64\n sort filter @allodd x\nfn allodd n:i64 -> bool\n ex allodd 1 = true\n ex allodd 135 = true\n ex allodd 1422 = false\n ex allodd 0 = false\n if < n 10 == % n 2 1\n and == % n 2 1 allodd / n 10\n"
   }
  },
  "queue": [
@@ -86,9 +86,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T08:48:55+00:00",
-   "thinking": "57 sessions at ~11.4 min. faster. Remaining 99 ~20 min. Poll.",
-   "last_tool": "bash: sleep 420; wc -l experiments/results/EXP-005-haiku55-aleph-r1.jsonl; tail -3 .agent-tmp/haiku55-aleph-r1.log; grep -i -m3 'limit\\|Traceback' .agent-tmp/haiku55-aleph-r1.log || true",
+   "updated": "2026-12-16T08:55:58+00:00",
+   "thinking": "83 in ~18.4 min. 73 left ~16 min. Poll.",
+   "last_tool": "bash: sleep 420; wc -l experiments/results/EXP-005-haiku55-aleph-r1.jsonl; tail -3 .agent-tmp/haiku55-aleph-r1.log; grep -i -m3 'limit\\|Traceback' .agent-tmp/haiku55-aleph-r1.log || true; ps -p 3276512 -o pid,etime,stat 2>/dev",
    "files_changed": 1
   }
  ]
