@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T22:35:14+00:00",
+ "at": "2026-12-16T22:38:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -14,9 +14,34 @@
   {
    "id": "T-122",
    "text": "C3 harder suite, **Claude Haiku 5.5** (re-targeted by the orchestrator 16 Dec under the owner's choice of Claude subjects; Qwen dropped): as"
+  },
+  {
+   "id": "T-142",
+   "text": "(autonoma, offline, no model calls) E7 tool and count: `experiments/tools/monty/` (offline tests on fixtures first), then run it on the paid"
+  },
+  {
+   "id": "T-143",
+   "text": "(autonoma, offline) E8 preparation: the 14 pseudocode files `experiments/explore/E8-pseudocode/<task>.md` written from the passing T-121 Pyt"
+  },
+  {
+   "id": "T-144",
+   "text": "E8 pilot run as in the card: 14 tasks x seeds 1-3, DeepSeek flat plan, release compiler, log `experiments/results/EXP-005-hard-e8-pseudo-ale"
+  },
+  {
+   "id": "T-145",
+   "text": "(autonoma, offline) E9 preparation: Racket backend in the HumanEval harness (`--lang racket`, `RACKET` env var defaulting to `<percorso>"
+  },
+  {
+   "id": "T-146",
+   "text": "E9 run as in the card: Claude Haiku 5.5 via subscription, Racket no-card r1, card r1, no-card r2, card r2, no-card r3, card r3; logs `experi"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T23:37:42+01:00",
+   "author": "Claude",
+   "subject": "loop: add E7 Monty, E8 pseudocode, E9 Racket cards and tasks"
+  },
   {
    "at": "2026-12-16T19:47:34+01:00",
    "author": "opencode",
@@ -41,11 +66,6 @@
    "at": "2026-12-16T16:30:11+01:00",
    "author": "Claude",
    "subject": "bench: claude: backend for harness.py run-suite"
-  },
-  {
-   "at": "2026-12-16T16:27:12+01:00",
-   "author": "opencode",
-   "subject": "loop: log idle iteration, tree green, no unblocked tasks"
   }
  ],
  "last_report": {
@@ -59,9 +79,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T22:31:43+00:00",
-   "thinking": "e orchestrator replaced old Qwen notes). So we should replace it with updated status.\n\nPROGRESS.md append entry with format: `## 2026-12-16T22:35 T-122 partial (C3 Haiku aleph arm, 137/150)` etc. Include tests line: \"tree untouched, full check green at session start: fmt/clippy clean, cargo test 420 passed\". Note total tests count? Output only tail; prior says 420 passed. We can trust? Let's verify quickly maybe cargo test summary output in previous run got truncated but tail didn't show total. Prior sessions all 420. Fine, maybe compute exact by running? Already ran; output truncated to tail 40, sum of all lines not visible. It's safe to say \"cargo test --all green (13 targets, 0 failed)\"? To avoid claiming wrong number, let's re-run? That takes seconds (already compiled). We can run `cargo test --all 2>&1 | grep 'test result'` quickly. Let's do that with lock check and remaining tasks.",
-   "last_tool": "bash: timeout 30 python3 - <<'EOF'\nimport json, fcntl, os, collections\np='experiments/results/EXP-005-hard-haiku55-aleph.jsonl'\nrecs=[json.loads(l) for l in open(p) if l.strip()]\nsumm=[r for r in recs if r.get('event')=='summa",
+   "updated": "2026-12-16T22:38:09+00:00",
+   "thinking": "Now create inbox report and edit TASKS/PROGRESS. Need timestamp: get date -u. Let's use current.",
+   "last_tool": "write: {}",
    "files_changed": 1
   }
  ]
