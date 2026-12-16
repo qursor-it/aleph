@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:24:16+00:00",
+ "at": "2026-12-16T08:25:20+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "experiments/devprobe/llms-none.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-nocard-haiku55-r1.jsonl",
-  "done": 144,
+  "done": 151,
   "total": 156,
   "first_pass": 0,
   "final_pass": 0,
   "last": {
-   "problem": "HumanEval_151_double_the_difference",
+   "problem": "HumanEval_158_find_max",
    "first": "no-compile",
    "final": "no-compile",
    "rounds": 1,
-   "reasoning_tokens": 809,
+   "reasoning_tokens": 805,
    "reasoning_tail": "",
-   "code": "fn doublethedifference lst:list f64 -> i64\n doc \"Given a list of numbers, return the sum of squares of the numbers\\nin the list that are odd. Ignore numbers that are negative or not integers.\\n\\nIf the input list is empty, return 0.\"\n ex doublethedifference [1.0 3.0 2.0 0.0] = 10\n ex doublethedifference [-1.0 -2.0 0.0] = 0\n ex doublethedifference [9.0 -2.0] = 81\n ex doublethedifference [0.0] = 0\n to_i64 (sum (map square (filter is_odd_nonneg_int lst)))\n\nfn square x:f64 -> f64\n doc \"Return x multiplied by itself.\"\n ex square 3.0 = 9.0\n ex square -2.0 = 4.0\n x * x\n\nfn is_odd_nonneg_int x:f64 -> bool\n doc \"True when x is a non-negative whole number with an odd value.\"\n ex is_odd_nonneg_int 3.0 = true\n ex is_odd_nonneg_int 2.0 = false\n ex is_odd_nonneg_int -1.0 = false\n ex is_odd_nonneg_int 2.5 = false\n is_whole x and x >= 0.0 and is_odd_whole x\n\nfn is_whole x:f64 -> bool\n doc \"True when x has no fractional part.\"\n ex is_whole 4.0 = true\n ex is_whole 4.5 = false\n floor x == x\n\nfn is_odd_whole x:f64 -> bool\n doc \"True when the whole number x is odd.\"\n ex is_odd_whole 7.0 = true\n ex is_odd_whole 8.0 = false\n ex is_odd_whole 0.0 = false\n (to_i64 x) % 2 == 1\n"
+   "code": "fn uniqcount s:str -> int\n doc \"Count the number of distinct characters in a string.\"\n ex uniqcount \"aaa\" = 1\n ex uniqcount \"abca\" = 3\n ex uniqcount \"\" = 0\n return len (unique (chars s))\n\nfn better a:str b:str -> str\n doc \"Return the word with more unique characters. On a tie, return the lexicographically smaller word.\"\n ex better \"ab\" \"abc\" = \"abc\"\n ex better \"bca\" \"abc\" = \"abc\"\n ex better \"aa\" \"b\" = \"b\"\n if uniqcount a > uniqcount b\n  return a\n if uniqcount b > uniqcount a\n  return b\n if a < b\n  return a\n return b\n\nfn findmax words:list str -> str\n doc \"Write a function that accepts a list of strings.\\nThe list contains different words. Return the word with maximum number\\nof unique characters. If multiple strings have maximum number of unique\\ncharacters, return the one which comes first in lexicographical order.\"\n ex findmax [\"name\" \"of\" \"string\"] = \"string\"\n ex findmax [\"name\" \"enam\" \"game\"] = \"enam\"\n ex findmax [\"aaaaaaa\" \"bb\" \"cc\"] = \"aaaaaaa\"\n best = words[0]\n for w in words\n  best = better best w\n return best\n"
   }
  },
  "queue": [
