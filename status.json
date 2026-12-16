@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T13:40:00+00:00",
+ "at": "2026-12-16T13:45:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,7 +9,26 @@
   },
   "current_task": "T-120"
  },
- "run": null,
+ "run": {
+  "model": "claude:claude-sonnet-5-5",
+  "lang": "aleph",
+  "spec": "llms.txt",
+  "rep": "2",
+  "out": "experiments/results/EXP-005-sonnet55-aleph-r2.jsonl",
+  "done": 43,
+  "total": 156,
+  "first_pass": 43,
+  "final_pass": 43,
+  "last": {
+   "problem": "HumanEval_45_triangle_area",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 0,
+   "reasoning_tail": "",
+   "code": "fn trianglearea a:i64 h:i64 -> f64\n doc \"Given length of a side and high return area for a triangle.\"\n ex trianglearea 5 3 = 7.5\n ex trianglearea 4 2 = 4.0\n / * tof a tof h 2.0\n"
+  }
+ },
  "queue": [
   {
    "id": "T-120",
@@ -63,10 +82,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T13:36:05+00:00",
-   "thinking": "The bash tool denied writing to <percorso> Actually rule says external_directory <percorso> allowed, but the error was the whole call denied... Wait it says \"The user has specified a rule which prevents you from using this specific tool call.\" Perhaps because `mkdir -p <percorso>` accesses <percorso> directory itself (not matching `<percorso>`). Let me avoid mkdir and write log in .agent-tmp instead or just tail output directly. Let me rerun cargo test without <percorso> mkdir, using `.agent-tmp` inside repo (exists).",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all > .agent-tmp/cargo-test.log 2>&1; ec=$?; grep -E \"^test result|error|warning\" .agent-tmp/cargo-test.log | tail -25; echo \"TEST_EXIT=$ec\"",
-   "files_changed": 0
+   "updated": "2026-12-16T13:40:41+00:00",
+   "thinking": "Full check is green (fmt/clippy clean, 420 tests pass). Continuing T-120 with the next arm: Sonnet aleph rep 2.",
+   "last_tool": "bash: mkdir -p .agent-tmp; timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-sonnet-5-5 --lang aleph --rep 2 --llms llms.txt --out experiments/results/EXP-005-sonnet55-aleph-r2.jsonl > .",
+   "files_changed": 1
   }
  ]
 }
