@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T11:20:32+00:00",
+ "at": "2026-12-16T11:23:35+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -21,6 +21,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T12:23:09+01:00",
+   "author": "Claude",
+   "subject": "loop: green-light T-120 reps 2-3 (Claude subjects)"
+  },
   {
    "at": "2026-12-16T12:19:31+01:00",
    "author": "opencode",
@@ -45,11 +50,6 @@
    "at": "2026-12-16T11:08:40+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 C0 Sonnet arm, 3/156 pass"
-  },
-  {
-   "at": "2026-12-16T10:40:11+01:00",
-   "author": "opencode",
-   "subject": "bench: EXP-005 C1 Haiku python r1 arm, 97.4% final"
   }
  ],
  "last_report": {
@@ -65,7 +65,7 @@
    "model": "deepseek-v4.1-flash-max",
    "updated": "2026-12-16T11:20:30+00:00",
    "thinking": "Now run cargo test --all with timeout 1800. Also, the prompt says build compiler if target/debug/aleph missing — it exists.\n\nLet me run cargo test --all.",
-   "last_tool": "bash: {}",
+   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 1800 cargo test --all 2>&1 | tail -30",
    "files_changed": 0
   }
  ]
