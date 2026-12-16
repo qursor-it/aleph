@@ -1,11 +1,11 @@
 {
- "at": "2026-12-16T14:19:41+00:00",
+ "at": "2026-12-16T14:23:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T15:01:52+01:00",
-   "commit": "bench: EXP-005 C1 Sonnet aleph r2 arm, 97.4% final"
+   "at": "2026-12-16T15:22:08+01:00",
+   "commit": "bench: EXP-005 C1 Sonnet python r2 arm, 98.1% final"
   },
   "current_task": "T-120"
  },
@@ -21,6 +21,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T15:22:04+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C1 Sonnet python r2 arm, 98.1% final"
+  },
   {
    "at": "2026-12-16T15:01:49+01:00",
    "author": "opencode",
@@ -45,11 +50,6 @@
    "at": "2026-12-16T13:11:45+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 C1 Haiku aleph r2 arm, 97.4% final"
-  },
-  {
-   "at": "2026-12-16T12:23:09+01:00",
-   "author": "Claude",
-   "subject": "loop: green-light T-120 reps 2-3 (Claude subjects)"
   }
  ],
  "last_report": {
@@ -63,10 +63,10 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T14:17:43+00:00",
-   "thinking": "Now append PROGRESS.md entry with date/time 2026-12-16T14:17 T-120 partial (Sonnet python r2 arm). Then run full check? Tree changes are only markdown files; still AGENTS says before every commit run fmt/clippy/test. Already ran at session start green, but after doc-only changes it's still green; prior iterations ran checks at session start and noted \"tree untouched, full check green at session start\". I can run quick fmt/clippy/test again? It takes ~ maybe 20s incremental; do it to be safe (one cargo test). Also validate the log integrity: 156 unique, no duplicates, all rep 2, etc. Done.\n\nAppend PROGRESS.md.",
-   "last_tool": "bash: timeout 20 cat >> PROGRESS.md <<'EOF'\n\n## 2026-12-16T14:17 T-120 partial (C1 Sonnet python r2 arm)\n- EXP-005 C1 for Claude Sonnet 5.5, python rep 2 (T-140 card): 156/156 sessions in `experiments/results/EXP-005-sonnet55-",
-   "files_changed": 4
+   "updated": "2026-12-16T14:23:10+00:00",
+   "thinking": "The next arm per T-120 is Sonnet aleph r3. Let's check the EXP-005 protocol status (approved/running), and check the humaneval_ab.py usage/commands used for prior arms, and the T-120 task details. Also run the full check first per step 4.\n\nLet me check the EXP-005 protocol front matter, and existing inbox latest to know exact command for Sonnet aleph runs.",
+   "last_tool": "bash: PATH=$HOME/.cargo/bin:$PATH timeout 600 cargo fmt --all -- --check && PATH=$HOME/.cargo/bin:$PATH timeout 600 cargo clippy --all-targets -- -D warnings && PATH=$HOME/.cargo/bin:$PATH timeout 1800 cargo test --all 2>&1 | ",
+   "files_changed": 0
   }
  ]
 }
