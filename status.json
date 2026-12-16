@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:38:37+00:00",
+ "at": "2026-12-16T08:43:42+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-aleph-r1.jsonl",
-  "done": 3,
+  "done": 30,
   "total": 156,
-  "first_pass": 3,
-  "final_pass": 3,
+  "first_pass": 29,
+  "final_pass": 30,
   "last": {
-   "problem": "HumanEval_2_truncate_number",
+   "problem": "HumanEval_30_get_positive",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2408,
+   "reasoning_tokens": 179,
    "reasoning_tail": "",
-   "code": "fn truncatenumber number:f64 -> f64\n doc \"Given a positive floating point number, it can be decomposed into\\nand integer part (largest integer smaller than given number) and decimals\\n(leftover part always smaller than 1).\\n\\nReturn the decimal part of the number.\"\n ex truncatenumber 3.5 = 0.5\n let s show number\n let parts split s \".\"\n let whole else int nth parts 0 0\n let frac - number tof whole\n let small if < number 1.0 number 0.0\n if contains s \"e\" small\n frac\n"
+   "code": "fn getpositive l:list i64 -> list i64\n doc \"Return only positive numbers in the list.\"\n ex getpositive [-1 2 -4 5 6] = [2 5 6]\n ex getpositive [5 3 -5 2 -3 3 9 0 123 1 -10] = [5 3 2 3 9 123 1]\n filter lam x > x 0 l\n"
   }
  },
  "queue": [
@@ -86,9 +86,9 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T08:37:43+00:00",
-   "thinking": "It's running; one session in 20s. Could take ~1 hour or more depending on rounds. Let's poll with sleep chunks (e.g. sleep 300 then wc -l and tail). Need watch for usage limit in log. The runner prints only per session; errors would be retried and maybe raise BackendError aborting? Actually BackendError propagates? check cmd_run around _run_arm maybe catches? Let's check quickly while running? We can poll log. Use sleep 240.",
-   "last_tool": "bash: sleep 240; wc -l experiments/results/EXP-005-haiku55-aleph-r1.jsonl; tail -3 .agent-tmp/haiku55-aleph-r1.log; grep -i -m3 'limit\\|error\\|Traceback' .agent-tmp/haiku55-aleph-r1.log || true",
+   "updated": "2026-12-16T08:41:52+00:00",
+   "thinking": "~18 sessions in 4.3 min -> ~4.5 h for 156 if constant. Hmm at 14s/session => 36 min? Wait 18 in 260s = 14.4s/session *156 = 37 min. Fine. But some will need multiple rounds, could be 2x. Let's poll.",
+   "last_tool": "bash: sleep 420; wc -l experiments/results/EXP-005-haiku55-aleph-r1.jsonl; tail -3 .agent-tmp/haiku55-aleph-r1.log; grep -i -m3 'limit\\|Traceback' .agent-tmp/haiku55-aleph-r1.log || true",
    "files_changed": 1
   }
  ]
