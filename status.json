@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T12:48:06+00:00",
+ "at": "2026-12-16T12:51:08+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-haiku55-aleph-r3.jsonl",
-  "done": 66,
+  "done": 79,
   "total": 156,
-  "first_pass": 64,
-  "final_pass": 65,
+  "first_pass": 75,
+  "final_pass": 78,
   "last": {
-   "problem": "HumanEval_69_search",
+   "problem": "HumanEval_82_prime_length",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2839,
+   "reasoning_tokens": 1183,
    "reasoning_tail": "",
-   "code": "fn freq xs:list i64 v:i64 -> i64\n ex freq [1 2 1] 1 = 2\n ex freq [1 2 1] 3 = 0\n len filter lam y == y v xs\nfn pick a:i64 y:i64 xs:list i64 -> i64\n ex pick 0 3 [3 3 3] = 3\n ex pick 5 2 [1] = 5\n if and > y 0 >= freq xs y y max a y a\nfn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n fold lam a y pick a y lst -1 lst\n"
+   "code": "fn primelength string:str -> bool\n doc \"Write a function that takes a string and returns True if the string\\nlength is a prime number or False otherwise\\nExamples\"\n ex primelength \"Hello\" = true\n ex primelength \"abcdcba\" = true\n ex primelength \"kittens\" = true\n ex primelength \"orange\" = false\n isprime len string\nfn isprime n:i64 -> bool\n ex isprime 2 = true\n ex isprime 1 = false\n ex isprime 9 = false\n ex isprime 11 = true\n and > n 1 == len filter lam d == % n d 0 range 2 n 0\n"
   }
  },
  "queue": [
