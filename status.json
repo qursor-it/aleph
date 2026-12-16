@@ -1,11 +1,11 @@
 {
- "at": "2026-12-16T10:57:03+00:00",
+ "at": "2026-12-16T11:02:09+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T11:36:39+01:00",
-   "commit": "bench: EXP-005 C1 Sonnet aleph r1 arm, 94.2% pass@1"
+   "at": "2026-12-16T11:58:33+01:00",
+   "commit": "bench: EXP-005 C1 Sonnet python r1 arm, 98.1% final"
   },
   "current_task": "T-120"
  },
@@ -25,6 +25,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T11:58:20+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C1 Sonnet python r1 arm, 98.1% final"
+  },
   {
    "at": "2026-12-16T11:36:36+01:00",
    "author": "opencode",
@@ -49,11 +54,6 @@
    "at": "2026-12-16T09:31:00+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 C0 Haiku arm, 0/156 pass"
-  },
-  {
-   "at": "2026-12-16T08:59:48+01:00",
-   "author": "Claude",
-   "subject": "adr: owner decisions of 16 Dec (ADR-0056 accepted, ADR-0055 kept, C1 models)"
   }
  ],
  "last_report": {
@@ -65,12 +65,12 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph autonomous iteration: task, tests, and commit",
+   "title": "Aleph autonomous compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T10:54:05+00:00",
-   "thinking": "Now verify the full check (we already ran before, tree untouched except docs). Commit format requires \"Verified: cargo test (420 passed), clippy clean\". Let me verify the test count 420 with a fresh run? I can run `cargo test --all` capturing summary to a log and count \"passed\" sums. Actually previous iterations said \"cargo test 420 passed\". Let me confirm quickly to be honest. Run with timeout 1800, output to .agent-tmp/test-t120.log, grep test result lines. It'll take ~5 min. Worth it. Do that now.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all > .agent-tmp/test-t120.log 2>&1; rc=$?; echo \"EXIT=$rc\"; grep -E \"^test result:\" .agent-tmp/test-t120.log; python3 - <<'EOF'\nimport re\nt=open(\".agent-tm",
-   "files_changed": 4
+   "updated": "2026-12-16T10:59:20+00:00",
+   "thinking": "Now run cargo test (with timeout 1800). One cargo test at a time.",
+   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 1800 cargo test --all > .agent-tmp/test-start.log 2>&1; ec=$?; echo \"exit=$ec\"; grep -E '^test result:|error' .agent-tmp/test-start.log | tail -30",
+   "files_changed": 0
   }
  ]
 }
