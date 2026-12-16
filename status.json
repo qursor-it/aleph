@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T16:18:07+00:00",
+ "at": "2026-12-16T16:23:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -59,8 +59,8 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T16:11:25+00:00",
-   "thinking": "10 sessions in 36 min. OK. Continue. I wonder if the loop's outer session timeout might be shorter? Previous note said T-121 iteration 08:14-11:51 = 3h37m cut by inner timeout 13000. So 4h budget is plausible. Good.\n\nLet me continue polling every ~8 min. While doing so, maybe I can write the analysis script now in a temporary file (not committed)? Or even better, create a proper `experiments/devprobe/hardreport.py` with offline tests? T-122 doesn't ask for a tool, only report. T-121 report was done without a tool in repo? Let me check if there's a T-121 report tool. find experiments -name '*hard*'. Only logs. So inline python in the inbox preparation is fine; no extra files to commit except logs, TASKS, PROGRESS, inbox.\n\nLet me keep polling.",
+   "updated": "2026-12-16T16:19:30+00:00",
+   "thinking": "14 sessions in 44 min → 3.1 min/session. Good. Continue. I can check if any error/retries or rate-limit hints in log occasionally. Runner prints only task lines. Check `grep -i 'error\\|limit\\|retry' .agent-tmp/t122-aleph.log` later.\n\nContinue polls.",
    "last_tool": "bash: sleep 480; date -u +%H:%M:%S; tail -n 3 .agent-tmp/t122-aleph.log; echo \"sessions=$(grep -c 'rep ' .agent-tmp/t122-aleph.log)\"; ps -p $(cat .agent-tmp/t122-aleph.pid) -o pid,etime --no-headers 2>/dev/null || echo DONE",
    "files_changed": 1
   }
