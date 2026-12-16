@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T07:42:38+00:00",
+ "at": "2026-12-16T07:58:42+00:00",
  "loop": {
   "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -21,7 +21,7 @@
   },
   {
    "id": "T-140",
-   "text": "BLOCKED: owner decision on ADR-0056 (Proposed 2026-12-15, raw stdout builtin `out`; no spec or compiler change until accepted) (autonoma) Mi"
+   "text": "(autonoma; ADR-0056 accepted by the owner 16 Dec 2026: implement its checklist, then add `a-text-template-render.aph` to the T-139 census) M"
   }
  ],
  "commits": [
