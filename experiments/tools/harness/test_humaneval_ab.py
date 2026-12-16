@@ -558,5 +558,107 @@ class HumanEvalABTest(unittest.TestCase):
             held = h.lock_output(out)
             h.unlock_output(held)
 
+class ClaudeBackendTest(unittest.TestCase):
+    CANNED = {
+        "result": "```aleph\nfn main() {}\n```",
+        "session_id": "sess-1",
+        "is_error": False,
+        "total_cost_usd": 0.0123,
+        "usage": {
+            "input_tokens": 10, "cache_read_input_tokens": 20, "cache_creation_input_tokens": 30,
+            "output_tokens": 100, "output_tokens_details": {"thinking_tokens": 60},
+        },
+    }
+
+    def _fake_claude(self, root, canned):
+        script = root / "bin" / "claude"
+        script.parent.mkdir()
+        json_path = root / "canned.json"
+        json_path.write_text(json.dumps(canned), encoding="utf-8")
+        argv_path = root / "argv.jsonl"
+        script.write_text(
+            f"#!{sys.executable}\n"
+            "import json, sys\n"
+            f"with open({str(argv_path)!r}, 'a', encoding='utf-8') as f:\n"
+            "    f.write(json.dumps(sys.argv) + '\\n')\n"
+            f"print(open({str(json_path)!r}, encoding='utf-8').read())\n",
+            encoding="utf-8")
+        script.chmod(0o755)
+        return script, argv_path
+
+    def test_argv_has_flags_and_resume_only_on_second_send(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            script, argv_path = self._fake_claude(root, self.CANNED)
+            workdir = root / "work"
+            with mock.patch.dict(os.environ, {"CLAUDE_BIN": str(script)}):
+                backend = h.make_backend("claude:claude-haiku-5-5", str(workdir))
+                self.assertIsInstance(backend, h.ClaudeBackend)
+                self.assertTrue(workdir.is_dir())
+                text1, _ = backend.send("one")
+                text2, _ = backend.send("two")
+            argv = [json.loads(line) for line in argv_path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(text1, text2)
+        self.assertEqual(text1, self.CANNED["result"])
+        base = [str(script), "-p", "--model", "claude-haiku-5-5", "--output-format", "json",
+                "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+                "--system-prompt", "You are a programmer. Answer with code only, as asked."]
+        self.assertEqual(argv[0], base + ["one"])
+        self.assertEqual(argv[1], base + ["--resume", "sess-1", "two"])
+
+    def test_usage_mapping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            script, _ = self._fake_claude(root, self.CANNED)
+            with mock.patch.dict(os.environ, {"CLAUDE_BIN": str(script)}):
+                backend = h.ClaudeBackend("claude-haiku-5-5", str(root / "work"))
+                text, usage = backend.send("hi")
+        self.assertEqual(text, self.CANNED["result"])
+        self.assertEqual(usage["input"], 10)
+        self.assertEqual(usage["cache_read"], 20)
+        self.assertEqual(usage["cache_write"], 30)
+        self.assertEqual(usage["reasoning"], 60)
+        self.assertEqual(usage["output"], 40)
+        self.assertEqual(usage["steps"], 1)
+        self.assertEqual(usage["cost"], 0.0123)
+        self.assertEqual(usage["reasoning_text"], "")
+        self.assertNotIn("error", usage)
+
+    def test_missing_thinking_details_counts_zero(self):
+        canned = dict(self.CANNED, usage={"input_tokens": 1, "output_tokens": 100})
+        calls = []
+
+        def fake_run_cmd(args, cwd, timeout=20):
+            calls.append(args)
+            return 0, json.dumps(canned)
+        run_cmd, h.run_cmd = h.run_cmd, fake_run_cmd
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                backend = h.ClaudeBackend("claude-haiku-5-5", tmp)
+                text, usage = backend.send("hi")
+        finally:
+            h.run_cmd = run_cmd
+        self.assertTrue(text)
+        self.assertEqual((usage["reasoning"], usage["output"]), (0, 100))
+        self.assertIn("--tools", calls[0])
+
+    def test_error_result_retries_then_raises_and_keeps_prior_session(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            script, argv_path = self._fake_claude(root, dict(self.CANNED, is_error=True))
+            sleep, h.time.sleep = h.time.sleep, lambda s: None
+            try:
+                with mock.patch.dict(os.environ, {"CLAUDE_BIN": str(script)}):
+                    backend = h.ClaudeBackend("claude-haiku-5-5", str(root / "work"))
+                    backend.session = "good"
+                    with self.assertRaises(h.BackendError):
+                        backend.send("hi")
+                    self.assertEqual(backend.session, "good")
+                    calls = argv_path.read_text(encoding="utf-8").splitlines()
+            finally:
+                h.time.sleep = sleep
+        self.assertEqual(len(calls), 5)
+
+
 if __name__ == "__main__":
     unittest.main()

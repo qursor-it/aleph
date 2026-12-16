@@ -19,7 +19,8 @@ humaneval-aleph.jsonl, Python from the original HumanEval
 (python/HumanEval.jsonl.gz) for the same task ids.
 
 Backends: opencode:<provider/model> runs `opencode run` with a tool-less agent
-(no API key in this process); fake:<answers.json> replays answers (tests).
+(no API key in this process); claude:<model> runs the Claude Code CLI
+(`claude -p`, one JSON object per turn); fake:<answers.json> replays answers (tests).
 Python 3 standard library only.
 """
 import argparse
@@ -360,12 +361,86 @@ class OpencodeBackend:
         return "".join(text), usage
 
 
+class ClaudeBackend:
+    """Claude Code CLI backend (`claude -p`), subscription plan.
+
+    Same turn interface and retry policy as OpencodeBackend. Each call prints one
+    JSON object; `session_id` is resumed on the next send with `--resume`.
+    Anthropic counts thinking inside `output_tokens`, so reasoning is split out.
+    """
+
+    SYSTEM_PROMPT = PLAIN_AGENT["agent"]["plain"]["prompt"]
+
+    def __init__(self, model, workdir):
+        self.model, self.workdir, self.session = model, pathlib.Path(workdir), None
+        self.workdir.mkdir(parents=True, exist_ok=True)
+
+    def start(self):
+        self.session = None
+
+    def send(self, message):
+        prior = self.session
+        for retries, wait in enumerate((30, 60, 120, 240, None)):
+            text, usage = self._send_once(message)
+            if text:
+                usage["retries"] = retries
+                return text, usage
+            self.session = prior  # a failed call must not become the conversation
+            usage["retries"] = retries
+            if not usage.get("error"):
+                return "", usage
+            if wait is None:
+                raise BackendError(usage.get("error", "empty answer"))
+            time.sleep(wait)
+
+    def _send_once(self, message):
+        claude = os.environ.get("CLAUDE_BIN", "claude")
+        args = [claude, "-p", "--model", self.model, "--output-format", "json",
+                "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+                "--system-prompt", self.SYSTEM_PROMPT]
+        if self.session:
+            args += ["--resume", self.session]
+        rc, out = run_cmd(args + [message], self.workdir, timeout=900)
+        usage = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write": 0,
+                 "steps": 1, "cost": 0.0, "reasoning_text": ""}
+        data = None
+        for line in reversed(out.splitlines()):  # run_cmd joins stdout and stderr
+            if line.startswith("{"):
+                try:
+                    data = json.loads(line)
+                    break
+                except ValueError:
+                    continue
+        if not isinstance(data, dict):
+            usage["error"] = out[-500:]
+            return "", usage
+        self.session = data.get("session_id") or self.session
+        tok = data.get("usage") or {}
+        thinking = (tok.get("output_tokens_details") or {}).get("thinking_tokens", 0) or 0
+        output = tok.get("output_tokens", 0) or 0
+        usage.update({
+            "input": tok.get("input_tokens", 0) or 0,
+            "cache_read": tok.get("cache_read_input_tokens", 0) or 0,
+            "cache_write": tok.get("cache_creation_input_tokens", 0) or 0,
+            "reasoning": thinking,
+            "output": max(output - thinking, 0),
+            "cost": data.get("total_cost_usd", 0.0) or 0.0,
+        })
+        text = data.get("result") or ""
+        if rc != 0 or data.get("is_error"):
+            usage["error"] = out[-500:]
+            return "", usage
+        return text, usage
+
+
 def make_backend(spec, workdir):
     kind, _, name = spec.partition(":")
     if kind == "fake":
         return FakeBackend(name)
     if kind == "opencode":
         return OpencodeBackend(name, workdir)
+    if kind == "claude":
+        return ClaudeBackend(name, workdir)
     raise SystemExit(f"unknown backend {kind!r}")
 
 
