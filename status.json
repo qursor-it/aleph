@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T08:48:44+00:00",
+ "at": "2026-12-16T08:53:48+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-haiku55-aleph-r1.jsonl",
-  "done": 56,
+  "done": 74,
   "total": 156,
-  "first_pass": 52,
-  "final_pass": 54,
+  "first_pass": 69,
+  "final_pass": 72,
   "last": {
-   "problem": "HumanEval_59_largest_prime_factor",
+   "problem": "HumanEval_77_iscube",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1698,
+   "reasoning_tokens": 3327,
    "reasoning_tail": "",
-   "code": "fn lpf n:i64 d:i64 best:i64 -> i64\n ex lpf 13195 2 1 = 29\n ex lpf 2048 2 1 = 2\n if > * d d n if > n 1 n best\n if == % n d 0 lpf / n d d d\n lpf n + d 1 best\nfn largestprimefactor n:i64 -> i64\n doc \"Return the largest prime factor of n. Assume n > 1 and is not a prime.\"\n ex largestprimefactor 13195 = 29\n ex largestprimefactor 2048 = 2\n lpf n 2 1\n"
+   "code": "fn cubesearch lo:i64 hi:i64 a:i64 -> bool\n ex cubesearch 0 10 8 = true\n ex cubesearch 0 10 9 = false\n if > lo hi false\n let mid + lo / - hi lo 2\n let c * mid * mid mid\n if == c a true\n if < c a cubesearch + mid 1 hi a\n cubesearch lo - mid 1 a\nfn iscube a:i64 -> bool\n doc \"Write a function that takes an integer a and returns True\\nif this ingeger is a cube of some integer number.\\nNote: you may assume the input is always valid.\\nExamples:\"\n ex iscube 1 = true\n ex iscube 2 = false\n ex iscube -1 = true\n ex iscube 64 = true\n ex iscube 0 = true\n ex iscube 180 = false\n cubesearch -2097151 2097151 a\n"
   }
  },
  "queue": [
@@ -86,8 +86,8 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T08:41:52+00:00",
-   "thinking": "~18 sessions in 4.3 min -> ~4.5 h for 156 if constant. Hmm at 14s/session => 36 min? Wait 18 in 260s = 14.4s/session *156 = 37 min. Fine. But some will need multiple rounds, could be 2x. Let's poll.",
+   "updated": "2026-12-16T08:48:55+00:00",
+   "thinking": "57 sessions at ~11.4 min. faster. Remaining 99 ~20 min. Poll.",
    "last_tool": "bash: sleep 420; wc -l experiments/results/EXP-005-haiku55-aleph-r1.jsonl; tail -3 .agent-tmp/haiku55-aleph-r1.log; grep -i -m3 'limit\\|Traceback' .agent-tmp/haiku55-aleph-r1.log || true",
    "files_changed": 1
   }
