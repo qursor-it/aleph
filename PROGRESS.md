@@ -1794,3 +1794,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: tree untouched, full check green (cargo test 420 passed earlier); no harness code changed.
 - decisions: no ADR, no spec/compiler change; one model-language-rep per session per T-120, so the remaining five Haiku/Sonnet arms stay open.
 - next: Haiku aleph r1 (`claude:claude-haiku-5-5`, plain `llms.txt`, 5 rounds, log `EXP-005-haiku55-aleph-r1.jsonl`), then Haiku python r1 and the Sonnet arms; inbox `inbox/2026-12-16T08-26-T-120.md`.
+
+## 2026-12-16T09:21 T-120 partial (C1 Haiku aleph r1 arm)
+- EXP-005 C1 for Claude Haiku 5.5, aleph rep 1: 156/156 sessions in `experiments/results/EXP-005-haiku55-aleph-r1.jsonl` (plain `llms.txt`, full feedback, 5 rounds, `--overhead 1987`), 0 errors/retries, no rate limit; pass@1 142/156 (91.0%), final 149/156 (95.5%), rounds 1.05, median reasoning 2,209, tokens/solved 8,350, CLI list-price cost $0.4770 total ($0.0032/solved).
+- tests: tree untouched, full check green: fmt/clippy clean, cargo test 420 passed.
+- decisions: no ADR, no spec/compiler change; one model-language-rep per session, so the remaining Haiku/Sonnet arms stay open.
+- next: Haiku python r1 (`claude:claude-haiku-5-5`, `--lang python`, log `EXP-005-haiku55-python-r1.jsonl`), then the Sonnet arms; inbox `inbox/2026-12-16T09-21-T-120.md`.
