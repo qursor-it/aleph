@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T13:29:50+00:00",
+ "at": "2026-12-16T13:34:53+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-haiku-5-5",
-  "lang": "python",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-005-haiku55-python-r3.jsonl",
-  "done": 89,
-  "total": 156,
-  "first_pass": 87,
-  "final_pass": 87,
-  "last": {
-   "problem": "HumanEval_92_any_int",
-   "first": "wrong",
-   "final": "wrong",
-   "rounds": 1,
-   "reasoning_tokens": 0,
-   "reasoning_tail": "",
-   "code": "def any_int(x: float, y: float, z: float) -> bool:\n    '''\n    Create a function that takes 3 numbers.\n    Returns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\n    Returns false in any other cases.\n    \n    Examples\n    >>> any_int(5, 2, 7)\n    True\n    \n    >>> any_int(3, 2, 2)\n    False\n\n    >>> any_int(3, -2, 1)\n    True\n    \n    >>> any_int(3.6, -2.2, 2)\n    False\n  \n\n    \n    '''\n    def is_int(n) -> bool:\n        return isinstance(n, int) or (isinstance(n, float) and n.is_integer())\n\n    if not (is_int(x) and is_int(y) and is_int(z)):\n        return False\n\n    x, y, z = int(x), int(y), int(z)\n    return x == y + z or y == x + z or z == x + y\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -82,9 +63,9 @@
    "exploration": null,
    "title": "Aleph compiler autonomous task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T13:24:34+00:00",
-   "thinking": "Lock free, no log yet. Run Haiku python r3 arm with timeout 13000. Expected ~15-20 minutes based on previous runs (2 min for python in r1, 14 min in r2 — actually r2 12:13-12:27 = 14 min; r1 09:27-09:38 = 11 min). Wait DEGRESS: r2 run 12:13-12:27 = 14 min. Fine.\n\nCommand:\n\ntimeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang python --rep 3 --llms llms.txt --out experiments/results/EXP-005-haiku55-python-r3.jsonl > .agent-tmp/haiku55-python-r3.log 2>&1\n\nLet me run with timeout 13000 and tool timeout maybe 1320000 ms. Bash tool default timeout 120000ms, so set timeout parameter 1320000. And use shell `timeout 13000 ...`. Output to log. Then tail.\n\nAlso need to check current time with date -u. Let's launch.",
-   "last_tool": "bash: date -u; timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang python --rep 3 --llms llms.txt --out experiments/results/EXP-005-haiku55-python-r3.jsonl > .agent-tmp/ha",
+   "updated": "2026-12-16T13:34:49+00:00",
+   "thinking": "No errors/retries. Now edit TASKS.md: find the T-120 note section around line 194-205. Need exact last note line to append after it. Let me view lines 194-206.",
+   "last_tool": "bash: sed -n '194,207p' TASKS.md",
    "files_changed": 1
   }
  ]
