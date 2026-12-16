@@ -314,12 +314,19 @@ def normalize_usage(usage):
     usage = usage or {}
     cached = int(usage.get("cached_input") or 0)
     total_input = int(usage.get("input") or 0)
-    return {
+    out = {
         "new_input": max(total_input - cached, 0),
         "cached_input": cached,
         "output": int(usage.get("output") or 0),
         "reasoning": int(usage.get("reasoning") or 0),
     }
+    # Only backends that report them (opencode, claude): cache writes are inside
+    # new_input; list_cost_usd is the provider's list price as reported.
+    if usage.get("cache_write"):
+        out["cache_write"] = int(usage["cache_write"])
+    if usage.get("list_cost_usd"):
+        out["list_cost_usd"] = float(usage["list_cost_usd"])
+    return out
 
 
 def price_for(prices, model):
@@ -431,11 +438,14 @@ class OpencodeChatBackend:
     to the round record if EXP-005 C3 needs reasoncls.py on the suite.
     """
 
-    def __init__(self, model):
-        import humaneval_ab  # sibling runner: same opencode agent, retries and token parsing
+    def __init__(self, model, kind="opencode"):
+        import humaneval_ab  # sibling runner: same agents, retries and token parsing
 
         self.ab = humaneval_ab
-        self.chat = humaneval_ab.OpencodeBackend(model, REPO_ROOT / ".agent-tmp" / "suite-oc")
+        if kind == "claude":  # Claude Code CLI, subscription (EXP-005 C3 with Claude models)
+            self.chat = humaneval_ab.ClaudeBackend(model, REPO_ROOT / ".agent-tmp" / "suite-claude")
+        else:
+            self.chat = humaneval_ab.OpencodeBackend(model, REPO_ROOT / ".agent-tmp" / "suite-oc")
 
     def complete(self, messages, seed=None):
         if len(messages) == 2:
@@ -450,6 +460,8 @@ class OpencodeChatBackend:
             "cached_input": cache_read,
             "output": usage.get("output", 0),
             "reasoning": usage.get("reasoning", 0),
+            "cache_write": usage.get("cache_write", 0),
+            "list_cost_usd": usage.get("cost", 0.0),
         }}
 
 
@@ -463,7 +475,9 @@ def make_backend(model, max_tokens=DEFAULT_MAX_TOKENS):
         return OpenAIBackend(name, max_tokens=max_tokens)
     if backend == "opencode":
         return OpencodeChatBackend(name)
-    raise SystemExit(f"unknown backend {backend!r}; expected fake, openai or opencode")
+    if backend == "claude":
+        return OpencodeChatBackend(name, kind="claude")
+    raise SystemExit(f"unknown backend {backend!r}; expected fake, openai, opencode or claude")
 
 
 def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
