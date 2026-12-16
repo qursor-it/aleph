@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T12:43:02+00:00",
+ "at": "2026-12-16T12:48:06+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-haiku55-aleph-r3.jsonl",
-  "done": 40,
+  "done": 66,
   "total": 156,
-  "first_pass": 39,
-  "final_pass": 39,
+  "first_pass": 64,
+  "final_pass": 65,
   "last": {
-   "problem": "HumanEval_42_incr_list",
+   "problem": "HumanEval_69_search",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 380,
+   "reasoning_tokens": 2839,
    "reasoning_tail": "",
-   "code": "fn bump n:i64 -> i64\n ex bump 1 = 2\n + n 1\nfn incrlist l:list i64 -> list i64\n doc \"Return list with elements incremented by 1.\"\n ex incrlist [1 2 3] = [2 3 4]\n ex incrlist [5 3 5 2 3 3 9 0 123] = [6 4 6 3 4 4 10 1 124]\n map @bump l\n"
+   "code": "fn freq xs:list i64 v:i64 -> i64\n ex freq [1 2 1] 1 = 2\n ex freq [1 2 1] 3 = 0\n len filter lam y == y v xs\nfn pick a:i64 y:i64 xs:list i64 -> i64\n ex pick 0 3 [3 3 3] = 3\n ex pick 5 2 [1] = 5\n if and > y 0 >= freq xs y y max a y a\nfn search lst:list i64 -> i64\n doc \"You are given a non-empty list of positive integers. Return the greatest integer that is greater than\\nzero, and has a frequency greater than or equal to the value of the integer itself.\\nThe frequency of an integer is the number of times it appears in the list.\\nIf no such a value exist, return -1.\\nExamples:\"\n ex search [4 1 2 2 3 1] = 2\n ex search [1 2 2 3 3 3 4 4 4] = 3\n ex search [5 5 4 4 4] = -1\n fold lam a y pick a y lst -1 lst\n"
   }
  },
  "queue": [
