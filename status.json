@@ -1,34 +1,15 @@
 {
- "at": "2026-12-16T12:26:37+00:00",
+ "at": "2026-12-16T12:31:43+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T13:11:49+01:00",
-   "commit": "bench: EXP-005 C1 Haiku aleph r2 arm, 97.4% final"
+   "at": "2026-12-16T13:28:30+01:00",
+   "commit": "bench: EXP-005 C1 Haiku python r2 arm, 97.4% final"
   },
   "current_task": "T-120"
  },
- "run": {
-  "model": "claude:claude-haiku-5-5",
-  "lang": "python",
-  "spec": "llms.txt",
-  "rep": "2",
-  "out": "experiments/results/EXP-005-haiku55-python-r2.jsonl",
-  "done": 148,
-  "total": 156,
-  "first_pass": 144,
-  "final_pass": 144,
-  "last": {
-   "problem": "HumanEval_155_even_odd_count",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 0,
-   "reasoning_tail": "",
-   "code": "from typing import Tuple\n\n\ndef even_odd_count(num: int) -> Tuple[int, int]:\n    \"\"\"Given an integer. return a tuple that has the number of even and odd digits respectively.\n\n     Example:\n    >>> even_odd_count(-12) \n    (1, 1)\n    >>> even_odd_count(123) \n    (1, 2)\n    \"\"\"\n    even = 0\n    odd = 0\n    for ch in str(abs(num)):\n        if int(ch) % 2 == 0:\n            even += 1\n        else:\n            odd += 1\n    return (even, odd)\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-120",
@@ -40,6 +21,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-16T13:28:26+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C1 Haiku python r2 arm, 97.4% final"
+  },
   {
    "at": "2026-12-16T13:11:45+01:00",
    "author": "opencode",
@@ -64,28 +50,23 @@
    "at": "2026-12-16T11:58:20+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 C1 Sonnet python r1 arm, 98.1% final"
-  },
-  {
-   "at": "2026-12-16T11:36:36+01:00",
-   "author": "opencode",
-   "subject": "bench: EXP-005 C1 Sonnet aleph r1 arm, 94.2% pass@1"
   }
  ],
  "last_report": {
-  "file": "2026-12-16T12-12-T-120.md",
-  "title": "T-120 C1 second and third model — partial (Haiku aleph r2 arm)"
+  "file": "2026-12-16T12-27-T-120.md",
+  "title": "T-120 C1 second and third model — partial (Haiku python r2 arm)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph autonomous compiler task iteration",
+   "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T12:16:43+00:00",
-   "thinking": "Now run the Haiku python r2 arm. Command mirrors r1 with --rep 2 and new out file. Use timeout 13000 but tool bash default timeout max maybe I can set to 13000000ms? Actually bash timeout param is ms; set timeout 13200000 to let inner timeout 13000s (3.6h) finish. Hmm, tool likely caps? Earlier runs did whole arms in sessions. The usable max might be large. The previous sessions ran ~40 min. Python runs ~11 min. Let me set timeout to 13200000 ms and bash timeout 13000 as required. Log console to .agent-tmp/haiku55-python-r2.log. Check .agent-tmp exists.",
-   "last_tool": "bash: mkdir -p .agent-tmp; timeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang python --rep 2 --llms llms.txt --out experiments/results/EXP-005-haiku55-python-r2.jsonl > .",
-   "files_changed": 1
+   "updated": "2026-12-16T12:29:55+00:00",
+   "thinking": "Fmt/clippy pass. Now run cargo test --all with timeout 1800. Also inspect PROGRESS for previous failures of T-120? T-120 is a long-running multi-arm task, done in parts; last run did Haiku python r2. So this run: next arm is Haiku aleph r3 per last PROGRESS entry. Check the task and EXP-005 protocol for exact command. Let me check recent history / inbox reports to see exact commands used for Haiku aleph r2, to replicate with rep 3.\n\nAlso check for STOP file already done. Run cargo test --all first.",
+   "last_tool": "bash: git log --oneline -8; git status --short",
+   "files_changed": 0
   }
  ]
 }
