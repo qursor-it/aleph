@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T11:51:01+00:00",
+ "at": "2026-12-16T11:56:04+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-haiku55-aleph-r2.jsonl",
-  "done": 92,
+  "done": 114,
   "total": 156,
-  "first_pass": 83,
-  "final_pass": 90,
+  "first_pass": 104,
+  "final_pass": 111,
   "last": {
-   "problem": "HumanEval_95_check_dict_case",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 1924,
+   "reasoning_tokens": 5178,
    "reasoning_tail": "",
-   "code": "fn islowerkey s:str -> bool\n ex islowerkey \"apple\" = true\n ex islowerkey \"Apple\" = false\n ex islowerkey \"123\" = false\n and == lower s s != upper s s\nfn isupperkey s:str -> bool\n ex isupperkey \"APPLE\" = true\n ex isupperkey \"apple\" = false\n ex isupperkey \"123\" = false\n and == upper s s != lower s s\nfn checkdictcase dictx:dict str str -> bool\n doc \"Given a dictionary, return True if all keys are strings in lower\\ncase or all keys are strings in upper case, else return False.\\nThe function should return False is the given dictionary is empty.\\nExamples:\"\n ex checkdictcase put put dict str str \"a\" \"apple\" \"b\" \"banana\" = true\n ex checkdictcase put put put dict str str \"a\" \"apple\" \"A\" \"banana\" \"B\" \"banana\" = false\n ex checkdictcase put put put dict str str \"Name\" \"John\" \"Age\" \"36\" \"City\" \"Houston\" = false\n ex checkdictcase put put dict str str \"STATE\" \"NC\" \"ZIP\" \"12345\" = true\n let ks keys dictx\n if == len ks 0 false\n or == len filter @islowerkey ks len ks == len filter @isupperkey ks len ks\n"
+   "code": "fn isvowel c:str -> bool\n ex isvowel \"a\" = true\n ex isvowel \"Z\" = false\n contains \"aeiouAEIOU\" c\nfn vowelat cs:list str i:i64 -> bool\n ex vowelat [\"a\" \"b\"] 0 = true\n ex vowelat [\"a\" \"b\"] 1 = false\n isvowel else at cs i \"\"\nfn scan cs:list str i:i64 -> str\n ex scan [\"y\" \"o\" \"g\" \"u\" \"r\" \"t\"] 4 = \"u\"\n ex scan [\"a\" \"b\"] 0 = \"\"\n if < i 1 \"\"\n if and vowelat cs i and not vowelat cs - i 1 not vowelat cs + i 1 else at cs i \"\"\n scan cs - i 1\nfn getclosestvowel word:str -> str\n doc \"You are given a word. Your task is to find the closest vowel that stands between\\ntwo consonants from the right side of the word (case sensitive).\\n\\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\\nfind any vowel met the above condition.\\n\\nYou may assume that the given string contains English letter only.\\n\\nExample:\"\n ex getclosestvowel \"yogurt\" = \"u\"\n ex getclosestvowel \"FULL\" = \"U\"\n ex getclosestvowel \"quick\" = \"\"\n ex getclosestvowel \"ab\" = \"\"\n let cs split word \"\"\n scan cs - len cs 2\n"
   }
  },
  "queue": [
