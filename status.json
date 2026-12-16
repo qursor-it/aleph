@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T11:31:45+00:00",
+ "at": "2026-12-16T11:36:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-haiku55-aleph-r2.jsonl",
-  "done": 3,
+  "done": 26,
   "total": 156,
-  "first_pass": 3,
-  "final_pass": 3,
+  "first_pass": 25,
+  "final_pass": 26,
   "last": {
-   "problem": "HumanEval_2_truncate_number",
+   "problem": "HumanEval_26_remove_duplicates",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 2842,
+   "reasoning_tokens": 2330,
    "reasoning_tail": "",
-   "code": "fn truncatenumber number:f64 -> f64\n doc \"Given a positive floating point number, it can be decomposed into\\nand integer part (largest integer smaller than given number) and decimals\\n(leftover part always smaller than 1).\\n\\nReturn the decimal part of the number.\"\n ex truncatenumber 3.5 = 0.5\n let s show number\n if < abs number 1.0 number\n if contains s \"e\" 0.0\n let ip else int else at split s \".\" 0 \"0\" 0\n - number tof ip\n"
+   "code": "fn cnt xs:list i64 v:i64 -> i64\n ex cnt [1 2 1] 1 = 2\n ex cnt [1 2 1] 3 = 0\n len filter lam y == y v xs\nfn once xs:list i64 v:i64 -> bool\n ex once [1 2 1] 2 = true\n ex once [1 2 1] 1 = false\n == cnt xs v 1\nfn removeduplicates numbers:list i64 -> list i64\n doc \"From a list of integers, remove all elements that occur more than once.\\nKeep order of elements left the same as in the input.\"\n ex removeduplicates [1 2 3 2 4] = [1 3 4]\n filter lam x once numbers x numbers\n"
   }
  },
  "queue": [
