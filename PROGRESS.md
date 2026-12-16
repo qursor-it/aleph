@@ -1885,3 +1885,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: tree untouched, full check green at session start: fmt/clippy clean, cargo test 420 passed.
 - decisions: no ADR, no spec/compiler change; all r1 arms and r2-3 arms ran on different cards (7b2ae6d7381731af vs T-140 9632b5154fe9be7c), reported apart and pooled.
 - next: no unchecked non-blocked task remains (T-122 is BLOCKED awaiting orchestrator retargeting); orchestrator judges the T-120 report in `inbox/2026-12-16T15-09-T-120.md`.
+
+## 2026-12-16T15:27 none blocked (idle iteration)
+- Full check at session start: `cargo fmt --all -- --check` clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test --all` exit 0 (420 passed, 0 failed), all with `timeout` and `PATH=$HOME/.cargo/bin:$PATH`. `target/debug/aleph` present; no STOP file; no source change.
+- TASKS.md has no actionable unchecked task: T-120 is complete (all 12 C1 arms and both C0 arms, model report in `inbox/2026-12-16T15-09-T-120.md`); T-122 is BLOCKED on orchestrator retargeting after Qwen was dropped. No model calls, no runs, no files changed besides this entry.
+- decisions: no ADR, no spec/compiler change.
+- next: wait for the orchestrator to retarget T-122 or add new tasks; the tree is green.
