@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T21:37:45+00:00",
+ "at": "2026-12-17T21:42:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-e9-haiku55-racket-nocard-r1.jsonl",
-  "done": 114,
+  "done": 140,
   "total": 156,
-  "first_pass": 111,
-  "final_pass": 110,
+  "first_pass": 136,
+  "final_pass": 134,
   "last": {
-   "problem": "HumanEval_118_get_closest_vowel",
+   "problem": "HumanEval_146_specialFilter",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 691,
+   "reasoning_tokens": 419,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; You are given a word. Your task is to find the closest vowel that stands between \n;; two consonants from the right side of the word (case sensitive).\n;; Vowels in the beginning and ending doesn't count. Return empty string if you didn't\n;; find any vowel met the above condition. \n;; You may assume that the given string contains English letter only.\n;; Example:\n;; >>> (get_closest_vowel \"yogurt\")\n;; \"u\"\n;; >>> (get_closest_vowel \"FULL\")\n;; \"U\"\n;; >>> (get_closest_vowel \"quick\")\n;; \"\"\n;; >>> (get_closest_vowel \"ab\")\n;; \"\"\n(define (vowel? c)\n  (and (memv c '(#\\a #\\e #\\i #\\o #\\u #\\A #\\E #\\I #\\O #\\U)) #t))\n\n(define (get_closest_vowel word)\n  (define n (string-length word))\n  (let loop ([i (- n 2)])\n    (cond\n      [(< i 1) \"\"]\n      [(and (vowel? (string-ref word i))\n            (not (vowel? (string-ref word (- i 1))))\n            (not (vowel? (string-ref word (+ i 1)))))\n       (string (string-ref word i))]\n      [else (loop (- i 1))])))\n"
+   "code": "#lang racket\n\n;; Write a function that takes a list of numbers as input and returns \n;; the number of elements in the list that are greater than 10 and both \n;; first and last digits of a number are odd (1, 3, 5, 7, 9).\n;; For example:\n;; >>> (specialFilter (list 15 -73 14 -15))\n;; 1\n;; >>> (specialFilter (list 33 -2 -3 45 21 109))\n;; 2\n(define (first-digit n)\n  (let ([m (abs n)])\n    (if (< m 10)\n        m\n        (first-digit (quotient m 10)))))\n\n(define (last-digit n)\n  (modulo (abs n) 10))\n\n(define (specialFilter nums)\n  (count (lambda (n)\n           (and (> n 10)\n                (odd? (first-digit n))\n                (odd? (last-digit n))))\n         nums))\n"
   }
  },
  "queue": [
