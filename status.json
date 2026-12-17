@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T23:19:55+00:00",
+ "at": "2026-12-17T23:24:58+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -9,26 +9,7 @@
   },
   "current_task": "T-146"
  },
- "run": {
-  "model": "claude:claude-haiku-5-5",
-  "lang": "racket",
-  "spec": "llms.txt",
-  "rep": "3",
-  "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r3.jsonl",
-  "done": 128,
-  "total": 156,
-  "first_pass": 126,
-  "final_pass": 123,
-  "last": {
-   "problem": "HumanEval_133_sum_squares",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 2,
-   "reasoning_tokens": 893,
-   "reasoning_tail": "",
-   "code": "#lang racket\n\n;; You are given a list of numbers.\n;; You need to return the sum of squared numbers in the given list,\n;; round each element in the list to the upper int(Ceiling) first.\n;; Examples:\n;; >>> (lst (list 1.0 2.0 3.0))\n;; 14\n;; >>> (lst (list 1.0 4.0 9.0))\n;; 98\n;; >>> (lst (list 1.0 3.0 5.0 7.0))\n;; 84\n;; >>> (lst (list 1.4 4.2 0.0))\n;; 29\n;; >>> (lst (list -2.4 1.0 1.0))\n;; 6\n(define (sum_squares lst)\n  (foldl (lambda (x acc)\n           (let ([c (inexact->exact (ceiling x))])\n             (+ acc (* c c))))\n         0\n         lst))\n\n;; Alias so the examples above, which call `lst`, also resolve.\n(define (lst xs) (sum_squares xs))\n"
-  }
- },
+ "run": null,
  "queue": [
   {
    "id": "T-146",
@@ -86,9 +67,9 @@
    "exploration": null,
    "title": "Aleph autonomous compiler loop iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T23:04:45+00:00",
-   "thinking": "nocard r3 done 23:04. Now card r3, final arm. Run it.",
-   "last_tool": "bash: python3 experiments/tools/harness/humaneval_ab.py summary experiments/results/EXP-005-e9-haiku55-racket-nocard-r3.jsonl && date -u && timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model claude:clau",
+   "updated": "2026-12-17T23:24:54+00:00",
+   "thinking": "All six arms done by 23:25 UTC (~2 hours total). Now compute report numbers: per arm pass@1, final, rounds, list USD per solved, ratios to C1 Haiku Aleph and Python logs with paired task-bootstrap intervals, and the card's verdict.\n\nLet me look at how prior analyses were done. There are scripts in experiments/devprobe (e.g., h54did.py, p2pool.py, etc.). Let me find a bootstrap script used for T-120/T-122 reports. Search inbox for T-120/T-122 report to see method and maybe script names.",
+   "last_tool": "bash: {}",
    "files_changed": 6
   }
  ]
