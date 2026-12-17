@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T23:14:48+00:00",
+ "at": "2026-12-17T23:19:55+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "3",
   "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r3.jsonl",
-  "done": 92,
+  "done": 128,
   "total": 156,
-  "first_pass": 90,
-  "final_pass": 89,
+  "first_pass": 126,
+  "final_pass": 123,
   "last": {
-   "problem": "HumanEval_95_check_dict_case",
-   "first": "wrong",
-   "final": "wrong",
-   "rounds": 1,
-   "reasoning_tokens": 515,
+   "problem": "HumanEval_133_sum_squares",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 2,
+   "reasoning_tokens": 893,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; Given a hash, return #t if all keys are strings in lower \n;; case or all keys are strings in upper case, else return #f.\n;; The function should return #f is the given hash is empty.\n;; Examples:\n;; >>> (check_dict_case #hash((\"a\" .  \"apple\") (\"b\" .  \"banana\")))\n;; #t\n;; >>> (check_dict_case #hash((\"a\" .  \"apple\") (\"A\" .  \"banana\") (\"B\" .  \"banana\")))\n;; #f\n;; >>> (check_dict_case #hash((\"a\" .  \"apple\") (8 .  \"banana\") (\"a\" .  \"apple\")))\n;; #f\n;; >>> (check_dict_case #hash((\"Name\" .  \"John\") (\"Age\" .  \"36\") (\"City\" .  \"Houston\")))\n;; #f\n;; >>> (check_dict_case #hash((\"STATE\" .  \"NC\") (\"ZIP\" .  \"12345\")))\n;; #t\n(define (check_dict_case dict)\n  (define keys (hash-keys dict))\n  (define (all-keys-satisfy? pred)\n    (andmap (lambda (k) (and (string? k) (pred k))) keys))\n  (and (not (null? keys))\n       (or (all-keys-satisfy? (lambda (k) (string=? k (string-downcase k))))\n           (all-keys-satisfy? (lambda (k) (string=? k (string-upcase k)))))))\n"
+   "code": "#lang racket\n\n;; You are given a list of numbers.\n;; You need to return the sum of squared numbers in the given list,\n;; round each element in the list to the upper int(Ceiling) first.\n;; Examples:\n;; >>> (lst (list 1.0 2.0 3.0))\n;; 14\n;; >>> (lst (list 1.0 4.0 9.0))\n;; 98\n;; >>> (lst (list 1.0 3.0 5.0 7.0))\n;; 84\n;; >>> (lst (list 1.4 4.2 0.0))\n;; 29\n;; >>> (lst (list -2.4 1.0 1.0))\n;; 6\n(define (sum_squares lst)\n  (foldl (lambda (x acc)\n           (let ([c (inexact->exact (ceiling x))])\n             (+ acc (* c c))))\n         0\n         lst))\n\n;; Alias so the examples above, which call `lst`, also resolve.\n(define (lst xs) (sum_squares xs))\n"
   }
  },
  "queue": [
