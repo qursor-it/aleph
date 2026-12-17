@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T23:00:23+00:00",
+ "at": "2026-12-17T23:05:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -14,19 +14,19 @@
   "lang": "racket",
   "spec": "llms.txt",
   "rep": "3",
-  "out": "experiments/results/EXP-005-e9-haiku55-racket-nocard-r3.jsonl",
-  "done": 132,
+  "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r3.jsonl",
+  "done": 3,
   "total": 156,
-  "first_pass": 127,
-  "final_pass": 128,
+  "first_pass": 3,
+  "final_pass": 3,
   "last": {
-   "problem": "HumanEval_138_is_equal_to_sum_even",
+   "problem": "HumanEval_2_truncate_number",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 130,
+   "reasoning_tokens": 0,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; Evaluate whether the given number n can be written as the sum of exactly 4 positive even numbers\n;; Example\n;; >>> (is_equal_to_sum_even 4)\n;; #f\n;; >>> (is_equal_to_sum_even 6)\n;; #f\n;; >>> (is_equal_to_sum_even 8)\n;; #t\n(define (is_equal_to_sum_even n)\n  (and (exact-integer? n)\n       (>= n 8)\n       (even? n)))\n"
+   "code": "#lang racket\n\n;; Given a positive floating point number, it can be decomposed into\n;; and integer part (largest integer smaller than given number) and decimals\n;; (leftover part always smaller than 1).\n;; Return the decimal part of the number.\n;; >>> (truncate_number 3.5)\n;; 0.5\n(define (truncate_number number)\n  (- number (floor number)))\n"
   }
  },
  "queue": [
@@ -86,10 +86,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler loop iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T22:45:10+00:00",
-   "thinking": "card r2 finished 22:45, ~21 min. Now nocard r3, then card r3. It's 22:45. 2 arms ~40 min => done ~23:25. Fine.\n\nLet me verify log and run nocard r3.",
-   "last_tool": "bash: python3 experiments/tools/harness/humaneval_ab.py summary experiments/results/EXP-005-e9-haiku55-racket-card-r2.jsonl && date -u && timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude",
-   "files_changed": 5
+   "updated": "2026-12-17T23:04:45+00:00",
+   "thinking": "nocard r3 done 23:04. Now card r3, final arm. Run it.",
+   "last_tool": "bash: python3 experiments/tools/harness/humaneval_ab.py summary experiments/results/EXP-005-e9-haiku55-racket-nocard-r3.jsonl && date -u && timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model claude:clau",
+   "files_changed": 6
   }
  ]
 }
