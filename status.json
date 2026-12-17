@@ -1,26 +1,27 @@
 {
- "at": "2026-12-17T23:49:44+00:00",
+ "at": "2026-12-17T23:53:50+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-18T00:34:41+01:00",
-   "commit": "bench: E9 Racket control six arms done"
+   "at": "2026-12-18T00:50:43+01:00",
+   "commit": "bench: E8 stage 2 pseudocode for all 50 tasks"
   },
-  "current_task": "T-147"
+  "current_task": "T-148"
  },
  "run": null,
  "queue": [
-  {
-   "id": "T-147",
-   "text": "(autonoma, offline) E8 stage 2 preparation (triggered by T-144: x = 6/42 > 0; card `experiments/explore/E8-pseudocode-pilot.md`): write `exp"
-  },
   {
    "id": "T-148",
    "text": "E8 stage 2 run as in the card (triggered by T-144): 50 EXP-005-hard tasks x {aleph + pseudocode, python + pseudocode} x 3 reps, DeepSeek fla"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-18T00:50:41+01:00",
+   "author": "opencode",
+   "subject": "bench: E8 stage 2 pseudocode for all 50 tasks"
+  },
   {
    "at": "2026-12-18T00:37:14+01:00",
    "author": "Claude",
@@ -45,28 +46,23 @@
    "at": "2026-12-17T20:53:59+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 E8 pilot aleph arm partial, 40/42"
-  },
-  {
-   "at": "2026-12-17T17:09:08+01:00",
-   "author": "opencode",
-   "subject": "bench: EXP-005 E8 pilot aleph arm partial, 32/42"
   }
  ],
  "last_report": {
-  "file": "2026-12-17T23-28-T-146.md",
-  "title": "T-146 E9 Racket control, Claude Haiku 5.5 — done"
+  "file": "2026-12-17T23-50-T-147.md",
+  "title": "T-147 E8 stage 2 pseudocode preparation — done"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous task iteration",
+   "title": "Autonomous Aleph compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T23:45:54+00:00",
-   "thinking": "Date is 2026-12-17T23:45 UTC (system date Dec 18 local? date -u gave 17 Dec 23:45). Fine.\n\nRun cargo test --all.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; timeout 1800 cargo test --all 2>&1 | tail -12; echo TEST=${PIPESTATUS[0]}",
-   "files_changed": 39
+   "updated": "2026-12-17T23:51:58+00:00",
+   "thinking": "`cargo` is <percorso> not in PATH. Use <percorso> Note cargo-locked wrapper maybe enforces lock? Let's run full check with PATH including <percorso> Could take a while. Meanwhile plan T-148.\n\nWait: step 4 says run full check if crate exists. Do that before choosing task. It should be green. Let's run.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; cargo fmt --all && timeout 600 cargo clippy --all-targets -- -D warnings && timeout 1800 cargo test --all",
+   "files_changed": 0
   }
  ]
 }
