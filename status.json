@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T22:02:07+00:00",
+ "at": "2026-12-17T22:04:10+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r1.jsonl",
-  "done": 139,
+  "done": 154,
   "total": 156,
-  "first_pass": 133,
-  "final_pass": 133,
+  "first_pass": 148,
+  "final_pass": 148,
   "last": {
-   "problem": "HumanEval_145_order_by_points",
+   "problem": "HumanEval_161_solve",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 896,
+   "reasoning_tokens": 0,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; Write a function which sorts the given list of integers\n;; in ascending order according to the sum of their digits.\n;; Note: if there are several items with similar sum of their digits,\n;; order them based on their index in original list.\n;; For example:\n;; >>> (order_by_points (list 1 11 -1 -11 -12))\n;; (list -1 -11 1 -12 11)\n;; >>> (order_by_points (list ))\n;; (list )\n(define (digit-sum-signed n)\n  (define m (abs n))\n  (define ds (map (lambda (c) (- (char->integer c) 48))\n                  (string->list (number->string m))))\n  (if (< n 0)\n      (- (foldl + 0 ds) (* 2 (car ds)))\n      (foldl + 0 ds)))\n\n(define (order_by_points nums)\n  (sort nums < #:key digit-sum-signed #:cache-keys? #t))\n"
+   "code": "#lang racket\n\n;; You are given a string s.\n;; if s[i] is a letter, reverse its case from lower to upper or vise versa, \n;; otherwise keep it as it is.\n;; If the string contains no letters, reverse the string.\n;; The function should return the resulted string.\n;; Examples\n;; >>> (solve \"1234\")\n;; \"4321\"\n;; >>> (solve \"ab\")\n;; \"AB\"\n;; >>> (solve \"#a@C\")\n;; \"#A@c\"\n(define (solve s)\n  (define chars (string->list s))\n  (define has-letter? (ormap char-alphabetic? chars))\n  (if has-letter?\n      (list->string\n       (map (lambda (c)\n              (cond\n                [(char-upper-case? c) (char-downcase c)]\n                [(char-lower-case? c) (char-upcase c)]\n                [else c]))\n            chars))\n      (list->string (reverse chars))))\n"
   }
  },
  "queue": [
