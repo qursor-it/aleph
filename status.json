@@ -1,11 +1,11 @@
 {
- "at": "2026-12-17T19:51:33+00:00",
+ "at": "2026-12-17T19:56:37+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-17T17:09:12+01:00",
-   "commit": "bench: EXP-005 E8 pilot aleph arm partial, 32/42"
+   "at": "2026-12-17T20:54:03+01:00",
+   "commit": "bench: EXP-005 E8 pilot aleph arm partial, 40/42"
   },
   "current_task": "T-144"
  },
@@ -25,6 +25,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-17T20:53:59+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 E8 pilot aleph arm partial, 40/42"
+  },
   {
    "at": "2026-12-17T17:09:08+01:00",
    "author": "opencode",
@@ -49,28 +54,23 @@
    "at": "2026-12-17T02:01:17+01:00",
    "author": "opencode",
    "subject": "bench: add E8 pseudocode prep and prompt option"
-  },
-  {
-   "at": "2026-12-17T01:47:11+01:00",
-   "author": "opencode",
-   "subject": "bench: add E7 Monty compatibility tool and count"
   }
  ],
  "last_report": {
-  "file": "2026-12-17T16-03-T-144.md",
-  "title": "T-144 E8 pseudocode pilot (DeepSeek, hard suite, 14 tasks) — partial (32/42 sessions)"
+  "file": "2026-12-17T19-53-T-144.md",
+  "title": "T-144 E8 pseudocode pilot (DeepSeek, hard suite, 14 tasks) — partial (40/42 sessions)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Autonomous Aleph compiler task run",
+   "title": "Aleph compiler autonomous task loop iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T19:51:14+00:00",
-   "thinking": "ed clean working tree at run start. Currently git status showed empty (no output). Good.\n\nWait: what about `.agent-tmp`? It's ignored probably. Check git status was clean.\n\nRun the full command with timeout 13000. The tool timeout parameter: bash tool default 120000ms; I need to set timeout maybe 13100000 ms? Max? The parameter is a number; we can set 13100000. But is there a cap on tool timeout? Previous runs did timeout 13000. Let's specify timeout 13200000. Note bash tool says commands time out after 120000ms by default, we can specify optional timeout in ms. Might cap? Let's just do timeout 13000 in command and timeout 13200000 param. Actually running ~3.6 hours unattended is intended. Let's check load maybe not necessary.\n\nOne thing: AGENTS says if model service fails 3 times in a row, stop. Harness presumably handles errors. Previous notes say resume skips done sessions. Let's run.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; date -u; ALEPH=$PWD/target/release/aleph timeout 13000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --only a-algo-islands,a-algo-shor",
-   "files_changed": 1
+   "updated": "2026-12-17T19:55:02+00:00",
+   "thinking": "The records have a different schema (maybe 'kind' not 'type'). Let me inspect one record. Also run cargo test --all now (timeout 1800). One at a time — fine.",
+   "last_tool": "bash: python3 -c \"\nimport json\np='experiments/results/EXP-005-hard-e8-pseudo-aleph.jsonl'\nrows=[json.loads(l) for l in open(p)]\nprint(rows[0].keys())\nfrom collections import Counter\nfor k in ['kind','record','event','what']:\n ",
+   "files_changed": 0
   }
  ]
 }
