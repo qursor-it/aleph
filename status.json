@@ -1,20 +1,16 @@
 {
- "at": "2026-12-17T20:55:35+00:00",
+ "at": "2026-12-17T21:00:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-17T20:54:03+01:00",
-   "commit": "bench: EXP-005 E8 pilot aleph arm partial, 40/42"
+   "at": "2026-12-17T21:57:48+01:00",
+   "commit": "bench: EXP-005 E8 pilot complete, 6/42 solved"
   },
-  "current_task": "T-144"
+  "current_task": "T-145"
  },
  "run": null,
  "queue": [
-  {
-   "id": "T-144",
-   "text": "E8 pilot run as in the card: 14 tasks x seeds 1-3, DeepSeek flat plan, release compiler, log `experiments/results/EXP-005-hard-e8-pseudo-ale"
-  },
   {
    "id": "T-145",
    "text": "(autonoma, offline) E9 preparation: Racket backend in the HumanEval harness (`--lang racket`, `RACKET` env var defaulting to `<percorso>"
@@ -22,9 +18,22 @@
   {
    "id": "T-146",
    "text": "E9 run as in the card: Claude Haiku 5.5 via subscription, Racket no-card r1, card r1, no-card r2, card r2, no-card r3, card r3; logs `experi"
+  },
+  {
+   "id": "T-147",
+   "text": "(autonoma, offline) E8 stage 2 preparation (triggered by T-144: x = 6/42 > 0; card `experiments/explore/E8-pseudocode-pilot.md`): write `exp"
+  },
+  {
+   "id": "T-148",
+   "text": "E8 stage 2 run as in the card (triggered by T-144): 50 EXP-005-hard tasks x {aleph + pseudocode, python + pseudocode} x 3 reps, DeepSeek fla"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-17T21:57:45+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 E8 pilot complete, 6/42 solved"
+  },
   {
    "at": "2026-12-17T20:53:59+01:00",
    "author": "opencode",
@@ -49,28 +58,23 @@
    "at": "2026-12-17T05:50:46+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 E8 pilot aleph arm partial, 8/42"
-  },
-  {
-   "at": "2026-12-17T02:01:17+01:00",
-   "author": "opencode",
-   "subject": "bench: add E8 pseudocode prep and prompt option"
   }
  ],
  "last_report": {
-  "file": "2026-12-17T19-53-T-144.md",
-  "title": "T-144 E8 pseudocode pilot (DeepSeek, hard suite, 14 tasks) — partial (40/42 sessions)"
+  "file": "2026-12-17T20-49-T-144.md",
+  "title": "T-144 E8 pseudocode pilot (DeepSeek, hard suite, 14 tasks) — done (42/42 sessions)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph compiler autonomous task loop iteration",
+   "title": "Aleph compiler autonomous task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T20:55:32+00:00",
-   "thinking": "The bash call was denied because cat <percorso> outside repo (note the tool policy). The run command earlier redirected to <percorso> — worked earlier? It ran; but now reading denied. Fine, avoid. Let me redo the python part without /tmp access.",
-   "last_tool": "bash: python3 - <<'EOF'\nimport json, hashlib\nfrom collections import Counter\nrows=[json.loads(l) for l in open('experiments/results/EXP-005-hard-e8-pseudo-aleph.jsonl')]\nlast=rows[-12:]\nprint('new records',len(last))\nfor r in ",
-   "files_changed": 1
+   "updated": "2026-12-17T20:58:33+00:00",
+   "thinking": "First run the full check to verify green. Need cargo in PATH: use `export PATH=\"$HOME/.cargo/bin:$PATH\"` in commands. Let me run fmt, clippy, tests. One at a time. Also note instruction: put timeout on every command, `timeout 1800` on cargo test.\n\nLet me run fmt check, clippy (timeout maybe 600), test timeout 1800. Sequential to avoid parallel cargo.",
+   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\" && timeout 1800 cargo test --all 2>&1 | tail -25",
+   "files_changed": 0
   }
  ]
 }
