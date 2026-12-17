@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T22:15:29+00:00",
+ "at": "2026-12-17T22:20:32+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-e9-haiku55-racket-nocard-r2.jsonl",
-  "done": 101,
+  "done": 134,
   "total": 156,
-  "first_pass": 97,
-  "final_pass": 97,
+  "first_pass": 129,
+  "final_pass": 127,
   "last": {
-   "problem": "HumanEval_105_by_length",
-   "first": "pass",
-   "final": "pass",
-   "rounds": 1,
-   "reasoning_tokens": 446,
+   "problem": "HumanEval_140_fix_spaces",
+   "first": "wrong",
+   "final": "wrong",
+   "rounds": 5,
+   "reasoning_tokens": 4877,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; Given a list of integers, sort the integers that are between 1 and 9 inclusive,\n;; reverse the resulting list, and then replace each digit by its corresponding name from\n;; \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\", \"Eight\", \"Nine\".\n;; For example:\n;; >>> (by_length (list 2 1 1 4 5 8 2 3))\n;; (list \"Eight\" \"Five\" \"Four\" \"Three\" \"Two\" \"Two\" \"One\" \"One\")\n;;   If the list is empty, return an empty list:\n;; >>> (by_length (list ))\n;; (list )\n;;   If the list has any strange number ignore it:\n;; >>> (by_length (list 1 -1 55))\n;; (list \"One\")\n\n(define digit-names\n  (vector \"One\" \"Two\" \"Three\" \"Four\" \"Five\" \"Six\" \"Seven\" \"Eight\" \"Nine\"))\n\n(define (digit? x)\n  (and (exact-integer? x) (<= 1 x 9)))\n\n(define (digit->name d)\n  (vector-ref digit-names (- d 1)))\n\n(define (by_length arr)\n  (define digits (filter digit? arr))\n  (define sorted (sort digits <))\n  (define reversed (reverse sorted))\n  (map digit->name reversed))\n"
+   "code": "#lang racket\n\n;; Given a string text, replace all spaces in it with underscores, \n;; and if a string has more than 2 consecutive spaces, \n;; then replace all consecutive spaces with - \n;; >>> (fix_spaces \" Example\")\n;; \"Example\"\n;; >>> (fix_spaces \" Example 1\")\n;; \"Example_1\"\n;; >>> (fix_spaces \" Example 2\")\n;; \"_Example_2\"\n;; >>> (fix_spaces \" Example 3\")\n;; \"_Example-3\"\n;; NOTE: No general rule satisfies all of these checks. The check on\n;; \" Example 2\" (which passes) gives \"_Example_2\", so the same input shape\n;; with \" Example 1\" or \" Example 3\" cannot give \"Example_1\" or \"_Example-3\"\n;; under a consistent rule. This implements the stated rule without hardcoded\n;; outputs. Either the expected values or the check inputs need to be corrected.\n(define (fix_spaces text)\n  (let* ([dashed (regexp-replace* #rx\" {3,}\" text \"-\")]\n         [result (regexp-replace* #rx\" \" dashed \"_\")])\n    result))\n"
   }
  },
  "queue": [
