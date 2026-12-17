@@ -1,11 +1,11 @@
 {
- "at": "2026-12-17T12:18:11+00:00",
+ "at": "2026-12-17T12:23:15+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-17T09:35:10+01:00",
-   "commit": "bench: EXP-005 E8 pilot aleph arm partial, 16/42"
+   "at": "2026-12-17T13:19:08+01:00",
+   "commit": "bench: EXP-005 E8 pilot aleph arm partial, 24/42"
   },
   "current_task": "T-144"
  },
@@ -25,6 +25,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-17T13:19:06+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 E8 pilot aleph arm partial, 24/42"
+  },
   {
    "at": "2026-12-17T09:35:07+01:00",
    "author": "opencode",
@@ -49,28 +54,23 @@
    "at": "2026-12-17T01:06:13+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 C3 Haiku arms complete"
-  },
-  {
-   "at": "2026-12-16T23:39:08+01:00",
-   "author": "opencode",
-   "subject": "bench: EXP-005 C3 Haiku aleph arm 137/150"
   }
  ],
  "last_report": {
-  "file": "2026-12-17T08-33-T-144.md",
-  "title": "T-144 E8 pseudocode pilot (DeepSeek, hard suite, 14 tasks) — partial (16/42 sessions)"
+  "file": "2026-12-17T12-18-T-144.md",
+  "title": "T-144 E8 pseudocode pilot (DeepSeek, hard suite, 14 tasks) — partial (24/42 sessions)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph autonomous compiler iteration",
+   "title": "Autonomous Aleph compiler task iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T12:18:02+00:00",
-   "thinking": "gs, a-text-expr-eval, a-text-markdown-toc, b-data-payroll-fixed, b-data-pivot-table, b-data-quoted-csv-select) => missing b-json-patch-apply, b-json-path-query, b-json-sessionize, b-json-typed-csv (4 sessions). So 24/42 -> 18 remain: 4 rep2 + 14 rep3.\n\nPace: 8 sessions in 13000 s wall but actual model wall sum. Let's compute. Also update TASKS.md note (there is already one NOTE for T-144; instructions say? T-121 had \"From now on keep ONE progress note per arm: replace the previous progress NOTE instead of appending a new one.\" That was for T-121. For T-144 currently one NOTE. We should probably replace/update the NOTE in TASKS.md rather than append, or append? T-122 had one note per arm as well (DONE). To keep TASKS.md manageable, replace the T-144 NOTE with updated status. That seems aligned with the spirit. Let's replace existing NOTE with a new one for 24/42.\n\nCompute stats precisely.",
-   "last_tool": "bash: {}",
-   "files_changed": 1
+   "updated": "2026-12-17T12:20:03+00:00",
+   "thinking": "Run cargo test (timeout 1800). Meanwhile read the E8 card to understand what to report and criteria. But only one cargo test at a time; reading files is fine.",
+   "last_tool": "read: <percorso>",
+   "files_changed": 0
   }
  ]
 }
