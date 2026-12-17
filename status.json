@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T22:32:49+00:00",
+ "at": "2026-12-17T22:35:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r2.jsonl",
-  "done": 77,
+  "done": 100,
   "total": 156,
-  "first_pass": 77,
-  "final_pass": 77,
+  "first_pass": 97,
+  "final_pass": 98,
   "last": {
-   "problem": "HumanEval_80_is_happy",
+   "problem": "HumanEval_104_unique_digits",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 381,
+   "reasoning_tokens": 359,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; You are given a string s.\n;; Your task is to check if the string is haprkt or not.\n;; A string is haprkt if its length is at least 3 and every 3 consecutive letters are distinct\n;; For example:\n;; >>> (is_happy \"a\")\n;; #f\n;; >>> (is_happy \"aa\")\n;; #f\n;; >>> (is_happy \"abcd\")\n;; #t\n;; >>> (is_happy \"aabb\")\n;; #f\n;; >>> (is_happy \"adb\")\n;; #t\n;; >>> (is_happy \"xyy\")\n;; #f\n(define (is_happy s)\n  (define n (string-length s))\n  (and (>= n 3)\n       (for/and ([i (in-range 0 (- n 2))])\n         (let ([a (string-ref s i)]\n               [b (string-ref s (+ i 1))]\n               [c (string-ref s (+ i 2))])\n           (and (not (char=? a b))\n                (not (char=? b c))\n                (not (char=? a c)))))))\n"
+   "code": "#lang racket\n\n;; Given a list of positive integers x. return a sorted list of all \n;; elements that hasn't any even digit.\n;; Note: Returned list should be sorted in increasing order.\n;; For example:\n;; >>> (unique_digits (list 15 33 1422 1))\n;; (list 1 15 33)\n;; >>> (unique_digits (list 152 323 1422 10))\n;; (list )\n(define (unique_digits x)\n  (define (all-odd-digits? n)\n    (for/and ([c (in-string (number->string n))])\n      (odd? (- (char->integer c) (char->integer #\\0)))))\n  (sort (filter all-odd-digits? x) <))\n"
   }
  },
  "queue": [
