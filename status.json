@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T23:53:50+00:00",
+ "at": "2026-12-17T23:58:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -13,7 +13,11 @@
  "queue": [
   {
    "id": "T-148",
-   "text": "E8 stage 2 run as in the card (triggered by T-144): 50 EXP-005-hard tasks x {aleph + pseudocode, python + pseudocode} x 3 reps, DeepSeek fla"
+   "text": "E8 stage 2 run, Python + pseudocode arm (split from the 300-session T-148, triggered by T-144): 50 EXP-005-hard tasks x 3 reps, `--condition"
+  },
+  {
+   "id": "T-149",
+   "text": "E8 stage 2 run, Aleph + pseudocode arm (split from the 300-session T-148, triggered by T-144): 50 EXP-005-hard tasks x 3 reps, `--condition "
   }
  ],
  "commits": [
@@ -59,10 +63,10 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T23:51:58+00:00",
-   "thinking": "`cargo` is <percorso> not in PATH. Use <percorso> Note cargo-locked wrapper maybe enforces lock? Let's run full check with PATH including <percorso> Could take a while. Meanwhile plan T-148.\n\nWait: step 4 says run full check if crate exists. Do that before choosing task. It should be green. Let's run.",
-   "last_tool": "bash: export PATH=\"$HOME/.cargo/bin:$PATH\"; cargo fmt --all && timeout 600 cargo clippy --all-targets -- -D warnings && timeout 1800 cargo test --all",
-   "files_changed": 0
+   "updated": "2026-12-17T23:56:53+00:00",
+   "thinking": ", think about any issue with python condition and ALEPH release: provenance for python: aleph_sha256 null. Fine.\n\nLet me launch. Actually could there be concerns about tool call timeout maximum on the server? It accepted e.g. 1200000 before. 13200000 ms likely okay. If tool kills earlier, the command continues? No, tool kill kills child maybe. Better to run with nohup background and poll? The instructions say timeout on every command. If run in background with `timeout 13000 ... > log &`, we can poll periodically. But then if my agent session has a time limit, background might get killed when shell ends? With nohup, survives. However, safer to run synchronously with tool timeout. Prior sessions probably did this. Let's run synchronously.\n\nOne consideration: opencode model call may output progress per session; output could be huge? Each session prints one line. 150 lines, fine.\n\nLet's go.",
+   "last_tool": "bash: ALEPH=$PWD/target/release/aleph timeout 13000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition python --model opencode:opencode-go/deepseek-v4.1-flash --cap-eur 1 ",
+   "files_changed": 2
   }
  ]
 }
