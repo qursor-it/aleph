@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T22:04:10+00:00",
+ "at": "2026-12-17T22:09:21+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -13,20 +13,20 @@
   "model": "claude:claude-haiku-5-5",
   "lang": "racket",
   "spec": "llms.txt",
-  "rep": "1",
-  "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r1.jsonl",
-  "done": 154,
+  "rep": "2",
+  "out": "experiments/results/EXP-005-e9-haiku55-racket-nocard-r2.jsonl",
+  "done": 46,
   "total": 156,
-  "first_pass": 148,
-  "final_pass": 148,
+  "first_pass": 46,
+  "final_pass": 45,
   "last": {
-   "problem": "HumanEval_161_solve",
+   "problem": "HumanEval_48_is_palindrome",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
    "reasoning_tokens": 0,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; You are given a string s.\n;; if s[i] is a letter, reverse its case from lower to upper or vise versa, \n;; otherwise keep it as it is.\n;; If the string contains no letters, reverse the string.\n;; The function should return the resulted string.\n;; Examples\n;; >>> (solve \"1234\")\n;; \"4321\"\n;; >>> (solve \"ab\")\n;; \"AB\"\n;; >>> (solve \"#a@C\")\n;; \"#A@c\"\n(define (solve s)\n  (define chars (string->list s))\n  (define has-letter? (ormap char-alphabetic? chars))\n  (if has-letter?\n      (list->string\n       (map (lambda (c)\n              (cond\n                [(char-upper-case? c) (char-downcase c)]\n                [(char-lower-case? c) (char-upcase c)]\n                [else c]))\n            chars))\n      (list->string (reverse chars))))\n"
+   "code": "#lang racket\n\n;; Checks if given string is a palindrome\n;; >>> (is_palindrome \"\")\n;; #t\n;; >>> (is_palindrome \"aba\")\n;; #t\n;; >>> (is_palindrome \"aaaaa\")\n;; #t\n;; >>> (is_palindrome \"zbcd\")\n;; #f\n(define (is_palindrome text)\n  (define n (string-length text))\n  (let loop ([i 0] [j (- n 1)])\n    (cond\n      [(>= i j) #t]\n      [(char=? (string-ref text i) (string-ref text j))\n       (loop (+ i 1) (- j 1))]\n      [else #f])))\n"
   }
  },
  "queue": [
@@ -86,10 +86,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler loop iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T21:44:54+00:00",
-   "thinking": "nocard r1: pass@1 151/156? summary pass@1 0.968 = 151/156, final 149/156 (95.5%). 7 wrong final. interesting.\n\nNow card r1: same command without --no-card, out `...-card-r1.jsonl`, rep 1. This will take likely longer (more rounds?). Run with timeout 3600 (1h).",
-   "last_tool": "bash: date -u; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang racket --rep 1 --out experiments/results/EXP-005-e9-haiku55-racket-card-r1.jsonl; echo \"EXIT=$?\"; date -u",
-   "files_changed": 2
+   "updated": "2026-12-17T22:04:26+00:00",
+   "thinking": "card r1 done in ~20 min too. Interesting: card arm final: let me compute summary. Then run nocard r2. Time now 22:04 UTC, started 21:25. 4 arms remaining, ~20 min each = 80 min. Fits within 4h iteration (ends ~23:30), fine. Let me verify log and run r2 nocard.",
+   "last_tool": "bash: date -u; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang racket --rep 2 --no-card --out experiments/results/EXP-005-e9-haiku55-racket-nocard-r2.jsonl; echo \"EXIT=",
+   "files_changed": 3
   }
  ]
 }
