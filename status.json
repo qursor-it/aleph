@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T22:35:54+00:00",
+ "at": "2026-12-17T22:41:02+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r2.jsonl",
-  "done": 100,
+  "done": 135,
   "total": 156,
-  "first_pass": 97,
-  "final_pass": 98,
+  "first_pass": 132,
+  "final_pass": 131,
   "last": {
-   "problem": "HumanEval_104_unique_digits",
+   "problem": "HumanEval_141_file_name_check",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 359,
+   "reasoning_tokens": 0,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; Given a list of positive integers x. return a sorted list of all \n;; elements that hasn't any even digit.\n;; Note: Returned list should be sorted in increasing order.\n;; For example:\n;; >>> (unique_digits (list 15 33 1422 1))\n;; (list 1 15 33)\n;; >>> (unique_digits (list 152 323 1422 10))\n;; (list )\n(define (unique_digits x)\n  (define (all-odd-digits? n)\n    (for/and ([c (in-string (number->string n))])\n      (odd? (- (char->integer c) (char->integer #\\0)))))\n  (sort (filter all-odd-digits? x) <))\n"
+   "code": "#lang racket\n\n;; Create a function which takes a string representing a file's name, and returns\n;; 'Yes' if the the file's name is valid, and returns 'No' otherwise.\n;; A file's name is considered to be valid if and only if all the following conditions \n;; are met:\n;; - There should not be more than three digits ('0'-'9') in the file's name.\n;; - The file's name contains exactly one dot '.'\n;; - The substring before the dot should not be empty, and it starts with a letter from \n;; the latin alphapet ('a'-'z' and 'A'-'Z').\n;; - The substring after the dot should be one of these: ['txt', 'exe', 'dll']\n;; Examples:\n;; >>> (file_name_check \"example.txt\")\n;; \"Yes\"\n;; >>> (file_name_check \"1example.dll\")\n;; \"No\"\n(define (file_name_check file_name)\n  (define chars (string->list file_name))\n  (define digit-count (length (filter char-numeric? chars)))\n  (define dot-count (length (filter (lambda (c) (char=? c #\\.)) chars)))\n  (define parts (string-split file_name \".\" #:trim? #f))\n  (cond\n    [(> digit-count 3) \"No\"]\n    [(not (= dot-count 1)) \"No\"]\n    [(not (= (length parts) 2)) \"No\"]\n    [else\n     (let ([before (first parts)]\n           [after (second parts)])\n       (cond\n         [(stri"
   }
  },
  "queue": [
