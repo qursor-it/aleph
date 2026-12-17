@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T22:20:32+00:00",
+ "at": "2026-12-17T22:25:39+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -14,19 +14,19 @@
   "lang": "racket",
   "spec": "llms.txt",
   "rep": "2",
-  "out": "experiments/results/EXP-005-e9-haiku55-racket-nocard-r2.jsonl",
-  "done": 134,
+  "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r2.jsonl",
+  "done": 12,
   "total": 156,
-  "first_pass": 129,
-  "final_pass": 127,
+  "first_pass": 12,
+  "final_pass": 12,
   "last": {
-   "problem": "HumanEval_140_fix_spaces",
-   "first": "wrong",
-   "final": "wrong",
-   "rounds": 5,
-   "reasoning_tokens": 4877,
+   "problem": "HumanEval_11_string_xor",
+   "first": "pass",
+   "final": "pass",
+   "rounds": 1,
+   "reasoning_tokens": 0,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; Given a string text, replace all spaces in it with underscores, \n;; and if a string has more than 2 consecutive spaces, \n;; then replace all consecutive spaces with - \n;; >>> (fix_spaces \" Example\")\n;; \"Example\"\n;; >>> (fix_spaces \" Example 1\")\n;; \"Example_1\"\n;; >>> (fix_spaces \" Example 2\")\n;; \"_Example_2\"\n;; >>> (fix_spaces \" Example 3\")\n;; \"_Example-3\"\n;; NOTE: No general rule satisfies all of these checks. The check on\n;; \" Example 2\" (which passes) gives \"_Example_2\", so the same input shape\n;; with \" Example 1\" or \" Example 3\" cannot give \"Example_1\" or \"_Example-3\"\n;; under a consistent rule. This implements the stated rule without hardcoded\n;; outputs. Either the expected values or the check inputs need to be corrected.\n(define (fix_spaces text)\n  (let* ([dashed (regexp-replace* #rx\" {3,}\" text \"-\")]\n         [result (regexp-replace* #rx\" \" dashed \"_\")])\n    result))\n"
+   "code": "#lang racket\n\n;; Input are two strings a and b consisting only of 1s and 0s.\n;; Perform binary XOR on these inputs and return result also as a string.\n;; >>> (string_xor \"010\" \"110\")\n;; \"100\"\n(define (string_xor a b)\n  (list->string\n   (for/list ([x (in-string a)] [y (in-string b)])\n     (if (char=? x y) #\\0 #\\1))))\n"
   }
  },
  "queue": [
@@ -86,10 +86,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler loop iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T22:04:26+00:00",
-   "thinking": "card r1 done in ~20 min too. Interesting: card arm final: let me compute summary. Then run nocard r2. Time now 22:04 UTC, started 21:25. 4 arms remaining, ~20 min each = 80 min. Fits within 4h iteration (ends ~23:30), fine. Let me verify log and run r2 nocard.",
-   "last_tool": "bash: date -u; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang racket --rep 2 --no-card --out experiments/results/EXP-005-e9-haiku55-racket-nocard-r2.jsonl; echo \"EXIT=",
-   "files_changed": 3
+   "updated": "2026-12-17T22:24:23+00:00",
+   "thinking": "Wait, I accidentally ran nocard r2 in parallel with the summary call? No — I sent two tool calls in one message: first bash summary/count, second bash starting nocard r2. They ran in parallel, which is fine (summary doesn't use model, quick). Both completed. nocard r2 finished 22:24:23, ~20 min.\n\nNow card r2. Then nocard r3, card r3. ~40 min left. Let me verify r2 log and run card r2. I shouldn't parallelize tool calls where one is a long run and another is trivial—it's fine, but keep simple sequential.\n\nNote: summary is from card r1: pass@1 0.962 = 150/156, final 150/156. nocard r1 final 149/156. Interesting.\n\nLet me run card r2.",
+   "last_tool": "bash: python3 experiments/tools/harness/humaneval_ab.py summary experiments/results/EXP-005-e9-haiku55-racket-nocard-r2.jsonl && date -u && timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model claude:clau",
+   "files_changed": 4
   }
  ]
 }
