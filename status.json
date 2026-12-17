@@ -1,11 +1,11 @@
 {
- "at": "2026-12-17T00:06:26+00:00",
+ "at": "2026-12-17T00:15:30+00:00",
  "loop": {
-  "alive": false,
+  "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-17T01:06:17+01:00",
-   "commit": "reached MAX_ITER=20"
+   "at": "2026-12-17T01:15:20+01:00",
+   "commit": "start mode=build model=opencode-go/deepseek-v4.1-flash-max"
   },
   "current_task": "T-142"
  },
@@ -73,11 +73,11 @@
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph autonomous compiler loop iteration",
+   "title": "New session - 2026-12-17T00:15:23.292Z",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T00:06:17+00:00",
-   "thinking": "T-122 — done: EXP-005 C3 Haiku 5.5 arms complete (150/150 sessions each; aleph final 149/150, python 150/150; H5.6 gap -0.67 pts CI [-2.0, 0.0]).\nNext: orchestrator judges H5.6 in `inbox/2026-12-17T00-04-T-122.md`; then T-142 (E7 Monty tool/count).",
-   "last_tool": "bash: git add experiments/results/EXP-005-hard-haiku55-aleph.jsonl experiments/results/EXP-005-hard-haiku55-python.jsonl inbox/2026-12-17T00-04-T-122.md TASKS.md PROGRESS.md && git commit -m \"$(cat <<'EOF'\nbench: EXP-005 C3 Ha",
+   "updated": "2026-12-17T00:15:27+00:00",
+   "thinking": "ne task per run. Small, verified steps beat big unverified ones.\n- The spec is the authority. If it is ambiguous, write a Proposed ADR, decide minimally, continue.\n- Never push, never rewrite git history, never use the network except cargo and the model calls of an experiment run a task asks for, never touch loop/, opencode.json or AGENTS.md.\n- If PROGRESS.md shows you already failed this task in the previous 2 runs, mark it BLOCKED with the reason, commit, and stop.\n- Do not ask questions: nobody is watching. Decide, record the decision, continue. Questions for a person go in the inbox report.\n- The machine is shared with production services: put `timeout` on every command, `timeout 1800` on cargo test, only one cargo test at a time, never `pgrep -f`/`pkill -f`, never docker or services.\n- Before step 4, build the compiler if `target/debug/aleph` is missing: experiment runners need it.\"",
+   "last_tool": "",
    "files_changed": 0
   }
  ]
