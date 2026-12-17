@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T22:09:21+00:00",
+ "at": "2026-12-17T22:14:26+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "2",
   "out": "experiments/results/EXP-005-e9-haiku55-racket-nocard-r2.jsonl",
-  "done": 46,
+  "done": 92,
   "total": 156,
-  "first_pass": 46,
-  "final_pass": 45,
+  "first_pass": 89,
+  "final_pass": 88,
   "last": {
-   "problem": "HumanEval_48_is_palindrome",
-   "first": "pass",
-   "final": "pass",
+   "problem": "HumanEval_95_check_dict_case",
+   "first": "wrong",
+   "final": "wrong",
    "rounds": 1,
-   "reasoning_tokens": 0,
+   "reasoning_tokens": 521,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; Checks if given string is a palindrome\n;; >>> (is_palindrome \"\")\n;; #t\n;; >>> (is_palindrome \"aba\")\n;; #t\n;; >>> (is_palindrome \"aaaaa\")\n;; #t\n;; >>> (is_palindrome \"zbcd\")\n;; #f\n(define (is_palindrome text)\n  (define n (string-length text))\n  (let loop ([i 0] [j (- n 1)])\n    (cond\n      [(>= i j) #t]\n      [(char=? (string-ref text i) (string-ref text j))\n       (loop (+ i 1) (- j 1))]\n      [else #f])))\n"
+   "code": "#lang racket\n\n;; Given a hash, return #t if all keys are strings in lower \n;; case or all keys are strings in upper case, else return #f.\n;; The function should return #f is the given hash is empty.\n;; Examples:\n;; >>> (check_dict_case #hash((\"a\" .  \"apple\") (\"b\" .  \"banana\")))\n;; #t\n;; >>> (check_dict_case #hash((\"a\" .  \"apple\") (\"A\" .  \"banana\") (\"B\" .  \"banana\")))\n;; #f\n;; >>> (check_dict_case #hash((\"a\" .  \"apple\") (8 .  \"banana\") (\"a\" .  \"apple\")))\n;; #f\n;; >>> (check_dict_case #hash((\"Name\" .  \"John\") (\"Age\" .  \"36\") (\"City\" .  \"Houston\")))\n;; #f\n;; >>> (check_dict_case #hash((\"STATE\" .  \"NC\") (\"ZIP\" .  \"12345\")))\n;; #t\n(define (check_dict_case dict)\n  (define keys (hash-keys dict))\n\n  ;; true when every string in ks is unchanged by string-downcase\n  (define (all-lower? ks)\n    (andmap (lambda (k) (string=? k (string-downcase k))) ks))\n\n  ;; true when every string in ks is unchanged by string-upcase\n  (define (all-upper? ks)\n    (andmap (lambda (k) (string=? k (string-upcase k))) ks))\n\n  (and (not (null? keys))\n       (andmap string? keys)\n       (or (all-lower? keys)\n           (all-upper? keys))\n       #t))\n"
   }
  },
  "queue": [
