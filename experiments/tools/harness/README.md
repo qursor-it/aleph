@@ -36,8 +36,15 @@ Options:
   `aleph-llms-examples`; required for that condition.
 - `--llms PATH`: language reference for the Aleph conditions (default
   `<repo>/llms.txt`).
+- `--prompt-extra-dir DIR`: append `DIR/<task>.md` to the user prompt after the
+  task text (E8 pseudocode pilot, T-143); a missing file stops the run before
+  its first model call, and the file's SHA-256 is recorded as
+  `prompt_extra_sha256` in the provenance of every record (`null` without the
+  option).
 - `--max-tokens N`: `max_tokens` for the model call and for the cap estimate
   (default 4096).
+- `--only task1,task2,...` (`run-suite` only): run just these suite tasks;
+  unknown names stop the run before its first model call.
 - `ALEPH`: Aleph binary for `aleph check --json` and hidden tests. Default
   `<repo>/target/release/aleph`. A relative value is resolved against the
   caller's cwd; for aleph conditions it must be an executable file, else the
@@ -172,7 +179,13 @@ Then a final line per run:
 
 Cap-stopped runs add the `stopped` record before their summary.
 
-Every `round`, `summary` and `stopped` record also carries provenance computed once per run: `commit` (full `git rev-parse HEAD` of the repo, or `null` if git fails), `dirty` (`true`/`false` from `git status --porcelain --untracked-files=no` excluding `experiments/results`, whose logs a run writes, or `null` if git fails), `llms_sha256` (SHA-256 of the language card used by the Aleph conditions, `null` for other conditions or a missing file) and `aleph_sha256` (SHA-256 of the Aleph binary used by the Aleph conditions, `null` otherwise or if missing), plus `aleph_profile` (`debug` or `release` for Cargo's `target/{debug,release}/` layout, `unknown` for another path, `null` for non-Aleph conditions) (T-141). Existing record keys and their order are unchanged; the five fields sit after `seed`.
+Every `round`, `summary` and `stopped` record also carries provenance computed once per run: `commit` (full `git rev-parse HEAD` of the repo, or `null` if git fails), `dirty` (`true`/`false` from `git status --porcelain --untracked-files=no` excluding `experiments/results`, whose logs a run writes, or `null` if git fails), `llms_sha256` (SHA-256 of the language card used by the Aleph conditions, `null` for other conditions or a missing file) and `aleph_sha256` (SHA-256 of the Aleph binary used by the Aleph conditions, `null`
+otherwise or if missing), plus `aleph_profile` (`debug` or `release` for Cargo's
+`target/{debug,release}/` layout, `unknown` for another path, `null` for
+non-Aleph conditions) (T-141) and `prompt_extra_sha256` (SHA-256 of the
+`--prompt-extra-dir` file used for the task, `null` without the option; T-143).
+Existing record keys and their order are unchanged; the five fields sit after
+`seed` and `prompt_extra_sha256` after `aleph_profile`.
 
 `summary LOG.jsonl` prints JSON grouped by condition with `runs`, `solved`,
 `pass_at_1`, `pass_at_k` (any round), `k`, `mean_rounds_to_pass`,

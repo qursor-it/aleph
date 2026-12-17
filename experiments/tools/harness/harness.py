@@ -11,7 +11,8 @@ CONDITION is one of python, bash, aleph-llms, aleph-llms-examples.
 BACKEND is fake:<answers.json> (offline tests), openai:<model> or
 opencode:<provider/model> (never run in tests).
   harness.py run-suite --suite DIR --condition C --model M --cap-eur X --prices P
-      --out LOG.jsonl [--reps 3] [--limit N]   every task x reps, resumable Python 3 standard library only. See README.md.
+      --out LOG.jsonl [--reps 3] [--limit N] [--only T1,T2] [--prompt-extra-dir DIR]
+      every task x reps, resumable   Python 3 standard library only. See README.md.
 
 `run` and `run-suite` hold an exclusive `<out>.lock` until they return; a second
 runner on the same log stops before its first model call (T-127).
@@ -173,7 +174,7 @@ def git_state():
     return head.stdout.strip() or None, bool(status.stdout.strip())
 
 
-def provenance(condition, llms_path, aleph):
+def provenance(condition, llms_path, aleph, prompt_extra_path=None):
     """Compiler and card identity for every record of one run."""
     commit, dirty = git_state()
     llms_sha256 = None
@@ -190,6 +191,7 @@ def provenance(condition, llms_path, aleph):
         "llms_sha256": llms_sha256,
         "aleph_sha256": aleph_sha256,
         "aleph_profile": aleph_profile,
+        "prompt_extra_sha256": file_sha256(prompt_extra_path) if prompt_extra_path else None,
     }
 
 
@@ -245,7 +247,19 @@ def _render(text, values):
     return text
 
 
-def build_prompt(condition, task_dir, llms_path=None, examples_dir=None):
+def prompt_extra_path(prompt_extra_dir, task_id):
+    """The <dir>/<task>.md file for --prompt-extra-dir, or SystemExit."""
+    directory = pathlib.Path(prompt_extra_dir)
+    if not directory.is_dir():
+        raise SystemExit(f"--prompt-extra-dir {directory} is not a directory")
+    path = directory / f"{task_id}.md"
+    if not path.is_file():
+        raise SystemExit(f"prompt extra file not found: {path}")
+    return path
+
+
+def build_prompt(condition, task_dir, llms_path=None, examples_dir=None,
+                 prompt_extra_dir=None):
     """Return (system, user) from the published prompts/<condition>.* files."""
     task_dir = pathlib.Path(task_dir).resolve()
     task = load_json(task_dir / "task.json")
@@ -264,6 +278,12 @@ def build_prompt(condition, task_dir, llms_path=None, examples_dir=None):
         values["examples"] = format_examples(examples)
     system = _render((PROMPTS_DIR / f"{condition}.system.txt").read_text(encoding="utf-8"), values)
     user = _render((PROMPTS_DIR / f"{condition}.user.txt").read_text(encoding="utf-8"), values)
+    if prompt_extra_dir is not None:
+        task_id = task.get("id") or task_dir.name
+        extra_path = prompt_extra_path(prompt_extra_dir, task_id)
+        extra = extra_path.read_text(encoding="utf-8").rstrip("\n")
+        if extra:
+            user = user.rstrip("\n") + "\n\nPseudocode (algorithm outline):\n" + extra + "\n"
     return system, user
 
 
@@ -482,7 +502,7 @@ def make_backend(model, max_tokens=DEFAULT_MAX_TOKENS):
 
 def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
              rounds=5, examples_dir=None, seed=None, llms_path=None,
-             max_tokens=DEFAULT_MAX_TOKENS, aleph=None):
+             max_tokens=DEFAULT_MAX_TOKENS, aleph=None, prompt_extra_dir=None):
     """Run the round loop for one task and condition; write the log records."""
     task_dir = pathlib.Path(task_dir).resolve()
     task = load_json(task_dir / "task.json")
@@ -496,9 +516,13 @@ def run_task(task_dir, condition, backend, model, cap_eur, prices, out_path,
     price = price_for(prices, model)
     spend = previous_spend(out_path)
     run_id = uuid.uuid4().hex[:12]
-    prov = provenance(condition, llms_path, aleph)
+    extra_path = None
+    if prompt_extra_dir is not None:
+        extra_path = prompt_extra_path(prompt_extra_dir, task_id)
+    prov = provenance(condition, llms_path, aleph, prompt_extra_path=extra_path)
     system, user = build_prompt(condition, task_dir, llms_path=llms_path,
-                                examples_dir=examples_dir)
+                                examples_dir=examples_dir,
+                                prompt_extra_dir=prompt_extra_dir)
     messages = [{"role": "system", "content": system},
                 {"role": "user", "content": user}]
     records = []
@@ -718,10 +742,28 @@ def _cmd_run(args):
             args.task, args.condition, backend, args.model, args.cap_eur, prices,
             args.out, rounds=args.rounds, examples_dir=args.examples, seed=args.seed,
             llms_path=args.llms, max_tokens=args.max_tokens,
+            prompt_extra_dir=args.prompt_extra_dir,
         )
     finally:
         unlock_output(lock)
     return 0
+
+
+def suite_tasks(suite_dir, only=None):
+    """Suite task folders sorted; --only selects comma-separated task names."""
+    tasks = sorted(path for path in pathlib.Path(suite_dir).iterdir()
+                   if (path / "task.json").is_file())
+    if only:
+        wanted = [name.strip() for name in only.split(",") if name.strip()]
+        if not wanted:
+            raise SystemExit("--only needs at least one task name")
+        known = {path.name for path in tasks}
+        unknown = [name for name in wanted if name not in known]
+        if unknown:
+            raise SystemExit("unknown task(s) for --only: " + ", ".join(unknown))
+        wanted_set = set(wanted)
+        tasks = [path for path in tasks if path.name in wanted_set]
+    return tasks
 
 
 def _cmd_run_suite(args):
@@ -734,8 +776,7 @@ def _cmd_run_suite(args):
         prices = load_json(args.prices)
         done = {(r.get("task"), r.get("seed")) for r in read_records(args.out)
                 if r.get("event") == "summary" and r.get("condition") == args.condition}
-        tasks = sorted(path for path in pathlib.Path(args.suite).iterdir()
-                       if (path / "task.json").is_file())
+        tasks = suite_tasks(args.suite, args.only)
         if args.limit:
             tasks = tasks[: args.limit]
         for rep_number in range(1, args.reps + 1):
@@ -744,7 +785,8 @@ def _cmd_run_suite(args):
                     continue
                 records = run_task(task_dir, args.condition, backend, args.model, args.cap_eur,
                                    prices, args.out, rounds=args.rounds, seed=rep_number,
-                                   llms_path=args.llms, max_tokens=args.max_tokens)
+                                   llms_path=args.llms, max_tokens=args.max_tokens,
+                                   prompt_extra_dir=args.prompt_extra_dir)
                 last = records[-1]
                 print(f"{task_dir.name:40} rep {rep_number} rounds {last['rounds']} "
                       f"passed {last['passed']}", flush=True)
@@ -777,6 +819,8 @@ def main(argv=None):
     run.add_argument("--seed", type=int)
     run.add_argument("--llms", default=str(DEFAULT_LLMS))
     run.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
+    run.add_argument("--prompt-extra-dir",
+                     help="append <dir>/<task>.md to the task prompt")
     run.set_defaults(func=_cmd_run)
 
     suite_run = sub.add_parser("run-suite", help="every task of a suite, several reps, resumable")
@@ -788,9 +832,12 @@ def main(argv=None):
     suite_run.add_argument("--out", required=True)
     suite_run.add_argument("--reps", type=int, default=3)
     suite_run.add_argument("--limit", type=int)
+    suite_run.add_argument("--only", help="comma-separated task names to run from the suite")
     suite_run.add_argument("--rounds", type=int, default=5)
     suite_run.add_argument("--llms", default=str(DEFAULT_LLMS))
     suite_run.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
+    suite_run.add_argument("--prompt-extra-dir",
+                           help="append <dir>/<task>.md to the task prompt")
     suite_run.set_defaults(func=_cmd_run_suite)
 
     summary = sub.add_parser("summary", help="aggregate a log file")

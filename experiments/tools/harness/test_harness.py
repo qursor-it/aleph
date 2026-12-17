@@ -258,6 +258,7 @@ class HarnessTest(unittest.TestCase):
             self.assertIsNone(record["llms_sha256"])
             self.assertIsNone(record["aleph_sha256"])
             self.assertIsNone(record["aleph_profile"])
+            self.assertIsNone(record["prompt_extra_sha256"])
 
         aph_answers = self.answers("aph.json", [{"text": block("fn main() {}"), "usage": USAGE}])
         aph_records = harness.run_task(
@@ -270,6 +271,7 @@ class HarnessTest(unittest.TestCase):
             self.assertEqual(record["llms_sha256"], card_sha)
             self.assertEqual(record["aleph_sha256"], aleph_sha)
             self.assertEqual(record["aleph_profile"], "unknown")
+            self.assertIsNone(record["prompt_extra_sha256"])
 
         spent = harness.previous_spend(self.log)
         stopped_records = harness.run_task(
@@ -282,6 +284,88 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(stopped["llms_sha256"], card_sha)
         self.assertEqual(stopped["aleph_sha256"], aleph_sha)
         self.assertEqual(stopped["aleph_profile"], "unknown")
+        self.assertIsNone(stopped["prompt_extra_sha256"])
+
+    def test_prompt_extra_dir_appends_to_the_task_prompt_and_records_hash(self):
+        task = SAMPLES / "algorithm-primes"
+        task_id = json.loads((task / "task.json").read_text(encoding="utf-8"))["id"]
+        extra_dir = self.dir / "extra"
+        extra_dir.mkdir()
+        pseudocode = "1. Read the number.\n2. Print the answer.\n"
+        extra_file = extra_dir / f"{task_id}.md"
+        extra_file.write_text(pseudocode, encoding="utf-8")
+        extra_sha = hashlib.sha256(extra_file.read_bytes()).hexdigest()
+
+        system, user = harness.build_prompt(
+            "aleph-llms", task, llms_path=ROOT / "llms.txt",
+            prompt_extra_dir=str(extra_dir))
+        self.assertIn("Pseudocode (algorithm outline):", user)
+        self.assertTrue(user.rstrip("\n").endswith(pseudocode.rstrip("\n")))
+        self.assertIn("Task:", user)
+        self.assertNotIn(pseudocode, system)
+        self.assertLess(user.index("Write the program in Aleph"), user.index(pseudocode))
+
+        solution = (task / "ref" / "solution.py").read_text(encoding="utf-8")
+        answers = self.answers("extra.json", [{"text": block(solution), "usage": USAGE}])
+        backend = harness.FakeBackend(str(answers))
+        records = harness.run_task(
+            task, "python", backend, f"fake:{answers}", 1.0, PRICES, self.log,
+            rounds=1, prompt_extra_dir=str(extra_dir))
+        self.assertIn(pseudocode.rstrip("\n"), backend.calls[0]["messages"][1]["content"])
+        for kind in ("round", "summary"):
+            record = [r for r in records if r["event"] == kind][0]
+            self.assertEqual(record["prompt_extra_sha256"], extra_sha)
+
+    def test_missing_prompt_extra_file_stops_before_the_first_call(self):
+        task = SAMPLES / "algorithm-primes"
+        extra_dir = self.dir / "extra"
+        extra_dir.mkdir()
+        answers = self.answers("missing-extra.json", [{"text": block("print('x')"),
+                                                       "usage": USAGE}])
+        backend = harness.FakeBackend(str(answers))
+        with self.assertRaises(SystemExit) as caught:
+            harness.run_task(task, "python", backend, f"fake:{answers}", 1.0,
+                             PRICES, self.log, rounds=1,
+                             prompt_extra_dir=str(extra_dir))
+        self.assertIn("prompt extra file not found", str(caught.exception))
+        self.assertEqual(backend.calls, [])
+        self.assertFalse(self.log.exists())
+
+    def test_run_suite_prompt_extra_dir_and_only(self):
+        solution = (SAMPLES / "algorithm-primes" / "ref" / "solution.py").read_text(encoding="utf-8")
+        extra_dir = self.dir / "extra"
+        extra_dir.mkdir()
+        extra_file = extra_dir / "algorithm-primes.md"
+        extra_file.write_text("1. Do the prime thing.\n", encoding="utf-8")
+        extra_sha = hashlib.sha256(extra_file.read_bytes()).hexdigest()
+        answers = self.answers("suite-extra.json", [{"text": block(solution, "python"),
+                                                     "usage": USAGE}])
+        argv = ["run-suite", "--suite", str(SAMPLES), "--condition", "python",
+                "--model", f"fake:{answers}", "--cap-eur", "1.0",
+                "--prices", str(self.prices), "--out", str(self.log),
+                "--reps", "1", "--limit", "2",
+                "--only", "algorithm-primes",
+                "--prompt-extra-dir", str(extra_dir)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(harness.main(argv), 0)
+        summaries = events(self.log, "summary")
+        self.assertEqual([record["task"] for record in summaries], ["algorithm-primes"])
+        self.assertTrue(summaries[0]["passed"])
+        self.assertEqual(summaries[0]["prompt_extra_sha256"], extra_sha)
+        rounds = events(self.log, "round")
+        self.assertEqual(rounds[0]["prompt_extra_sha256"], extra_sha)
+
+    def test_run_suite_only_rejects_unknown_task(self):
+        answers = self.answers("unused.json", [])
+        with self.assertRaises(SystemExit) as caught:
+            with contextlib.redirect_stdout(io.StringIO()):
+                harness.main([
+                    "run-suite", "--suite", str(SAMPLES), "--condition", "python",
+                    "--model", f"fake:{answers}", "--cap-eur", "1.0",
+                    "--prices", str(self.prices), "--out", str(self.log),
+                    "--reps", "1", "--only", "no-such-task"])
+        self.assertIn("unknown task(s) for --only: no-such-task", str(caught.exception))
+        self.assertFalse(self.log.exists())
 
     def test_aleph_prompt_has_llms_and_examples_exclude_current_task(self):
         task = SAMPLES / "algorithm-primes"

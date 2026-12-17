@@ -1921,3 +1921,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: cargo fmt/clippy clean, cargo test 420 passed at session start; monty tool 12 tests pass under venv (10 pass + 2 skip under system python3).
 - decisions: no ADR, no spec/compiler change; E7 compatible, no follow-up spend implied.
 - next: T-143 (E8 preparation), then T-145 (E9 preparation).
+
+## 2026-12-17T01:00 T-143 done
+- E8 preparation, offline, no model calls: 14 pseudocode files `experiments/explore/E8-pseudocode/<task>.md` written from the seed-1 passing T-121 Python programs (6-13 lines each, numbered plain-English steps, no Python/Aleph syntax or test values); `experiments/tools/e8/check_pseudocode.py` rejects missing/extra task files, empty files, files without numbered steps, `def ` / `import ` / `lambda` keywords and lines ending with `:` or longer than 60 lines, with 13 offline tests and a README; harness `--prompt-extra-dir DIR` on `run` and `run-suite` appends `DIR/<task>.md` to the user prompt (missing file stops before the first model call) and records `prompt_extra_sha256` in every record's provenance; `run-suite --only T1,T2,...` selects suite tasks (needed by T-144 for the 14-task pilot); README documents the T-144 command.
+- tests: e8 13 passed, harness 30 passed, suite 17 passed (1 skipped); full check green: fmt/clippy clean, cargo test 420 passed.
+- decisions: no ADR, no spec/compiler change.
+- next: T-144 E8 pilot run: use `run-suite --suite experiments/tasks/EXP-005-hard --only` with the 14 pseudocode task ids, `--prompt-extra-dir experiments/explore/E8-pseudocode`, release compiler, DeepSeek flat plan, log `experiments/results/EXP-005-hard-e8-pseudo-aleph.jsonl` (full command in `experiments/tools/e8/README.md`).
