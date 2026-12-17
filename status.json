@@ -1,11 +1,11 @@
 {
- "at": "2026-12-17T08:32:54+00:00",
+ "at": "2026-12-17T08:36:57+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-17T05:50:49+01:00",
-   "commit": "bench: EXP-005 E8 pilot aleph arm partial, 8/42"
+   "at": "2026-12-17T09:35:10+01:00",
+   "commit": "bench: EXP-005 E8 pilot aleph arm partial, 16/42"
   },
   "current_task": "T-144"
  },
@@ -25,6 +25,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-17T09:35:07+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 E8 pilot aleph arm partial, 16/42"
+  },
   {
    "at": "2026-12-17T05:50:46+01:00",
    "author": "opencode",
@@ -49,28 +54,23 @@
    "at": "2026-12-16T23:39:08+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 C3 Haiku aleph arm 137/150"
-  },
-  {
-   "at": "2026-12-16T23:37:42+01:00",
-   "author": "Claude",
-   "subject": "loop: add E7 Monty, E8 pseudocode, E9 Racket cards and tasks"
   }
  ],
  "last_report": {
-  "file": "2026-12-17T04-47-T-144.md",
-  "title": "T-144 E8 pseudocode pilot (DeepSeek, hard suite, 14 tasks) — partial (8/42 sessions)"
+  "file": "2026-12-17T08-33-T-144.md",
+  "title": "T-144 E8 pseudocode pilot (DeepSeek, hard suite, 14 tasks) — partial (16/42 sessions)"
  },
  "workers": [
   {
    "id": "loop",
    "worktree": "aleph-loop",
    "exploration": null,
-   "title": "Aleph autonomous compiler task iteration",
+   "title": "Aleph autonomous compiler iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T08:32:43+00:00",
-   "thinking": "Full check is green and `target/release/aleph` matches the recorded binary. Resuming T-144 with the identical command (`timeout 13000`).",
-   "last_tool": "bash: ALEPH=$PWD/target/release/aleph timeout 13000 python3 experiments/tools/harness/harness.py run-suite \\\n  --suite experiments/tasks/EXP-005-hard \\\n  --only a-algo-islands,a-algo-shortest-route,a-algo-vending,a-files-inven",
-   "files_changed": 1
+   "updated": "2026-12-17T08:36:08+00:00",
+   "thinking": "ird, timezone maybe local +1? date -u says 08:36, ls local time 09:30 (+1 maybe). Fine—the previous run ended at 08:33 UTC; now 08:36 UTC? Weird short gap, but okay.\n\nRun cargo test --all. Then resume T-144 command with timeout 13000. That would take 4 hours; we have one iteration. The command runs until timeout 13000s or all 26 sessions finish. Expected ~11.6h, so will time out at 13000s (~3.6h), running ~8 sessions. Need to be careful tool timeout: bash tool has timeout parameter; default 120000. We can pass timeout maybe huge? The environment probably allows long-running; previous sessions did it. Max timeout allowed? Schema has no explicit max except maybe. Use `timeout 13000` for command and tool timeout e.g. 13300000 ms? Actually tool timeout in ms, so 13,300,000 ms. Let's first run cargo test (timeout 1800) and then launch run.\n\nCheck AGENTS: one run at a time. Run cargo test now.",
+   "last_tool": "bash: export PATH=$HOME/.cargo/bin:$PATH; timeout 1800 cargo test --all 2>&1 | tail -n 40",
+   "files_changed": 0
   }
  ]
 }
