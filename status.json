@@ -1,20 +1,16 @@
 {
- "at": "2026-12-17T00:01:23+00:00",
+ "at": "2026-12-17T00:06:26+00:00",
  "loop": {
-  "alive": true,
+  "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-16T23:39:11+01:00",
-   "commit": "bench: EXP-005 C3 Haiku aleph arm 137/150"
+   "at": "2026-12-17T01:06:17+01:00",
+   "commit": "reached MAX_ITER=20"
   },
-  "current_task": "T-122"
+  "current_task": "T-142"
  },
  "run": null,
  "queue": [
-  {
-   "id": "T-122",
-   "text": "C3 harder suite, **Claude Haiku 5.5** (re-targeted by the orchestrator 16 Dec under the owner's choice of Claude subjects; Qwen dropped): as"
-  },
   {
    "id": "T-142",
    "text": "(autonoma, offline, no model calls) E7 tool and count: `experiments/tools/monty/` (offline tests on fixtures first), then run it on the paid"
@@ -37,6 +33,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-17T01:06:13+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 C3 Haiku arms complete"
+  },
   {
    "at": "2026-12-16T23:39:08+01:00",
    "author": "opencode",
@@ -61,16 +62,11 @@
    "at": "2026-12-16T16:30:11+01:00",
    "author": "Claude",
    "subject": "loop: re-target T-122 to Claude Haiku on the hard suite"
-  },
-  {
-   "at": "2026-12-16T16:30:11+01:00",
-   "author": "opencode",
-   "subject": "Merge branch 'agent/claude-suite-backend' into agent/loop-parens"
   }
  ],
  "last_report": {
-  "file": "2026-12-16T22-38-T-122.md",
-  "title": "T-122 C3 harder suite, Claude Haiku 5.5 — partial (aleph arm, 137/150)"
+  "file": "2026-12-17T00-04-T-122.md",
+  "title": "T-122 C3 harder suite, Claude Haiku 5.5 — done"
  },
  "workers": [
   {
@@ -79,10 +75,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler loop iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-16T23:34:14+00:00",
-   "thinking": "Aleph arm complete: 150/150. Now run python arm. I'll launch with timeout 13000 and tool timeout 13500000.",
-   "last_tool": "bash: ALEPH=$PWD/target/release/aleph timeout 13000 python3 experiments/tools/harness/harness.py run-suite --suite experiments/tasks/EXP-005-hard --condition python --model claude:claude-haiku-5-5 --cap-eur 1 --prices experime",
-   "files_changed": 2
+   "updated": "2026-12-17T00:06:17+00:00",
+   "thinking": "T-122 — done: EXP-005 C3 Haiku 5.5 arms complete (150/150 sessions each; aleph final 149/150, python 150/150; H5.6 gap -0.67 pts CI [-2.0, 0.0]).\nNext: orchestrator judges H5.6 in `inbox/2026-12-17T00-04-T-122.md`; then T-142 (E7 Monty tool/count).",
+   "last_tool": "bash: git add experiments/results/EXP-005-hard-haiku55-aleph.jsonl experiments/results/EXP-005-hard-haiku55-python.jsonl inbox/2026-12-17T00-04-T-122.md TASKS.md PROGRESS.md && git commit -m \"$(cat <<'EOF'\nbench: EXP-005 C3 Ha",
+   "files_changed": 0
   }
  ]
 }
