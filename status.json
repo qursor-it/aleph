@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T21:57:04+00:00",
+ "at": "2026-12-17T22:02:07+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r1.jsonl",
-  "done": 114,
+  "done": 139,
   "total": 156,
-  "first_pass": 111,
-  "final_pass": 110,
+  "first_pass": 133,
+  "final_pass": 133,
   "last": {
-   "problem": "HumanEval_118_get_closest_vowel",
+   "problem": "HumanEval_145_order_by_points",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 742,
+   "reasoning_tokens": 896,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n(define (vowel? c)\n  (and (memv c '(#\\a #\\e #\\i #\\o #\\u #\\A #\\E #\\I #\\O #\\U)) #t))\n\n(define (get_closest_vowel word)\n  (define s (list->vector (string->list word)))\n  (define n (vector-length s))\n  (let loop ([i (- n 2)])\n    (cond\n      [(< i 1) \"\"]\n      [(and (vowel? (vector-ref s i))\n            (not (vowel? (vector-ref s (- i 1))))\n            (not (vowel? (vector-ref s (+ i 1)))))\n       (string (vector-ref s i))]\n      [else (loop (sub1 i))])))\n\n;; (get_closest_vowel \"yogurt\") => \"u\"\n;; (get_closest_vowel \"FULL\") => \"U\"\n;; (get_closest_vowel \"quick\") => \"\"\n;; (get_closest_vowel \"ab\") => \"\"\n"
+   "code": "#lang racket\n\n;; Write a function which sorts the given list of integers\n;; in ascending order according to the sum of their digits.\n;; Note: if there are several items with similar sum of their digits,\n;; order them based on their index in original list.\n;; For example:\n;; >>> (order_by_points (list 1 11 -1 -11 -12))\n;; (list -1 -11 1 -12 11)\n;; >>> (order_by_points (list ))\n;; (list )\n(define (digit-sum-signed n)\n  (define m (abs n))\n  (define ds (map (lambda (c) (- (char->integer c) 48))\n                  (string->list (number->string m))))\n  (if (< n 0)\n      (- (foldl + 0 ds) (* 2 (car ds)))\n      (foldl + 0 ds)))\n\n(define (order_by_points nums)\n  (sort nums < #:key digit-sum-signed #:cache-keys? #t))\n"
   }
  },
  "queue": [
