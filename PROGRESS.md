@@ -1915,3 +1915,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: tree untouched, full check green at session start: fmt/clippy clean, cargo test 420 passed.
 - decisions: no ADR, no spec/compiler change; C3 complete for DeepSeek and Haiku.
 - next: orchestrator judges H5.6 in `inbox/2026-12-17T00-04-T-122.md`; next unblocked tasks T-142 (E7 Monty tool/count), T-143 (E8 preparation), T-145 (E9 preparation).
+
+## 2026-12-17T00:41 T-142 done
+- E7 Monty compatibility (offline, no model calls): new `experiments/tools/monty/monty_compat.py` + 12 offline tests (2 Monty fixture tests skip outside the venv, all pass under `~/opt/monty-venv/bin/python`) + README; ran with pydantic-monty 1.6.0 on the paid HumanEval Python logs (`EXP-005-{haiku55,sonnet55}-python-r{1,2,3}.jsonl`, python records of `EXP-002-humaneval.jsonl`). Pooled: first 1371/1386 (98.92%), final 1361/1376 (98.91%), criterion (>=95% both) MET; 15 refusals per kind across 8 problems: re.sub callable 4, float.is_integer 3, dict __getitem__ 2, del 2, yield 1, bytearray 1, operator 1, string 1; tests_failed 0, CPython/log mismatches 0. Hard suite separate (`EXP-005-hard-deepseek-python.jsonl`): 144/150 first and 150/150 final CPython-pass, all require host I/O, Monty passes 0 and reports needs host I/O 144/144 and 150/150. Report `.agent-tmp/t142-monty.{json,md}`; card Outcome updated; inbox `inbox/2026-12-17T00-41-T-142.md`; blog `blog/2026-12-17-0041-monty-python-quasi-tutto.md`.
+- tests: cargo fmt/clippy clean, cargo test 420 passed at session start; monty tool 12 tests pass under venv (10 pass + 2 skip under system python3).
+- decisions: no ADR, no spec/compiler change; E7 compatible, no follow-up spend implied.
+- next: T-143 (E8 preparation), then T-145 (E9 preparation).
