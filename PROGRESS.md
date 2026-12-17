@@ -1975,3 +1975,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: full check green at session start and before commit: fmt/clippy clean, `cargo test --all` 420 passed; E9 report 11 tests pass.
 - decisions: no ADR, no spec/compiler change; E9 criterion literal verdict in the inbox, the orchestrator judges.
 - next: T-147 (E8 stage 2 pseudocode for the 36 remaining hard tasks, offline), then T-148 (stage 2 run).
+
+## 2026-12-17T23:50 T-147 done
+- E8 stage 2 preparation (offline, no model calls): wrote the 36 missing pseudocode files `experiments/explore/E8-pseudocode/<task>.md` from each task's seed-1 passing T-121 Python program in `experiments/results/EXP-005-hard-deepseek-python.jsonl` (all 150/150 python; the 14 pilot files unchanged), so all 50 EXP-005-hard tasks now have pseudocode. Updated `experiments/tools/e8/check_pseudocode.py` to the 50 suite tasks (missing/extra message and tests adjusted from 14 to 50), README updated. Checker `ok: 50 pseudocode files`; 13 offline tests pass; no test values, Python/Aleph syntax or >60-line files.
+- tests: full check green: fmt/clippy clean, `cargo test --all` 420 passed / 0 failed; `check_pseudocode.py` 50/50 files clean, 13 tests pass.
+- decisions: no ADR, no spec/compiler change, no card change; pseudocode derived from T-121 seed-1 passing Python programs as card E8 specifies.
+- next: T-148 stage 2 run (50 EXP-005-hard tasks x {aleph + pseudocode, python + pseudocode} x 3 reps, DeepSeek flat plan, release compiler, logs `EXP-005-hard-e8-stage2-{aleph,python}.jsonl`; split into arm tasks if needed). Inbox `inbox/2026-12-17T23-50-T-147.md`.

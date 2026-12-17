@@ -1,0 +1,8 @@
+1. Read deps.txt as raw bytes and decode it as ISO-8859-1; if it cannot be read print nothing and exit with code 1. Split the text on LF into lines.
+2. Ignore lines that are empty or made only of spaces. Every other line must contain a colon; otherwise print nothing and exit with code 1. The text before the first colon with leading and trailing spaces removed is the task name, and the text after the colon split on runs of spaces and tabs into zero or more dependency names.
+3. Every task name and dependency name must be non-empty and consist only of ASCII letters, digits, underscore and hyphen. If any name is invalid print nothing and exit with code 1.
+4. Keep a map from every name to its set of distinct dependency names; each task name and each dependency name is itself a task, and a task appearing on several lines has its dependency sets combined.
+5. Compute each task's remaining dependency count as the size of its dependency set, and a reverse map from each dependency to the set of tasks that depend on it. Put every task with zero remaining dependencies into a min-priority queue ordered by ASCII byte name.
+6. Repeatedly take the smallest name from the queue, append it to the output order, and for each task depending on it decrease that task's remaining count by one, adding the dependent to the queue when its count reaches zero.
+7. After the queue empties, if any tasks were never printed, append one line consisting of "cycle: " followed by those unprinted task names sorted in ascending ASCII order separated by single spaces.
+8. If the output order is non-empty print each line followed by LF; an input with no tasks prints nothing and succeeds.

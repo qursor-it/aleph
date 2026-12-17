@@ -1,0 +1,6 @@
+1. Read stop.txt as text, split on LF, trim spaces and tabs from both ends of each line and convert ASCII letters to lowercase. Collect the non-empty results into a set of stop words.
+2. Read book.txt as text and split it on LF, numbering lines from 1. In each line find every maximal run of ASCII letters; convert each run to lowercase. Ignore words shorter than 3 letters and words in the stop word set.
+3. Keep for each indexed word the set of book line numbers where it appears and the total number of occurrences counting repeats on the same line.
+4. Sort the distinct indexed words in ascending ASCII order. For each word build its line list from the sorted distinct line numbers: turn every maximal run of two or more consecutive numbers A through B into "A-B", leave a single isolated number as itself, and join the items with a comma followed by a space. Write to index.txt one line "WORD: LIST" per word ending with LF, empty when no word is indexed.
+5. Find the indexed word with the largest total occurrence count, breaking ties by ascending ASCII order of the word; when no word is indexed use a hyphen as the word and zero as the count.
+6. Print two lines ending with LF: "distinct N" with the number of distinct indexed words, then "most WORD COUNT" with the chosen word and its count.

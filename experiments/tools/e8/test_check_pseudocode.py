@@ -81,7 +81,7 @@ class CheckDirTest(unittest.TestCase):
             result = subprocess.run([sys.executable, str(TOOL), str(root)],
                                     capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("ok: 14 pseudocode files", result.stdout)
+            self.assertIn("ok: 50 pseudocode files", result.stdout)
 
     def test_missing_and_extra_files_are_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -89,7 +89,7 @@ class CheckDirTest(unittest.TestCase):
             (root / "extra-task.md").write_text(GOOD, encoding="utf-8")
             problems = cp.check_dir(root)
             self.assertIn("a-algo-islands.md: missing", problems)
-            self.assertIn("extra-task.md: not one of the 14 E8 pilot tasks", problems)
+            self.assertIn("extra-task.md: not one of the 50 E8 hard-suite tasks", problems)
 
     def test_bad_file_is_reported_by_cli_with_exit_one(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,14 +1,14 @@
-# E8 pseudocode check and E8 pilot preparation (T-143)
+# E8 pseudocode check and pilot/stage-2 preparation (T-143, T-147)
 
 Offline check script for the E8 card (`experiments/explore/E8-pseudocode-pilot.md`):
-the 14 pseudocode files `experiments/explore/E8-pseudocode/<task>.md` must have
+the pseudocode files for all 50 EXP-005-hard tasks `experiments/explore/E8-pseudocode/<task>.md` (the 14 pilot files stay) must have
 numbered steps, at most 60 lines, no Python keywords used as code (`def `,
 `import `, `lambda`) and no line ending with a colon.
 
 ## Commands
 
 ```sh
-# Check the 14 repository pseudocode files
+# Check all 50 repository pseudocode files
 python3 experiments/tools/e8/check_pseudocode.py
 python3 experiments/tools/e8/check_pseudocode.py DIR  # another directory
 
