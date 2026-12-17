@@ -1,0 +1,174 @@
+# Racket reference card
+
+Racket is a Scheme-family language. You are given a problem prompt that starts
+with `#lang racket`, explanatory comments, docstring examples, and an unfinished
+`(define (name args ...)` line. Your job is to return the whole corrected
+program: the `#lang racket` line, the comments and examples, the completed
+function definition, and any helper definitions you need. Write only the
+complete program in one ```racket fenced block and nothing else.
+
+## What to write
+
+- The first line must be `#lang racket`. It must be the very first thing in the
+  file, with no leading spaces or text.
+- Keep the function name and the number of parameters from the prompt exactly.
+  A wrong name or arity fails every hidden test.
+- Close every parenthesis and write the body inside the `(define ...)` form:
+  `(define (inc x) (+ x 1))` is a complete definition; a body on a separate line
+  is still inside the same parentheses.
+- Comments start with `;` and extend to the end of the line. Use `;;` for the
+  examples already in the prompt; do not turn examples into code that prints.
+- Helper functions are allowed at top level or as inner `define`s. Keep them
+  small and make sure their names do not shadow a standard function you need.
+- Do not require external packages or files. `#lang racket` already provides
+  the standard library used here, including lists, strings, math, sorting,
+  hashes and `racket/string` procedures such as `string-split` and `string-join`.
+- The function should return a value; do not print output or call `display` in
+  the solution. Hidden tests call your function directly and compare values.
+
+## Racket subset to use
+
+Definitions and control:
+
+- `(define (plus x y) (+ x y))` or `(define plus (lambda (x y) (+ x y)))`
+- `(define local-name value)` inside a function body, or `(let ([x e] ...) body)`
+  and `(let* ([x e] ...) body)` (later bindings see earlier ones)
+- `(if test then else)`; `(cond [test expr] ... [else expr])`; `when`/`unless`
+  for side effects only; `begin` sequences expressions inside a branch
+- `(lambda (x) expr)`; named recursion or named `let`:
+  `(let loop ([i 0] [acc 0]) ... (loop (add1 i) ...))`
+- `and`, `or`, `not`; booleans are `#t` and `#f`; only `#f` is false
+
+Numbers: `+ - * /` (give exact rationals or floats), `quotient` (integer
+division), `remainder` (sign of dividend), `modulo` (sign of divisor),
+`add1`, `sub1`, `abs`, `max`, `min`, `expt`, `sqrt`, `floor`, `ceiling`,
+`round`, `even?`, `odd?`, `zero?`, `=`, `<`, `<=`, `>`, `>=`. Convert with
+`exact->inexact` or `inexact->exact` when a float is required.
+
+Lists and pairs: `list`, `cons`, `car`/`first`, `cdr`/`rest`, `cadr`,
+`caddr`, `cddr`, `append`, `reverse`, `length`, `null?`, `empty?`, `pair?`,
+`list?`, `member`, `list-ref`, `take`, `drop`, `range`, `map`, `filter`,
+`foldl`, `foldr`, `apply`, `ormap`, `andmap`, `sort` (use `sort xs <` for
+ascending numbers). `'(1 2 3)` is a literal list. Use `cons` to build pairs;
+iterate with recursion or `map`/`filter`/`foldl` rather than loops.
+
+Strings: `string-append`, `string-length`, `substring` (start inclusive, end
+exclusive), `string->list`, `list->string`, `string-ref`, `string=?`,
+`string<?`, `string-upcase`, `string-downcase`, `string->number`,
+`number->string`, `string-split`, `string-join`, `string-trim`. Compare
+characters with `char=?`, `char<?`, `char-alphabetic?`, `char-numeric?`,
+`char-whitespace?`, `char->integer`, `integer->char`. Strings are not lists;
+convert with `string->list` and `list->string` when walking characters.
+
+Equality: `=` compares numbers only; `equal?` compares numbers, booleans,
+strings, characters, lists and pairs structurally; `string=?` and `char=?`
+are convenient for those types. `eq?` is for symbols and identity. Use
+`(equal? a b)` when unsure.
+
+Hashes, records and utilities: `(hash 'a 1)`, `hash-ref`, `hash-set`,
+`hash-has-key?`, `hash-keys`, `hash-values`, `assoc`, `cdr`, `symbol?`,
+`number?`, `string?`, `list?`. Standard functions like `map`, `filter`,
+`sort`, `range`, `string-split` work on ordinary immutable values.
+
+More useful string procedures: `string-contains?`, `string-prefix?`,
+`string-suffix?`, `string-trim`, `string-replace`, `string-split`,
+`string-join`, `string-upcase`,
+`string-downcase`, `string->symbol`, `symbol->string`, `string->number`
+(returns `#f` on failure), `number->string`. Character predicates include
+`char-alphabetic?`, `char-numeric?`, `char-whitespace?`, `char-upper-case?`,
+`char-lower-case?`, `char-upcase`, `char-downcase`.
+
+Common shapes that work well:
+
+- Filter then map then fold: `(foldl + 0 (map add1 (filter even? xs)))`.
+- `foldl` takes `(proc item acc)` and the initial accumulator last:
+  `(foldl (lambda (x acc) (+ acc x)) 0 xs)`.
+- `map` and `foldl` are left-to-right and accept one or more equal-length
+  lists; use recursion or a named `let` when a loop needs an index or an early
+  exit. `ormap` returns the first truthy result, `andmap` checks all items.
+- Recurse on a list by matching `(null? xs)` first, then binding `(car xs)` and
+  `(cdr xs)`. Use `let` or inner `define` for repeated subexpressions; do not
+  use `set!` or mutable variables unless a problem truly requires state.
+- To check membership, numbers use `=`, symbols use `eq?`, and everything else
+  uses `equal?` or `member`; `member` returns a sublist or `#f`.
+- A hash is updated functionally: `(hash-set h k v)` returns a new hash.
+  A frequency table is a one-line `foldl` over items, using
+  `(hash-ref h k 0)` as the default before `add1`.
+
+## Worked examples (outside HumanEval)
+
+Count vowels in a string:
+
+```racket
+#lang racket
+(define (count-vowels s)
+  (length (filter (lambda (c) (member c (list #\a #\e #\i #\o #\u)))
+                  (string->list (string-downcase s)))))
+;; (count-vowels "Hello World") => 3
+;; (count-vowels "xyz") => 0
+```
+
+Run-length encoding with a named `let`:
+
+```racket
+#lang racket
+(define (run-length-encode xs)
+  (cond
+    [(null? xs) '()]
+    [else
+     (let loop ([rest (cdr xs)] [cur (car xs)] [n 1] [out '()])
+       (cond
+         [(null? rest) (reverse (cons (cons cur n) out))]
+         [(equal? (car rest) cur) (loop (cdr rest) cur (add1 n) out)]
+         [else (loop (cdr rest) (car rest) 1 (cons (cons cur n) out))]))]))
+;; (run-length-encode '(a a b c c c)) => ((a . 2) (b . 1) (c . 3))
+```
+
+Pair up adjacent items and sum squares of even numbers:
+
+```racket
+#lang racket
+(define (chunk-pairs xs)
+  (if (or (null? xs) (null? (cdr xs)))
+      '()
+      (cons (list (car xs) (cadr xs)) (chunk-pairs (cddr xs)))))
+(define (sum-squares-of-evens xs)
+  (foldl (lambda (x acc) (if (even? x) (+ acc (* x x)) acc)) 0 xs))
+;; (chunk-pairs '(1 2 3 4)) => ((1 2) (3 4))
+;; (sum-squares-of-evens '(1 2 3 4)) => 20
+```
+
+Build a frequency table with a functional hash update:
+
+```racket
+#lang racket
+(define (frequency-table words)
+  (foldl (lambda (w h)
+           (hash-set h w (add1 (hash-ref h w 0))))
+         (hash)
+         words))
+;; (hash-ref (frequency-table '("a" "b" "a")) "a") => 2
+```
+
+## Error-repair hints
+
+- `read-syntax: expected a ...`: a parenthesis is missing or extra. Count
+  opens and closes from the start; every `(define` needs its own closing `)`.
+- `unbound identifier`: a name is misspelled, a helper is missing, or you used
+  a Python/other-language name. Standard names are `string->list`, not
+  `string_to_list`; `list->string`; `number->string`.
+- `bad syntax` or `wrong number of arguments`: check the shape of `if`
+  (`(if c t e)` always has a then and an else), `cond` clauses (`[test expr]`)
+  and function calls (`(f a b)`).
+- `car: contract violation` or `first: contract violation`: the list was empty.
+  Add a `null?`/`empty?` base case before `car`/`cdr`.
+- A function returns a list but the test expects a number: check whether you
+  left a `list` wrapper around a scalar or forgot `length`/`car`.
+- Integer division: `/` on integers gives a fraction (`(/ 7 2)` is `7/2`), while
+  `(quotient 7 2)` is `3`. Use `quotient`/`remainder`/`modulo` for integer
+  problems, and `exact->inexact` or a decimal literal for floats.
+- Strings versus characters: `#\a` is a character, `"a"` is a string;
+  `string-append` joins strings, `list->string` turns characters into a string.
+- `=` only accepts numbers. Use `equal?` for lists, strings and mixed values.
+- If a visible example fails, read the reported actual and expected values,
+  fix the function, and return the whole corrected program again.

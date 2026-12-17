@@ -216,6 +216,28 @@ python3 experiments/tools/harness/humaneval_ab.py summary LOG.jsonl
 
 The `opencode:` backend runs `opencode run --pure` with a tool-less `plain` agent in `.agent-tmp/exp002-oc`; its fixed system prompt is subtracted per call in the summary. `claude:MODEL` runs the Claude Code CLI (`claude -p --output-format json`, executable overridable with `CLAUDE_BIN`) on a subscription plan: each turn is one JSON object and the previous `session_id` is resumed with `--resume`; `cost` is the list price reported by the CLI, and thinking tokens are split out of `output_tokens` into `reasoning`. `run` calibrates the overhead once (the token count of a minimal call) and stores it in every record, so `summary`/`metrics` subtract that log's own overhead; `--overhead N` overrides it on either command. A backend failure stops the run without logging the problem. `ALEPH` (default `<repo>/target/debug/aleph`) may be relative to the caller's cwd: it is resolved to an absolute path before it is used from temp working directories, and an `aleph`/`surface` run stops with a clear error before its first model call if it is not an executable file (T-136). Tests: `cd experiments/tools/harness && python3 -m unittest test_humaneval_ab` (offline, fake model).
 
+### Racket backend (E9, T-145)
+
+`--lang racket` runs the same loop on the 156 problems of the Aleph set using
+MultiPL-E's `humaneval-rkt.jsonl` prompts and rackunit tests
+(`experiments/benchmarks/humaneval/racket/humaneval-rkt.jsonl`). The prompt is
+MultiPL-E's `prompt` (a `#lang racket` header, comments and `;; >>>` examples,
+ending in an unfinished `(define ...`); the model returns the complete
+`#lang racket` program in one ```racket block. The card sent by default is
+`experiments/explore/E9-racket-card.txt` (within 10% of `llms.txt` in
+`aleph tokens`); `--no-card` omits it and records `llms_sha256: null` and
+`"no_card": true` (card runs record the card's `llms_sha256`). `RACKET` (default
+`~/opt/racket/bin/racket`) is resolved to an absolute executable path and a
+racket run stops before its first model call if it is not executable. The
+visible check compiles the program and runs the prompt's `;; >>>` examples as
+rackunit `check-equal?` checks; hidden scoring appends the MultiPL-E tests and
+runs `racket` with the same 10 s per-test timeout as Python. Rackunit prints
+`FAILURE`/`ERROR` blocks and still exits 0, so failures are detected in the
+output; syntax/expand/unbound errors are `no-compile` and check failures or
+runtime errors are `wrong`. Tests cover 3 fixture problems (HumanEval 0, 1, 2)
+with known-good and known-bad programs, plus syntax, card size/structure and
+`--no-card` provenance.
+
 ## Whole suite (EXP-005 C3)
 
 `run-suite` runs every task of a suite folder for `--reps` repetitions (the rep is stored as `seed`) and skips the (task, rep) pairs that already have a summary record in `--out`, so an interrupted run is resumed by running the same command again. Backend `opencode:<provider/model>` uses `opencode run` exactly as `humaneval_ab.py` does (tool-less agent, `--thinking`, retries, empty-answer retry); only the newest user message is sent each round, since opencode keeps the session. OpenCode Go is flat-fee: use `prices-flat.json` (all prices 0) with any `--cap-eur`.

@@ -2,9 +2,9 @@
 """EXP-002 on HumanEval: the same model writes Aleph (with llms.txt) or Python.
 
 Usage:
-  humaneval_ab.py run --model BACKEND:NAME --lang aleph|surface|python --out LOG.jsonl
+  humaneval_ab.py run --model BACKEND:NAME --lang aleph|surface|python|racket --out LOG.jsonl
       [--rep N] [--rounds 5] [--only NAME,NAME] [--limit N] [--llms PATH] [--overhead N]
-      [--feedback full|bare]
+      [--feedback full|bare] [--no-card]
   humaneval_ab.py calibrate --model opencode:NAME     tokens of an empty call
   humaneval_ab.py summary LOG.jsonl [--overhead N]    (default: the log's own overhead)
 
@@ -50,7 +50,10 @@ import surface as surface_tool  # noqa: E402
 
 LLMS = REPO / "llms.txt"
 SURFACE_LLMS = REPO / "experiments" / "devprobe" / "llms-surface.txt"
+RACKET_CARD = REPO / "experiments" / "explore" / "E9-racket-card.txt"
+RACKET_DATA = HE / "racket" / "humaneval-rkt.jsonl"
 DEFAULT_ALEPH = REPO / "target" / "debug" / "aleph"
+DEFAULT_RACKET = pathlib.Path.home() / "opt" / "racket" / "bin" / "racket"
 
 
 def resolve_aleph():
@@ -67,6 +70,24 @@ def require_aleph(aleph=None):
 
 ALEPH_BIN = resolve_aleph()
 evaluate.ALEPH = ALEPH_BIN
+
+
+def resolve_racket():
+    """Absolute Racket path; RACKET may be relative to the caller's cwd (T-145)."""
+    return harness.absolute_path(os.environ.get("RACKET") or str(DEFAULT_RACKET))
+
+
+def require_racket(racket=None):
+    """Absolute Racket executable, or SystemExit before any model call (T-145)."""
+    path = harness.absolute_path(str(racket or RACKET_BIN))
+    if not (os.path.isfile(path) and os.access(path, os.X_OK)):
+        raise SystemExit(
+            f"RACKET={path} is not an executable file; install Racket or point "
+            f"RACKET at the executable's absolute path")
+    return path
+
+
+RACKET_BIN = resolve_racket()
 
 CALIBRATE_MESSAGE = "Reply with only the number 4."
 EMPTY_WAITS = (5, 15)  # seconds between retries of an empty (not a service error) answer
@@ -91,6 +112,31 @@ FIRST = {
         "and any imports or helper functions.\n"
         "Answer with the complete code in one ```python block and nothing else.\n\n{prompt}"
     ),
+    "racket": (
+        "You are writing code in Racket. Its complete reference is between the lines.\n"
+        "-----\n{llms}-----\n"
+        "Complete the Racket function below. Keep the #lang racket line, the prompt's comments "
+        "and examples; add the body and any helper functions.\n"
+        "Answer with the complete program in one ```racket block and nothing else.\n\n{prompt}"
+    ),
+}
+# --no-card: the same first message for card-bearing languages without the card (E9).
+FIRST_NOCARD = {
+    "aleph": (
+        "Complete the function below. Keep its header, doc and ex lines; add the body and any "
+        "helper functions (each with at least one ex line).\n"
+        "Answer with the complete code in one ```aleph block and nothing else.\n\n{prompt}"
+    ),
+    "surface": (
+        "Complete the function below. Keep its header, doc and ex lines; add the body and any "
+        "helper functions (each with at least one ex line).\n"
+        "Answer with the complete code in one ```aleph block and nothing else.\n\n{prompt}"
+    ),
+    "racket": (
+        "Complete the Racket function below. Keep the #lang racket line, the prompt's comments "
+        "and examples; add the body and any helper functions.\n"
+        "Answer with the complete program in one ```racket block and nothing else.\n\n{prompt}"
+    ),
 }
 # Later problems of a multi-problem session (--batch): the language card is not sent again.
 NEXT = {
@@ -105,6 +151,12 @@ NEXT = {
     "python": ("Next problem.\nComplete the Python function below. Keep its signature and docstring; add the body "
                "and any imports or helper functions.\nAnswer with the complete code in one ```python block "
                "and nothing else.\n\n{prompt}"),
+    "racket": (
+        "Next problem, same language and rules as before.\n"
+        "Complete the Racket function below. Keep the #lang racket line, the prompt's comments "
+        "and examples; add the body and any helper functions.\n"
+        "Answer with the complete program in one ```racket block and nothing else.\n\n{prompt}"
+    ),
 }
 
 FEEDBACK = ("Your code does not pass the checks:\n{output}\n"
@@ -178,12 +230,19 @@ def build_python(mple_dir):
                                   "entry_point": tests[tid]["entry_point"], "test": tests[tid]["test"]}) + "\n")
 
 
+def racket_problems():
+    """MultiPL-E Racket records by name; the harness keeps the 156 Aleph problems."""
+    return {r["name"]: r for r in map(json.loads, RACKET_DATA.open(encoding="utf-8"))}
+
+
 def problems():
     py = {r["task_id"]: r for r in map(json.loads, PY_DATA.open())}
+    racket = racket_problems()
     out = []
     for line in open(HE / "humaneval-aleph.jsonl", encoding="utf-8"):
         al = json.loads(line)
-        out.append({"name": al["name"], "task_id": al["original"], "aleph": al, "python": py[al["original"]]})
+        out.append({"name": al["name"], "task_id": al["original"], "aleph": al,
+                    "python": py[al["original"]], "racket": racket[al["name"]]})
     return out
 
 
@@ -233,18 +292,69 @@ def run_cmd(args, cwd, timeout=20):
         return 124, "timeout"
 
 
+def racket_entry(record):
+    """The candidate function name used by a MultiPL-E Racket test record."""
+    m = re.search(r"\(let\s*\(\(\s*candidate\s+([^\s()]+)\s*\)\)", record["tests"])
+    return m.group(1) if m else None
+
+
+def racket_doctests(prompt):
+    """(call, expected) pairs from the prompt's `;; >>> expr` comment examples."""
+    lines = prompt.splitlines()
+    pairs = []
+    for i, line in enumerate(lines):
+        m = re.match(r"^\s*;;\s*>>>\s*(.*?)\s*$", line)
+        if not m or i + 1 >= len(lines):
+            continue
+        expected = re.match(r"^\s*;;\s?(.*?)\s*$", lines[i + 1])
+        if not expected or ">>>" in lines[i + 1]:
+            continue
+        call, want = m.group(1).strip(), expected.group(1).strip()
+        if call and want:
+            pairs.append((call, want))
+    return pairs
+
+
+def racket_visible_checks(prob):
+    """Racket code appended to the model's program: the prompt examples as rackunit checks."""
+    rk = prob["racket"]
+    lines = ["", "(require rackunit)"]
+    entry = racket_entry(rk)
+    if entry:
+        lines.append(f"(void {entry})")
+    for call, want in racket_doctests(rk["prompt"]):
+        lines.append(f"(check-equal? {call} {want})")
+    return "\n".join(lines) + "\n"
+
+
+def racket_check_failed(output):
+    """Rackunit prints FAILURE/ERROR blocks and exits 0; failures are in the output (T-145)."""
+    return re.search(r"(?m)^(FAILURE|ERROR)$", output) is not None
+
+
+def racket_compile_error(output):
+    return re.search(r"read-syntax:|expand:|unbound identifier|bad syntax", output) is not None
+
+
 def visible_check(lang, code, prob):
     with tempfile.TemporaryDirectory() as tmp:
         if lang == "aleph":
             pathlib.Path(tmp, "solution.aph").write_text(code, encoding="utf-8")
             rc, out = run_cmd([require_aleph(), "check", "solution.aph", "--json"], tmp)
+            ok = rc == 0
+        elif lang == "racket":
+            source = code.rstrip("\n") + "\n" + racket_visible_checks(prob)
+            pathlib.Path(tmp, "solution.rkt").write_text(source, encoding="utf-8")
+            rc, out = run_cmd([require_racket(), "solution.rkt"], tmp, timeout=10)
+            ok = rc == 0 and not racket_check_failed(out)
         else:
             pathlib.Path(tmp, "solution.py").write_text(code, encoding="utf-8")
             pathlib.Path(tmp, "prompt.txt").write_text(prob["python"]["prompt"], encoding="utf-8")
             pathlib.Path(tmp, "entry.txt").write_text(prob["python"]["entry_point"], encoding="utf-8")
             pathlib.Path(tmp, "check.py").write_text(PY_CHECK, encoding="utf-8")
             rc, out = run_cmd([sys.executable, "-I", "check.py"], tmp, timeout=10)
-    return rc == 0, out[:3000]
+            ok = rc == 0
+    return ok, out[:3000]
 
 
 def with_hidden_aleph(code, record):
@@ -267,6 +377,15 @@ def hidden_score(lang, code, prob):
         source = with_hidden_aleph(code, prob["aleph"])
         evaluate.ALEPH = require_aleph()
         return "no-compile" if source is None else evaluate.run(source)[0]
+    if lang == "racket":
+        rk = prob["racket"]
+        with tempfile.TemporaryDirectory() as tmp:
+            src = f"{code.rstrip()}\n\n{rk['tests']}\n"
+            pathlib.Path(tmp, "t.rkt").write_text(src, encoding="utf-8")
+            rc, out = run_cmd([require_racket(), "t.rkt"], tmp, timeout=10)
+        if rc == 0:
+            return "wrong" if racket_check_failed(out) else "pass"
+        return "no-compile" if racket_compile_error(out) else "wrong"
     py = prob["python"]
     with tempfile.TemporaryDirectory() as tmp:
         src = f"{code}\n\n{py['test']}\n\ncheck({py['entry_point']})\n"
@@ -467,15 +586,27 @@ def send_with_empty_retry(backend, message):
         time.sleep(wait)
 
 
-def session(backend, lang, prob, rounds, llms_path=None, feedback="full", continue_session=False):
-    if llms_path is None:
-        llms_path = SURFACE_LLMS if lang == "surface" else LLMS
-    llms = pathlib.Path(llms_path).read_text(encoding="utf-8")
+def session(backend, lang, prob, rounds, llms_path=None, feedback="full", continue_session=False,
+            no_card=False):
+    if no_card:
+        llms = None
+    else:
+        if llms_path is None:
+            if lang == "surface":
+                llms_path = SURFACE_LLMS
+            elif lang == "racket":
+                llms_path = RACKET_CARD
+            else:
+                llms_path = LLMS
+        llms = pathlib.Path(llms_path).read_text(encoding="utf-8")
     prompt = surface_prompt(prob) if lang == "surface" else prob[lang]["prompt"]
     if continue_session:
         message = NEXT[lang].format(prompt=prompt)  # same conversation: the card was given with the first problem
     else:
-        message = FIRST[lang].format(llms=llms, prompt=prompt)
+        if no_card:
+            message = FIRST_NOCARD[lang].format(prompt=prompt)
+        else:
+            message = FIRST[lang].format(llms=llms, prompt=prompt)
         backend.start()
     log = []
     for n in range(1, rounds + 1):
@@ -566,10 +697,21 @@ def cmd_run(a):
 def _run_arm(a, out):
     if a.lang in ("aleph", "surface"):
         require_aleph()
-    if a.llms:
+    elif a.lang == "racket":
+        require_racket()
+    no_card = getattr(a, "no_card", False)
+    if no_card and a.lang == "python":
+        raise SystemExit("--no-card applies to languages with a card, not --lang python")
+    if no_card:
+        llms_path = None
+    elif a.llms:
         llms_path = pathlib.Path(a.llms)
+    elif a.lang == "surface":
+        llms_path = SURFACE_LLMS
+    elif a.lang == "racket":
+        llms_path = RACKET_CARD
     else:
-        llms_path = SURFACE_LLMS if a.lang == "surface" else LLMS
+        llms_path = LLMS
     done = set()
     logged_chunks = {}
     if out.exists():
@@ -587,10 +729,12 @@ def _run_arm(a, out):
     if overhead is None:
         overhead = calibrate(backend)
     feedback = getattr(a, "feedback", "full")
-    meta = {"commit": git_head(), "llms_sha256": hashlib.sha256(llms_path.read_bytes()).hexdigest()[:16],
-            "overhead": overhead}
+    llms_sha = hashlib.sha256(llms_path.read_bytes()).hexdigest()[:16] if llms_path else None
+    meta = {"commit": git_head(), "llms_sha256": llms_sha, "overhead": overhead}
     if feedback != "full":
         meta["feedback"] = feedback  # absent in older logs means full
+    if no_card:
+        meta["no_card"] = True  # E9 Racket no-card arm; llms_sha256 is null
     batch = getattr(a, "batch", 1) or 1
     if batch > 1:
         meta["batch"] = batch  # absent in older logs means one problem per session
@@ -616,7 +760,7 @@ def _run_arm(a, out):
                     chunk = natural
                 position = 0  # a new conversation every `batch` problems
         rounds = session(backend, a.lang, prob, a.rounds, llms_path=llms_path, feedback=feedback,
-                         continue_session=batch > 1 and position > 0)
+                         continue_session=batch > 1 and position > 0, no_card=no_card)
         rec = {"exp": "EXP-002", "bench": "humaneval", "name": prob["name"], "task_id": prob["task_id"],
                "lang": a.lang, "model": a.model, "rep": a.rep, **meta, "rounds": rounds,
                "first": rounds[0]["hidden"], "final": rounds[-1]["hidden"]}
@@ -717,12 +861,12 @@ def result_metrics(records, overhead, resamples=2000, seed=0):
         vals = sorted(f(b) for b in boots)
         return [round(vals[int(0.025 * len(vals))], 4), round(vals[int(0.975 * len(vals)) - 1], 4)]
 
+    lang_order = [l for l in ("python", "aleph", "racket") if l in point] + sorted(
+        l for l in point if l not in ("python", "aleph", "racket"))
     metrics = []
     for key, unit in (("pass@1", "share"), ("pass_final", "share"), ("rounds", "rounds"),
                       ("tokens_per_solved", "tokens")):
-        for lang in ("python", "aleph"):
-            if lang not in point:
-                continue
+        for lang in lang_order:
             metrics.append({"name": key, "value": round(point[lang][key], 4), "unit": unit, "condition": lang})
         if not (paired and "aleph" in point and "python" in point):
             continue
@@ -733,9 +877,7 @@ def result_metrics(records, overhead, resamples=2000, seed=0):
         else:
             metrics.append({"name": key + " gap aleph-python", "value": round(point["aleph"][key] - point["python"][key], 4),
                             "unit": unit, "ci95": ci(lambda b: b["aleph"][key] - b["python"][key])})
-    for lang in ("python", "aleph"):
-        if lang not in point:
-            continue
+    for lang in lang_order:
         rows = [session_tokens(r, overhead) for n in names for r in by[n].get(lang, [])]
         for i, part in enumerate(("net input", "output", "reasoning")):
             metrics.append({"name": f"median {part} tokens per session", "value": statistics.median(t[i] for t in rows),
@@ -751,13 +893,16 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--model", required=True)
-    r.add_argument("--lang", required=True, choices=["aleph", "surface", "python"])
+    r.add_argument("--lang", required=True, choices=["aleph", "surface", "python", "racket"])
     r.add_argument("--out", required=True)
     r.add_argument("--rep", type=int, default=1)
     r.add_argument("--rounds", type=int, default=5)
     r.add_argument("--only")
     r.add_argument("--limit", type=int)
-    r.add_argument("--llms", help="spec file sent to the model (default: llms.txt)")
+    r.add_argument("--llms",
+                   help="card file sent to the model (default: llms.txt, surface card or Racket card)")
+    r.add_argument("--no-card", action="store_true",
+                   help="omit the language card from the first message (E9 Racket no-card arm)")
     r.add_argument("--overhead", type=int, help="skip calibration and use this per-call overhead")
     r.add_argument("--batch", type=int, default=1,
                    help="problems per conversation: the card is sent with the first only (E6)")

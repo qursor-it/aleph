@@ -660,5 +660,227 @@ class ClaudeBackendTest(unittest.TestCase):
         self.assertEqual(len(calls), 5)
 
 
+RACKET_GOOD = {
+    "HumanEval_0_has_close_elements": r'''#lang racket
+
+(define (has_close_elements numbers threshold)
+  (define sorted (sort numbers <))
+  (cond
+    [(< (length sorted) 2) #f]
+    [else
+     (let loop ([i 0])
+       (cond
+         [(>= (+ i 1) (length sorted)) #f]
+         [(< (- (list-ref sorted (+ i 1)) (list-ref sorted i)) threshold) #t]
+         [else (loop (add1 i))]))]))
+''',
+    "HumanEval_1_separate_paren_groups": r'''#lang racket
+
+(define (separate_paren_groups paren_string)
+  (define (loop cs cur depth acc)
+    (cond
+      [(null? cs) (reverse acc)]
+      [else
+       (define c (car cs))
+       (cond
+         [(char=? c #\space) (loop (cdr cs) cur depth acc)]
+         [(char=? c #\() (loop (cdr cs) (cons c cur) (add1 depth) acc)]
+         [else
+          (define depth2 (sub1 depth))
+          (define cur2 (cons c cur))
+          (if (= depth2 0)
+              (loop (cdr cs) '() 0 (cons (list->string (reverse cur2)) acc))
+              (loop (cdr cs) cur2 depth2 acc))])]))
+  (loop (string->list paren_string) '() 0 '()))
+''',
+    "HumanEval_2_truncate_number": r'''#lang racket
+
+(define (truncate_number number)
+  (- number (floor number)))
+''',
+}
+
+RACKET_BAD = {
+    "HumanEval_0_has_close_elements": r'''#lang racket
+
+(define (has_close_elements numbers threshold) #t)
+''',
+    "HumanEval_1_separate_paren_groups": r'''#lang racket
+
+(define (separate_paren_groups paren_string) (list))
+''',
+    "HumanEval_2_truncate_number": r'''#lang racket
+
+(define (truncate_number number) number)
+''',
+}
+
+RACKET_FIXTURES = sorted(RACKET_GOOD)
+
+
+class RacketCardTest(unittest.TestCase):
+    def test_card_is_within_ten_percent_of_llms_in_tokens(self):
+        card = h.RACKET_CARD.read_text(encoding="utf-8")
+        llms = h.LLMS.read_text(encoding="utf-8")
+        tokens = lambda text: (len(text) + 3) // 4  # `aleph tokens` chars4 estimate
+        ratio = tokens(card) / tokens(llms)
+        self.assertGreaterEqual(ratio, 0.9)
+        self.assertLessEqual(ratio, 1.1)
+
+    def test_card_structure_and_examples_outside_humaneval(self):
+        card = h.RACKET_CARD.read_text(encoding="utf-8")
+        lower = card.lower()
+        for heading in ("what to write", "racket subset", "worked examples", "error-repair"):
+            self.assertIn(heading, lower)
+        for prob in h.problems():
+            entry = h.racket_entry(prob["racket"])
+            self.assertIsNotNone(entry)
+            self.assertNotIn(f"(define ({entry} ", card)
+            self.assertNotIn(f"(define ({entry})", card)
+
+    def test_problem_set_pairs_every_aleph_problem_with_racket(self):
+        probs = h.problems()
+        self.assertEqual(len(probs), 156)
+        self.assertTrue(all(p["racket"]["name"] == p["name"] for p in probs))
+        self.assertTrue(all(p["racket"]["prompt"].startswith("#lang racket") for p in probs))
+        self.assertTrue(all("(test-humaneval)" in p["racket"]["tests"] for p in probs))
+        self.assertNotIn("HumanEval_103_rounded_avg", {p["name"] for p in probs})
+
+    def test_result_metrics_reports_a_racket_only_log(self):
+        rec = {"name": "p", "lang": "racket", "first": "pass", "final": "pass", "overhead": 0,
+               "rounds": [{"usage": {"input": 10, "output": 2, "steps": 1}, "wall_s": 1.0, "code": "x"}]}
+        rows = h.result_metrics([rec], overhead=0, resamples=10)
+        by = {(x["name"], x.get("condition")): x for x in rows}
+        self.assertEqual(by[("pass@1", "racket")]["value"], 1.0)
+        self.assertEqual(by[("pass_final", "racket")]["value"], 1.0)
+        self.assertEqual(by[("median wall-clock per session", "racket")]["value"], 1.0)
+
+
+class RacketPathTest(unittest.TestCase):
+    def test_relative_racket_is_resolved_to_an_absolute_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            binary = root / "bin" / "racket"
+            binary.parent.mkdir()
+            binary.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+            binary.chmod(0o755)
+            expected = str(binary.resolve())
+            previous = os.getcwd()
+            os.chdir(root)
+            try:
+                with mock.patch.dict(os.environ, {"RACKET": "bin/racket"}):
+                    resolved = h.resolve_racket()
+            finally:
+                os.chdir(previous)
+        self.assertEqual(resolved, expected)
+
+    def test_run_stops_before_the_first_call_without_a_racket_executable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp, "log.jsonl")
+            calls = []
+            saved = (h.make_backend, h.RACKET_BIN)
+            h.RACKET_BIN = str(pathlib.Path(tmp) / "missing-racket")
+            h.make_backend = lambda spec, wd: calls.append(("backend", spec))
+            try:
+                with self.assertRaises(SystemExit) as caught:
+                    h.cmd_run(argparse.Namespace(out=str(out), llms=None, model="fake:x", lang="racket",
+                                                 rep=1, rounds=1, only=None, limit=None, overhead=0,
+                                                 no_card=False))
+            finally:
+                h.make_backend, h.RACKET_BIN = saved
+            self.assertIn("not an executable file", str(caught.exception))
+            self.assertFalse(out.exists())
+            self.assertEqual(calls, [])
+
+
+class RacketABTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            cls.racket = h.require_racket()
+        except SystemExit as error:
+            raise unittest.SkipTest(str(error))
+        cls.probs = {p["name"]: p for p in h.problems()}
+
+    def test_three_fixture_problems_known_good_and_bad(self):
+        for name in RACKET_FIXTURES:
+            prob = self.probs[name]
+            with self.subTest(problem=name):
+                ok, out = h.visible_check("racket", RACKET_GOOD[name], prob)
+                self.assertTrue(ok, out)
+                self.assertEqual(h.hidden_score("racket", RACKET_GOOD[name], prob), "pass")
+                ok_bad, out_bad = h.visible_check("racket", RACKET_BAD[name], prob)
+                self.assertFalse(ok_bad)
+                self.assertTrue("FAILURE" in out_bad or "ERROR" in out_bad, out_bad)
+                self.assertEqual(h.hidden_score("racket", RACKET_BAD[name], prob), "wrong")
+
+    def test_syntax_and_unbound_errors_are_no_compile(self):
+        prob = self.probs[RACKET_FIXTURES[0]]
+        broken = "#lang racket\n\n(define (has_close_elements numbers threshold)\n"
+        ok, out = h.visible_check("racket", broken, prob)
+        self.assertFalse(ok)
+        self.assertTrue(out.strip())
+        self.assertEqual(h.hidden_score("racket", broken, prob), "no-compile")
+        unbound = "#lang racket\n\n(define (has_close_elements numbers threshold) (missing numbers))\n"
+        self.assertEqual(h.hidden_score("racket", unbound, prob), "no-compile")
+
+    def test_card_is_sent_by_default_and_no_card_omits_it(self):
+        prob = self.probs[RACKET_FIXTURES[0]]
+        marker = h.RACKET_CARD.read_text(encoding="utf-8").splitlines()[0]
+        for no_card in (False, True):
+            with tempfile.TemporaryDirectory() as tmp:
+                answers = pathlib.Path(tmp, "a.json")
+                answers.write_text(json.dumps([block(RACKET_GOOD[RACKET_FIXTURES[0]], "racket")]))
+                backend = h.FakeBackend(str(answers))
+                with mock.patch.object(h, "visible_check", return_value=(True, "")), \
+                        mock.patch.object(h, "hidden_score", return_value="pass"):
+                    rounds = h.session(backend, "racket", prob, 1, no_card=no_card)
+            with self.subTest(no_card=no_card):
+                self.assertEqual(rounds[0]["hidden"], "pass")
+                self.assertIn(prob["racket"]["prompt"], backend.messages[0])
+                if no_card:
+                    self.assertNotIn(marker, backend.messages[0])
+                else:
+                    self.assertIn(marker, backend.messages[0])
+
+    def test_run_records_card_and_no_card_provenance(self):
+        prob = self.probs[RACKET_FIXTURES[0]]
+        marker = h.RACKET_CARD.read_text(encoding="utf-8").splitlines()[0]
+        card_sha = hashlib.sha256(h.RACKET_CARD.read_bytes()).hexdigest()[:16]
+        for no_card in (False, True):
+            with tempfile.TemporaryDirectory() as tmp:
+                out = pathlib.Path(tmp, "log.jsonl")
+                answers = pathlib.Path(tmp, "a.json")
+                answers.write_text(json.dumps([block(RACKET_GOOD[RACKET_FIXTURES[0]], "racket")]))
+                backend = h.FakeBackend(str(answers))
+                saved = (h.make_backend, h.problems, h.git_head)
+                h.make_backend = lambda spec, wd: backend
+                h.problems = lambda: [prob]
+                h.git_head = lambda: "deadbeef"
+                try:
+                    args = argparse.Namespace(out=str(out), llms=None, model="fake:x", lang="racket",
+                                              rep=1, rounds=1, only=None, limit=None, overhead=0,
+                                              no_card=no_card)
+                    with mock.patch.object(h, "visible_check", return_value=(True, "")), \
+                            mock.patch.object(h, "hidden_score", return_value="pass"):
+                        h.cmd_run(args)
+                finally:
+                    h.make_backend, h.problems, h.git_head = saved
+                rec = json.loads(out.read_text(encoding="utf-8"))
+                sent = backend.messages[0]
+            with self.subTest(no_card=no_card):
+                self.assertEqual(rec["lang"], "racket")
+                self.assertEqual(rec["first"], "pass")
+                self.assertEqual(rec["final"], "pass")
+                if no_card:
+                    self.assertIsNone(rec["llms_sha256"])
+                    self.assertTrue(rec["no_card"])
+                    self.assertNotIn(marker, sent)
+                else:
+                    self.assertEqual(rec["llms_sha256"], card_sha)
+                    self.assertNotIn("no_card", rec)
+                    self.assertIn(marker, sent)
+
+
 if __name__ == "__main__":
     unittest.main()
