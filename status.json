@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T21:42:50+00:00",
+ "at": "2026-12-17T21:45:54+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -14,19 +14,19 @@
   "lang": "racket",
   "spec": "llms.txt",
   "rep": "1",
-  "out": "experiments/results/EXP-005-e9-haiku55-racket-nocard-r1.jsonl",
-  "done": 140,
+  "out": "experiments/results/EXP-005-e9-haiku55-racket-card-r1.jsonl",
+  "done": 10,
   "total": 156,
-  "first_pass": 136,
-  "final_pass": 134,
+  "first_pass": 10,
+  "final_pass": 10,
   "last": {
-   "problem": "HumanEval_146_specialFilter",
+   "problem": "HumanEval_9_rolling_max",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 419,
+   "reasoning_tokens": 0,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; Write a function that takes a list of numbers as input and returns \n;; the number of elements in the list that are greater than 10 and both \n;; first and last digits of a number are odd (1, 3, 5, 7, 9).\n;; For example:\n;; >>> (specialFilter (list 15 -73 14 -15))\n;; 1\n;; >>> (specialFilter (list 33 -2 -3 45 21 109))\n;; 2\n(define (first-digit n)\n  (let ([m (abs n)])\n    (if (< m 10)\n        m\n        (first-digit (quotient m 10)))))\n\n(define (last-digit n)\n  (modulo (abs n) 10))\n\n(define (specialFilter nums)\n  (count (lambda (n)\n           (and (> n 10)\n                (odd? (first-digit n))\n                (odd? (last-digit n))))\n         nums))\n"
+   "code": "#lang racket\n\n;; From a given list of integers, generate a list of rolling maximum element found until given moment\n;; in the sequence.\n;; >>> (rolling_max (list 1 2 3 2 3 4 2))\n;; (list 1 2 3 3 3 4 4)\n(define (rolling_max numbers)\n  (let loop ([xs numbers] [cur #f] [out '()])\n    (cond\n      [(null? xs) (reverse out)]\n      [else\n       (define m (if cur (max cur (car xs)) (car xs)))\n       (loop (cdr xs) m (cons m out))])))\n"
   }
  },
  "queue": [
@@ -86,10 +86,10 @@
    "exploration": null,
    "title": "Aleph autonomous compiler loop iteration",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-17T21:24:42+00:00",
-   "thinking": "ll test it anyway.\n\nOne consideration: the worktree is `aleph-loop` at branch agent/loop-parens? git status said branch agent/loop-parens ahead of origin by 1. Interesting: PROGRESS says work on this branch. Fine.\n\nLet me run arm 1: nocard r1.\n\nCommand:\n```\ntimeout 13000 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang racket --rep 1 --no-card --out experiments/results/EXP-005-e9-haiku55-racket-nocard-r1.jsonl\n```\nNeed to be in repo root. Also check `assert` that no lock exists for this log (none). Let me run with timeout maybe 1200000 ms (20 min) for the tool call limit? Tool timeout max? I can set timeout parameter in ms; default 120000. I'll set 3600000 (1h) for the bash tool, and shell `timeout 3300` for nocard r1 (expected 15-20 min). Let's go.\n\nActually maybe also capture wall time and exit code. Use `; echo EXIT=$?` and date. Let me run.",
-   "last_tool": "bash: date -u; timeout 3300 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang racket --rep 1 --no-card --out experiments/results/EXP-005-e9-haiku55-racket-nocard-r1.jsonl; echo \"EXIT=",
-   "files_changed": 1
+   "updated": "2026-12-17T21:44:54+00:00",
+   "thinking": "nocard r1: pass@1 151/156? summary pass@1 0.968 = 151/156, final 149/156 (95.5%). 7 wrong final. interesting.\n\nNow card r1: same command without --no-card, out `...-card-r1.jsonl`, rep 1. This will take likely longer (more rounds?). Run with timeout 3600 (1h).",
+   "last_tool": "bash: date -u; timeout 3600 python3 experiments/tools/harness/humaneval_ab.py run --model claude:claude-haiku-5-5 --lang racket --rep 1 --out experiments/results/EXP-005-e9-haiku55-racket-card-r1.jsonl; echo \"EXIT=$?\"; date -u",
+   "files_changed": 2
   }
  ]
 }
