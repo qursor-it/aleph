@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T21:32:33+00:00",
+ "at": "2026-12-17T21:37:45+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -15,18 +15,18 @@
   "spec": "llms.txt",
   "rep": "1",
   "out": "experiments/results/EXP-005-e9-haiku55-racket-nocard-r1.jsonl",
-  "done": 71,
+  "done": 114,
   "total": 156,
-  "first_pass": 71,
-  "final_pass": 70,
+  "first_pass": 111,
+  "final_pass": 110,
   "last": {
-   "problem": "HumanEval_74_total_match",
+   "problem": "HumanEval_118_get_closest_vowel",
    "first": "pass",
    "final": "pass",
    "rounds": 1,
-   "reasoning_tokens": 248,
+   "reasoning_tokens": 691,
    "reasoning_tail": "",
-   "code": "#lang racket\n\n;; Write a function that accepts two lists of strings and returns the list that has \n;; total number of chars in the all strings of the list less than the other list.\n;; if the two lists have the same number of chars, return the first list.\n;; Examples\n;; >>> (total_match (list ) (list ))\n;; (list )\n;; >>> (total_match (list \"hi\" \"admin\") (list \"hI\" \"Hi\"))\n;; (list \"hI\" \"Hi\")\n;; >>> (total_match (list \"hi\" \"admin\") (list \"hi\" \"hi\" \"admin\" \"project\"))\n;; (list \"hi\" \"admin\")\n;; >>> (total_match (list \"hi\" \"admin\") (list \"hI\" \"hi\" \"hi\"))\n;; (list \"hI\" \"hi\" \"hi\")\n;; >>> (total_match (list \"4\") (list \"1\" \"2\" \"3\" \"4\" \"5\"))\n;; (list \"4\")\n(define (total-chars lst)\n  (for/sum ([s (in-list lst)])\n    (string-length s)))\n\n(define (total_match lst1 lst2)\n  (if (<= (total-chars lst1) (total-chars lst2))\n      lst1\n      lst2))\n"
+   "code": "#lang racket\n\n;; You are given a word. Your task is to find the closest vowel that stands between \n;; two consonants from the right side of the word (case sensitive).\n;; Vowels in the beginning and ending doesn't count. Return empty string if you didn't\n;; find any vowel met the above condition. \n;; You may assume that the given string contains English letter only.\n;; Example:\n;; >>> (get_closest_vowel \"yogurt\")\n;; \"u\"\n;; >>> (get_closest_vowel \"FULL\")\n;; \"U\"\n;; >>> (get_closest_vowel \"quick\")\n;; \"\"\n;; >>> (get_closest_vowel \"ab\")\n;; \"\"\n(define (vowel? c)\n  (and (memv c '(#\\a #\\e #\\i #\\o #\\u #\\A #\\E #\\I #\\O #\\U)) #t))\n\n(define (get_closest_vowel word)\n  (define n (string-length word))\n  (let loop ([i (- n 2)])\n    (cond\n      [(< i 1) \"\"]\n      [(and (vowel? (string-ref word i))\n            (not (vowel? (string-ref word (- i 1))))\n            (not (vowel? (string-ref word (+ i 1)))))\n       (string (string-ref word i))]\n      [else (loop (- i 1))])))\n"
   }
  },
  "queue": [
