@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T09:51:58+00:00",
+ "at": "2026-12-18T10:07:01+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -26,6 +26,11 @@
  ],
  "commits": [
   {
+   "at": "2026-12-18T11:06:52+01:00",
+   "author": "Claude",
+   "subject": "bench: save E8 stage 2 aleph log 16/150, shorter run timeout"
+  },
+  {
    "at": "2026-12-18T06:50:36+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 E8 stage 2 aleph arm partial 8/150"
@@ -49,11 +54,6 @@
    "at": "2026-12-18T00:37:14+01:00",
    "author": "Claude",
    "subject": "loop: E9 orchestrator verdict, Racket without card matches Aleph"
-  },
-  {
-   "at": "2026-12-18T00:34:38+01:00",
-   "author": "opencode",
-   "subject": "bench: E9 Racket control six arms done"
   }
  ],
  "last_report": {
@@ -70,7 +70,7 @@
    "updated": "2026-12-18T09:51:44+00:00",
    "thinking": "ne task per run. Small, verified steps beat big unverified ones.\n- The spec is the authority. If it is ambiguous, write a Proposed ADR, decide minimally, continue.\n- Never push, never rewrite git history, never use the network except cargo and the model calls of an experiment run a task asks for, never touch loop/, opencode.json or AGENTS.md.\n- If PROGRESS.md shows you already failed this task in the previous 2 runs, mark it BLOCKED with the reason, commit, and stop.\n- Do not ask questions: nobody is watching. Decide, record the decision, continue. Questions for a person go in the inbox report.\n- The machine is shared with production services: put `timeout` on every command, `timeout 1800` on cargo test, only one cargo test at a time, never `pgrep -f`/`pkill -f`, never docker or services.\n- Before step 4, build the compiler if `target/debug/aleph` is missing: experiment runners need it.\"",
    "last_tool": "",
-   "files_changed": 1
+   "files_changed": 0
   }
  ]
 }
