@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T03:09:12+00:00",
+ "at": "2026-12-18T03:12:20+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -18,9 +18,18 @@
   {
    "id": "T-150",
    "text": "(autonoma, offline) Harness: `extract_code_block` in `experiments/tools/harness/harness.py` matches an opening three-backtick fence through "
+  },
+  {
+   "id": "T-151",
+   "text": "(autonoma, offline) Harness: Claude Code's `total_cost_usd` is cumulative within a `--resume` session, but `ClaudeBackend` in `experiments/t"
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-18T04:11:35+01:00",
+   "author": "Claude",
+   "subject": "loop: Claude cumulative cost correction, add T-151"
+  },
   {
    "at": "2026-12-18T03:02:01+01:00",
    "author": "opencode",
@@ -45,11 +54,6 @@
    "at": "2026-12-17T22:19:04+01:00",
    "author": "opencode",
    "subject": "bench: E9 Racket backend and card"
-  },
-  {
-   "at": "2026-12-17T21:57:45+01:00",
-   "author": "opencode",
-   "subject": "bench: EXP-005 E8 pilot complete, 6/42 solved"
   }
  ],
  "last_report": {
