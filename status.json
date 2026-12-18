@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T01:55:11+00:00",
+ "at": "2026-12-18T01:57:14+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -7,17 +7,17 @@
    "at": "2026-12-18T00:50:43+01:00",
    "commit": "bench: E8 stage 2 pseudocode for all 50 tasks"
   },
-  "current_task": "T-148"
+  "current_task": "T-149"
  },
  "run": null,
  "queue": [
   {
-   "id": "T-148",
-   "text": "E8 stage 2 run, Python + pseudocode arm (split from the 300-session T-148, triggered by T-144): 50 EXP-005-hard tasks x 3 reps, `--condition"
-  },
-  {
    "id": "T-149",
    "text": "E8 stage 2 run, Aleph + pseudocode arm (split from the 300-session T-148, triggered by T-144): 50 EXP-005-hard tasks x 3 reps, `--condition "
+  },
+  {
+   "id": "T-150",
+   "text": "(autonoma, offline) Harness: `extract_code_block` in `experiments/tools/harness/harness.py` matches an opening three-backtick fence through "
   }
  ],
  "commits": [
@@ -53,8 +53,8 @@
   }
  ],
  "last_report": {
-  "file": "2026-12-17T23-50-T-147.md",
-  "title": "T-147 E8 stage 2 pseudocode preparation — done"
+  "file": "2026-12-18T01-55-T-148.md",
+  "title": "T-148 E8 stage 2 Python + pseudocode arm — done"
  },
  "workers": [
   {
@@ -63,10 +63,10 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-18T01:54:39+00:00",
-   "thinking": "kdown-toc. Fix: parse fence lines (opening fence at start of a line, closing fence is a line that is exactly ``` or ```lang with no non-whitespace after? Actually inner triple backticks appear within string literal like `if line.startswith(\"```\")` not at line start; line-based fence detection would avoid). The task: \"fix extract_code_block so a fenced block opened on its own line closes only on a fence line (a line whose stripped text is ``` optionally with info string only on opening), not on inline backticks inside a string; preserve last-fenced-block and T-137 behavior; offline test with a-text-markdown-toc-like fixture; do not rewrite existing logs.\" Add same note for humaneval_ab extractor if shared? humaneval_ab has own extractor? T-137 said \"same fix in humaneval_ab.py if it has its own extractor.\" Check quickly whether humaneval_ab has extractor. Could mention if own. Let's grep.",
+   "updated": "2026-12-18T01:57:08+00:00",
+   "thinking": "150 for inner triple-backtick extractor truncation found in 3 rounds (same in T-121 baseline).\n- next: T-149 ...\n```\n\nThen run full check again? We need maybe no cargo changes; still run to satisfy step 7. But before commit, run `export PATH=...; cargo fmt --all && cargo clippy... && cargo test --all` again? It takes ~4 min (differential 163s, etc). The task says \"Run the full check until everything passes\" and we ran it at start; nothing in compiler changed. Prior T-144 final DONE says \"tests: tree untouched; full check green at session start\". I think acceptable. Yet instructions from AGENTS: \"Before every commit run, and fix until all pass: cargo fmt, clippy, test\". We should comply and rerun before commit. Do it, with timeout. It took maybe 4.5 min. Let's append PROGRESS, run check, then git status/diff review, commit.\n\nAlso should log exact 307 records? good.\n\nLet's append PROGRESS.",
    "last_tool": "bash: {}",
-   "files_changed": 2
+   "files_changed": 3
   }
  ]
 }
