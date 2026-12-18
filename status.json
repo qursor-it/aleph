@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T13:45:00+00:00",
+ "at": "2026-12-18T13:52:05+00:00",
  "loop": {
   "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
@@ -60,17 +60,5 @@
   "file": "2026-12-18T05-45-T-149.md",
   "title": "T-149 E8 stage 2 Aleph + pseudocode arm — partial"
  },
- "workers": [
-  {
-   "id": "loop",
-   "worktree": "aleph-loop",
-   "exploration": null,
-   "title": "New session - 2026-12-18T09:51:43.219Z",
-   "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-18T09:51:44+00:00",
-   "thinking": "ne task per run. Small, verified steps beat big unverified ones.\n- The spec is the authority. If it is ambiguous, write a Proposed ADR, decide minimally, continue.\n- Never push, never rewrite git history, never use the network except cargo and the model calls of an experiment run a task asks for, never touch loop/, opencode.json or AGENTS.md.\n- If PROGRESS.md shows you already failed this task in the previous 2 runs, mark it BLOCKED with the reason, commit, and stop.\n- Do not ask questions: nobody is watching. Decide, record the decision, continue. Questions for a person go in the inbox report.\n- The machine is shared with production services: put `timeout` on every command, `timeout 1800` on cargo test, only one cargo test at a time, never `pgrep -f`/`pkill -f`, never docker or services.\n- Before step 4, build the compiler if `target/debug/aleph` is missing: experiment runners need it.\"",
-   "last_tool": "",
-   "files_changed": 0
-  }
- ]
+ "workers": []
 }
