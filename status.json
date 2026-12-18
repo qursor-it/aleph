@@ -1,11 +1,11 @@
 {
- "at": "2026-12-18T10:44:11+00:00",
+ "at": "2026-12-18T11:09:19+00:00",
  "loop": {
-  "alive": true,
+  "alive": false,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-18T10:51:40+01:00",
-   "commit": "stashed leftovers of an aborted iteration"
+   "at": "2026-12-18T12:09:01+01:00",
+   "commit": "orchestrator stopped loop: OpenCode Go quota (account 1 monthly resets ~19 Dec 16:07, spare weekly ~20 Dec 23:30)"
   },
   "current_task": "T-149"
  },
