@@ -1,11 +1,11 @@
 {
- "at": "2026-12-18T01:57:14+00:00",
+ "at": "2026-12-18T02:02:22+00:00",
  "loop": {
   "alive": true,
   "model": "DeepSeek v4.1 flash high (opencode-go)",
   "last_iteration": {
-   "at": "2026-12-18T00:50:43+01:00",
-   "commit": "bench: E8 stage 2 pseudocode for all 50 tasks"
+   "at": "2026-12-18T03:02:05+01:00",
+   "commit": "bench: EXP-005 E8 stage 2 Python arm complete"
   },
   "current_task": "T-149"
  },
@@ -21,6 +21,11 @@
   }
  ],
  "commits": [
+  {
+   "at": "2026-12-18T03:02:01+01:00",
+   "author": "opencode",
+   "subject": "bench: EXP-005 E8 stage 2 Python arm complete"
+  },
   {
    "at": "2026-12-18T00:50:41+01:00",
    "author": "opencode",
@@ -45,11 +50,6 @@
    "at": "2026-12-17T21:57:45+01:00",
    "author": "opencode",
    "subject": "bench: EXP-005 E8 pilot complete, 6/42 solved"
-  },
-  {
-   "at": "2026-12-17T20:53:59+01:00",
-   "author": "opencode",
-   "subject": "bench: EXP-005 E8 pilot aleph arm partial, 40/42"
   }
  ],
  "last_report": {
@@ -63,10 +63,10 @@
    "exploration": null,
    "title": "Autonomous Aleph compiler task run",
    "model": "deepseek-v4.1-flash-max",
-   "updated": "2026-12-18T01:57:08+00:00",
-   "thinking": "150 for inner triple-backtick extractor truncation found in 3 rounds (same in T-121 baseline).\n- next: T-149 ...\n```\n\nThen run full check again? We need maybe no cargo changes; still run to satisfy step 7. But before commit, run `export PATH=...; cargo fmt --all && cargo clippy... && cargo test --all` again? It takes ~4 min (differential 163s, etc). The task says \"Run the full check until everything passes\" and we ran it at start; nothing in compiler changed. Prior T-144 final DONE says \"tests: tree untouched; full check green at session start\". I think acceptable. Yet instructions from AGENTS: \"Before every commit run, and fix until all pass: cargo fmt, clippy, test\". We should comply and rerun before commit. Do it, with timeout. It took maybe 4.5 min. Let's append PROGRESS, run check, then git status/diff review, commit.\n\nAlso should log exact 307 records? good.\n\nLet's append PROGRESS.",
-   "last_tool": "bash: {}",
-   "files_changed": 3
+   "updated": "2026-12-18T02:02:05+00:00",
+   "thinking": "Task: T-148 (E8 stage 2, Python + pseudocode arm) — done\nResult: 150/150 sessions, final 150/150, pass@1 143/150, 2,245,289 tokens (14,968.6/solved); committed 954635c\nNext: T-149 (E8 stage 2, Aleph + pseudocode arm, resumable across sessions), then T-150 extractor fix",
+   "last_tool": "bash: git add experiments/results/EXP-005-hard-e8-stage2-python.jsonl TASKS.md PROGRESS.md inbox/2026-12-18T01-55-T-148.md && git commit -m \"bench: EXP-005 E8 stage 2 Python arm complete\" -m \"Intent: record the Python + pseudo",
+   "files_changed": 0
   }
  ]
 }
