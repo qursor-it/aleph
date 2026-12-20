@@ -1064,6 +1064,13 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - Aleph/Python logic size on verified set 5 tasks: 0.80-1.10 (mean ~0.93) against three Python runs; run12 (older llms.txt) 1.13-1.19. Python size is stable (+-3%), Aleph size varies +-17%: the variance is in how the model writes Aleph.
 - next: decisions for a person (see FREEZE.md and the handover doc): explicit types on helper signatures and the one-`ex`-per-fn rule are the largest remaining structural costs against Python; a real-tokenizer count.
 
+## 2026-11-27T12:38 T-084 done (autonoma)
+- branch agent/helper-lite (from agent/aleph-m3): E001 skips helpers run by any example (calls, @f, lambdas); a fn with its own ex never reports E001; spec §3, llms note, golden ex_helper_covered
+- measured: set 5, DeepSeek, 5 runs per arm (rep16a-e vs rep17a-e): -6.5% chars written, not significant; helper ex share 9.9% -> 5.8%; pass 96 vs 93 (noise)
+- tests: 416 passed, clippy clean
+- decisions: ADR-0054 (Proposed); not merged into agent/aleph-m3: weak effect, a person decides
+- next: writing overhead left is small; the next measurement worth doing is total session cost (EXP-002 after the v0.2 freeze)
+
 ## 2026-11-27T13:20 T-085 done
 - owner decided (in session): ADR-0032..0053 Accepted (status lines + "Accepted: 2026-11-27, by the owner"), ADR-0054 stays Proposed on agent/helper-lite, llms.txt budget stays 2110
 - SPEC: "ADR-00NN Proposed" -> "Accepted" for those six mentions; SPEC digest updated; FREEZE.md checkboxes ticked
@@ -1993,3 +2000,9 @@ Append-only log written by agents. Newest entries at the bottom. Format in AGENT
 - tests: full check green at session start and before commit: fmt/clippy clean, `cargo test --all` 420 passed / 0 failed; `check_pseudocode.py` clean 50 files; `suite.py validate --refs` clean. No Rust or harness source changed.
 - decisions: no ADR, no spec/compiler change.
 - next: resume the identical T-149 command (runner skips the 8 done `(task, seed)` pairs); 142 of 150 sessions remain (~62 h at the current pace), then write the final Aleph stage-2 report vs T-121 with the 10,000-resample task bootstrap and apply E8's stage-2 comparison together with T-148; T-150/T-151 remain offline harness fixes.
+
+## 2026-12-20T21:17 T-152 done
+- develop = agent/loop-parens + origin/research/agenda (experiments/RESEARCH.md) + agent/helper-lite (T-084, ADR-0054); the other agent/*, claude/exp005-paper and fix/codegen-fast-nan branches were already ancestors of loop-parens
+- conflicts: TASKS/PROGRESS/devprobe README kept both sides; llms.rs SPEC hash recomputed (FNV-1a 64) for the merged spec §3
+- decisions: ADR-0054 Accepted by the owner (20 Dec); agent/live stays a separate branch (Lab publisher data)
+- next: work starts from develop
